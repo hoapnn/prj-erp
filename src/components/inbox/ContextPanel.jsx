@@ -72,7 +72,7 @@ export default function ContextPanel({ conv, onNavigate, onClose }) {
               <Pill tone={contact.status === 'customer' ? 'green' : contact.status === 'lead' ? 'amber' : 'blue'} className="capitalize">
                 {contact.status}
               </Pill>
-              <Pill tone="grey">Owner · {givenName(repById(contact.owner).name)}</Pill>
+              <Pill tone="grey">Owner · {givenName(repById(contact.owner))}</Pill>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">

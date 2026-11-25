@@ -1,3 +1,4 @@
+import { givenName } from '../../Modals';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, KeyRound, Mail, PauseCircle, PlayCircle, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +16,7 @@ const KNOWN_ACTIONS = new Set(Object.keys(usersEn.activity.actions));
 const quickBtn = 'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-[12px] font-semibold text-ink shadow-chip transition hover:bg-soft disabled:pointer-events-none disabled:opacity-45';
 
 /** Text input that saves on blur / Enter and reverts on Escape */
-function SavedInput({ value, onSave, label, required, requiredMsg }) {
+function SavedInput({ value, onSave, label, required, requiredMsg, placeholder }) {
   const [draft, setDraft] = useState(value || '');
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -36,6 +37,7 @@ function SavedInput({ value, onSave, label, required, requiredMsg }) {
     <>
       <input
         aria-label={label}
+        placeholder={placeholder}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
@@ -91,6 +93,9 @@ function ProfileTab({ user, canEdit }) {
     <div className="space-y-3.5">
       {canEdit ? (
         <>
+          <Field label={L('nick')} hint={L('nickHint')}>
+            <SavedInput label={L('nick')} value={user.nick || ''} placeholder={givenName(user.name)} onSave={(v) => save(L('nick'), { nick: v.trim() || undefined })} />
+          </Field>
           <Field label={L('title')}>
             <SavedInput label={L('title')} value={user.title} required requiredMsg={L('required')} onSave={(v) => save(L('title'), { title: v })} />
           </Field>
@@ -118,6 +123,7 @@ function ProfileTab({ user, canEdit }) {
         </>
       ) : (
         <div className="rounded-2xl bg-white/70 px-3.5 py-1 ring-1 ring-black/[.04]">
+          <ReadRow label={L('nick')}>{givenName(user)}</ReadRow>
           <ReadRow label={L('title')}>{user.title || '—'}</ReadRow>
           <ReadRow label={L('dept')}>
             <DeptCrumb id={user.dept} departments={departments} />

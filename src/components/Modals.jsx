@@ -39,7 +39,10 @@ export const denyText = (resource, action) => `Your role can’t ${DENY[`${resou
 const VN_FAMILY = new Set(['nguyen', 'tran', 'le', 'pham', 'hoang', 'huynh', 'phan', 'vu', 'vo', 'dang', 'bui', 'do', 'ho', 'ngo', 'duong', 'ly', 'trinh', 'dinh', 'lam', 'truong', 'luong']);
 // marks only Vietnamese uses: đ, dot below, hook above, horn (ơ ư), breve (ă)
 const VN_MARKS = /[đĐ̛̣̉̆]/;
-export function givenName(name = '') {
+/** What to call someone: their preferred name when set, else a guess from the full name. Accepts a name or a person {name, nick}. */
+export function givenName(who = '') {
+  if (who && typeof who === 'object') return who.nick || givenName(who.name || '');
+  const name = who;
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (parts.length < 2) return parts[0] || '';
   const vn = VN_MARKS.test(String(name).normalize('NFD')) || VN_FAMILY.has(stripAccents(parts[0]).toLowerCase());

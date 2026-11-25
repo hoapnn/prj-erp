@@ -379,7 +379,7 @@ export default function Contacts({ onNavigate, params }) {
                         <td className="hidden px-3 py-2.5 text-ink-2 lg:table-cell">
                           <span className="flex items-center gap-2">
                             <Avatar name={repById(c.owner).name} size={22} me={c.owner === me.id} />
-                            {givenName(repById(c.owner).name)}
+                            {givenName(repById(c.owner))}
                           </span>
                         </td>
                         <td className={cx('whitespace-nowrap px-3 py-2.5 font-medium', days >= 10 ? 'text-[#d64545]' : 'text-ink-3')}>{ago(c.lastContact)}</td>

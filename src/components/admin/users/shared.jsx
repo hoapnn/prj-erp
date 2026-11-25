@@ -146,13 +146,19 @@ export function ActionMenu({ label, items, className }) {
   const [pos, setPos] = useState(null);
   const btn = useRef(null);
   const menu = useRef(null);
-  useLayoutEffect(() => {
-    if (!open || !btn.current) return;
+  // anchor the menu to its button; returns false once the button has left the viewport
+  const place = () => {
+    if (!btn.current) return false;
     const r = btn.current.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return false;
     const h = list.length * 38 + 14;
     const up = window.innerHeight - r.bottom < h + 12 && r.top > h + 12;
     setPos({ right: Math.max(8, window.innerWidth - r.right), ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }) });
-  }, [open, list.length]);
+    return true;
+  };
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, list.length]); // eslint-disable-line
   useEffect(() => {
     if (!open) return;
     const onDown = (e) => {
@@ -166,9 +172,10 @@ export function ActionMenu({ label, items, className }) {
         btn.current?.focus();
       }
     };
+    // a smooth scroll still settling after the click (or the user scrolling) moves the button: follow it, close only when it is gone
     const close = (e) => {
-      if (menu.current?.contains(e.target)) return;
-      setOpen(false);
+      if (e?.target && menu.current?.contains(e.target)) return;
+      if (!place()) setOpen(false);
     };
     const t = setTimeout(() => menu.current?.querySelector('[role="menuitem"]:not([disabled])')?.focus({ preventScroll: true }), 20);
     document.addEventListener('pointerdown', onDown);

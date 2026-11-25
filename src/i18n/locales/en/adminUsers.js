@@ -164,6 +164,8 @@ export default {
       cancel: 'Cancel',
     },
     profile: {
+      nick: 'Preferred name',
+      nickHint: 'Shown in greetings and lists, e.g. “Linh” for Ngô Thùy Linh. Leave empty to use the first name.',
       title: 'Job title',
       dept: 'Department',
       manager: 'Manager',

@@ -74,7 +74,7 @@ export default function Dashboard({ onNavigate }) {
     <div className="space-y-4 px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader
         eyebrow="Overview"
-        title={`${greeting()}, ${givenName(me.name)}`}
+        title={`${greeting()}, ${givenName(me)}`}
         subtitle={`You have ${plural(m.dueNow, 'task')} due today and ${plural(m.closingSoon.length, 'deal')} closing this week.`}
         actions={
           <>
@@ -233,7 +233,7 @@ export default function Dashboard({ onNavigate }) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13px] font-semibold text-ink">{d.company}</p>
                         <p className="truncate text-[11.5px] text-ink-4">
-                          {d.name} · {givenName(repById(d.owner).name)}
+                          {d.name} · {givenName(repById(d.owner))}
                         </p>
                       </div>
                       <Pill tone={d.stage === 'negotiation' ? 'green' : d.stage === 'proposal' ? 'blue' : 'grey'} className="hidden sm:inline-flex">

@@ -180,7 +180,7 @@ export default function Deals() {
                   ))}
                   {cards.length === 0 && (
                     <p className="rounded-2xl border border-dashed border-black/[.08] px-3 py-6 text-center text-[11.5px] font-medium text-ink-4">
-                      {owner === 'all' ? `No ${STAGE_META[s].label.toLowerCase()} deals` : `No ${STAGE_META[s].label.toLowerCase()} deals for ${givenName(repById(owner).name)}`}
+                      {owner === 'all' ? `No ${STAGE_META[s].label.toLowerCase()} deals` : `No ${STAGE_META[s].label.toLowerCase()} deals for ${givenName(repById(owner))}`}
                     </p>
                   )}
                   {canCreate && (

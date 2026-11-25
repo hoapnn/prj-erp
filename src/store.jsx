@@ -395,7 +395,7 @@ const initialsOf = (name = '') => name.split(/\s+/).filter(Boolean).map((p) => p
 /** { id, name, role, initials } for an ERP user id; unknown ids get a neutral placeholder */
 export const repById = (id) => {
   const u = DIRECTORY[id];
-  if (u) return { id: u.id, name: u.name, role: u.title, initials: initialsOf(u.name), status: u.status };
+  if (u) return { id: u.id, name: u.name, nick: u.nick, role: u.title, initials: initialsOf(u.name), status: u.status };
   const legacy = REPS.find((r) => r.id === id);
   return legacy || { id: id || 'unknown', name: 'Unassigned', role: '', initials: '—' };
 };
