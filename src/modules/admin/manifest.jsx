@@ -1,0 +1,38 @@
+// Administration module: the tenant's users, organization, roles, module licences, security and audit log.
+import { Boxes, KeyRound, LayoutDashboard, Network, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import { defineModule } from '../../platform/registry';
+import Audit from './pages/Audit';
+import Modules from './pages/Modules';
+import Org from './pages/Org';
+import Overview from './pages/Overview';
+import Roles from './pages/Roles';
+import Security from './pages/Security';
+import UsersPage from './pages/Users';
+
+export default defineModule({
+  id: 'admin',
+  name: 'Administration',
+  description: 'Users, organization, roles and security',
+  icon: ShieldCheck,
+  color: '#3f4bb8',
+  theme: 'indigo',
+  home: 'admin',
+  pages: {
+    admin: { path: '', component: Overview, perm: ['users'] },
+    'admin-users': { path: 'users', component: UsersPage, perm: ['users'] },
+    'admin-org': { path: 'organization', component: Org, perm: ['org'] },
+    'admin-roles': { path: 'roles', component: Roles, perm: ['roles'] },
+    'admin-modules': { path: 'modules', component: Modules, perm: ['modules'] },
+    'admin-security': { path: 'security', component: Security, perm: ['security'] },
+    'admin-audit': { path: 'audit', component: Audit, perm: ['audit'] },
+  },
+  nav: [
+    { id: 'admin', label: 'shell.nav.adminOverview', icon: LayoutDashboard, perm: ['users'] },
+    { id: 'admin-users', label: 'shell.nav.adminUsers', icon: Users, perm: ['users'] },
+    { id: 'admin-org', label: 'shell.nav.adminOrg', icon: Network, perm: ['org'] },
+    { id: 'admin-roles', label: 'shell.nav.adminRoles', icon: KeyRound, perm: ['roles'] },
+    { id: 'admin-modules', label: 'shell.nav.adminModules', icon: Boxes, perm: ['modules'] },
+    { id: 'admin-security', label: 'shell.nav.adminSecurity', icon: ShieldCheck, perm: ['security'] },
+    { id: 'admin-audit', label: 'shell.nav.adminAudit', icon: ScrollText, perm: ['audit'] },
+  ],
+});

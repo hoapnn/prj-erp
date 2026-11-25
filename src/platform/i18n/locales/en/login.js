@@ -1,0 +1,16 @@
+export default {
+  title: 'Vạn Vật Số ERP',
+  subtitle: 'Sign in to your organization',
+  organization: 'Organization',
+  choose: 'Choose an account at {org}',
+  operator: 'Operator',
+  invited: 'invited, hasn’t signed in yet',
+  trialEnds: 'Trial until {date}',
+  suspendedTitle: 'This organization is suspended',
+  suspendedText: '{reason}. Its people can’t sign in until Vạn Vật Số reactivates it.',
+  status: { active: 'Active', trial: 'Trial', suspended: 'Suspended' },
+  sso: { google: 'Continue with Google', microsoft: 'Continue with Microsoft' },
+  soon: 'coming soon',
+  ssoSoon: 'Google and Microsoft sign-in are planned for a later release',
+  note: 'Demo sign-in: pick any sample person to see the ERP with their roles. Data stays in this browser.',
+};

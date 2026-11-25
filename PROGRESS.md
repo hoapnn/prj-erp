@@ -20,13 +20,18 @@ Resume: read this file, `git log --oneline | head`, continue from the first unch
 - [x] Verify roles (ava, lena, marcus, u-linh, u-vy, u-han, u-bao)
 
 ## Phase 1 — platform split
-- [ ] src/platform (registry, defineModule, router, access, events, slots, tenant)
-- [ ] src/modules/crm, src/modules/admin manifests; routes `#/crm/...`, old hashes redirect
-- [ ] Per-module build config
+- [x] src/platform (registry, defineModule, router, access, events, store, tenants), src/ui, src/shell
+- [x] src/modules/crm (own store per tenant), src/modules/admin; manifests; routes `#/crm/...`, old hashes redirect
+- [x] scripts/check-boundaries.mjs (0 problems)
+- [ ] Per-module build config (micro-frontend entry per module)
 
 ## Phase 2 — shell
-- [ ] Login picker, ERP home (launcher), Google-style waffle, account page, notifications, approvals
-- [ ] Platform console (tenants × modules × seats), tenant switcher
+- [x] Login picker, ERP home (launcher + cross-module search), Google-style waffle, account page, shared notification bell
+- [x] Platform console (tenants × modules × seats, open as admin), operator banner
+- [ ] Approvals inbox (starts with CRM discount approval, needs quotes)
+
+Tests (in /home/claude/tools, use legacy_shim + window.__vvsDispatch, no reloads after writes):
+erp_smoke.py 11/11 · ac_flow2.py x 37/37 · au_flow4.py 56/56 · ar_flow2.py 35/35
 
 ## Phase 3 — CRM complete as module
 - [ ] Shared Partners, products, quotes, events/slots

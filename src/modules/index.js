@@ -1,0 +1,6 @@
+// Modules bundled into this build (the single-file demo bundles all of them).
+// In a micro-frontend deployment the shell also reads modules.remote.json and loads each URL at start-up.
+import admin from './admin/manifest';
+import crm from './crm/manifest';
+
+export default [crm, admin];

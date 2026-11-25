@@ -1,0 +1,79 @@
+// CRM module manifest: what the ERP shell needs to know to mount the CRM.
+import { Handshake } from 'lucide-react';
+import { stripAccents } from '../../platform/clock';
+import { defineModule } from '../../platform/registry';
+import { Modals } from './components/Modals';
+import QuotaCard from './components/QuotaCard';
+import Topbar, { CommandPalette } from './components/Topbar';
+import { NOTIFICATIONS } from './data/seed';
+import { CRM_NAV, CRM_NAV_BOTTOM } from './nav';
+import Calendar from './pages/Calendar';
+import Contacts from './pages/Contacts';
+import Dashboard from './pages/Dashboard';
+import Deals from './pages/Deals';
+import Help from './pages/Help';
+import Inbox from './pages/Inbox';
+import Integrations from './pages/Integrations';
+import Reports from './pages/Reports';
+import Settings from './pages/Settings';
+import Tasks from './pages/Tasks';
+import { CrmProvider, useAccess, useMetrics, useStore } from './store';
+
+const NOTIF_PAGE = { deal: 'deals', won: 'deals', lead: 'contacts', task: 'tasks', message: 'inbox' };
+
+export default defineModule({
+  id: 'crm',
+  name: 'CRM',
+  description: 'Contacts, deals, inbox and sales reports',
+  icon: Handshake,
+  color: '#1f7d52',
+  theme: 'emerald',
+  home: 'dashboard',
+  pages: {
+    dashboard: { path: '', component: Dashboard, perm: ['dashboard'] },
+    inbox: { path: 'inbox', component: Inbox, perm: ['inbox'], fullHeight: true },
+    contacts: { path: 'contacts', component: Contacts, perm: ['contacts'] },
+    deals: { path: 'deals', component: Deals, perm: ['deals'] },
+    tasks: { path: 'tasks', component: Tasks, perm: ['tasks'] },
+    calendar: { path: 'calendar', component: Calendar, perm: ['calendar'] },
+    reports: { path: 'reports', component: Reports, perm: ['reports'] },
+    integrations: { path: 'channels', component: Integrations, perm: ['channels'] },
+    preferences: { path: 'settings', component: Settings },
+    help: { path: 'help', component: Help },
+  },
+  nav: CRM_NAV,
+  navBottom: CRM_NAV_BOTTOM,
+  Provider: CrmProvider,
+  Topbar,
+  Overlay({ onNavigate, active }) {
+    return (
+      <>
+        <CommandPalette onNavigate={onNavigate} active={active} />
+        <Modals />
+      </>
+    );
+  },
+  SidebarCard: QuotaCard,
+  useBadges() {
+    const m = useMetrics();
+    return { tasks: m.dueNow, inbox: m.unreadConversations };
+  },
+  useTheme() {
+    const { state } = useStore();
+    return { theme: state.settings.theme, radius: state.settings.radius };
+  },
+  /** ERP home search: contacts and deals inside the person's data scope */
+  useSearch(q) {
+    const { state } = useStore();
+    const access = useAccess();
+    const s = stripAccents(q.trim().toLowerCase());
+    if (s.length < 2) return [];
+    const has = (t) => stripAccents(String(t || '').toLowerCase()).includes(s);
+    const contacts = access.can('crm', 'contacts') ? state.contacts.filter((c) => has(`${c.name} ${c.company} ${c.email}`)).slice(0, 4).map((c) => ({ group: 'CRM · Contacts', label: c.name, meta: c.company, page: 'contacts', params: { contact: c.id } })) : [];
+    const deals = access.can('crm', 'deals') ? state.deals.filter((d) => has(`${d.name} ${d.company}`)).slice(0, 4).map((d) => ({ group: 'CRM · Deals', label: `${d.company} · ${d.name}`, meta: d.stage, page: 'deals', params: { deal: d.id } })) : [];
+    return [...contacts, ...deals];
+  },
+  seed: {
+    notifications: (tenantId) => (tenantId === 'vvs' ? NOTIFICATIONS.map((n) => ({ ...n, page: NOTIF_PAGE[n.kind] })) : []),
+  },
+});

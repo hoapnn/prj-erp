@@ -1,0 +1,81 @@
+// Accent themes. Each shade is "R G B" so Tailwind can apply alpha.
+const hex = (h) => {
+  const n = parseInt(h.slice(1), 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+};
+const scale = (arr) => Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((k, i) => [k, hex(arr[i])]));
+
+export const THEMES = {
+  emerald: {
+    label: 'Emerald',
+    shades: scale(['#eef7f2', '#d8eee2', '#b5e0c9', '#86cba9', '#4fb487', '#2f9a68', '#1f7d52', '#1b6744', '#185237', '#12402c']),
+    side: ['#2f7d57', '#1d4b36', '#111d17', '#0e1712'],
+    glow: '#3c9a6c',
+    accent2: '#4cc492',
+    accent3: '#bfe3d2',
+  },
+  // Vạn Vật Số brand (logo: blue → purple glass). Shell pages and Administration.
+  indigo: {
+    label: 'Vạn Vật Số',
+    shades: scale(['#f0f1fc', '#dfe2f8', '#c1c6f1', '#9aa1e6', '#727bd8', '#5359c6', '#4545ad', '#3a398f', '#312f73', '#28265b']),
+    side: ['#4a4ea8', '#2a2b66', '#14142e', '#0f0f22'],
+    glow: '#6a6fd0',
+    accent2: '#8f97f0',
+    accent3: '#d3d6fa',
+    hidden: true,
+  },
+  ocean: {
+    label: 'Ocean',
+    shades: scale(['#eef4fa', '#d9e6f4', '#b6cde8', '#86acd6', '#5689c1', '#3a6ea8', '#2c5a8f', '#254b77', '#203f62', '#1a324d']),
+    side: ['#355f86', '#1f3a55', '#111b26', '#0d141c'],
+    glow: '#4a7fb0',
+    accent2: '#6fa6dc',
+    accent3: '#c5dcf2',
+  },
+  violet: {
+    label: 'Violet',
+    shades: scale(['#f3f0fb', '#e4ddf6', '#cbbdee', '#aa93e0', '#8a6bcf', '#7151bb', '#5f41a3', '#4f3786', '#412e6c', '#342556']),
+    side: ['#5b4797', '#33285a', '#17132a', '#110e1f'],
+    glow: '#7a62c4',
+    accent2: '#a58be6',
+    accent3: '#dcd0f5',
+  },
+  sand: {
+    label: 'Sand',
+    shades: scale(['#f8f3ee', '#efe4d8', '#dfc9b2', '#c9a684', '#b18560', '#986b47', '#80573a', '#694731', '#563b2a', '#463023']),
+    side: ['#8a6a4c', '#4f3b2b', '#1e1712', '#16110d'],
+    glow: '#a5805d',
+    accent2: '#d0a77e',
+    accent3: '#ecdcc8',
+  },
+  rose: {
+    label: 'Rose',
+    shades: scale(['#fcf0f3', '#f8dde4', '#f0bccb', '#e391a9', '#d26586', '#bd4a6c', '#a03b59', '#84324b', '#6c2b3f', '#572434']),
+    side: ['#9a4460', '#552536', '#1f1016', '#170c10'],
+    glow: '#b9587a',
+    accent2: '#e88aa7',
+    accent3: '#f6d3de',
+  },
+  graphite: {
+    label: 'Graphite',
+    shades: scale(['#f3f4f5', '#e4e6e9', '#c9cdd3', '#a4abb4', '#7d8590', '#626a75', '#4f5660', '#41474f', '#363b42', '#2b2f35']),
+    side: ['#4e555e', '#2c3137', '#15181b', '#101214'],
+    glow: '#6b737d',
+    accent2: '#9aa3ae',
+    accent3: '#d5d9de',
+  },
+};
+
+export function applyTheme(key, radius = 18) {
+  const t = THEMES[key] || THEMES.emerald;
+  const root = document.documentElement;
+  for (const [k, v] of Object.entries(t.shades)) root.style.setProperty(`--b-${k}`, v);
+  root.style.setProperty('--side-1', t.side[0]);
+  root.style.setProperty('--side-2', t.side[1]);
+  root.style.setProperty('--side-3', t.side[2]);
+  root.style.setProperty('--side-4', t.side[3]);
+  root.style.setProperty('--glow', t.glow);
+  root.style.setProperty('--accent-2', t.accent2);
+  root.style.setProperty('--accent-3', t.accent3);
+  root.style.setProperty('--radius', `${radius}px`);
+}
