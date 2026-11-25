@@ -40,9 +40,10 @@ const freshData = () =>
     TENANTS.map((t) => {
       const customers = getModules().flatMap((m) => m.seed?.partners?.(t.id) || []);
       const counters = Object.assign({}, ...getModules().map((m) => m.seed?.counters?.(t.id) || {}));
+      const extraSeqs = Object.assign({}, ...getModules().map((m) => m.sequences || {}));
       const tasks = getModules().flatMap((m) => (m.seed?.tasks?.(t.id) || []).map((x) => ({ module: m.id, ...x })));
       const events = getModules().flatMap((m) => (m.seed?.events?.(t.id) || []).map((x) => ({ module: m.id, ...x })));
-      return [t.id, { ...clone(TENANT_DATA[t.id]), ...seedMasterData(t.id, customers, counters), approvals: [], tasks, events }];
+      return [t.id, { ...clone(TENANT_DATA[t.id]), ...seedMasterData(t.id, customers, counters, extraSeqs), approvals: [], tasks, events }];
     }),
   );
 
@@ -58,12 +59,17 @@ const fresh = () => ({
 /** Keep only well-formed records so one bad entry from an older version can't crash a page. */
 function cleanErp(saved, base) {
   const s = isObj(saved) ? saved : {};
+  // modules released after this data was saved: people get the access the seed gives them there
+  const known = new Set(Array.isArray(s.modules) ? s.modules.map((m) => m?.id) : base.modules.map((m) => m.id));
+  const fresh = base.modules.map((m) => m.id).filter((id) => !known.has(id));
+  const baseUser = Object.fromEntries(base.users.map((u) => [u.id, u]));
+  const withNew = (u) => (fresh.length && baseUser[u.id] ? { ...u, access: { ...u.access, ...Object.fromEntries(fresh.filter((m) => baseUser[u.id].access?.[m]).map((m) => [m, baseUser[u.id].access[m]])) } } : u);
   return {
     ...base,
     org: { ...base.org, ...(isObj(s.org) ? s.org : {}) },
     modules: base.modules.map((m) => ({ ...m, ...((Array.isArray(s.modules) && s.modules.find((x) => isObj(x) && x.id === m.id)) || {}) })),
     departments: arr(s.departments, base.departments, (d) => isObj(d) && d.id && typeof d.name === 'string'),
-    users: arr(s.users, base.users, (u) => isObj(u) && u.id && typeof u.name === 'string').map((u) => ({ ...u, access: isObj(u.access) ? u.access : {} })),
+    users: arr(s.users, base.users, (u) => isObj(u) && u.id && typeof u.name === 'string').map((u) => withNew({ ...u, access: isObj(u.access) ? u.access : {} })),
     // built-in roles always come from the current release (they're read-only); custom roles are kept
     roles: [...base.roles, ...arr(s.roles, [], (r) => isObj(r) && r.id && r.module && isObj(r.permissions) && !r.builtIn && !base.roles.some((b) => b.id === r.id))],
     security: isObj(s.security) ? { ...base.security, ...s.security } : base.security,
@@ -352,7 +358,10 @@ export function PlatformProvider({ children }) {
   const stRef = useRef(state);
   stRef.current = state;
   const dispatch = useCallback((a) => {
-    if (a?.type === 'reset') resetDemoClock();
+    if (a?.type === 'reset') {
+      resetDemoClock();
+      publish('platform.reset', {}); // module stores go back to their seed too
+    }
     const st = stRef.current;
     const entry = auditEntry(a, st);
     rawDispatch(a);

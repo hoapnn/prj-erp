@@ -8,6 +8,8 @@ src/
   ui/         shared UI kit (Button, Modal, Drawer, Toasts, charts…)
   modules/    one folder per module, each with manifest.jsx (contract: platform/contracts.ts)
     crm/      CRM: own store per tenant (contacts, deals, quotes, inbox); tasks/calendar live in the platform
+    sales/    Sales: zustand store per tenant; orders, deliveries, price list; listens to crm.deal.won /
+              crm.quote.accepted; adds 'Create sales order' to CRM deals and orders to company records
     admin/    Administration: users, org, roles, licences, business settings, integrations, security, audit
 ```
 

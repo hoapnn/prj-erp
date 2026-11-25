@@ -59,8 +59,8 @@ const SUPPLIERS = {
 };
 
 /** Products, suppliers and counters for a tenant directory (codes assigned in order) */
-export function seedMasterData(tenantId, customers = [], counters = {}) {
-  const seq = JSON.parse(JSON.stringify(SEQUENCES));
+export function seedMasterData(tenantId, customers = [], counters = {}, extra = {}) {
+  const seq = JSON.parse(JSON.stringify({ ...SEQUENCES, ...extra }));
   for (const [k, n] of Object.entries(counters)) if (seq[k]) seq[k].next = Math.max(seq[k].next, n);
   const code = (kind) => formatNumber(seq[kind], seq[kind].next++);
   const products = (PRODUCTS[tenantId] || []).map(([name, unit, price, vat]) => ({ id: `${tenantId}-p${seq.product.next}`, code: code('product'), name, unit, price, vat, currency: (BUSINESS[tenantId] || DEFAULT_BUSINESS).currency, active: true }));

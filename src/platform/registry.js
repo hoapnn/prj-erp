@@ -1,3 +1,5 @@
+import { addMessages } from './i18n';
+
 // Module registry. A module is a manifest (see contracts.ts) registered by the shell at start-up:
 // statically imported in the single-file demo, or fetched from a URL when modules are deployed separately.
 const modules = new Map();
@@ -11,7 +13,10 @@ export function defineModule(m) {
 }
 
 export function registerModules(list) {
-  for (const m of list) modules.set(m.id, m);
+  for (const m of list) {
+    modules.set(m.id, m);
+    if (m.messages) addMessages(m.messages);
+  }
   listeners.forEach((l) => l());
 }
 export const getModules = () => [...modules.values()];

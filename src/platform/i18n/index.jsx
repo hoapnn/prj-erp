@@ -23,6 +23,14 @@ for (const [path, mod] of Object.entries(files)) {
   flatten(mod.default, m[2], DICT[m[1]]);
 }
 
+/** Modules bring their own dictionaries (manifest.messages = { en: { sales: {...} } }) */
+export function addMessages(messages = {}) {
+  for (const [locale, namespaces] of Object.entries(messages)) {
+    DICT[locale] ??= {};
+    for (const [ns, dict] of Object.entries(namespaces)) flatten(dict, ns, DICT[locale]);
+  }
+}
+
 const missing = new Set();
 if (typeof window !== 'undefined') window.__i18nMissing = missing; // inspect in devtools to find untranslated keys
 

@@ -1,0 +1,67 @@
+// Sales module manifest: orders from won deals / accepted quotes, deliveries, price list, customers.
+import { LayoutGrid, ShoppingBag, SquareStack, Tags, Truck, Users } from 'lucide-react';
+import { stripAccents } from '../../platform/clock';
+import { fmtMoney } from '../../platform/format';
+import { defineModule } from '../../platform/registry';
+import { useAccess } from '../../platform/store';
+import { DealActions, PartnerOrders } from './components/Contributions';
+import Topbar from './components/Topbar';
+import { COUNTERS } from './data/seed';
+import messages from './messages';
+import Customers from './pages/Customers';
+import Dashboard from './pages/Dashboard';
+import Deliveries from './pages/Deliveries';
+import Orders from './pages/Orders';
+import PriceList from './pages/PriceList';
+import { SalesProvider, remaining, totalsOf, useOrders } from './store';
+
+export default defineModule({
+  id: 'sales',
+  name: 'Sales',
+  description: 'Orders from won deals, deliveries and the price list',
+  icon: ShoppingBag,
+  color: '#2c5a8f',
+  theme: 'ocean',
+  home: 'sales',
+  messages,
+  sequences: {
+    order: { prefix: 'DH-{YYYY}-', pad: 4, next: 1 },
+    delivery: { prefix: 'GH-{YYYY}-', pad: 4, next: 1 },
+  },
+  pages: {
+    sales: { path: '', component: Dashboard, perm: ['dashboard'] },
+    'sales-orders': { path: 'orders', component: Orders, perm: ['orders'] },
+    'sales-deliveries': { path: 'deliveries', component: Deliveries, perm: ['deliveries'] },
+    'sales-products': { path: 'price-list', component: PriceList, perm: ['products'] },
+    'sales-customers': { path: 'customers', component: Customers, perm: ['customers'] },
+  },
+  nav: [
+    { id: 'sales', label: 'sales.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
+    { id: 'sales-orders', label: 'sales.nav.orders', icon: SquareStack, perm: ['orders'], badge: 'draft' },
+    { id: 'sales-deliveries', label: 'sales.nav.deliveries', icon: Truck, perm: ['deliveries'], badge: 'ship' },
+    { id: 'sales-products', label: 'sales.nav.products', icon: Tags, perm: ['products'] },
+    { id: 'sales-customers', label: 'sales.nav.customers', icon: Users, perm: ['customers'] },
+  ],
+  Provider: SalesProvider,
+  Topbar,
+  taskPage: 'sales-orders',
+  slots: {
+    'crm.deal.actions': [{ id: 'create-order', component: DealActions }],
+    'partner.detail.tabs': [{ id: 'orders', label: 'Sales orders', component: PartnerOrders }],
+  },
+  useBadges() {
+    const orders = useOrders();
+    return { draft: orders.filter((o) => o.status === 'draft').length, ship: orders.filter((o) => ['confirmed', 'delivering'].includes(o.status) && o.lines.some((l) => remaining(l) > 0)).length };
+  },
+  useSearch(q) {
+    const orders = useOrders();
+    const access = useAccess();
+    const s = stripAccents(q.trim().toLowerCase());
+    if (s.length < 2 || !access.can('sales', 'orders')) return [];
+    return orders
+      .filter((o) => stripAccents(`${o.number} ${o.company}`.toLowerCase()).includes(s))
+      .slice(0, 4)
+      .map((o) => ({ group: 'Sales · Orders', label: `${o.number} · ${o.company}`, meta: fmtMoney(totalsOf(o).total, o.currency), page: 'sales-orders', params: { order: o.id } }));
+  },
+  seed: { counters: (tenantId) => COUNTERS[tenantId] || {} },
+});

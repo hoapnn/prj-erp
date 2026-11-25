@@ -1,6 +1,6 @@
 // Organisation-wide (ERP) directory: modules, departments, users, roles, security, audit.
 // The CRM is one module; its owners/assignees are ERP users (ids 'ava', 'marcus', 'lena', 'diego' are reused by CRM data).
-import { Boxes, FileText, FolderKanban, Handshake, Landmark, ShieldCheck, ShoppingCart, Users } from 'lucide-react';
+import { Boxes, FileText, FolderKanban, Handshake, Landmark, ShieldCheck, ShoppingBag, ShoppingCart, Users } from 'lucide-react';
 
 export const ORG = { name: 'Vạn Vật Số', domain: 'vanvatso.vn', plan: 'Enterprise', timezone: 'Asia/Ho_Chi_Minh', defaultLocale: 'en' };
 
@@ -8,6 +8,7 @@ export const ORG = { name: 'Vạn Vật Số', domain: 'vanvatso.vn', plan: 'Ent
 export const MODULES = [
   { id: 'crm', name: 'CRM', description: 'Contacts, deals, inbox and sales reports', icon: Handshake, color: '#1f7d52', built: true, enabled: true, seats: 30 },
   { id: 'admin', name: 'Administration', description: 'Users, organization, roles and security', icon: ShieldCheck, color: '#3f4bb8', built: true, enabled: true, seats: null },
+  { id: 'sales', name: 'Sales', description: 'Orders from won deals, deliveries and the price list', icon: ShoppingBag, color: '#2c5a8f', built: true, enabled: true, seats: 20 },
   { id: 'hr', name: 'People & HR', description: 'Employee records, leave, payroll', icon: Users, color: '#b8572a', built: false, enabled: true, seats: 60 },
   { id: 'finance', name: 'Finance', description: 'Invoices, payments, ledger, budgets', icon: Landmark, color: '#0f6b8a', built: false, enabled: true, seats: 10 },
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: false, enabled: true, seats: 10 },
@@ -38,6 +39,13 @@ export const PERMISSIONS = {
     { id: 'modules', label: 'Modules & licenses', actions: ['view', 'manage'] },
     { id: 'security', label: 'Security & sign-in', actions: ['view', 'manage'] },
     { id: 'audit', label: 'Audit log', actions: ['view', 'export'] },
+  ],
+  sales: [
+    { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
+    { id: 'orders', label: 'Sales orders', actions: ['view', 'create', 'edit', 'delete', 'export'] },
+    { id: 'deliveries', label: 'Deliveries', actions: ['view', 'create', 'edit'] },
+    { id: 'products', label: 'Price list', actions: ['view', 'edit'] },
+    { id: 'customers', label: 'Customers', actions: ['view'] },
   ],
   hr: [
     { id: 'employees', label: 'Employees', actions: ['view', 'create', 'edit', 'delete'] },
@@ -123,7 +131,15 @@ const GENERIC = ['hr', 'finance', 'inventory', 'procurement', 'projects', 'docs'
 });
 const HR_SELF = { id: 'hr-self', module: 'hr', name: 'Employee self-service', description: 'Own profile, payslips and leave requests.', scope: 'own', builtIn: true, permissions: { employees: ['view'], leave: ['view', 'create'], payroll: ['view'] } };
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...GENERIC, HR_SELF];
+// Sales has its own ids (the CRM already uses sales-manager / sales-rep)
+const SALES_ROLES = [
+  { id: 'so-admin', module: 'sales', name: 'Sales admin', description: 'Everything in Sales, including the price list.', scope: 'all', builtIn: true, permissions: all('sales') },
+  { id: 'so-manager', module: 'sales', name: 'Sales manager', description: 'All orders and deliveries in the department; edits the price list.', scope: 'department', builtIn: true, permissions: pick('sales', (r, a) => a !== 'delete') },
+  { id: 'so-member', module: 'sales', name: 'Order desk', description: 'Creates and confirms their own orders, ships deliveries.', scope: 'own', builtIn: true, permissions: pick('sales', (r, a) => (r === 'products' ? a === 'view' : ['view', 'create', 'edit'].includes(a))) },
+  { id: 'so-viewer', module: 'sales', name: 'Viewer', description: 'Read-only, every order.', scope: 'all', builtIn: true, permissions: pick('sales', (r, a) => a === 'view') },
+];
+
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...GENERIC, HR_SELF];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -146,11 +162,11 @@ const base = { hr: 'hr-self', docs: 'docs-member' };
 
 // status: active | invited | suspended. Times are epoch ms.
 export const USERS = [
-  { id: 'u-minh', name: 'Nguyễn Hoàng Minh', email: 'minh.nguyen@vanvatso.vn', title: 'Chief Executive Officer', dept: 'd-exec', manager: null, status: 'active', mfa: true, lastActive: D(2), joined: '2019-03-01', location: 'Ho Chi Minh City', access: { ...base, crm: 'crm-viewer', admin: 'auditor', finance: 'finance-viewer', hr: 'hr-manager', projects: 'projects-viewer' } },
-  { id: 'ava', name: 'Ava Patel', email: 'ava.patel@vanvatso.vn', title: 'Head of Sales', dept: 'd-sales', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(0), joined: '2021-06-14', location: 'Ho Chi Minh City', owner: true, access: { ...base, crm: 'crm-admin', admin: 'org-admin', projects: 'projects-member' } },
-  { id: 'marcus', name: 'Marcus Chen', email: 'marcus.chen@vanvatso.vn', title: 'Sales Team Lead', dept: 'd-sales-hcm', manager: 'ava', status: 'active', mfa: true, lastActive: D(1), joined: '2022-02-07', location: 'Ho Chi Minh City', access: { ...base, crm: 'team-lead' } },
-  { id: 'lena', name: 'Lena Okafor', email: 'lena.okafor@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hn', manager: 'ava', status: 'active', mfa: true, lastActive: D(0.5), joined: '2023-01-09', location: 'Hanoi', access: { ...base, crm: 'sales-rep' } },
-  { id: 'diego', name: 'Diego Ruiz', email: 'diego.ruiz@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hcm', manager: 'marcus', status: 'active', mfa: false, lastActive: D(3), joined: '2023-08-21', location: 'Ho Chi Minh City', access: { ...base, crm: 'sales-rep' } },
+  { id: 'u-minh', name: 'Nguyễn Hoàng Minh', email: 'minh.nguyen@vanvatso.vn', title: 'Chief Executive Officer', dept: 'd-exec', manager: null, status: 'active', mfa: true, lastActive: D(2), joined: '2019-03-01', location: 'Ho Chi Minh City', access: { sales: 'so-viewer', ...base, crm: 'crm-viewer', admin: 'auditor', finance: 'finance-viewer', hr: 'hr-manager', projects: 'projects-viewer' } },
+  { id: 'ava', name: 'Ava Patel', email: 'ava.patel@vanvatso.vn', title: 'Head of Sales', dept: 'd-sales', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(0), joined: '2021-06-14', location: 'Ho Chi Minh City', owner: true, access: { sales: 'so-admin', ...base, crm: 'crm-admin', admin: 'org-admin', projects: 'projects-member' } },
+  { id: 'marcus', name: 'Marcus Chen', email: 'marcus.chen@vanvatso.vn', title: 'Sales Team Lead', dept: 'd-sales-hcm', manager: 'ava', status: 'active', mfa: true, lastActive: D(1), joined: '2022-02-07', location: 'Ho Chi Minh City', access: { sales: 'so-manager', ...base, crm: 'team-lead' } },
+  { id: 'lena', name: 'Lena Okafor', email: 'lena.okafor@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hn', manager: 'ava', status: 'active', mfa: true, lastActive: D(0.5), joined: '2023-01-09', location: 'Hanoi', access: { sales: 'so-member', ...base, crm: 'sales-rep' } },
+  { id: 'diego', name: 'Diego Ruiz', email: 'diego.ruiz@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hcm', manager: 'marcus', status: 'active', mfa: false, lastActive: D(3), joined: '2023-08-21', location: 'Ho Chi Minh City', access: { sales: 'so-member', ...base, crm: 'sales-rep' } },
   { id: 'u-qanh', name: 'Phạm Quỳnh Anh', email: 'quynhanh.pham@vanvatso.vn', title: 'Sales Development Rep', dept: 'd-sales-hn', manager: 'lena', status: 'invited', mfa: false, lastActive: null, joined: '2026-11-20', location: 'Hanoi', access: { ...base, crm: 'sales-rep' } },
   { id: 'u-huy', name: 'Trịnh Gia Huy', email: 'giahuy.trinh@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hcm', manager: 'marcus', status: 'suspended', mfa: true, lastActive: D(24 * 19), joined: '2022-10-03', location: 'Ho Chi Minh City', access: { ...base, crm: 'sales-rep' } },
   { id: 'u-khoa', name: 'Đặng Minh Khoa', email: 'khoa.dang@vanvatso.vn', title: 'Customer Success Lead', dept: 'd-cs', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(1), joined: '2021-11-15', location: 'Ho Chi Minh City', access: { ...base, crm: 'support-agent', projects: 'projects-member' } },
@@ -162,12 +178,12 @@ export const USERS = [
   { id: 'u-long', name: 'Vũ Hải Long', email: 'long.vu@vanvatso.vn', title: 'IT Administrator', dept: 'd-it', manager: 'u-bao', status: 'active', mfa: true, lastActive: D(0.1), joined: '2020-09-14', location: 'Ho Chi Minh City', access: { ...base, admin: 'org-admin', crm: 'crm-admin', docs: 'docs-admin' } },
   { id: 'u-nam', name: 'Hoàng Phúc Nam', email: 'nam.hoang@vanvatso.vn', title: 'Software Engineer', dept: 'd-eng', manager: 'u-bao', status: 'active', mfa: true, lastActive: D(2), joined: '2024-01-08', location: 'Ho Chi Minh City', access: { ...base, projects: 'projects-member' } },
   { id: 'u-mai', name: 'Lý Tuyết Mai', email: 'mai.ly@vanvatso.vn', title: 'Product Manager', dept: 'd-product', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(8), joined: '2023-03-20', location: 'Hanoi', access: { ...base, crm: 'crm-viewer', projects: 'projects-manager' } },
-  { id: 'u-trang', name: 'Hoàng Thu Trang', email: 'trang.hoang@vanvatso.vn', title: 'Chief Accountant', dept: 'd-finance', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(3), joined: '2020-02-10', location: 'Ho Chi Minh City', access: { ...base, finance: 'finance-admin', crm: 'crm-viewer', procurement: 'procurement-manager' } },
+  { id: 'u-trang', name: 'Hoàng Thu Trang', email: 'trang.hoang@vanvatso.vn', title: 'Chief Accountant', dept: 'd-finance', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(3), joined: '2020-02-10', location: 'Ho Chi Minh City', access: { sales: 'so-viewer', ...base, finance: 'finance-admin', crm: 'crm-viewer', procurement: 'procurement-manager' } },
   { id: 'u-hieu', name: 'Phạm Minh Hiếu', email: 'hieu.pham@vanvatso.vn', title: 'Accountant', dept: 'd-finance', manager: 'u-trang', status: 'active', mfa: true, lastActive: D(7), joined: '2024-06-03', location: 'Ho Chi Minh City', access: { ...base, finance: 'finance-member' } },
   { id: 'u-son', name: 'Mai Hồng Sơn', email: 'son.mai@vanvatso.vn', title: 'Financial Analyst', dept: 'd-finance', manager: 'u-trang', status: 'invited', mfa: false, lastActive: null, joined: '2026-11-24', location: 'Ho Chi Minh City', access: { ...base, finance: 'finance-viewer', crm: 'crm-viewer' } },
   { id: 'u-han', name: 'Bùi Ngọc Hân', email: 'han.bui@vanvatso.vn', title: 'HR Manager', dept: 'd-hr', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(1.5), joined: '2021-01-04', location: 'Ho Chi Minh City', access: { ...base, hr: 'hr-admin', admin: 'user-manager' } },
   { id: 'u-thu', name: 'Võ Hoài Thu', email: 'thu.vo@vanvatso.vn', title: 'HR Specialist', dept: 'd-hr', manager: 'u-han', status: 'active', mfa: false, lastActive: D(9), joined: '2024-09-09', location: 'Ho Chi Minh City', access: { ...base, hr: 'hr-member' } },
-  { id: 'u-thinh', name: 'Phan Đức Thịnh', email: 'thinh.phan@vanvatso.vn', title: 'Operations Manager', dept: 'd-ops', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(12), joined: '2020-07-27', location: 'Binh Duong', access: { ...base, inventory: 'inventory-admin', procurement: 'procurement-admin' } },
+  { id: 'u-thinh', name: 'Phan Đức Thịnh', email: 'thinh.phan@vanvatso.vn', title: 'Operations Manager', dept: 'd-ops', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(12), joined: '2020-07-27', location: 'Binh Duong', access: { sales: 'so-manager', ...base, inventory: 'inventory-admin', procurement: 'procurement-admin' } },
   { id: 'u-quan', name: 'Đinh Văn Quân', email: 'quan.dinh@vanvatso.vn', title: 'Warehouse Lead', dept: 'd-ops', manager: 'u-thinh', status: 'active', mfa: false, lastActive: D(30), joined: '2022-12-12', location: 'Binh Duong', access: { ...base, inventory: 'inventory-member' } },
 ];
 

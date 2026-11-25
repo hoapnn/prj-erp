@@ -24,5 +24,5 @@ export default {
   next: 'Next number',
   preview: 'Next code',
   numberingHint: '{YYYY} in a prefix becomes the year. The next number can only go up, so codes are never reused.',
-  kinds: { partner: 'Customer', supplier: 'Supplier', product: 'Product', quote: 'Quote' },
+  kinds: { partner: 'Customer', supplier: 'Supplier', product: 'Product', quote: 'Quote', order: 'Sales order', delivery: 'Delivery note' },
 };

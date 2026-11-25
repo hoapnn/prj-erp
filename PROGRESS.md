@@ -38,6 +38,16 @@ erp_smoke.py 11/11 · ac_flow2.py x 37/37 · au_flow4.py 56/56 · ar_flow2.py 35
       business settings + numbering, admin Integrations slot, shared tasks/calendar, custom fields
 - [x] erp_crm3.py 17/17, erp_cf.py
 - [ ] CRM page strings → i18n (planned with the VI/ZH pass)
-- NEXT: report to user, propose Sales module, wait for "ok"
+- [x] Reported; user said go (21:06)
 
 ## Then: Sales module
+
+## Phase 4 — Sales module (in progress)
+Design: modules/sales, zustand store per tenant (vvs-sales-v1:<tenant>), module messages via i18n addMessages.
+Orders (DH-), deliveries (GH-) numbering from manifest sequences. Slots: crm.deal.actions (create order from
+won deal / accepted quote), partner.detail.tabs. Listens crm.deal.won / crm.quote.accepted (handoffs).
+- [x] platform: i18n addMessages, manifest sequences, new-module access migration, MODULES/permissions/roles (so-*)
+- [x] sales store + seed orders
+- [x] pages: dashboard, orders (+drawer, editor), deliveries, price list, customers; topbar
+- [x] slots/events/search/badges; erp_sales.py 17/17; all suites green; published
+- NEXT: report, propose Finance (invoices from delivered orders, payments → CRM commissions), wait for ok

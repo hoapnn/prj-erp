@@ -97,7 +97,7 @@ export default function DealDrawer({ deal, onClose, onNavigate, onQuote }) {
         {actions.length > 0 && (
           <div className="space-y-2">
             {actions.map((a) => (
-              <a.component key={`${a.module}-${a.id}`} deal={deal} onNavigate={onNavigate} />
+              <a.component key={`${a.module}-${a.id}`} deal={deal} quote={quotes.find((q) => q.status === 'accepted')} onNavigate={onNavigate} />
             ))}
           </div>
         )}

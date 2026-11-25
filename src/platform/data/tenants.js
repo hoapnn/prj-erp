@@ -48,7 +48,7 @@ function smallTenant({ org, licensed, departments, users, security }) {
 
 const ANPHU = smallTenant({
   org: { name: 'An Phú Foods JSC', domain: 'anphufoods.vn', plan: 'Business' },
-  licensed: { crm: { seats: 15 }, admin: { seats: 3 }, finance: { seats: 5 }, inventory: { seats: 5 } },
+  licensed: { crm: { seats: 15 }, admin: { seats: 3 }, sales: { seats: 10 }, finance: { seats: 5 }, inventory: { seats: 5 } },
   departments: [
     { id: 'ap-root', name: 'Board of Directors', parent: null, head: 'ap-thao', code: 'BOD', location: 'Ho Chi Minh City' },
     { id: 'ap-sales', name: 'Sales', parent: 'ap-root', head: 'ap-quang', code: 'SAL', location: 'Ho Chi Minh City' },
@@ -56,12 +56,12 @@ const ANPHU = smallTenant({
     { id: 'ap-wh', name: 'Warehouse', parent: 'ap-root', head: 'ap-tai', code: 'WH', location: 'Long An' },
   ],
   users: [
-    person('ap-thao', 'Nguyễn Phương Thảo', 'thao.nguyen@anphufoods.vn', 'General Director', 'ap-root', null, { admin: 'org-admin', crm: 'crm-admin', finance: 'finance-viewer' }, { joined: '2026-04-18' }),
-    person('ap-quang', 'Lê Minh Quang', 'quang.le@anphufoods.vn', 'Sales Manager', 'ap-sales', 'ap-thao', { crm: 'sales-manager' }),
-    person('ap-dung', 'Phan Thị Dung', 'dung.phan@anphufoods.vn', 'Sales Executive', 'ap-sales', 'ap-quang', { crm: 'sales-rep' }),
+    person('ap-thao', 'Nguyễn Phương Thảo', 'thao.nguyen@anphufoods.vn', 'General Director', 'ap-root', null, { admin: 'org-admin', crm: 'crm-admin', sales: 'so-admin', finance: 'finance-viewer' }, { joined: '2026-04-18' }),
+    person('ap-quang', 'Lê Minh Quang', 'quang.le@anphufoods.vn', 'Sales Manager', 'ap-sales', 'ap-thao', { crm: 'sales-manager', sales: 'so-manager' }),
+    person('ap-dung', 'Phan Thị Dung', 'dung.phan@anphufoods.vn', 'Sales Executive', 'ap-sales', 'ap-quang', { crm: 'sales-rep', sales: 'so-member' }),
     person('ap-khang', 'Trương Gia Khang', 'khang.truong@anphufoods.vn', 'Sales Executive', 'ap-sales', 'ap-quang', { crm: 'sales-rep' }, { mfa: false }),
     person('ap-ha', 'Đoàn Thu Hà', 'ha.doan@anphufoods.vn', 'Chief Accountant', 'ap-fin', 'ap-thao', { finance: 'finance-admin', admin: 'auditor' }),
-    person('ap-tai', 'Hồ Văn Tài', 'tai.ho@anphufoods.vn', 'Warehouse Lead', 'ap-wh', 'ap-thao', { inventory: 'inventory-admin' }, { location: 'Long An' }),
+    person('ap-tai', 'Hồ Văn Tài', 'tai.ho@anphufoods.vn', 'Warehouse Lead', 'ap-wh', 'ap-thao', { inventory: 'inventory-admin', sales: 'so-member' }, { location: 'Long An' }),
   ],
   security: { sso: { ...SECURITY.sso, enabled: false, domain: 'anphufoods.vn' } },
 });
