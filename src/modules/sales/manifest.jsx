@@ -13,7 +13,7 @@ import Dashboard from './pages/Dashboard';
 import Deliveries from './pages/Deliveries';
 import Orders from './pages/Orders';
 import PriceList from './pages/PriceList';
-import { SalesProvider, remaining, totalsOf, useOrders } from './store';
+import { SalesProvider, SalesService, remaining, totalsOf, useOrders } from './store';
 
 export default defineModule({
   id: 'sales',
@@ -43,11 +43,12 @@ export default defineModule({
     { id: 'sales-customers', label: 'sales.nav.customers', icon: Users, perm: ['customers'] },
   ],
   Provider: SalesProvider,
+  services: [SalesService],
   Topbar,
   taskPage: 'sales-orders',
   slots: {
     'crm.deal.actions': [{ id: 'create-order', component: DealActions }],
-    'partner.detail.tabs': [{ id: 'orders', label: 'Sales orders', component: PartnerOrders }],
+    'partner.detail.tabs': [{ id: 'orders', label: 'Sales orders', component: PartnerOrders, perm: ['orders'] }],
   },
   useBadges() {
     const orders = useOrders();

@@ -55,7 +55,7 @@ export const fmtK = (v, digits = 0) => {
 };
 /** A full amount: 48000 USD → "$48,000.00"-style, 1650000 VND → "1.650.000 ₫" */
 export const fmtMoney = (n, currency = MONEY.currency) =>
-  currency === 'VND' ? `${Math.round(n).toLocaleString('vi-VN')} ₫` : `${currency === 'USD' ? '$' : `${currency} `}${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  currency === 'VND' ? `${Math.round(n).toLocaleString('vi-VN')} ₫` : `${currency === 'USD' ? '$' : `${currency} `}${Number(n).toLocaleString('en-US', { minimumFractionDigits: Math.round(n * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** A quote total as a deal value (thousands of USD, millions of VND) */
 export const toDealValue = (total, currency = MONEY.currency) => Math.round((total / (currency === 'VND' ? 1e6 : 1e3)) * 10) / 10;
 

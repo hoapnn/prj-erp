@@ -10,7 +10,7 @@ export const MODULES = [
   { id: 'admin', name: 'Administration', description: 'Users, organization, roles and security', icon: ShieldCheck, color: '#3f4bb8', built: true, enabled: true, seats: null },
   { id: 'sales', name: 'Sales', description: 'Orders from won deals, deliveries and the price list', icon: ShoppingBag, color: '#2c5a8f', built: true, enabled: true, seats: 20 },
   { id: 'hr', name: 'People & HR', description: 'Employee records, leave, payroll', icon: Users, color: '#b8572a', built: false, enabled: true, seats: 60 },
-  { id: 'finance', name: 'Finance', description: 'Invoices, payments, ledger, budgets', icon: Landmark, color: '#0f6b8a', built: false, enabled: true, seats: 10 },
+  { id: 'finance', name: 'Finance', description: 'Invoices, receivables and payments', icon: Landmark, color: '#0f6b8a', built: true, enabled: true, seats: 10 },
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: false, enabled: true, seats: 10 },
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: false, enabled: false, seats: 5 },
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: false, enabled: true, seats: 40 },
@@ -54,10 +54,10 @@ export const PERMISSIONS = {
     { id: 'recruiting', label: 'Recruiting', actions: ['view', 'create', 'edit'] },
   ],
   finance: [
-    { id: 'invoices', label: 'Invoices', actions: ['view', 'create', 'edit', 'delete', 'approve'] },
-    { id: 'payments', label: 'Payments', actions: ['view', 'create', 'approve'] },
-    { id: 'ledger', label: 'General ledger', actions: ['view', 'edit'] },
-    { id: 'budgets', label: 'Budgets', actions: ['view', 'edit', 'approve'] },
+    { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
+    { id: 'invoices', label: 'Invoices', actions: ['view', 'create', 'edit', 'delete'] },
+    { id: 'payments', label: 'Payments', actions: ['view', 'create', 'delete'] },
+    { id: 'receivables', label: 'Receivables', actions: ['view', 'export'] },
   ],
   inventory: [
     { id: 'items', label: 'Items', actions: ['view', 'create', 'edit', 'delete'] },
@@ -120,7 +120,7 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['hr', 'finance', 'inventory', 'procurement', 'projects', 'docs'].flatMap((m) => {
+const GENERIC = ['hr', 'inventory', 'procurement', 'projects', 'docs'].flatMap((m) => {
   const name = MODULES.find((x) => x.id === m).name;
   return [
     { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
@@ -139,7 +139,15 @@ const SALES_ROLES = [
   { id: 'so-viewer', module: 'sales', name: 'Viewer', description: 'Read-only, every order.', scope: 'all', builtIn: true, permissions: pick('sales', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...GENERIC, HR_SELF];
+// Finance keeps the ids people already hold (finance-admin, …); an accountant works on every customer
+const FINANCE_ROLES = [
+  { id: 'finance-admin', module: 'finance', name: 'Finance admin', description: 'Everything in Finance, including voiding and deleting.', scope: 'all', builtIn: true, permissions: all('finance') },
+  { id: 'finance-manager', module: 'finance', name: 'Finance manager', description: 'Issues invoices and records payments for every customer; no deleting.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a !== 'delete') },
+  { id: 'finance-member', module: 'finance', name: 'Accountant', description: 'Creates invoices and records payments.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => ['view', 'create', 'edit'].includes(a)) },
+  { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
+];
+
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...GENERIC, HR_SELF];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -163,7 +171,7 @@ const base = { hr: 'hr-self', docs: 'docs-member' };
 // status: active | invited | suspended. Times are epoch ms.
 export const USERS = [
   { id: 'u-minh', name: 'Nguyễn Hoàng Minh', email: 'minh.nguyen@vanvatso.vn', title: 'Chief Executive Officer', dept: 'd-exec', manager: null, status: 'active', mfa: true, lastActive: D(2), joined: '2019-03-01', location: 'Ho Chi Minh City', access: { sales: 'so-viewer', ...base, crm: 'crm-viewer', admin: 'auditor', finance: 'finance-viewer', hr: 'hr-manager', projects: 'projects-viewer' } },
-  { id: 'ava', name: 'Ava Patel', email: 'ava.patel@vanvatso.vn', title: 'Head of Sales', dept: 'd-sales', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(0), joined: '2021-06-14', location: 'Ho Chi Minh City', owner: true, access: { sales: 'so-admin', ...base, crm: 'crm-admin', admin: 'org-admin', projects: 'projects-member' } },
+  { id: 'ava', name: 'Ava Patel', email: 'ava.patel@vanvatso.vn', title: 'Head of Sales', dept: 'd-sales', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(0), joined: '2021-06-14', location: 'Ho Chi Minh City', owner: true, access: { sales: 'so-admin', ...base, crm: 'crm-admin', admin: 'org-admin', projects: 'projects-member', finance: 'finance-viewer' } },
   { id: 'marcus', name: 'Marcus Chen', email: 'marcus.chen@vanvatso.vn', title: 'Sales Team Lead', dept: 'd-sales-hcm', manager: 'ava', status: 'active', mfa: true, lastActive: D(1), joined: '2022-02-07', location: 'Ho Chi Minh City', access: { sales: 'so-manager', ...base, crm: 'team-lead' } },
   { id: 'lena', name: 'Lena Okafor', email: 'lena.okafor@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hn', manager: 'ava', status: 'active', mfa: true, lastActive: D(0.5), joined: '2023-01-09', location: 'Hanoi', access: { sales: 'so-member', ...base, crm: 'sales-rep' } },
   { id: 'diego', name: 'Diego Ruiz', email: 'diego.ruiz@vanvatso.vn', title: 'Account Executive', dept: 'd-sales-hcm', manager: 'marcus', status: 'active', mfa: false, lastActive: D(3), joined: '2023-08-21', location: 'Ho Chi Minh City', access: { sales: 'so-member', ...base, crm: 'sales-rep' } },

@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ChartPie, CircleHelp, Inbox, LayoutGrid, SlidersHorizontal, SquareCheck, SquareKanban, Users } from 'lucide-react';
+import { BadgePercent, Building2, CalendarDays, ChartPie, CircleHelp, Inbox, LayoutGrid, SlidersHorizontal, SquareCheck, SquareKanban, Users } from 'lucide-react';
 
 // perm: [resource, action?] in the CRM; label: i18n key
 export const CRM_NAV = [
@@ -10,6 +10,7 @@ export const CRM_NAV = [
   { id: 'tasks', label: 'shell.nav.tasks', icon: SquareCheck, badge: 'tasks', perm: ['tasks'] },
   { id: 'calendar', label: 'shell.nav.calendar', icon: CalendarDays, perm: ['calendar'] },
   { id: 'reports', label: 'shell.nav.reports', icon: ChartPie, perm: ['reports'] },
+  { id: 'commission', label: 'crm.nav.commission', icon: BadgePercent, perm: ['reports'] },
 ];
 export const CRM_NAV_BOTTOM = [
   { id: 'preferences', label: 'shell.nav.settings', icon: SlidersHorizontal, children: ['integrations'] },

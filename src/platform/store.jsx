@@ -60,14 +60,19 @@ const fresh = () => ({
 function cleanErp(saved, base) {
   const s = isObj(saved) ? saved : {};
   // modules released after this data was saved: people get the access the seed gives them there
-  const known = new Set(Array.isArray(s.modules) ? s.modules.map((m) => m?.id) : base.modules.map((m) => m.id));
+  // (a module that only now has screens counts as released: its saved entry said built: false)
+  const known = new Set(Array.isArray(s.modules) ? s.modules.filter((m) => !(m?.built === false && base.modules.find((b) => b.id === m.id)?.built)).map((m) => m?.id) : base.modules.map((m) => m.id));
   const fresh = base.modules.map((m) => m.id).filter((id) => !known.has(id));
   const baseUser = Object.fromEntries(base.users.map((u) => [u.id, u]));
   const withNew = (u) => (fresh.length && baseUser[u.id] ? { ...u, access: { ...u.access, ...Object.fromEntries(fresh.filter((m) => baseUser[u.id].access?.[m]).map((m) => [m, baseUser[u.id].access[m]])) } } : u);
   return {
     ...base,
     org: { ...base.org, ...(isObj(s.org) ? s.org : {}) },
-    modules: base.modules.map((m) => ({ ...m, ...((Array.isArray(s.modules) && s.modules.find((x) => isObj(x) && x.id === m.id)) || {}) })),
+    // only the organization's choices are kept (licence, on/off, seats); what a module is comes from the release
+    modules: base.modules.map((m) => {
+      const x = (Array.isArray(s.modules) && s.modules.find((y) => isObj(y) && y.id === m.id)) || {};
+      return { ...m, ...Object.fromEntries(['licensed', 'enabled', 'seats'].filter((k) => k in x).map((k) => [k, x[k]])) };
+    }),
     departments: arr(s.departments, base.departments, (d) => isObj(d) && d.id && typeof d.name === 'string'),
     users: arr(s.users, base.users, (u) => isObj(u) && u.id && typeof u.name === 'string').map((u) => withNew({ ...u, access: isObj(u.access) ? u.access : {} })),
     // built-in roles always come from the current release (they're read-only); custom roles are kept

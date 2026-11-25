@@ -2,6 +2,7 @@
 import { Ban, CheckCircle2, ExternalLink, Pencil, Printer, Trash2, Truck } from 'lucide-react';
 import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
+import { slotItems } from '../../../platform/registry';
 import { personById } from '../../../platform/people';
 import { useAccess, useMasterData, useStore as usePlatform } from '../../../platform/store';
 import Drawer from '../../../ui/Drawer';
@@ -87,6 +88,9 @@ export default function OrderDrawer({ order: o, onClose, onEdit, onNavigate }) {
         </div>
       </div>
       <div className="space-y-4 px-5 pb-6">
+        {slotItems('sales.order.actions').map((a) => (
+          <a.component key={`${a.module}-${a.id}`} order={o} onNavigate={onNavigate} />
+        ))}
         <LinesEditor lines={o.lines} onChange={() => {}} currency={o.currency} editable={false} extraColumn={{ label: t('sales.order.delivered'), render: (l) => `${l.delivered || 0}/${l.qty}` }} />
         <div className="ml-auto max-w-[300px]">
           <TotalsBox lines={o.lines} currency={o.currency} />

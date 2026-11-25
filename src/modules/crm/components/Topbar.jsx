@@ -23,7 +23,7 @@ export default function Topbar({ onNavigate, onMenu, slots = {} }) {
       {slots.waffle}
       <button onClick={() => onNavigate('calendar')} className="group flex h-[34px] items-center gap-2 rounded-full bg-white pl-3 pr-2.5 text-[12.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(16,24,20,.05),0_4px_14px_-6px_rgba(16,24,20,.12)] transition hover:shadow-chip">
         <Calendar size={14} strokeWidth={2} className="text-ink-3" />
-        <span>{fmtDay(TODAY_ISO)}</span>
+        <span className="whitespace-nowrap">{fmtDay(TODAY_ISO)}</span>
         <ChevronRight size={13} className="text-ink-4 transition group-hover:translate-x-0.5" />
       </button>
 

@@ -31,8 +31,8 @@ export function salesStore(tenantId) {
 
 const Ctx = createContext(null);
 
-/** Mounted by the shell while Sales is licensed for the person: picks the tenant's store, listens to the CRM */
-export function SalesProvider({ children }) {
+/** Background service (runs while Sales is switched on for the organization): takes hand-overs from the CRM */
+export function SalesService() {
   const { state } = usePlatform();
   const tenantId = state.tenant.id;
   const useS = salesStore(tenantId);
@@ -46,7 +46,13 @@ export function SalesProvider({ children }) {
     notes.add({ kind: 'won', title: `${deal.company} won — create the sales order`, page: 'sales-orders', params: { fromDeal: deal.id } });
   });
   useEvent('platform.reset', () => useS.getState().reset());
-  return <Ctx.Provider value={useS}>{children}</Ctx.Provider>;
+  return null;
+}
+
+/** Mounted by the shell while the person can use Sales: the tenant's store for the pages */
+export function SalesProvider({ children }) {
+  const { state } = usePlatform();
+  return <Ctx.Provider value={salesStore(state.tenant.id)}>{children}</Ctx.Provider>;
 }
 
 /** Select from the current organization's Sales store */

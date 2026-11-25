@@ -32,6 +32,14 @@ export const THEMES = {
     accent2: '#6fa6dc',
     accent3: '#c5dcf2',
   },
+  teal: {
+    label: 'Teal',
+    shades: scale(['#ecf6f8', '#d3eaef', '#a9d4de', '#74b6c7', '#3f95ad', '#1f7d97', '#0f6b8a', '#0d5871', '#0d475b', '#0b3948']),
+    side: ['#1f6a80', '#123f4d', '#0b1a20', '#081317'],
+    glow: '#2b8aa6',
+    accent2: '#5fbdd6',
+    accent3: '#bfe2ec',
+  },
   violet: {
     label: 'Violet',
     shades: scale(['#f3f0fb', '#e4ddf6', '#cbbdee', '#aa93e0', '#8a6bcf', '#7151bb', '#5f41a3', '#4f3786', '#412e6c', '#342556']),

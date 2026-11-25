@@ -25,3 +25,16 @@ Multi-tenant: each tenant has its own directory and master data; module stores p
 Builds: `build:single` (artifact demo, one file) · `build:shared` + `build` (micro-frontend host with an import
 map for React and `@vvs/platform/*`, `@vvs/ui/*`) · `MODULE=crm npm run build:module` (separately deployable
 module). The host loads remote modules listed in `modules.remote.json`.
+
+## Background services (manifest.services)
+Components listed in a manifest's `services` are mounted by the shell for every module the organization has
+licensed and switched on, whoever is signed in (their Provider only mounts for people with a role). Cross-module
+events are handled there so none are missed: SalesService (CRM hand-overs), FinanceService (delivered orders,
+payment snapshots), CommissionService in the CRM (payments from Finance). In production these are server-side
+event handlers with the same event names.
+
+## Finance events
+- listens `sales.order.delivered` → ready-to-invoice queue + notification
+- publishes `finance.invoice.issued`, `finance.invoice.paid`, `finance.payment.recorded` {payment: {id, number, date,
+  amount, currency, company, invoice, invoiceNumber, owner, deal, net}}, `finance.payment.deleted`,
+  `finance.payments.snapshot` (answer to `finance.payments.request`)

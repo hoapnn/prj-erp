@@ -6,7 +6,7 @@ import { stripAccents } from '../../../platform/clock';
 import { PROVINCES, validTaxCode } from '../../../platform/data/vn';
 import { fmtK } from '../../../platform/format';
 import { slotItems } from '../../../platform/registry';
-import { useMasterData } from '../../../platform/store';
+import { useAccess, useMasterData } from '../../../platform/store';
 import Drawer from '../../../ui/Drawer';
 import { Avatar, Btn, Empty, Field, PageHeader, Pill, Reveal, Segmented, cx, inputCls } from '../../../ui/ui';
 import { CustomFieldsForm } from '../components/CustomFields';
@@ -71,7 +71,9 @@ function CompanyDrawer({ target, onClose, onNavigate }) {
       onClose();
     }
   };
-  const tabs = slotItems('partner.detail.tabs');
+  const access = useAccess();
+  // other modules' sections, for the ones the person can see
+  const tabs = slotItems('partner.detail.tabs').filter((x) => !x.perm || access.can(x.module, x.perm[0], x.perm[1] || 'view'));
   const toggleRole = (r) => setF((s) => ({ ...s, roles: s.roles.includes(r) ? s.roles.filter((x) => x !== r) : [...s.roles, r] }));
 
   return (

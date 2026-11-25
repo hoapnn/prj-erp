@@ -2,13 +2,16 @@
 import { Handshake } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { defineModule } from '../../platform/registry';
+import { CommissionService } from './commission';
 import { Modals } from './components/Modals';
 import QuotaCard from './components/QuotaCard';
 import Topbar, { CommandPalette } from './components/Topbar';
 import { CONTACTS, EVENTS, NOTIFICATIONS, TASKS } from './data/seed';
 import { tenantSeed } from './data/tenantSeed';
 import { CRM_NAV, CRM_NAV_BOTTOM } from './nav';
+import messages from './messages';
 import Calendar from './pages/Calendar';
+import Commission from './pages/Commission';
 import Companies from './pages/Companies';
 import Contacts from './pages/Contacts';
 import Dashboard from './pages/Dashboard';
@@ -41,6 +44,7 @@ export default defineModule({
     tasks: { path: 'tasks', component: Tasks, perm: ['tasks'] },
     calendar: { path: 'calendar', component: Calendar, perm: ['calendar'] },
     reports: { path: 'reports', component: Reports, perm: ['reports'] },
+    commission: { path: 'commission', component: Commission, perm: ['reports'] },
     integrations: { path: 'channels', component: Integrations, perm: ['channels'] },
     preferences: { path: 'settings', component: Settings },
     help: { path: 'help', component: Help },
@@ -51,6 +55,8 @@ export default defineModule({
   nav: CRM_NAV,
   navBottom: CRM_NAV_BOTTOM,
   Provider: CrmProvider,
+  services: [CommissionService],
+  messages,
   Topbar,
   Overlay({ onNavigate, active }) {
     return (

@@ -50,4 +50,21 @@ won deal / accepted quote), partner.detail.tabs. Listens crm.deal.won / crm.quot
 - [x] sales store + seed orders
 - [x] pages: dashboard, orders (+drawer, editor), deliveries, price list, customers; topbar
 - [x] slots/events/search/badges; erp_sales.py 17/17; all suites green; published
-- NEXT: report, propose Finance (invoices from delivered orders, payments → CRM commissions), wait for ok
+- [x] Reported; user said ok to Finance (21:23)
+
+## Phase 5 — Finance module (done)
+Design: modules/finance, zustand store per tenant (vvs-finance-v1:<tenant>): invoices, payments, queue, terms.
+Numbering HD-{YYYY}- (given on issue; drafts have none) and PT-{YYYY}- receipts. Roles keep ids finance-admin/
+manager/member(Accountant)/viewer, scope all. Ava gets finance-viewer.
+- [x] platform: manifest `services` (background listeners mounted for every licensed+enabled module, any user);
+      Sales hand-over listeners moved to SalesService; saved module rows keep only licensed/enabled/seats;
+      a module that becomes built counts as new (seed access); teal theme; fmtMoney shows cents only when needed
+- [x] pages: overview (KPIs, ready-to-invoice queue, overdue, aging, latest payments), invoices (+drawer, editor,
+      print, issue, void, delete draft), payments (+record), receivables (aging per customer, CSV, payment terms)
+- [x] events: listens sales.order.delivered; publishes finance.invoice.issued/paid, finance.payment.recorded/deleted,
+      finance.payments.snapshot (on mount and on finance.payments.request)
+- [x] slots: partner.detail.tabs (Finance section, perm-filtered), sales.order.actions (invoice / create invoice)
+- [x] CRM Commission page (decision 65): crm/commission.jsx service keeps payment facts (vvs-crm-commission-v1),
+      rate 5% default + per rep, own-scope filtering
+- [x] erp_finance.py 23/23 (desktop + 390), all suites green, MFE remote crm+sales+finance OK
+- NEXT: report, propose HR (Q9 order: Sales → Finance → HR → Inventory), wait for ok

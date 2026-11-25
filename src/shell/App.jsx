@@ -96,9 +96,22 @@ function ThemeSync({ module }) {
 /** Module stores and live connections, for every module the person can use in this organization */
 function ModuleProviders({ children }) {
   const access = useAccess();
+  const { state } = useStore();
   const ids = access.modules.map((m) => m.id).join(',');
   const mounted = useMemo(() => getModules().filter((m) => m.Provider && ids.split(',').includes(m.id)), [ids]);
-  return mounted.reduceRight((acc, m) => <m.Provider key={m.id}>{acc}</m.Provider>, children);
+  // background services run for every module the organization has switched on, whoever is signed in, so
+  // events between modules (an order delivered → an invoice to issue) are never missed. Server-side handlers
+  // do this job in production.
+  const on = state.erp.modules.filter((m) => m.licensed && m.enabled).map((m) => m.id).join(',');
+  const services = useMemo(() => getModules().flatMap((m) => (on.split(',').includes(m.id) ? (m.services || []).map((S, i) => ({ S, key: `${m.id}-${i}` })) : [])), [on]);
+  return (
+    <>
+      {services.map(({ S, key }) => (
+        <S key={key} />
+      ))}
+      {mounted.reduceRight((acc, m) => <m.Provider key={m.id}>{acc}</m.Provider>, children)}
+    </>
+  );
 }
 
 export default function App() {
