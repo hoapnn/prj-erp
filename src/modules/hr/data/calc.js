@@ -1,0 +1,81 @@
+// Vietnam payroll rules for the 2026 tax year (all editable in HR → Payroll → Rules, so a change in law
+// never needs a new release): PIT law 109/2025/QH15 (5 brackets; 15.5M + 6.2M per dependent deductions),
+// SI/HI ceiling 20 × statutory base salary (2.53M from July 2026 → 50.6M), UI ceiling 20 × regional minimum
+// wage (region I 5.31M → 106.2M). Employee 10.5%, employer 21.5%.
+export const RULES = {
+  stdDays: 22,
+  employee: { bhxh: 8, bhyt: 1.5, bhtn: 1 },
+  employer: { bhxh: 17.5, bhyt: 3, bhtn: 1 },
+  capSi: 50600000,
+  capUi: 106200000,
+  selfDeduction: 15500000,
+  dependentDeduction: 6200000,
+  brackets: [
+    { upTo: 10000000, rate: 5 },
+    { upTo: 30000000, rate: 10 },
+    { upTo: 60000000, rate: 20 },
+    { upTo: 100000000, rate: 30 },
+    { upTo: null, rate: 35 },
+  ],
+};
+
+export const LEAVE_TYPES = {
+  annual: { paid: true, counts: true },
+  sick: { paid: false, social: true }, // paid by social insurance, not the company
+  unpaid: { paid: false },
+  wedding: { paid: true, limit: 3 },
+  bereavement: { paid: true, limit: 3 },
+  maternity: { paid: false, social: true },
+};
+
+export const HOLIDAYS = ['2026-01-01', '2026-04-27', '2026-04-30', '2026-05-01', '2026-09-02'];
+
+const iso = (d) => d.toISOString().slice(0, 10);
+const at = (s) => new Date(`${s}T00:00:00Z`);
+/** Working days (Mon–Fri, minus holidays) between two dates, inclusive */
+export function workDays(from, to, holidays = HOLIDAYS) {
+  let n = 0;
+  for (let d = at(from); d <= at(to); d = new Date(d.getTime() + 864e5)) {
+    const w = d.getUTCDay();
+    if (w !== 0 && w !== 6 && !holidays.includes(iso(d))) n += 1;
+  }
+  return n;
+}
+export const isWorkDay = (s, holidays = HOLIDAYS) => workDays(s, s, holidays) === 1;
+export const monthRange = (ym) => [`${ym}-01`, iso(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)))];
+export const yearsOfService = (joined, on) => Math.max(0, Math.floor((at(on) - at(joined)) / (365.25 * 864e5)));
+/** 12 days a year, +1 for every 5 years of service (Labour Code 2019, art. 113) */
+export const annualEntitlement = (joined, on) => 12 + Math.floor(yearsOfService(joined, on) / 5);
+
+/** Income tax on monthly taxable income */
+export function pit(taxable, brackets = RULES.brackets) {
+  let prev = 0;
+  let tax = 0;
+  for (const b of brackets) {
+    const top = b.upTo ?? Infinity;
+    if (taxable > prev) tax += ((Math.min(taxable, top) - prev) * b.rate) / 100;
+    prev = top;
+  }
+  return Math.round(tax);
+}
+
+/** One employee's payslip for a month. `unpaidDays` = working days the company doesn't pay. */
+export function payslip(profile, unpaidDays, rules = RULES) {
+  const std = rules.stdDays;
+  const paidDays = Math.max(0, std - unpaidDays);
+  const salary = Math.round((profile.salary * paidDays) / std);
+  const gross = salary + (profile.allowance || 0);
+  const insured = profile.contract !== 'probation'; // probation isn't a labour contract: no SI/HI/UI
+  const si = Math.min(profile.salary, rules.capSi);
+  const ui = Math.min(profile.salary, rules.capUi);
+  const e = rules.employee;
+  const r = rules.employer;
+  const emp = insured ? { bhxh: Math.round((si * e.bhxh) / 100), bhyt: Math.round((si * e.bhyt) / 100), bhtn: Math.round((ui * e.bhtn) / 100) } : { bhxh: 0, bhyt: 0, bhtn: 0 };
+  const er = insured ? { bhxh: Math.round((si * r.bhxh) / 100), bhyt: Math.round((si * r.bhyt) / 100), bhtn: Math.round((ui * r.bhtn) / 100) } : { bhxh: 0, bhyt: 0, bhtn: 0 };
+  const insEmp = emp.bhxh + emp.bhyt + emp.bhtn;
+  const insEr = er.bhxh + er.bhyt + er.bhtn;
+  const deduction = rules.selfDeduction + (profile.dependents || 0) * rules.dependentDeduction;
+  const taxable = Math.max(0, gross - insEmp - deduction);
+  const tax = pit(taxable, rules.brackets);
+  return { base: profile.salary, allowance: profile.allowance || 0, std, paidDays, unpaidDays, salary, gross, emp, er, insEmp, insEr, deduction, taxable, tax, net: gross - insEmp - tax, cost: gross + insEr };
+}

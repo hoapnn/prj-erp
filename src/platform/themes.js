@@ -40,6 +40,14 @@ export const THEMES = {
     accent2: '#5fbdd6',
     accent3: '#bfe2ec',
   },
+  clay: {
+    label: 'Clay',
+    shades: scale(['#fbf1ec', '#f5dfd3', '#ecc0a8', '#e09b78', '#d27a50', '#c4623a', '#b8572a', '#98461f', '#7b391a', '#5f2d15']),
+    side: ['#a8532e', '#5b2a14', '#24120a', '#170b06'],
+    glow: '#cf6d40',
+    accent2: '#e89a72',
+    accent3: '#f4cdb9',
+  },
   violet: {
     label: 'Violet',
     shades: scale(['#f3f0fb', '#e4ddf6', '#cbbdee', '#aa93e0', '#8a6bcf', '#7151bb', '#5f41a3', '#4f3786', '#412e6c', '#342556']),

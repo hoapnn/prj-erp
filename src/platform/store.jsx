@@ -243,6 +243,8 @@ function reducer(state, a) {
     // ---- approvals (any module asks, people with the module's approve permission decide) ----
     case 'approval/add':
       return erpSet(state, { approvals: [a.approval, ...erp.approvals] });
+    case 'approval/withdraw':
+      return erpSet(state, { approvals: erp.approvals.map((x) => (x.id === a.id && x.status === 'pending' ? { ...x, status: 'withdrawn' } : x)) });
     case 'approval/decide':
       return erpSet(state, { approvals: erp.approvals.map((x) => (x.id === a.id && x.status === 'pending' ? { ...x, status: a.status, note: a.note || '', decidedBy: a.by, decidedAt: demoNow() } : x)) });
 
@@ -550,7 +552,7 @@ export function useApprovals() {
   const { state, dispatch, access } = useContext(StoreCtx);
   const list = state.erp.approvals;
   return useMemo(() => {
-    const canDecide = (ap) => ap.status === 'pending' && ap.requester !== access.me.id && access.can(ap.module, ap.resource, 'approve');
+    const canDecide = (ap) => ap.status === 'pending' && ap.requester !== access.me.id && (!ap.approvers || ap.approvers.includes(access.me.id)) && access.can(ap.module, ap.resource, 'approve');
     return {
       list,
       waiting: list.filter(canDecide),

@@ -9,7 +9,7 @@ export const MODULES = [
   { id: 'crm', name: 'CRM', description: 'Contacts, deals, inbox and sales reports', icon: Handshake, color: '#1f7d52', built: true, enabled: true, seats: 30 },
   { id: 'admin', name: 'Administration', description: 'Users, organization, roles and security', icon: ShieldCheck, color: '#3f4bb8', built: true, enabled: true, seats: null },
   { id: 'sales', name: 'Sales', description: 'Orders from won deals, deliveries and the price list', icon: ShoppingBag, color: '#2c5a8f', built: true, enabled: true, seats: 20 },
-  { id: 'hr', name: 'People & HR', description: 'Employee records, leave, payroll', icon: Users, color: '#b8572a', built: false, enabled: true, seats: 60 },
+  { id: 'hr', name: 'People & HR', description: 'People, leave, attendance and payroll', icon: Users, color: '#b8572a', built: true, enabled: true, seats: 60 },
   { id: 'finance', name: 'Finance', description: 'Invoices, receivables and payments', icon: Landmark, color: '#0f6b8a', built: true, enabled: true, seats: 10 },
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: false, enabled: true, seats: 10 },
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: false, enabled: false, seats: 5 },
@@ -48,10 +48,11 @@ export const PERMISSIONS = {
     { id: 'customers', label: 'Customers', actions: ['view'] },
   ],
   hr: [
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
     { id: 'employees', label: 'Employees', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'leave', label: 'Leave', actions: ['view', 'create', 'approve'] },
+    { id: 'attendance', label: 'Attendance', actions: ['view', 'create', 'edit'] },
     { id: 'payroll', label: 'Payroll', actions: ['view', 'edit', 'approve'] },
-    { id: 'recruiting', label: 'Recruiting', actions: ['view', 'create', 'edit'] },
   ],
   finance: [
     { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
@@ -120,7 +121,7 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['hr', 'inventory', 'procurement', 'projects', 'docs'].flatMap((m) => {
+const GENERIC = ['inventory', 'procurement', 'projects', 'docs'].flatMap((m) => {
   const name = MODULES.find((x) => x.id === m).name;
   return [
     { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
@@ -129,7 +130,16 @@ const GENERIC = ['hr', 'inventory', 'procurement', 'projects', 'docs'].flatMap((
     { id: `${m}-viewer`, module: m, name: 'Viewer', description: 'Read-only.', scope: 'all', builtIn: true, permissions: pick(m, (r, a) => a === 'view') },
   ];
 });
-const HR_SELF = { id: 'hr-self', module: 'hr', name: 'Employee self-service', description: 'Own profile, payslips and leave requests.', scope: 'own', builtIn: true, permissions: { employees: ['view'], leave: ['view', 'create'], payroll: ['view'] } };
+// HR keeps the ids people already hold. Visibility: HR roles see everyone, a team lead sees their reporting
+// line, employees see themselves. Pay is only visible to HR (payroll edit) and to the employee.
+const HR_ROLES = [
+  { id: 'hr-admin', module: 'hr', name: 'HR admin', description: 'Everything in HR: records, pay, payroll runs and rules.', scope: 'all', builtIn: true, permissions: all('hr') },
+  { id: 'hr-manager', module: 'hr', name: 'Executive', description: 'Sees every employee, approves leave and signs off payroll. Cannot change records.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view', 'approve'] } },
+  { id: 'hr-lead', module: 'hr', name: 'Team lead', description: 'Sees their reporting line and approves their leave.', scope: 'team', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view'] } },
+  { id: 'hr-member', module: 'hr', name: 'HR specialist', description: 'Maintains records and attendance; approves leave. No payroll runs.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view', 'create', 'edit'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create', 'edit'], payroll: ['view'] } },
+  { id: 'hr-viewer', module: 'hr', name: 'Viewer', description: 'Read-only: people, leave and attendance.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view'], attendance: ['view'] } },
+  { id: 'hr-self', module: 'hr', name: 'Employee self-service', description: 'Own profile, leave, check-in and payslips.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create'], attendance: ['view', 'create'], payroll: ['view'] } },
+];
 
 // Sales has its own ids (the CRM already uses sales-manager / sales-rep)
 const SALES_ROLES = [
@@ -147,7 +157,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...GENERIC, HR_SELF];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...GENERIC];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -194,6 +204,11 @@ export const USERS = [
   { id: 'u-thinh', name: 'Phan Đức Thịnh', email: 'thinh.phan@vanvatso.vn', title: 'Operations Manager', dept: 'd-ops', manager: 'u-minh', status: 'active', mfa: true, lastActive: D(12), joined: '2020-07-27', location: 'Binh Duong', access: { sales: 'so-manager', ...base, inventory: 'inventory-admin', procurement: 'procurement-admin' } },
   { id: 'u-quan', name: 'Đinh Văn Quân', email: 'quan.dinh@vanvatso.vn', title: 'Warehouse Lead', dept: 'd-ops', manager: 'u-thinh', status: 'active', mfa: false, lastActive: D(30), joined: '2022-12-12', location: 'Binh Duong', access: { ...base, inventory: 'inventory-member' } },
 ];
+// people who lead a team approve its leave
+['ava', 'marcus', 'lena', 'u-khoa', 'u-vy', 'u-bao', 'u-trang', 'u-thinh', 'u-mai'].forEach((id) => {
+  const u = USERS.find((x) => x.id === id);
+  if (u) u.access = { ...u.access, hr: 'hr-lead' };
+});
 
 export const SECURITY = {
   sso: { enabled: true, provider: 'google', domain: 'vanvatso.vn', enforce: false, autoProvision: true, defaultRoles: { hr: 'hr-self', docs: 'docs-member' } },

@@ -68,3 +68,15 @@ manager/member(Accountant)/viewer, scope all. Ava gets finance-viewer.
       rate 5% default + per rep, own-scope filtering
 - [x] erp_finance.py 23/23 (desktop + 390), all suites green, MFE remote crm+sales+finance OK
 - NEXT: report, propose HR (Q9 order: Sales → Finance → HR → Inventory), wait for ok
+
+## Phase 6 — HR module (done)
+Design: modules/hr, zustand store per tenant (vvs-hr-v1:<tenant>): profiles, leave, attendance, payroll runs, rules.
+Employee records come from the shared user directory (one profile per user: salary, contract, dependants, bank).
+Visibility: scope all = everyone, scope team = reporting line, otherwise self; pay only for HR (payroll edit) + the person.
+- [x] platform: `approvers` on approvals (canDecide honours it), `approval/withdraw`, clay theme, hr roles
+      (hr-admin / hr-manager / hr-lead / hr-member / hr-viewer / hr-self), team leads get hr-lead
+- [x] pages: overview, employees (+drawer), leave (balances, approve/reject through the approvals inbox), attendance
+      (check in/out), payroll (runs: draft → approval → paid, payslips, CSV, editable 2026 VN rules, My payslips)
+- [x] HrService: seeds October run + attendance, creates approvals for pending leave, applies decisions; publishes hr.payroll.paid
+- [x] payroll maths: BHXH/BHYT/BHTN, 7-bracket PIT, personal + dependant deductions, probation = no insurance
+- [x] erp_hr.py 35/35 (1512 and 390); all earlier suites green; MFE build:all includes hr

@@ -16,6 +16,7 @@ src/
 Rules (checked by `npm run check`): a module never imports another module; platform and ui never import
 modules or the shell; the shell imports only manifests. Modules talk through:
 - **events** (`platform/events.js`): `crm.deal.won`, `crm.quote.accepted`, `platform.approval.decided`…
+- **HR additions**: `hr.payroll.paid` event; approvals may carry `approvers` (restricts who can decide) and can be withdrawn (`approval/withdraw`, silent). HR leave and payroll runs both go through the shared approvals inbox.
 - **slots** (`manifest.slots`): `partner.detail.tabs`, `crm.deal.actions`, `admin.integrations`…
 - **shared data** in the platform store: partners, products, business settings, numbering, approvals, tasks.
 
