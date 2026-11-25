@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:shared": "vite build --mode shared",
+    "build:module": "vite build --mode module",
+    "build:all": "npm run build:shared && npm run build && MODULE=crm npm run build:module && MODULE=admin npm run build:module",
     "build:single": "vite build --mode single",
+    "check": "node scripts/check-boundaries.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

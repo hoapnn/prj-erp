@@ -28,8 +28,12 @@ export function findPage(pageId) {
  * Micro-frontend loading: fetch a separately deployed module bundle (an ES module whose default export is
  * a manifest built with defineModule) and register it. React is shared through the host's import map.
  */
-export async function loadRemoteModule(url) {
-  const mod = await import(/* @vite-ignore */ url);
+export async function loadRemoteModule(url, css) {
+  const abs = new URL(url, document.baseURI).href;
+  // the module's own utility classes (style.css next to its bundle unless the entry says otherwise)
+  const href = css === false ? null : new URL(css || abs.replace(/[^/]+$/, 'style.css'), document.baseURI).href;
+  if (href && !document.querySelector(`link[href="${href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  const mod = await import(/* @vite-ignore */ abs);
   const manifest = mod.default || mod.manifest;
   registerModules([manifest]);
   return manifest;

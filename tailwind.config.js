@@ -1,7 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 const shade = (n) => `rgb(var(--b-${n}) / <alpha-value>)`;
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  // a separately built module only needs its own classes and the shared UI kit's
+  content: process.env.MODULE ? [`./src/modules/${process.env.MODULE}/**/*.{js,jsx}`, './src/ui/**/*.{js,jsx}'] : ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {

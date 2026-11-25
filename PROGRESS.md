@@ -23,7 +23,7 @@ Resume: read this file, `git log --oneline | head`, continue from the first unch
 - [x] src/platform (registry, defineModule, router, access, events, store, tenants), src/ui, src/shell
 - [x] src/modules/crm (own store per tenant), src/modules/admin; manifests; routes `#/crm/...`, old hashes redirect
 - [x] scripts/check-boundaries.mjs (0 problems)
-- [ ] Per-module build config (micro-frontend entry per module)
+- [x] Micro-frontend builds: build:shared, build (host + @vvs/* import map), MODULE=x build:module; modules.remote.json (tested 11/11 over http)
 
 ## Phase 2 — shell
 - [x] Login picker, ERP home (launcher + cross-module search), Google-style waffle, account page, shared notification bell

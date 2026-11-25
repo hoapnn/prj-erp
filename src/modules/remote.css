@@ -1,0 +1,2 @@
+/* Utility classes for a separately built module (Tailwind scans that module + the shared UI kit) */
+@tailwind utilities;
