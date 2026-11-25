@@ -5,6 +5,7 @@ import { Locked, useCrm } from '../components/Modals';
 import { CHANNELS } from '../data/channels';
 import { useState } from 'react';
 import { Btn, Card, CardTitle, Modal, PageHeader, Reveal, Segmented, Toggle, cx, inputCls } from '../../../ui/ui';
+import { CustomFieldsEditor } from '../components/CustomFields';
 import { THEMES } from '../../../platform/themes';
 import { useMetrics, useStore, useUi } from '../store';
 import { fmtK } from '../../../platform/format';
@@ -193,6 +194,10 @@ export default function Settings({ onNavigate }) {
       </div>
 
       <Reveal i={4}>
+        <Card className="mb-4 p-5">
+          <CardTitle title="Custom fields" subtitle={canManage ? 'Extra fields on contacts, deals and companies, for everyone in the CRM.' : 'Extra fields on contacts, deals and companies. Set by your CRM admin.'} />
+          <CustomFieldsEditor fields={s.customFields || []} editable={canManage} onChange={(customFields) => setCrm({ customFields })} />
+        </Card>
         <Card className="p-5">
           <CardTitle title="Your data" subtitle="Everything is kept in this browser for the demo." />
           <div className="mt-4 flex flex-wrap gap-2">

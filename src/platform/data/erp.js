@@ -21,7 +21,9 @@ export const PERMISSIONS = {
   crm: [
     { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
     { id: 'contacts', label: 'Contacts', actions: ['view', 'create', 'edit', 'delete', 'export'] },
-    { id: 'deals', label: 'Deals', actions: ['view', 'create', 'edit', 'delete', 'export'] },
+    { id: 'companies', label: 'Companies', actions: ['view', 'create', 'edit'] },
+    { id: 'deals', label: 'Deals', actions: ['view', 'create', 'edit', 'delete', 'export', 'approve'] },
+    { id: 'quotes', label: 'Quotes', actions: ['view', 'create', 'edit', 'delete', 'export'] },
     { id: 'tasks', label: 'Tasks', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'inbox', label: 'Inbox', actions: ['view', 'reply', 'assign', 'close'] },
     { id: 'calendar', label: 'Calendar', actions: ['view'] },
@@ -88,15 +90,15 @@ const CRM_ROLES = [
   },
   {
     id: 'team-lead', module: 'crm', name: 'Team lead', description: 'Works the team’s pipeline and inbox; can reassign within the team.', scope: 'team', builtIn: true,
-    permissions: pick('crm', (r, a) => !['channels', 'settings'].includes(r) && !(a === 'delete' && r === 'deals')),
+    permissions: pick('crm', (r, a) => !['channels', 'settings'].includes(r) && !(a === 'delete' && r === 'deals') && a !== 'approve'),
   },
   {
     id: 'sales-rep', module: 'crm', name: 'Sales rep', description: 'Own contacts, deals, tasks and conversations.', scope: 'own', builtIn: true,
-    permissions: pick('crm', (r, a) => ['dashboard', 'calendar'].includes(r) || (['contacts', 'deals'].includes(r) && ['view', 'create', 'edit'].includes(a)) || r === 'tasks' || (r === 'inbox' && a !== 'assign') || (r === 'reports' && a === 'view')),
+    permissions: pick('crm', (r, a) => ['dashboard', 'calendar'].includes(r) || (['contacts', 'companies', 'deals', 'quotes'].includes(r) && ['view', 'create', 'edit'].includes(a)) || r === 'tasks' || (r === 'inbox' && a !== 'assign') || (r === 'reports' && a === 'view')),
   },
   {
     id: 'support-agent', module: 'crm', name: 'Support agent', description: 'Answers the shared inbox; reads contacts and tasks, no pipeline.', scope: 'team', builtIn: true,
-    permissions: pick('crm', (r, a) => r === 'inbox' || r === 'calendar' || (r === 'contacts' && ['view', 'edit'].includes(a)) || (r === 'tasks' && a !== 'delete')),
+    permissions: pick('crm', (r, a) => r === 'inbox' || r === 'calendar' || (r === 'contacts' && ['view', 'edit'].includes(a)) || (r === 'companies' && a === 'view') || (r === 'tasks' && a !== 'delete')),
   },
   { id: 'crm-viewer', module: 'crm', name: 'Viewer', description: 'Read-only access to every CRM page except channels and settings.', scope: 'all', builtIn: true, permissions: pick('crm', (r, a) => a === 'view' && !['channels', 'settings'].includes(r)) },
 ];

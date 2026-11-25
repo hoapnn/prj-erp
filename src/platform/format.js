@@ -36,12 +36,28 @@ export const fmtTime = (t, mode = '12h') => {
   return `${hh}:${String(m).padStart(2, '0')} ${ap}`;
 };
 
-// v is in thousands of USD
-export const fmtK = (v, digits = 0) => {
-  if (Math.abs(v) >= 1000) return `$${(v / 1000).toFixed(2).replace(/\.?0+$/, '')}M`;
-  const s = v.toFixed(digits);
-  return `$${digits ? s.replace(/\.0+$/, '') : s}K`;
+// The organization's currency (set by the platform store for the signed-in tenant)
+const MONEY = { currency: 'USD' };
+export const setMoneyCurrency = (c) => {
+  MONEY.currency = c || 'USD';
 };
+export const moneyCurrency = () => MONEY.currency;
+
+// Deal values and pipeline sums: v is in thousands of USD, or millions of VND
+export const fmtK = (v, digits = 0) => {
+  const trim = (x) => (digits ? x.replace(/\.0+$/, '') : x);
+  if (MONEY.currency === 'VND') {
+    if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(2).replace(/\.?0+$/, '')}B ₫`;
+    return `${trim(v.toFixed(digits))}M ₫`;
+  }
+  if (Math.abs(v) >= 1000) return `$${(v / 1000).toFixed(2).replace(/\.?0+$/, '')}M`;
+  return `$${trim(v.toFixed(digits))}K`;
+};
+/** A full amount: 48000 USD → "$48,000.00"-style, 1650000 VND → "1.650.000 ₫" */
+export const fmtMoney = (n, currency = MONEY.currency) =>
+  currency === 'VND' ? `${Math.round(n).toLocaleString('vi-VN')} ₫` : `${currency === 'USD' ? '$' : `${currency} `}${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+/** A quote total as a deal value (thousands of USD, millions of VND) */
+export const toDealValue = (total, currency = MONEY.currency) => Math.round((total / (currency === 'VND' ? 1e6 : 1e3)) * 10) / 10;
 
 export const initials = (name) =>
   name

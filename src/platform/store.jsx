@@ -4,7 +4,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { canRole, roleFor, visibleOwners } from './access';
 import { demoNow, resetDemoClock } from './clock';
+import { publish } from './events';
+import { setMoneyCurrency } from './format';
 import { SESSION } from './data/erp';
+import { formatNumber, seedMasterData } from './data/masterdata';
 import { HOST_TENANT, OPERATORS, TENANTS, TENANT_DATA } from './data/tenants';
 import { personById, setDirectory } from './people';
 import { getModules } from './registry';
@@ -31,10 +34,22 @@ const seedNotifications = (tenantIds) =>
     ]),
   );
 
+/** Each tenant's directory plus its shared master data (customers contributed by modules, e.g. the CRM) */
+const freshData = () =>
+  Object.fromEntries(
+    TENANTS.map((t) => {
+      const customers = getModules().flatMap((m) => m.seed?.partners?.(t.id) || []);
+      const counters = Object.assign({}, ...getModules().map((m) => m.seed?.counters?.(t.id) || {}));
+      const tasks = getModules().flatMap((m) => (m.seed?.tasks?.(t.id) || []).map((x) => ({ module: m.id, ...x })));
+      const events = getModules().flatMap((m) => (m.seed?.events?.(t.id) || []).map((x) => ({ module: m.id, ...x })));
+      return [t.id, { ...clone(TENANT_DATA[t.id]), ...seedMasterData(t.id, customers, counters), approvals: [], tasks, events }];
+    }),
+  );
+
 const fresh = () => ({
   version: 2,
   tenants: clone(TENANTS),
-  data: clone(TENANT_DATA),
+  data: freshData(),
   notifications: seedNotifications(TENANTS.map((t) => t.id)),
   prefs: {},
   session: { tenantId: HOST_TENANT, userId: SESSION.userId, viewAs: null, operator: null, signedIn: false },
@@ -49,10 +64,30 @@ function cleanErp(saved, base) {
     modules: base.modules.map((m) => ({ ...m, ...((Array.isArray(s.modules) && s.modules.find((x) => isObj(x) && x.id === m.id)) || {}) })),
     departments: arr(s.departments, base.departments, (d) => isObj(d) && d.id && typeof d.name === 'string'),
     users: arr(s.users, base.users, (u) => isObj(u) && u.id && typeof u.name === 'string').map((u) => ({ ...u, access: isObj(u.access) ? u.access : {} })),
-    roles: arr(s.roles, base.roles, (r) => isObj(r) && r.id && r.module && isObj(r.permissions)),
+    // built-in roles always come from the current release (they're read-only); custom roles are kept
+    roles: [...base.roles, ...arr(s.roles, [], (r) => isObj(r) && r.id && r.module && isObj(r.permissions) && !r.builtIn && !base.roles.some((b) => b.id === r.id))],
     security: isObj(s.security) ? { ...base.security, ...s.security } : base.security,
     audit: arr(s.audit, base.audit).slice(0, 500),
+    partners: arr(s.partners, base.partners, (x) => isObj(x) && x.id && typeof x.name === 'string'),
+    products: arr(s.products, base.products, (x) => isObj(x) && x.id && typeof x.name === 'string'),
+    sequences: isObj(s.sequences) ? { ...base.sequences, ...s.sequences } : base.sequences,
+    business: isObj(s.business) ? { ...base.business, ...s.business } : base.business,
+    approvals: arr(s.approvals, base.approvals || []),
+    tasks: cleanTasks(s.tasks, base.tasks || []),
+    events: arr(s.events, base.events || []),
   };
+}
+
+const TASK_TYPES = ['call', 'email', 'meeting', 'todo'];
+const PRIORITIES = ['high', 'medium', 'low'];
+function cleanTasks(v, d) {
+  return arr(v, d, (t) => isObj(t) && t.id && typeof t.due === 'string').map((t) => ({
+    module: 'crm',
+    ...t,
+    type: TASK_TYPES.includes(t.type) ? t.type : 'todo',
+    priority: PRIORITIES.includes(t.priority) ? t.priority : 'medium',
+    done: !!t.done,
+  }));
 }
 
 function load() {
@@ -90,7 +125,7 @@ function load() {
       const prefs = isObj(legacy.settings) ? { timeFormat: legacy.settings.timeFormat, weekStart: legacy.settings.weekStart } : {};
       return {
         ...base,
-        data: { ...base.data, [HOST_TENANT]: cleanErp(legacy.erp, base.data[HOST_TENANT]) },
+        data: { ...base.data, [HOST_TENANT]: { ...cleanErp(legacy.erp, base.data[HOST_TENANT]), tasks: cleanTasks(legacy.tasks, base.data[HOST_TENANT].tasks), events: arr(legacy.events, base.data[HOST_TENANT].events).map((e) => ({ module: 'crm', ...e })) } },
         notifications: { ...base.notifications, [HOST_TENANT]: arr(legacy.notifications, base.notifications[HOST_TENANT]).map((n) => ({ module: 'crm', ...n })) },
         prefs: { [`${HOST_TENANT}:${userId}`]: Object.fromEntries(Object.entries(prefs).filter(([, v]) => v)) },
         session: { ...base.session, userId, signedIn: true },
@@ -154,6 +189,51 @@ function reducer(state, a) {
       const t = a.tenantId || state.session.tenantId;
       return erpSet(state, { audit: [{ id: nextId('a'), ...a.entry }, ...tenantErp(state, t).audit].slice(0, 500) }, t);
     }
+
+    // ---- shared master data ----
+    case 'md/partner.add':
+      return erpSet(state, { partners: [a.partner, ...erp.partners] });
+    case 'md/partner.update':
+      return erpSet(state, { partners: erp.partners.map((x) => (x.id === a.id ? { ...x, ...a.patch } : x)) });
+    case 'md/product.add':
+      return erpSet(state, { products: [...erp.products, a.product] });
+    case 'md/product.update':
+      return erpSet(state, { products: erp.products.map((x) => (x.id === a.id ? { ...x, ...a.patch } : x)) });
+    case 'md/seq.bump':
+      return erpSet(state, { sequences: { ...erp.sequences, [a.kind]: { ...erp.sequences[a.kind], next: erp.sequences[a.kind].next + 1 } } });
+    case 'md/seq.update':
+      return erpSet(state, { sequences: { ...erp.sequences, [a.kind]: { ...erp.sequences[a.kind], ...a.patch } } });
+    case 'md/business.update':
+      return erpSet(state, { business: { ...erp.business, ...a.patch } });
+
+    // ---- shared tasks & calendar (every module's; each item says which module it belongs to) ----
+    case 'task/toggle':
+      return erpSet(state, { tasks: erp.tasks.map((t) => (t.id === a.id ? { ...t, done: !t.done } : t)) });
+    case 'task/update': // explicit patch, e.g. an Undo that must not flip a task the user has toggled again since
+      return erpSet(state, { tasks: erp.tasks.map((t) => (t.id === a.id ? { ...t, ...a.patch } : t)) });
+    case 'task/add':
+      return erpSet(state, { tasks: [{ id: nextId('t'), done: false, contact: null, time: null, priority: 'medium', owner: a.actor, module: a.module || 'crm', ...a.task }, ...erp.tasks] });
+    case 'task/delete':
+      return erpSet(state, { tasks: erp.tasks.filter((t) => t.id !== a.id) });
+    case 'task/restore': {
+      // callers may hold a scoped (filtered) list: only bring back tasks that are missing, never drop others
+      const have = new Set(erp.tasks.map((t) => t.id));
+      return erpSet(state, { tasks: [...a.tasks.filter((t) => !have.has(t.id)), ...erp.tasks] });
+    }
+    case 'task/insert': {
+      if (erp.tasks.some((t) => t.id === a.task.id)) return state;
+      const tasks = [...erp.tasks];
+      tasks.splice(Math.min(Math.max(0, a.index ?? 0), tasks.length), 0, a.task);
+      return erpSet(state, { tasks });
+    }
+    case 'event/add':
+      return erpSet(state, { events: [...erp.events, { id: nextId('e'), module: a.module || 'crm', ...a.event }] });
+
+    // ---- approvals (any module asks, people with the module's approve permission decide) ----
+    case 'approval/add':
+      return erpSet(state, { approvals: [a.approval, ...erp.approvals] });
+    case 'approval/decide':
+      return erpSet(state, { approvals: erp.approvals.map((x) => (x.id === a.id && x.status === 'pending' ? { ...x, status: a.status, note: a.note || '', decidedBy: a.by, decidedAt: demoNow() } : x)) });
 
     // ---- session ----
     case 'session/viewAs':
@@ -251,6 +331,15 @@ function auditEntry(a, st) {
     case 'erp/security.update': return e('security.updated', Object.keys(a.patch).join(', '), 'admin');
     case 'erp/org.update': return e('org.updated', erp.org.name, 'admin', Object.keys(a.patch).join(', '));
     case 'session/viewAs': return a.userId ? e('user.impersonated', a.userId, 'admin', 'Preview started') : null;
+    case 'md/partner.add': return e('partner.created', `${a.partner.code} · ${a.partner.name}`, a.module || 'admin', (a.partner.roles || []).join(', '));
+    case 'md/partner.update': return e('partner.updated', erp.partners.find((x) => x.id === a.id)?.name || a.id, a.module || 'admin', Object.keys(a.patch).join(', '));
+    case 'md/business.update': return e('business.updated', Object.keys(a.patch).join(', '), 'admin');
+    case 'md/seq.update': return e('numbering.updated', a.kind, 'admin', Object.entries(a.patch).map(([k, v]) => `${k}: ${v}`).join(', '));
+    case 'approval/add': return e('approval.requested', a.approval.title, a.approval.module);
+    case 'approval/decide': {
+      const ap = erp.approvals.find((x) => x.id === a.id);
+      return ap ? e(a.status === 'approved' ? 'approval.approved' : 'approval.rejected', ap.title, ap.module, a.note || '') : null;
+    }
     default: return null;
   }
 }
@@ -270,6 +359,14 @@ export function PlatformProvider({ children }) {
     if (entry) rawDispatch({ type: 'erp/audit.add', entry });
     // console actions land in the customer's own audit log, so their admins can see what support did
     if (a?.type === 'platform/license.update') rawDispatch({ type: 'erp/audit.add', tenantId: a.tenantId, entry: { at: demoNow(), actor: st.session.userId, action: 'module.updated', target: a.module, module: 'admin', meta: `${Object.entries(a.patch).map(([k, v]) => `${k}: ${v}`).join(', ')} (Vạn Vật Số console)`, ip: '203.0.113.24' } });
+    if (a?.type === 'approval/decide') {
+      const ap = tenantErp(st).approvals.find((x) => x.id === a.id);
+      if (ap && ap.status === 'pending') {
+        const decided = { ...ap, status: a.status, note: a.note || '', decidedBy: a.by };
+        publish('platform.approval.decided', { tenantId: st.session.tenantId, approval: decided });
+        rawDispatch({ type: 'notif/add', n: { module: ap.module, kind: 'approval', title: `${a.status === 'approved' ? 'Approved' : 'Rejected'}: ${ap.title}${a.note ? ` · “${a.note}”` : ''}`, page: ap.ref?.page, params: ap.ref?.params, to: ap.requester } });
+      }
+    }
     if (a?.type === 'session/operate') rawDispatch({ type: 'erp/audit.add', tenantId: a.tenantId, entry: { at: demoNow(), actor: st.session.userId, action: 'user.impersonated', target: 'org-admin', module: 'admin', meta: 'Vạn Vật Số operator opened this organization', ip: '203.0.113.24' } });
   }, []);
 
@@ -287,6 +384,7 @@ export function PlatformProvider({ children }) {
   const tenantId = state.session.tenantId;
   const erp = tenantErp(state);
   setDirectory(erp.users);
+  setMoneyCurrency(erp.business?.currency);
 
   // Who is acting, what their roles allow, and whose records each module's data scope lets them see.
   const access = useMemo(() => {
@@ -367,6 +465,21 @@ export function useNotifications(module) {
   const list = module ? state.notifications.filter((n) => n.module === module) : state.notifications;
   return { list, unread: list.filter((n) => !n.read).length, add: (n) => dispatch({ type: 'notif/add', n: { module, ...n } }), readAll: () => dispatch({ type: 'notif/readAll', module }), read: (id) => dispatch({ type: 'notif/read', id }) };
 }
+/** Shared tasks and calendar events, optionally only one module's */
+export function useWork(module) {
+  const { state, dispatch, access } = useContext(StoreCtx);
+  const { tasks, events } = state.erp;
+  return useMemo(
+    () => ({
+      tasks: module ? tasks.filter((t) => t.module === module) : tasks,
+      events: module ? events.filter((e) => e.module === module) : events,
+      mine: tasks.filter((t) => t.owner === access.me.id),
+      dispatch: (a) => dispatch({ module, actor: access.me.id, ...a }),
+    }),
+    [tasks, events, module, dispatch, access.me.id],
+  );
+}
+
 /** Write an audit line from a module (deal created, channel connected, …). */
 export function useAudit() {
   const { dispatch, state } = useContext(StoreCtx);
@@ -374,6 +487,68 @@ export function useAudit() {
     (action, target, module, meta = '') => dispatch({ type: 'erp/audit.add', entry: { at: demoNow(), actor: state.session.userId, action, target, module, meta: meta + (state.session.viewAs ? ` (previewing as ${personById(state.session.viewAs)?.name || state.session.viewAs})` : ''), ip: '203.0.113.24' } }),
     [dispatch, state.session],
   );
+}
+
+/**
+ * Shared master data of the current organization: partners (customers & suppliers, one directory), products,
+ * business settings (currency, VAT, approval threshold) and document numbering.
+ */
+export function useMasterData() {
+  const { state, dispatch } = useContext(StoreCtx);
+  const erp = state.erp;
+  return useMemo(() => {
+    const seqs = erp.sequences;
+    const take = (kind) => {
+      const code = formatNumber(seqs[kind], seqs[kind].next);
+      dispatch({ type: 'md/seq.bump', kind });
+      return code;
+    };
+    const norm = (x) => String(x || '').trim().toLowerCase();
+    return {
+      partners: erp.partners,
+      products: erp.products,
+      business: erp.business,
+      sequences: seqs,
+      partnerById: (id) => erp.partners.find((x) => x.id === id),
+      partnerByName: (name) => erp.partners.find((x) => norm(x.name) === norm(name)),
+      peekCode: (kind) => formatNumber(seqs[kind], seqs[kind].next),
+      takeCode: take,
+      /** Adds a partner with the next code; module = who created it (for the audit log) */
+      addPartner(fields, module = 'admin') {
+        const supplierOnly = fields.roles?.length === 1 && fields.roles[0] === 'supplier';
+        const partner = { id: nextId('pt-'), code: take(supplierOnly ? 'supplier' : 'partner'), roles: ['customer'], address: { street: '', ward: '', province: '' }, createdAt: '2026-11-23', ...fields };
+        dispatch({ type: 'md/partner.add', partner, module });
+        return partner;
+      },
+      updatePartner: (id, patch, module = 'admin') => dispatch({ type: 'md/partner.update', id, patch, module }),
+      addProduct(fields) {
+        const product = { id: nextId('pr-'), code: take('product'), active: true, currency: erp.business.currency, ...fields };
+        dispatch({ type: 'md/product.add', product });
+        return product;
+      },
+      updateProduct: (id, patch) => dispatch({ type: 'md/product.update', id, patch }),
+    };
+  }, [erp, dispatch]);
+}
+
+/** Approvals: modules request, people with `approve` on the resource decide (Home shows what waits for you). */
+export function useApprovals() {
+  const { state, dispatch, access } = useContext(StoreCtx);
+  const list = state.erp.approvals;
+  return useMemo(() => {
+    const canDecide = (ap) => ap.status === 'pending' && ap.requester !== access.me.id && access.can(ap.module, ap.resource, 'approve');
+    return {
+      list,
+      waiting: list.filter(canDecide),
+      canDecide,
+      request(fields) {
+        const approval = { id: nextId('ap-'), status: 'pending', at: demoNow(), requester: access.me.id, ...fields };
+        dispatch({ type: 'approval/add', approval });
+        return approval;
+      },
+      decide: (id, status, note) => dispatch({ type: 'approval/decide', id, status, note, by: access.me.id }),
+    };
+  }, [list, access, dispatch]);
 }
 
 export { personById };

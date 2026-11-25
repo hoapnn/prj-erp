@@ -1,19 +1,99 @@
 // ERP home: search across modules, the person's apps, and what needs their attention.
-import { ArrowRight, Bell, Lock, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Bell, Check, CircleCheck, Lock, Search, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { MODULES } from '../platform/data/erp';
-import { TODAY_ISO, fmtDay } from '../platform/format';
+import { demoNow } from '../platform/clock';
+import { TODAY_ISO, dayDiff, fmtDay } from '../platform/format';
 import { useI18n } from '../platform/i18n';
 import { givenName } from '../platform/people';
 import { getModule, getModules } from '../platform/registry';
-import { useAccess, useNotifications, useStore } from '../platform/store';
-import { Card, CardTitle, PageHeader, cx } from '../ui/ui';
+import { personById } from '../platform/people';
+import { useAccess, useApprovals, useNotifications, useStore, useUi, useWork } from '../platform/store';
+import { Btn, Card, CardTitle, PageHeader, cx, inputCls } from '../ui/ui';
 
 const ICON = Object.fromEntries(MODULES.map((m) => [m.id, m.icon]));
 const greeting = () => {
-  const h = new Date().getHours();
+  const h = new Date(demoNow()).getHours(); // the demo's clock, like the CRM dashboard
   return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
 };
+
+/** Requests from any module that this person may decide (e.g. a CRM discount above the limit) */
+function Approvals({ onNavigate }) {
+  const { t } = useI18n();
+  const ap = useApprovals();
+  const { toast } = useUi();
+  const [note, setNote] = useState({});
+  if (!ap.waiting.length) return null;
+  const decide = (a, status) => {
+    ap.decide(a.id, status, note[a.id]);
+    toast(t(status === 'approved' ? 'home.approved' : 'home.rejected', { title: a.title }));
+  };
+  return (
+    <Card className="mb-5 p-5">
+      <CardTitle title={t('home.approvals')} subtitle={t('home.approvalsSub', { count: ap.waiting.length })} />
+      <div className="mt-2 space-y-2">
+        {ap.waiting.map((a) => (
+          <div key={a.id} className="rounded-2xl bg-white p-3 ring-1 ring-black/[.04]">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fdf3dc] text-[#b97c0c]">
+                <ShieldCheck size={15} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <button type="button" onClick={() => a.ref && onNavigate(a.ref.page, a.ref.params)} className="text-left text-[13px] font-semibold text-ink hover:underline">
+                  {a.title}
+                </button>
+                <p className="text-[11.5px] text-ink-4">
+                  {personById(a.requester)?.name || a.requester} · {a.detail}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:pl-[42px]">
+              <input value={note[a.id] || ''} onChange={(e) => setNote((n) => ({ ...n, [a.id]: e.target.value }))} placeholder={t('home.note')} aria-label={t('home.note')} className={cx(inputCls, '!h-9 min-w-[160px] flex-1')} />
+              <Btn variant="soft" icon={X} onClick={() => decide(a, 'rejected')}>
+                {t('home.reject')}
+              </Btn>
+              <Btn variant="dark" icon={Check} onClick={() => decide(a, 'approved')}>
+                {t('home.approve')}
+              </Btn>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/** The person's open tasks due today or earlier, from every module (tasks are a shared ERP service) */
+function MyTasks({ onNavigate }) {
+  const { t } = useI18n();
+  const work = useWork();
+  const due = work.mine.filter((x) => !x.done && dayDiff(x.due) <= 0).sort((a, b) => a.due.localeCompare(b.due));
+  if (!due.length) return null;
+  return (
+    <Card className="mb-5 p-5">
+      <CardTitle title={t('home.tasks')} subtitle={t('home.tasksSub', { count: due.length })} />
+      <div className="mt-2 space-y-1">
+        {due.slice(0, 6).map((x) => {
+          const mod = getModule(x.module);
+          const late = dayDiff(x.due) < 0;
+          return (
+            <div key={x.id} className="flex items-center gap-2.5 rounded-xl px-1.5 py-1.5 hover:bg-white">
+              <button type="button" aria-label={t('home.done', { title: x.title })} onClick={() => work.dispatch({ type: 'task/toggle', id: x.id })} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-ink-4 ring-1 ring-black/10 hover:text-brand-700">
+                <CircleCheck size={14} />
+              </button>
+              <button type="button" onClick={() => onNavigate(mod?.taskPage || mod?.home || 'home')} className="min-w-0 flex-1 text-left">
+                <span className="block truncate text-[12.5px] font-semibold text-ink">{x.title}</span>
+                <span className={cx('block text-[11px]', late ? 'text-[#d64545]' : 'text-ink-4')}>
+                  {mod?.name || x.module} · {late ? t('home.overdue', { date: fmtDay(x.due) }) : t('home.today')}
+                </span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
 
 /** Runs one module's search hook; keyed by module so hooks never change order */
 function ModuleSearch({ module, q, onResults }) {
@@ -121,6 +201,9 @@ export default function Home({ onNavigate }) {
           )}
         </div>
 
+        <div className="h-fit">
+        <Approvals onNavigate={onNavigate} />
+        <MyTasks onNavigate={onNavigate} />
         <Card className="h-fit p-5">
           <CardTitle title={t('home.attention')} subtitle={unread.length ? t('home.attentionSub', { count: notes.unread }) : t('home.allClear')} />
           <div className="mt-2 space-y-1">
@@ -152,6 +235,7 @@ export default function Home({ onNavigate }) {
             ))}
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );

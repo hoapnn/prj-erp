@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Building2, ChevronRight, Mail, MessageCircle, Phone, Plus, Search, SquareKanban, Users, X } from 'lucide-react';
 import { ChannelTile } from '../components/ChannelIcon';
+import { CustomFieldsForm } from '../components/CustomFields';
 import { Locked, contactHandle, givenName, startRule, useCrm } from '../components/Modals';
 import { CHANNELS, CONTACT_CHANNELS, CUSTOMER_CHANNELS } from '../data/channels';
 import { listTime, stripAccents } from '../lib/messaging';
@@ -173,6 +174,9 @@ function Drawer({ contact, onClose, onNavigate }) {
               ) : (
                 <p className="text-[12px] text-ink-4">No messaging identities yet.</p>
               )}
+            </div>
+            <div className="mt-5 px-5">
+              <CustomFieldsForm entity="contact" values={contact.custom} editable={can('contacts', 'edit')} onSave={(custom) => dispatch({ type: 'contact/update', id: contact.id, patch: { custom } })} />
             </div>
             {can('deals') && (
             <div className="mt-5 px-5">

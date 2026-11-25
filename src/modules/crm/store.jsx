@@ -1,12 +1,13 @@
 // CRM module store: contacts, deals, tasks, calendar, conversations and channel connections of the current
 // tenant, persisted per tenant. People, roles, notifications and personal preferences come from the platform.
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { publish } from '../../platform/events';
-import { QUARTER_END, TODAY_ISO, dayDiff } from '../../platform/format';
+import { publish, useEvent } from '../../platform/events';
+import { QUARTER_END, TODAY_ISO, addDays, dayDiff, toDealValue } from '../../platform/format';
 import { initialsOf, personById } from '../../platform/people';
-import { LEGACY_KEY, useAccess, useAudit, useStore as usePlatform, useUi as usePlatformUi } from '../../platform/store';
+import { LEGACY_KEY, useAccess, useAudit, useMasterData, useStore as usePlatform, useUi as usePlatformUi, useWork } from '../../platform/store';
 import { CHANNELS, CONNECTIONS, CONVERSATIONS } from './data/channels';
-import { CONTACTS, DEALS, EVENTS, REPS, TASKS } from './data/seed';
+import { CONTACTS, DEALS, REPS } from './data/seed';
+import { SEED_QUOTES } from './data/quotes';
 import { tenantSeed } from './data/tenantSeed';
 import { messaging } from './services/messaging';
 
@@ -23,27 +24,20 @@ export const DEFAULT_SETTINGS = {
   workspace: 'Vạn Vật Số',
   widgets: { kpis: true, insights: true, revenue: true, forecast: true, closing: true, agenda: true },
   notify: { dealMoves: true, overdue: true, digest: false, mentions: true },
+  customFields: [],
 };
 
 const fresh = (tenantId, orgName) =>
   tenantId === HOST
-    ? { tasks: TASKS, deals: DEALS, contacts: CONTACTS, events: EVENTS, connections: CONNECTIONS, conversations: CONVERSATIONS, settings: DEFAULT_SETTINGS }
-    : { ...tenantSeed(tenantId), settings: { ...DEFAULT_SETTINGS, workspace: orgName || DEFAULT_SETTINGS.workspace } };
+    ? { deals: DEALS, contacts: CONTACTS, connections: CONNECTIONS, conversations: CONVERSATIONS, quotes: SEED_QUOTES, settings: DEFAULT_SETTINGS }
+    : (({ tasks, events, ...rest }) => ({ ...rest, quotes: [], settings: { ...DEFAULT_SETTINGS, workspace: orgName || DEFAULT_SETTINGS.workspace } }))(tenantSeed(tenantId));
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const TASK_TYPES = ['call', 'email', 'meeting', 'todo'];
-const PRIORITIES = ['high', 'medium', 'low'];
 const STAGE_IDS = ['lead', 'qualified', 'proposal', 'negotiation', 'won'];
 
 function clean(s, base) {
   // keep only well-formed records so one bad entry from an older version can't crash a page
   const arr = (v, d, ok = isObj) => (Array.isArray(v) ? v.filter(ok) : d);
-  const tasks = arr(s.tasks, base.tasks, (t) => isObj(t) && t.id && typeof t.due === 'string').map((t) => ({
-    ...t,
-    type: TASK_TYPES.includes(t.type) ? t.type : 'todo',
-    priority: PRIORITIES.includes(t.priority) ? t.priority : 'medium',
-    done: !!t.done,
-  }));
   const deals = arr(s.deals, base.deals, (d) => isObj(d) && d.id && typeof d.close === 'string').map((d) => ({ ...d, stage: STAGE_IDS.includes(d.stage) ? d.stage : 'lead', value: Number(d.value) || 0 }));
   // receipts that were still in flight when the page closed will never arrive: settle them
   const conversations = arr(s.conversations, base.conversations, (c) => isObj(c) && c.id && CHANNELS[c.channel]).map((c) => ({
@@ -56,10 +50,9 @@ function clean(s, base) {
   const settings = { ...base.settings, ...savedSettings, widgets: { ...base.settings.widgets, ...(isObj(savedSettings.widgets) ? savedSettings.widgets : {}) }, notify: { ...base.settings.notify, ...(isObj(savedSettings.notify) ? savedSettings.notify : {}) } };
   PERSONAL.forEach((k) => delete settings[k]);
   return {
-    tasks,
     deals,
     contacts: arr(s.contacts, base.contacts, (c) => isObj(c) && c.id && typeof c.name === 'string'),
-    events: arr(s.events, base.events),
+    quotes: arr(s.quotes, base.quotes, (q) => isObj(q) && q.id && Array.isArray(q.lines)),
     conversations,
     connections: Object.fromEntries(
       Object.entries(base.connections).map(([k, v]) => {
@@ -88,25 +81,6 @@ const nextId = (p) => `${p}${Date.now().toString(36)}${uid++}`;
 
 function reducer(state, a) {
   switch (a.type) {
-    case 'task/toggle':
-      return { ...state, tasks: state.tasks.map((t) => (t.id === a.id ? { ...t, done: !t.done } : t)) };
-    case 'task/update': // explicit patch, e.g. an Undo that must not flip a task the user has toggled again since
-      return { ...state, tasks: state.tasks.map((t) => (t.id === a.id ? { ...t, ...a.patch } : t)) };
-    case 'task/add':
-      return { ...state, tasks: [{ id: nextId('t'), done: false, contact: null, time: null, priority: 'medium', owner: a.actor, ...a.task }, ...state.tasks] };
-    case 'task/delete':
-      return { ...state, tasks: state.tasks.filter((t) => t.id !== a.id) };
-    case 'task/restore': {
-      // callers may hold a scoped (filtered) list: only bring back tasks that are missing, never drop others
-      const have = new Set(state.tasks.map((t) => t.id));
-      return { ...state, tasks: [...a.tasks.filter((t) => !have.has(t.id)), ...state.tasks] };
-    }
-    case 'task/insert': {
-      if (state.tasks.some((t) => t.id === a.task.id)) return state;
-      const tasks = [...state.tasks];
-      tasks.splice(Math.min(Math.max(0, a.index ?? 0), tasks.length), 0, a.task);
-      return { ...state, tasks };
-    }
     case 'deal/move':
       return {
         ...state,
@@ -132,6 +106,12 @@ function reducer(state, a) {
       return { ...state, contacts: [{ id: a.id, created: TODAY_ISO, lastContact: TODAY_ISO, status: 'lead', ...a.contact }, ...state.contacts] };
     case 'contact/update':
       return { ...state, contacts: state.contacts.map((c) => (c.id === a.id ? { ...c, ...a.patch } : c)) };
+    case 'quote/add':
+      return { ...state, quotes: [a.quote, ...state.quotes] };
+    case 'quote/update':
+      return { ...state, quotes: state.quotes.map((q) => (q.id === a.id ? { ...q, ...a.patch } : q)) };
+    case 'quote/remove':
+      return { ...state, quotes: state.quotes.filter((q) => q.id !== a.id) };
     case 'contact/touch':
       return { ...state, contacts: state.contacts.map((c) => (c.id === a.id ? { ...c, lastContact: TODAY_ISO } : c)) };
     // ---- messaging ----
@@ -191,6 +171,8 @@ export function CrmProvider({ children }) {
   const access = useAccess();
   const ui = usePlatformUi();
   const audit = useAudit();
+  const md = useMasterData();
+  const work = useWork('crm');
   const { tenant, prefs, erp, session, notifications } = platform.state;
   const tenantId = tenant.id;
   const [state, rawDispatch] = useReducer(reducer, undefined, () => load(tenantId, erp.org.name));
@@ -215,13 +197,19 @@ export function CrmProvider({ children }) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const ctxRef = useRef(null);
-  ctxRef.current = { access, platform, audit };
+  ctxRef.current = { access, platform, audit, md, toast: ui.toast };
 
   const dispatch = useCallback(
     (a) => {
       if (!a) return;
-      const { access: acc, platform: pf, audit: log } = ctxRef.current;
+      const { access: acc, platform: pf, audit: log, md: master, toast } = ctxRef.current;
       const st = stateRef.current;
+      // a company becomes an ERP partner once there's business with it (Q52: leads stay in the CRM)
+      const ensurePartner = (company, owner) => {
+        if (!company || master.partnerByName(company)) return;
+        const p = master.addPartner({ name: company, owner, source: 'crm' }, 'crm');
+        toast(`${company} added to the partner directory as ${p.code}`);
+      };
       switch (a.type) {
         case 'reset':
           // "Reset demo data": the whole demo, every module and the directory, back to the seed
@@ -244,15 +232,25 @@ export function CrmProvider({ children }) {
           return;
         }
         case 'task/add':
-          rawDispatch({ ...a, actor: acc.me.id });
+        case 'task/toggle':
+        case 'task/update':
+        case 'task/delete':
+        case 'task/restore':
+        case 'task/insert':
+        case 'event/add':
+          // tasks and calendar are an ERP-wide service; the CRM's are tagged module: 'crm'
+          pf.dispatch({ ...a, module: 'crm', actor: acc.me.id });
           return;
         case 'deal/add': {
           const id = nextId('d');
           rawDispatch({ ...a, id });
           log('deal.created', `${a.deal.company} · ${a.deal.name}`, 'crm');
           publish('crm.deal.created', { tenantId, deal: { id, ...a.deal } });
-          if (a.deal.stage === 'won') publish('crm.deal.won', { tenantId, deal: { id, ...a.deal } });
-          return;
+          if (a.deal.stage === 'won') {
+            ensurePartner(a.deal.company, a.deal.owner);
+            publish('crm.deal.won', { tenantId, deal: { id, ...a.deal } });
+          }
+          return id;
         }
         case 'deal/move': {
           const d = st.deals.find((x) => x.id === a.id);
@@ -260,7 +258,10 @@ export function CrmProvider({ children }) {
           if (d && d.stage !== a.stage) {
             log('deal.moved', `${d.company} · ${d.name}`, 'crm', `${d.stage} → ${a.stage}`);
             publish('crm.deal.moved', { tenantId, deal: { ...d, stage: a.stage }, from: d.stage });
-            if (a.stage === 'won') publish('crm.deal.won', { tenantId, deal: { ...d, stage: 'won' } });
+            if (a.stage === 'won') {
+              ensurePartner(d.company, d.owner);
+              publish('crm.deal.won', { tenantId, deal: { ...d, stage: 'won' } });
+            }
           }
           return;
         }
@@ -269,6 +270,32 @@ export function CrmProvider({ children }) {
           rawDispatch({ ...a, id });
           log('contact.created', a.contact.name, 'crm');
           publish('crm.contact.created', { tenantId, contact: { id, ...a.contact } });
+          if (a.contact.status && a.contact.status !== 'lead') ensurePartner(a.contact.company, a.contact.owner);
+          return id;
+        }
+        case 'contact/update': {
+          const c = st.contacts.find((x) => x.id === a.id);
+          rawDispatch(a);
+          if (c && a.patch.status && a.patch.status !== 'lead' && c.status === 'lead') ensurePartner(a.patch.company || c.company, c.owner);
+          return;
+        }
+        case 'quote/add': {
+          const quote = { id: nextId('q'), number: master.takeCode('quote'), status: 'draft', createdBy: acc.me.id, createdAt: TODAY_ISO, validUntil: addDays(TODAY_ISO, master.business.quoteValidDays || 30), ...a.quote };
+          rawDispatch({ type: 'quote/add', quote });
+          log('quote.created', `${quote.number} · ${quote.company}`, 'crm');
+          return quote;
+        }
+        case 'quote/update': {
+          const q = st.quotes.find((x) => x.id === a.id);
+          rawDispatch(a);
+          if (q && a.patch.status && a.patch.status !== q.status) {
+            log(`quote.${a.patch.status}`, `${q.number} · ${q.company}`, 'crm');
+            if (a.patch.status === 'accepted') {
+              publish('crm.quote.accepted', { tenantId, quote: { ...q, ...a.patch } });
+              const deal = st.deals.find((d) => d.id === q.deal);
+              if (deal) rawDispatch({ type: 'deal/update', id: deal.id, patch: { value: toDealValue(a.patch.net ?? q.net, q.currency) } });
+            }
+          }
           return;
         }
         case 'conn/set': {
@@ -329,11 +356,18 @@ export function CrmProvider({ children }) {
     });
   }, [dispatch, setTyping, tenantId]);
 
+  // a manager decided on a discount: the quote can go out (approved) or goes back to its author (rejected)
+  useEvent('platform.approval.decided', (e) => {
+    const ap = e.payload.approval;
+    if (e.payload.tenantId !== tenantId || ap.module !== 'crm' || !ap.payload?.quoteId) return;
+    rawDispatch({ type: 'quote/update', id: ap.payload.quoteId, patch: { status: ap.status === 'approved' ? 'approved' : 'draft', approval: { id: ap.id, status: ap.status, note: ap.note, by: ap.decidedBy } } });
+  });
+
   const crmNotifs = useMemo(() => notifications.filter((n) => n.module === 'crm'), [notifications]);
   // what CRM screens read as `state`: CRM records + the merged settings, the directory and the CRM notifications
   const full = useMemo(
-    () => ({ ...state, settings: { ...state.settings, timeFormat: prefs.timeFormat, weekStart: prefs.weekStart }, erp, session, notifications: crmNotifs, tenant }),
-    [state, prefs.timeFormat, prefs.weekStart, erp, session, crmNotifs, tenant],
+    () => ({ ...state, tasks: work.tasks, events: work.events, settings: { ...state.settings, timeFormat: prefs.timeFormat, weekStart: prefs.weekStart }, erp, session, notifications: crmNotifs, tenant }),
+    [state, work.tasks, work.events, prefs.timeFormat, prefs.weekStart, erp, session, crmNotifs, tenant],
   );
   const view = useMemo(() => scopeCrm(full, access.owners), [full, access.owners]);
   const store = useMemo(() => ({ state: view, fullState: full, dispatch, access }), [view, full, dispatch, access]);

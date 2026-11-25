@@ -34,6 +34,10 @@ Tests (in /home/claude/tools, use legacy_shim + window.__vvsDispatch, no reloads
 erp_smoke.py 11/11 · ac_flow2.py x 37/37 · au_flow4.py 56/56 · ar_flow2.py 35/35
 
 ## Phase 3 — CRM complete as module
-- [ ] Shared Partners, products, quotes, events/slots
+- [x] Partner directory (shared), Companies page, products, quotes (VAT, currency, print), discount approvals,
+      business settings + numbering, admin Integrations slot, shared tasks/calendar, custom fields
+- [x] erp_crm3.py 17/17, erp_cf.py
+- [ ] CRM page strings → i18n (planned with the VI/ZH pass)
+- NEXT: report to user, propose Sales module, wait for "ok"
 
 ## Then: Sales module

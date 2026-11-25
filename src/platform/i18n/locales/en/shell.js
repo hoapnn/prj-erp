@@ -24,9 +24,9 @@ export default {
   },
   account: { menu: 'Account', manage: 'Manage your account', signOut: 'Sign out', switch: 'Switch account' },
   nav: {
-    dashboard: 'Dashboard', inbox: 'Inbox', contacts: 'Contacts', deals: 'Deals', tasks: 'Tasks', calendar: 'Calendar', reports: 'Reports',
+    dashboard: 'Dashboard', inbox: 'Inbox', contacts: 'Contacts', companies: 'Companies', deals: 'Deals', tasks: 'Tasks', calendar: 'Calendar', reports: 'Reports',
     settings: 'Settings', help: 'Help center',
-    adminOverview: 'Overview', adminUsers: 'Users', adminOrg: 'Organization', adminRoles: 'Roles & permissions', adminModules: 'Modules & licenses', adminSecurity: 'Security', adminAudit: 'Audit log',
+    adminOverview: 'Overview', adminUsers: 'Users', adminOrg: 'Organization', adminRoles: 'Roles & permissions', adminModules: 'Modules & licenses', adminBusiness: 'Business settings', adminIntegrations: 'Integrations', adminSecurity: 'Security', adminAudit: 'Audit log',
   },
   sidebar: { expand: 'Expand sidebar', collapse: 'Collapse sidebar', quota: 'Q4 quota', quotaOf: '{won} of {quota}', signOut: 'Sign out', switchApp: 'Switch app', account: 'Your account' },
   preview: {

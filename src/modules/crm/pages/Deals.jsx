@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { CalendarDays, GripVertical, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import DealDrawer from '../components/DealDrawer';
+import QuoteEditor from '../components/QuoteEditor';
 import { givenName, useCrm } from '../components/Modals';
 import { Avatar, Btn, PageHeader, Reveal, Segmented, cx } from '../../../ui/ui';
 import { STAGES, STAGE_META, repById, useMetrics, useStore, useUi } from '../store';
@@ -8,7 +10,7 @@ import { dayDiff, fmtK, fmtShort } from '../../../platform/format';
 
 const DOT = { lead: 'bg-[#c3cac6]', qualified: 'bg-brand-300', proposal: 'bg-brand-400', negotiation: 'bg-brand-600', won: 'bg-brand-800' };
 
-function DealCard({ d, contact, onDragStart, onMove, dragging, canEdit, meId, denyEdit }) {
+function DealCard({ d, contact, onDragStart, onMove, onOpen, dragging, canEdit, meId, denyEdit }) {
   const rep = repById(d.owner);
   const dd = dayDiff(d.close);
   const won = d.stage === 'won';
@@ -19,7 +21,12 @@ function DealCard({ d, contact, onDragStart, onMove, dragging, canEdit, meId, de
       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
       draggable={canEdit}
       onDragStart={canEdit ? (e) => onDragStart(e, d.id) : undefined}
-      className={cx('group rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,20,.05),0_6px_16px_-10px_rgba(16,24,20,.2)] ring-1 ring-black/[.035]', canEdit && 'cursor-grab active:cursor-grabbing', dragging && 'opacity-40')}
+      onClick={() => onOpen(d.id)}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), onOpen(d.id))}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open ${d.company} · ${d.name}`}
+      className={cx('group cursor-pointer rounded-2xl bg-white p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 shadow-[0_1px_2px_rgba(16,24,20,.05),0_6px_16px_-10px_rgba(16,24,20,.2)] ring-1 ring-black/[.035]', canEdit && 'cursor-grab active:cursor-grabbing', dragging && 'opacity-40')}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -60,7 +67,7 @@ function DealCard({ d, contact, onDragStart, onMove, dragging, canEdit, meId, de
   );
 }
 
-export default function Deals() {
+export default function Deals({ onNavigate, params }) {
   const { state, dispatch } = useStore();
   const { toast, openModal } = useUi();
   const { me, can, deny, reps, byPerson } = useCrm();
@@ -74,6 +81,14 @@ export default function Deals() {
     return ids.map((id) => reps.find((r) => r.id === id) || repById(id));
   }, [state.deals, reps, byPerson]);
   const [dragId, setDragId] = useState(null);
+  const [openId, setOpenId] = useState(params?.deal || null);
+  const [quoteEdit, setQuoteEdit] = useState(params?.quote ? { id: params.quote } : null); // { id } existing, { id: null } new
+  useEffect(() => {
+    if (params?.deal) setOpenId(params.deal);
+    if (params?.quote) setQuoteEdit({ id: params.quote });
+  }, [params]);
+  const openDeal = state.deals.find((d) => d.id === openId) || null;
+  const editingQuote = quoteEdit?.id ? state.quotes.find((q) => q.id === quoteEdit.id) : null;
   const [over, setOver] = useState(null);
 
   const visible = state.deals.filter((d) => (owner === 'all' || d.owner === owner) && (d.stage !== 'won' || d.close >= '2026-10-01'));
@@ -176,7 +191,7 @@ export default function Deals() {
                 </div>
                 <div className="flex flex-1 flex-col gap-2">
                   {cards.map((d) => (
-                    <DealCard key={d.id} d={d} contact={d.contact ? m.contactById[d.contact] : null} onDragStart={onDragStart} onMove={move} dragging={dragId === d.id} canEdit={canEdit} meId={me.id} denyEdit={deny('deals', 'edit')} />
+                    <DealCard key={d.id} d={d} contact={d.contact ? m.contactById[d.contact] : null} onDragStart={onDragStart} onMove={move} onOpen={setOpenId} dragging={dragId === d.id} canEdit={canEdit} meId={me.id} denyEdit={deny('deals', 'edit')} />
                   ))}
                   {cards.length === 0 && (
                     <p className="rounded-2xl border border-dashed border-black/[.08] px-3 py-6 text-center text-[11.5px] font-medium text-ink-4">
@@ -194,6 +209,8 @@ export default function Deals() {
           })}
         </div>
       </Reveal>
+      <DealDrawer deal={openDeal} onClose={() => setOpenId(null)} onNavigate={onNavigate} onQuote={(q) => setQuoteEdit({ id: q?.id || null })} />
+      <QuoteEditor open={!!quoteEdit && !!openDeal} onClose={() => setQuoteEdit(null)} deal={openDeal} quote={editingQuote} />
     </div>
   );
 }

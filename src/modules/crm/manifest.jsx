@@ -5,9 +5,11 @@ import { defineModule } from '../../platform/registry';
 import { Modals } from './components/Modals';
 import QuotaCard from './components/QuotaCard';
 import Topbar, { CommandPalette } from './components/Topbar';
-import { NOTIFICATIONS } from './data/seed';
+import { CONTACTS, EVENTS, NOTIFICATIONS, TASKS } from './data/seed';
+import { tenantSeed } from './data/tenantSeed';
 import { CRM_NAV, CRM_NAV_BOTTOM } from './nav';
 import Calendar from './pages/Calendar';
+import Companies from './pages/Companies';
 import Contacts from './pages/Contacts';
 import Dashboard from './pages/Dashboard';
 import Deals from './pages/Deals';
@@ -29,10 +31,12 @@ export default defineModule({
   color: '#1f7d52',
   theme: 'emerald',
   home: 'dashboard',
+  taskPage: 'tasks',
   pages: {
     dashboard: { path: '', component: Dashboard, perm: ['dashboard'] },
     inbox: { path: 'inbox', component: Inbox, perm: ['inbox'], fullHeight: true },
     contacts: { path: 'contacts', component: Contacts, perm: ['contacts'] },
+    companies: { path: 'companies', component: Companies, perm: ['companies'] },
     deals: { path: 'deals', component: Deals, perm: ['deals'] },
     tasks: { path: 'tasks', component: Tasks, perm: ['tasks'] },
     calendar: { path: 'calendar', component: Calendar, perm: ['calendar'] },
@@ -40,6 +44,9 @@ export default defineModule({
     integrations: { path: 'channels', component: Integrations, perm: ['channels'] },
     preferences: { path: 'settings', component: Settings },
     help: { path: 'help', component: Help },
+  },
+  slots: {
+    'admin.integrations': [{ id: 'channels', label: 'Messaging channels', component: Integrations, perm: ['channels'] }],
   },
   nav: CRM_NAV,
   navBottom: CRM_NAV_BOTTOM,
@@ -74,6 +81,18 @@ export default defineModule({
     return [...contacts, ...deals];
   },
   seed: {
+    /** Companies with a qualified contact (prospect or customer) start in the ERP partner directory */
+    partners(tenantId) {
+      const contacts = tenantId === 'vvs' ? CONTACTS : tenantSeed(tenantId).contacts;
+      const seen = new Set();
+      return contacts
+        .filter((c) => c.status !== 'lead' && c.company && !seen.has(c.company) && seen.add(c.company))
+        .map((c) => ({ name: c.company, owner: c.owner, source: 'crm', roles: ['customer'], country: String(c.phone || '').startsWith('+1') ? 'United States' : 'Vietnam', createdAt: c.created }));
+    },
+    tasks: (tenantId) => (tenantId === 'vvs' ? TASKS : tenantSeed(tenantId).tasks),
+    events: (tenantId) => (tenantId === 'vvs' ? EVENTS : []),
+    /** the sample quotes use BG-2026-0001/0002 */
+    counters: (tenantId) => (tenantId === 'vvs' ? { quote: 3 } : {}),
     notifications: (tenantId) => (tenantId === 'vvs' ? NOTIFICATIONS.map((n) => ({ ...n, page: NOTIF_PAGE[n.kind] })) : []),
   },
 });
