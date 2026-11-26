@@ -18,6 +18,11 @@ export default {
         ready: 'Delivered, not invoiced', readyEmpty: 'Nothing waiting. Orders show up here once Sales delivers them in full.', createInvoice: 'Create invoice', skip: 'Skip',
         aging: 'Receivables by age', overdue: 'Overdue invoices', overdueEmpty: 'No overdue invoices.', late: '{days} days late',
         recent: 'Latest payments',
+        assets: 'Asset costs',
+        assetsSub: 'Posted by Assets · {number} for {period}',
+        entry: 'Dr {debit} / Cr {credit}',
+        assetsTotal: 'Total {period}',
+        assetsYear: 'Posted in {year}',
       },
       invoices: {
         eyebrow: 'Finance', title: 'Invoices', subtitle: { one: '{count} invoice', other: '{count} invoices' },

@@ -316,6 +316,7 @@ function useLinkChoices(type) {
     if (type === 'deal') return links.deals.map((d) => [d.id, `${d.company} · ${d.name}`, d.stage]).sort((a, b) => a[1].localeCompare(b[1]));
     if (type === 'project') return links.projects.map((p) => [p.id, `${p.code} · ${p.name}`, p.clientName]);
     if (type === 'order') return links.orders.map((o) => [o.id, `${o.number} · ${o.company}`, o.status]);
+    if (type === 'asset') return (links.assets || []).map((a) => [a.id, `${a.code} · ${a.name}`, '']);
     if (type === 'employee') {
       const byUser = Object.fromEntries(links.contracts.map((c) => [c.user, c]));
       return dir.people.filter((u) => byUser[u.id]).map((u) => {

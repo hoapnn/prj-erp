@@ -13,7 +13,7 @@ import { TODAY_ISO, dayDiff } from '../../platform/format';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { mimeOf, seedDocs } from './data/seed';
 
-const EMPTY = { folders: [], docs: [], links: { deals: [], orders: [], projects: [], contracts: [], at: 0 }, handled: [], last: null };
+const EMPTY = { folders: [], docs: [], links: { deals: [], orders: [], projects: [], contracts: [], assets: [], at: 0 }, handled: [], last: null };
 const stores = {};
 const upsert = (list, x) => (list.some((y) => y.id === x.id) ? list.map((y) => (y.id === x.id ? { ...y, ...x } : y)) : [x, ...list]);
 const patchIn = (list, id, p) => list.map((x) => (x.id === id ? { ...x, ...p } : x));
@@ -51,7 +51,7 @@ export const DOC_STATUS = {
   archived: ['docs.status.archived', 'grey'],
 };
 export const CATEGORIES = ['contract', 'policy', 'proposal', 'report', 'design', 'hr', 'finance', 'other'];
-export const LINK_TYPES = ['partner', 'deal', 'project', 'order', 'employee'];
+export const LINK_TYPES = ['partner', 'deal', 'project', 'order', 'employee', 'asset'];
 /** Where a link opens, and the permission the person needs there */
 export const LINK_TARGET = {
   partner: (id) => ({ page: 'companies', params: { partner: id }, module: 'crm', resource: 'companies' }),
@@ -59,6 +59,7 @@ export const LINK_TARGET = {
   project: (id) => ({ page: 'projects-project', params: { project: id }, module: 'projects', resource: 'projects' }),
   order: (id) => ({ page: 'sales-orders', params: { order: id }, module: 'sales', resource: 'orders' }),
   employee: (id) => ({ page: 'hr-employees', params: { employee: id }, module: 'hr', resource: 'employees' }),
+  asset: (id) => ({ page: 'assets-asset', params: { asset: id }, module: 'assets', resource: 'assets' }),
 };
 export const LEVELS = ['view', 'edit'];
 export const EXPIRING_DAYS = 45; // labour contracts need notice before they end; leases and policies too
@@ -178,6 +179,10 @@ export function DocsService() {
   useEvent('projects.projects.snapshot', (e) => mine(e) && S().setLinks({ projects: (e.payload.projects || []).map(projectFact) }));
   useEvent('projects.project.created', (e) => mine(e) && putProject(e.payload.project));
   useEvent('hr.contracts.snapshot', (e) => mine(e) && S().setLinks({ contracts: e.payload.contracts || [] }));
+  useEvent('assets.assets.snapshot', (e) => mine(e) && S().setLinks({ assets: (e.payload.assets || []).map(assetFact) }));
+  // Assets shows the documents linked to each asset
+  const assetDocs = () => publish('docs.assets.snapshot', { tenantId, documents: S().docs.filter((d) => d.links.some((l) => l.type === 'asset')).map((d) => ({ id: d.id, number: d.number, name: d.name, status: d.status, assets: d.links.filter((l) => l.type === 'asset').map((l) => l.id) })) });
+  useEvent('docs.assets.request', (e) => mine(e) && assetDocs());
   useEvent('platform.reset', () => useS.getState().reset());
   useEffect(() => requestLinks(tenantId), [tenantId]);
   return null;
@@ -188,9 +193,11 @@ export function requestLinks(tenantId) {
   publish('sales.orders.request', { tenantId });
   publish('projects.projects.request', { tenantId });
   publish('hr.contracts.request', { tenantId });
+  publish('assets.assets.request', { tenantId });
 }
 const dealFact = (d) => ({ id: d.id, name: d.name, company: d.company, stage: d.stage });
 const orderFact = (o) => ({ id: o.id, number: o.number, company: o.company, partner: o.partner || null, deal: o.deal || null, status: o.status });
+const assetFact = (a) => ({ id: a.id, code: a.code, name: a.name, kind: a.kind, status: a.status });
 const projectFact = (p) => ({ id: p.id, code: p.code, name: p.name, client: p.client || null, clientName: p.clientName || '', status: p.status });
 
 function reviewApproval(d, state) {
@@ -359,6 +366,7 @@ export function useDocActions() {
         const l = d.links.find((x) => x.type === type && x.id === rid);
         S().patchDoc(id, { links: d.links.filter((x) => x !== l), activity: log(d, 'unlinked', l?.label || rid) });
         audit('document.unlinked', `${d.number} · ${type} ${l?.label || rid}`, 'docs');
+        publish('docs.document.unlinked', { tenantId, document: docFact(doc(id)), link: l || { type, id: rid } });
       },
       /** Ask for a review of the current version; one of the approvers decides on the platform approvals */
       submitReview(id, approvers, note = '') {

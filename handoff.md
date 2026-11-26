@@ -21,6 +21,7 @@ ERP SaaS đa tổ chức cho doanh nghiệp Việt Nam, xây từ CRM của Vạ
 | Documents (Tài liệu) | Xong (PR riêng) | xem `git log` |
 | CRM: Leads, hồ sơ lead, This quarter | Xong (PR riêng) | `PROGRESS.md` Phase 11 |
 | Thu phí tenant + portal quản trị VVS | Xong (PR riêng) | `PROGRESS.md` Phase 12 |
+| Tài sản (Assets): TSCĐ, CCDC, thuê bao | Xong (PR riêng) | `PROGRESS.md` Phase 13 |
 
 Commit mới nhất: `265f423`. Nhánh `main`. Working tree sạch trước khi viết các file này; các file `.md` mới chưa commit.
 
@@ -28,6 +29,7 @@ Kiểm thử gần nhất (trên commit 265f423):
 
 | Suite | Kết quả |
 |---|---|
+| erp_assets.py (Tài sản) | 85/85 (1512 và 390) |
 | erp_billing.py (thu phí + portal VVS) | 56/56 (1512 và 390) |
 | erp_leads.py (CRM lead) | 43/43 (1512 và 390) |
 | erp_docs.py (Tài liệu) | 57/57 (1512), 56/56 (390) |
@@ -56,7 +58,7 @@ npm run dev                 # http://localhost:5173, đăng nhập bằng ngư�
 npm run check               # kiểm tra ranh giới module
 npm run build               # host micro-frontend → dist/
 npm run build:single        # một file → dist-single/index.html (artifact)
-npm run build:all           # tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, projects, docs, admin
+npm run build:all           # tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, projects, docs, assets, admin
 ```
 
 Chạy thử micro-frontend: sau `build:all`, `dist/modules.remote.json` phải liệt kê đủ module. File này do tay viết khi thử nghiệm, cần liệt kê `crm, sales, finance, hr, inventory, procurement, projects, docs`. Phục vụ bằng `python3 -m http.server 8765` trong `dist/`.

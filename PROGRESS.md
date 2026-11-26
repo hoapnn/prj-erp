@@ -183,3 +183,37 @@ Design: section 3.9 of `ERP-VVS-DB_Plan_v2.md`. Frontend with a mock adapter (no
 - [x] erp_billing.py 56/56 (1512 and 390); earlier suites re-run
 - Not done (needs the backend, G2): real VietQR from the bank, VNPay/MoMo, real e-invoice provider, server-side read-only enforcement, payment matching from bank statements
 
+## Phase 13 — Assets module (done, 26/11/2026)
+Design: modules/assets (id `assets`, theme lagoon), zustand store per tenant (vvs-assets-v1:<tenant>): categories (kind fixed / tool / subscription,
+Circular 200 account, default months), assets (fixed assets and tools, one record per piece, holder, location, department, condition, warranty,
+plan {start, months, residual}, disposal, history), subscriptions (monthly or yearly, flat or per seat, seats and who holds them, renewal date,
+auto-renew, notice days, paid periods, history), handovers (issue / transfer / return records), maintenance, stock counts, requests, period
+closes (runs), settings (capitalisation threshold, reminder windows, asset keeper, locations, selling departments, postedThrough), records from
+other modules (vendor bills with lines, employment contracts, documents linked to assets), handled reminders. Pure rules in `assets/logic.js`.
+Numbering: TS- `asset`, TB- `asset-sub`, BBBG- `asset-handover`, BBTH- `asset-return`, YCTS- `asset-request`, TLTS- `asset-disposal`,
+KKTS- `asset-count`, BTTS- `asset-maint`, KHTS- `asset-dep`.
+- [x] platform: assets built (30 seats, enterprise price 250,000/seat); PERMISSIONS.assets; ASSET_ROLES admin / manager / accountant (all),
+      lead (department), member (own, default for everyone), viewer; IT and operations admins, warehouse lead manager, accountants, department heads leads
+- [x] register: fixed asset at or above the threshold (vvs 1,200 USD, VND tenants 30,000,000), tools below (several pieces at once, one code each),
+      unique serials, cost and plan locked once a month is posted; register from vendor bill lines recorded in Purchasing (asset or subscription)
+- [x] people: hand over / transfer (BBBG-, the receiver confirms), take back (BBTH-, condition, place), shared equipment placed in a location,
+      people leaving (HR contract ends within 30 days, or suspended): keeper told once, `assets.return.due`, "take everything back" (assets and seats)
+- [x] subscriptions: monthly / yearly, flat / per seat, seats given and taken back (full = refused), renew (records a paid period), cancel at renewal
+      and take it back; the service job records auto-renewals, expires manual ones that passed their date, ends cancelled ones; owner reminded
+      `notice` days before (once), told when one ended
+- [x] requests: an employee asks for equipment or a seat → `ap-asset-req-<id>` to the nearest department head who can approve → approved ones
+      are handed out by an asset manager (asset from stock or a seat)
+- [x] disposals: sale / scrap / donation / write-off with reason → `ap-asset-disp-<id>` to people with disposals.approve (not the requester);
+      approved = disposed with book value, gain or loss and entries (811 / 711 / 214x / 211x), sent to Finance; withdraw; held assets must come back first
+- [x] maintenance and warranty: schedule, start (asset in repair), finish with cost and next visit; warranty and visit reminders to the asset keeper
+- [x] stock counts (KKTS-): per location, found with condition / missing; closing can mark missing items lost; lost items can be found again
+- [x] period close (KHTS-): straight-line depreciation of fixed assets (last month takes the rounding), tool allocation (242), subscription costs
+      (yearly prepaid 242 spread over 12 months, monthly 331); 641x for selling departments, 642x for the rest; posted once and in order,
+      not past the current month; the latest can be reopened; CSV per close; sent to Finance (`assets.period.posted/reopened`)
+- [x] reports + CSV: register by category, by department, subscription spend, disposals, next 12 months forecast; settings and categories
+- [x] links: Purchasing bill facts now carry their lines; Documents can link a document to an asset (`asset` link type, `assets.assets.request/snapshot`,
+      `docs.assets.request/snapshot`, `docs.document.unlinked`); Finance overview shows "Asset costs" from `assets.journal.snapshot`
+- [x] erp_assets.py 85/85 (1512 and 390); earlier suites re-run
+- Not done: VI/ZH strings (EN through `t()` like the other modules), a real general ledger in Finance (entries are shown, not booked; a
+  subscription bought through a vendor bill is also a payable there), purchase requests raised automatically for renewals, barcode / QR labels,
+  revaluation and partial disposal, asset photos

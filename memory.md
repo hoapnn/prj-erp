@@ -48,6 +48,11 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Module phải tự tạo lại yêu cầu còn thiếu khi khởi động (idempotent).
 - Quyết định phải được xử lý ở `platform.approval.decided` để chứng từ đổi trạng thái.
 
+### Tài sản
+- Một hành động lấy nhiều số cùng lúc (ghi nhiều CCDC) không gọi `takeCode` nhiều lần trong một lần render: bộ đếm chỉ tăng sau khi render lại. Tự đánh số `next + i` và bump từng lần.
+- Nhắc việc phải idempotent: kiểm tra `handled`, hộp thông báo và tập `sent` trong phiên. Thông báo "đã kết thúc" của thuê bao được sinh từ trạng thái (endedOn trong 30 ngày), không phát lúc cập nhật trạng thái (lần render đầu có thể mất).
+- Thanh lý không cho người đề nghị tự duyệt; dữ liệu mẫu cho phê duyệt chờ u-long và u-bao để không đụng các test bấm Approve trên Home.
+
 ### Thu phí tenant
 - Hoá đơn VVS gửi tenant dùng bộ đếm riêng `vvs.sequence` (`VVS-YYYY-00001`), không dùng `takeCode` của tenant; khoá chống trùng `inv-<tenant>-<ngày đầu kỳ>`.
 - Ngày tính phí `vvs.asOf` chỉ tiến lên; job thu phí phải idempotent. Khoá do thu phí (`suspendedBy: 'billing'`) tự mở khi trả đủ; khoá tay của VVS thì không.

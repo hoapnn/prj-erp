@@ -91,6 +91,16 @@ export const THEMES = {
     accent3: '#c3dbea',
     hidden: true,
   },
+  // Assets: deep teal-green, kept out of the CRM theme picker
+  lagoon: {
+    label: 'Lagoon',
+    hidden: true,
+    shades: scale(['#eef6f6', '#d6eaeb', '#afd4d6', '#7fb8bb', '#4f989c', '#367e83', '#2f6f73', '#285b5f', '#234a4d', '#1d3c3f']),
+    side: ['#2f6f73', '#1b4043', '#0d1b1c', '#0a1415'],
+    glow: '#3f8a8f',
+    accent2: '#6fbcc0',
+    accent3: '#c4e2e3',
+  },
   graphite: {
     label: 'Graphite',
     shades: scale(['#f3f4f5', '#e4e6e9', '#c9cdd3', '#a4abb4', '#7d8590', '#626a75', '#4f5660', '#41474f', '#363b42', '#2b2f35']),

@@ -87,5 +87,6 @@ export default {
     procurement: { dashboard: 'Overview', requests: 'Purchase requests', orders: 'Purchase orders', receipts: 'Goods receipts', bills: 'Vendor bills', vendors: 'Vendors', settings: 'Purchasing settings' },
     projects: { dashboard: 'Overview', projects: 'Projects', tasks: 'Tasks', timesheets: 'Timesheets', budget: 'Budget & costs', settings: 'Projects settings' },
     docs: { dashboard: 'Overview', documents: 'Documents', folders: 'Folders', approvals: 'Reviews' },
+    assets: { dashboard: 'Overview', assets: 'Assets & tools', subscriptions: 'Subscriptions', requests: 'Requests', maintenance: 'Maintenance', counts: 'Stock counts', disposals: 'Disposals', depreciation: 'Depreciation & period close', reports: 'Reports', settings: 'Assets settings' },
   },
 };

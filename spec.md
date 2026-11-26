@@ -109,9 +109,21 @@ Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (ph
 - Tổng quan: số tài liệu, chờ tôi duyệt, sắp hết hạn, dung lượng đã dùng (gói vvs 50 GB, anphu 10 GB), tài liệu đang làm của tôi, theo loại.
 - Quyền: docs-admin (tất cả), docs-manager (phòng ban, duyệt, quản lý thư mục), docs-member (của mình và được chia sẻ), docs-viewer (chỉ xem).
 
+### 5.10 Tài sản (hoàn thành)
+- Ba loại: tài sản cố định (TSCĐ, từ ngưỡng vốn hoá trở lên: vvs 1.200 USD, tenant VND 30.000.000 đ), công cụ dụng cụ (dưới ngưỡng, phân bổ qua 242), thuê bao (tháng hoặc năm, giá cố định hoặc theo seat). Danh mục gắn tài khoản theo Thông tư 200 (2111–2114, 2135, 242) và số tháng mặc định.
+- Sổ tài sản: mã TS-00001, serial không trùng, nhà cung cấp, PO, hoá đơn mua, ngày mua, ngày đưa vào dùng, nguyên giá, giá trị còn lại ước tính, bảo hành, nơi đặt, phòng ban chịu chi phí. Ghi tài sản từ dòng hoá đơn mua đã ghi ở Mua hàng. Đã khấu hao tháng nào thì không sửa nguyên giá và kế hoạch.
+- Bàn giao cho nhân sự: biên bản BBBG-năm-0001 (người nhận xác nhận), điều chuyển giữa hai người, thu hồi BBTH- (tình trạng khi trả, nơi cất). In biên bản song ngữ. Người nghỉ việc (hợp đồng HR hết trong 30 ngày hoặc tài khoản bị khoá): báo người giữ tài sản và thu hồi tất cả một lần.
+- Thuê bao: seat cấp và thu, hết seat thì không cấp thêm; gia hạn (ghi kỳ đã trả), huỷ khi đến hạn; tự gia hạn hoặc hết hạn khi qua ngày gia hạn; nhắc chủ sở hữu trước `notice` ngày.
+- Yêu cầu cấp tài sản/seat YCTS-: trưởng phòng gần nhất duyệt qua hộp phê duyệt chung; người quản lý tài sản cấp từ kho hoặc cấp seat.
+- Thanh lý TLTS- (bán, huỷ, tặng, xoá sổ, có lý do): người có quyền duyệt thanh lý (không phải người đề nghị) duyệt; khi duyệt ghi giá trị còn lại, lãi/lỗ (711/811) và bút toán. Tài sản đang giao phải thu hồi trước.
+- Bảo trì BTTS- (định kỳ, sửa chữa, bảo hành, kiểm tra): bắt đầu thì tài sản chuyển "đang sửa"; hoàn tất ghi chi phí và lịch lần sau. Kiểm kê KKTS- theo nơi đặt; đóng phiếu có thể đánh dấu tài sản thiếu là mất.
+- Khoá sổ tháng KHTS-: khấu hao đường thẳng theo tháng (tháng cuối nhận phần làm tròn), phân bổ CCDC, chi phí thuê bao (năm: trả trước 242 chia 12 tháng; tháng: 331); 641x cho phòng bán hàng, 642x cho phòng khác. Khoá theo thứ tự, không quá tháng hiện tại; mở lại được kỳ gần nhất; gửi bút toán sang Finance.
+- Báo cáo (CSV): sổ theo danh mục, theo phòng ban, chi phí thuê bao, thanh lý, dự báo 12 tháng.
+- Quyền: assets-admin, assets-manager (giao/thu, bảo trì, kiểm kê), assets-accountant (khoá sổ, duyệt thanh lý), assets-lead (phòng ban, duyệt yêu cầu), assets-member (của mình, mặc định cho mọi người), assets-viewer.
+
 ## 6. Quy tắc nghiệp vụ dùng chung
 
-- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`; Tài liệu dùng `document`).
+- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`; Tài liệu dùng `document`; Tài sản dùng `asset`, `asset-sub`, `asset-handover`, `asset-return`, `asset-request`, `asset-disposal`, `asset-count`, `asset-maint`, `asset-dep`).
 - **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
 - **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
 - **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.
