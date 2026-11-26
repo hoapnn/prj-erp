@@ -1,6 +1,6 @@
 // Sales module store: one zustand store per organization, persisted as vvs-sales-v1:<tenant>.
 // Platform data (partners, products, numbering, people, roles) is read through the platform hooks.
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { publish, useEvent } from '../../platform/events';
@@ -46,7 +46,19 @@ export function SalesService() {
     notes.add({ kind: 'won', title: `${deal.company} won — create the sales order`, page: 'sales-orders', params: { fromDeal: deal.id } });
   });
   useEvent('platform.reset', () => useS.getState().reset());
+  // what other modules link to (Projects): the order list, sent on start, on request and on change
+  const orders = useS((s) => s.orders);
+  const [ask, setAsk] = useState(0);
+  useEffect(() => {
+    publish('sales.orders.snapshot', { tenantId, orders: orders.map(orderFact) });
+  }, [orders, ask]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEvent('sales.orders.request', (e) => e.payload.tenantId === tenantId && setAsk((n) => n + 1));
   return null;
+}
+/** What other modules keep of a sales order */
+export function orderFact(o) {
+  const x = lineTotals(o.lines);
+  return { id: o.id, number: o.number, company: o.company, partner: o.partner || null, deal: o.deal || null, status: o.status, currency: o.currency, net: x.net, total: x.total, orderDate: o.orderDate, owner: o.owner };
 }
 
 /** Mounted by the shell while the person can use Sales: the tenant's store for the pages */

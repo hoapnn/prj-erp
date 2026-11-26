@@ -32,6 +32,7 @@ vanvatso-erp/
       hr/                     Nhân sự (hồ sơ, nghỉ phép, chấm công, bảng lương)
       inventory/              Kho (hàng hóa, kho, chứng từ kho, kiểm kê)
       procurement/            Mua hàng (yêu cầu mua, đơn mua, nhà cung cấp, nhận hàng, hóa đơn mua)
+      projects/               Dự án (dự án, nhiệm vụ kanban/danh sách, mốc, timesheet, ngân sách và chi phí)
       admin/                  Quản trị (người dùng, tổ chức, vai trò, licence, bảo mật, audit)
 ```
 
@@ -65,12 +66,13 @@ Mỗi module có cấu trúc giống nhau: `manifest.jsx`, `messages.js` (từ �
 
 | Module | Store (localStorage) | Trang chính | Sự kiện nghe | Sự kiện phát |
 |---|---|---|---|---|
-| CRM | `vvs-crm-v2:<tenant>` (store riêng, reducer) | Dashboard, Inbox, Contacts, Companies, Deals, Tasks, Calendar, Reports, Commission, Settings, Integrations, Help | — | crm.contact.created, crm.deal.created/moved/won, crm.quote.accepted |
-| Sales | `vvs-sales-v1:<tenant>` | Overview, Orders, Deliveries, Price list, Customers | crm.deal.won, crm.quote.accepted | sales.order.created/confirmed/delivered |
+| CRM | `vvs-crm-v2:<tenant>` (store riêng, reducer) | Dashboard, Inbox, Contacts, Companies, Deals, Tasks, Calendar, Reports, Commission, Settings, Integrations, Help | crm.deals.request | crm.contact.created, crm.deal.created/moved/won, crm.quote.accepted, crm.deals.snapshot |
+| Sales | `vvs-sales-v1:<tenant>` | Overview, Orders, Deliveries, Price list, Customers | crm.deal.won, crm.quote.accepted, sales.orders.request | sales.order.created/confirmed/delivered, sales.orders.snapshot |
 | Finance | `vvs-finance-v1:<tenant>` | Overview, Invoices, Payments, Receivables, Payables | sales.order.delivered, procurement.bill.recorded, procurement.bills.snapshot | finance.invoice.issued/paid, finance.payment.recorded/deleted, finance.payments.snapshot, finance.bill.payment.recorded, finance.bills.snapshot, procurement.bills.request |
 | HR | `vvs-hr-v1:<tenant>` | Overview, Employees, Leave, Attendance, Payroll | platform.approval.decided | hr.payroll.paid |
 | Inventory | `vvs-inventory-v1:<tenant>` | Overview, Items, Stock, Documents, Stock counts | sales.order.delivered, procurement.receipt.posted, inventory.catalog.request, platform.approval.decided | inventory.stock.low, inventory.receipt.posted, inventory.catalog.snapshot |
 | Purchasing | `vvs-procurement-v1:<tenant>` | Overview, Requests, Purchase orders, Vendors, Vendor bills | platform.approval.decided, inventory.catalog.snapshot, inventory.receipt.posted, inventory.stock.low, finance.bills.snapshot, procurement.bills.request | procurement.po.submitted/sent, procurement.receipt.posted, procurement.bill.recorded, procurement.bills.snapshot, inventory.catalog.request |
+| Projects | `vvs-projects-v1:<tenant>` | Overview, Projects, Project (overview, tasks, milestones, time, budget), My tasks, Timesheets | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created/confirmed/delivered, procurement.bills.snapshot, procurement.bill.recorded | projects.project.created/status, projects.task.completed, projects.milestone.reached, projects.timesheet.submitted/approved, projects.expense.recorded, crm.deals.request, sales.orders.request, procurement.bills.request |
 | Admin | dữ liệu trong `vvs-platform-v2` | Overview, Users, Org, Roles, Modules, Security, Audit, Business, Integrations | — | platform.reset |
 
 Lưu ý: CRM giữ store riêng (reducer), các module mới dùng zustand persist. Platform lưu `vvs-platform-v2`; bản cũ `vvs-erp-v1` chỉ còn để đọc khi di chuyển dữ liệu.
@@ -92,7 +94,7 @@ Kết quả gần nhất: `Boundary check: 185 files OK`.
 | `npm run build:single` | `dist-single/index.html`, một file, dùng để publish artifact |
 | `npm run build:shared` | Thư viện dùng chung cho module từ xa |
 | `MODULE=<id> npm run build:module` | Module riêng (`dist/modules/<id>/index.js` và `style.css`) |
-| `npm run build:all` | Tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, admin |
+| `npm run build:all` | Tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, projects, admin |
 
 Host đọc `dist/modules.remote.json` để nạp module từ xa, dạng `[{"id":"hr","url":"./modules/hr/index.js"}]`.
 Lưu ý: file này được tạo tay khi thử nghiệm, không do build sinh ra. Khi triển khai, cần liệt kê đủ các module.

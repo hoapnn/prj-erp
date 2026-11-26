@@ -109,3 +109,22 @@ Vendors = suppliers in the shared partner directory. No imports between modules:
 - [x] Finance: Payables page (bills from Purchasing, PC- payment vouchers, aging by vendor, CSV); finance.bills.snapshot keeps Purchasing in step
 - [x] erp_proc.py 54/54 (1512 and 390); earlier suites re-run green; build:all includes procurement
 - Known gaps: no RFQ/vendor quotes, no returns to vendor, no multi-level approval (one limit), vendor price lists not kept
+
+## Phase 9 — Projects module (done, 26/11/2026)
+Design: modules/projects (id `projects`, theme violet), zustand store per tenant (vvs-projects-v1:<tenant>): projects, tasks, milestones,
+time entries, timesheets (weekly, one per person × project), expenses, settings (default hourly cost), links (deals / orders / bills
+received as events), handled, last opened project. Numbering DA- (key `project`); task keys come from the project key (NWS-12).
+- [x] platform: projects built; PERMISSIONS.projects (dashboard, projects, tasks, timesheets, budget, settings); PROJ_ROLES admin / manager
+      (scope all) / member (scope own = projects they are on, no money) / viewer; anphu licensed (Thảo admin, Quang manager, Dung + Tài members)
+- [x] pages: overview (my tasks, health, timesheets to approve in place, milestones, won deals to start, hours by person), projects (cards,
+      hourly cost setting), project (overview with client, deal and sales orders; tasks board with drag and drop + list; milestones; time;
+      budget with expenses and vendor bills), my tasks, timesheets (week grid, entries, submit week, approvals)
+- [x] timesheets: submit week → `ap-proj-<sheet>` (resource timesheets, approvers = project manager); manager's own hours approved on submit;
+      rejected hours go back to draft; at most 24 h a day per person; submitted weeks are locked
+- [x] costs: hours × member rate (or default rate) + expenses + linked vendor bills (net); revenue = linked sales orders (net); health
+      off track when late / over budget, at risk when tasks are overdue or spend runs 25 points ahead of progress
+- [x] CRM: CrmDealsService answers crm.deals.request with crm.deals.snapshot; Projects also follows crm.deal.created/moved/won and notifies on a win
+- [x] Sales: SalesService publishes sales.orders.snapshot (start, request, change); a new order of a deal with a project is linked automatically
+- [x] Purchasing: bills come from procurement.bills.snapshot / procurement.bill.recorded (no change to Purchasing)
+- [x] erp_proj.py 60/60 (1512) and 59/59 (390); earlier suites re-run; build:all includes projects
+- Known gaps: no Gantt/timeline, no task dependencies or sub-tasks, no comments/attachments on tasks, no billing of hours to the client

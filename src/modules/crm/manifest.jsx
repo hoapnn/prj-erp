@@ -22,7 +22,7 @@ import Integrations from './pages/Integrations';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
-import { CrmProvider, useAccess, useMetrics, useStore } from './store';
+import { CrmDealsService, CrmProvider, useAccess, useMetrics, useStore } from './store';
 
 const NOTIF_PAGE = { deal: 'deals', won: 'deals', lead: 'contacts', task: 'tasks', message: 'inbox' };
 
@@ -55,7 +55,7 @@ export default defineModule({
   nav: CRM_NAV,
   navBottom: CRM_NAV_BOTTOM,
   Provider: CrmProvider,
-  services: [CommissionService],
+  services: [CommissionService, CrmDealsService],
   messages,
   Topbar,
   Overlay({ onNavigate, active }) {
