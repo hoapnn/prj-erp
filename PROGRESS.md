@@ -80,3 +80,16 @@ Visibility: scope all = everyone, scope team = reporting line, otherwise self; p
 - [x] HrService: seeds October run + attendance, creates approvals for pending leave, applies decisions; publishes hr.payroll.paid
 - [x] payroll maths: BHXH/BHYT/BHTN, 7-bracket PIT, personal + dependant deductions, probation = no insurance
 - [x] erp_hr.py 35/35 (1512 and 390); all earlier suites green; MFE build:all includes hr
+
+## Phase 7 — Inventory module (done)
+Design: modules/inventory, zustand store per tenant (vvs-inventory-v1:<tenant>): warehouses, items, documents (moves), issued order ids.
+Stock is never typed in: it is the sum of posted documents (receipt, issue, transfer, count adjustment). Moving-average cost on receipts.
+Numbering GR- (receipt), GI- (issue), GT- (transfer), KC- (count); sequence keys are prefixed `stock-` because `receipt` belongs to Finance.
+- [x] platform: inventory built; PERMISSIONS.inventory gets a dashboard resource; INV_ROLES (admin/manager/member/viewer, scope all); Ava, Marcus, Minh, Trang get inventory-viewer
+- [x] pages: overview (KPIs, reorder list, value by warehouse, latest documents), items (+drawer with stock per warehouse and history, editor),
+      stock (warehouses + levels per warehouse), documents (receipt / issue / transfer modal, refuses issues without stock), stock counts (count a warehouse)
+- [x] counts of 5 units or more on any line wait for approval (approval resource 'stock', kind 'stock.count'); decision posts or rejects the document
+- [x] InventoryService: approval requests for pending counts; sales.order.delivered issues stock from the default warehouse (once per order); low-stock notifications; publishes inventory.stock.low
+- [x] erp_inv.py 21/21 (1512 and 390); erp_hr 35/35, erp_finance 23/23, erp_sales 17/17, erp_smoke 11/11, erp_crm3 17/17, au_flow4 56/56, ac_flow2 37/37, ar_flow2 21/21
+- [x] MFE: build:all includes inventory; remote load verified from dist
+- Known gaps: no purchase orders yet (Purchasing is next); no lot/serial tracking; no stock reservation for confirmed-but-undelivered orders

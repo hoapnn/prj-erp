@@ -11,7 +11,7 @@ export const MODULES = [
   { id: 'sales', name: 'Sales', description: 'Orders from won deals, deliveries and the price list', icon: ShoppingBag, color: '#2c5a8f', built: true, enabled: true, seats: 20 },
   { id: 'hr', name: 'People & HR', description: 'People, leave, attendance and payroll', icon: Users, color: '#b8572a', built: true, enabled: true, seats: 60 },
   { id: 'finance', name: 'Finance', description: 'Invoices, receivables and payments', icon: Landmark, color: '#0f6b8a', built: true, enabled: true, seats: 10 },
-  { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: false, enabled: true, seats: 10 },
+  { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: true, enabled: true, seats: 10 },
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: false, enabled: false, seats: 5 },
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: false, enabled: true, seats: 40 },
   { id: 'docs', name: 'Documents', description: 'Documents, e-signature and approvals', icon: FileText, color: '#4a5563', built: false, enabled: true, seats: 60 },
@@ -61,6 +61,7 @@ export const PERMISSIONS = {
     { id: 'receivables', label: 'Receivables', actions: ['view', 'export'] },
   ],
   inventory: [
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
     { id: 'items', label: 'Items', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'stock', label: 'Stock moves', actions: ['view', 'create', 'approve'] },
     { id: 'warehouses', label: 'Warehouses', actions: ['view', 'edit'] },
@@ -121,7 +122,7 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['inventory', 'procurement', 'projects', 'docs'].flatMap((m) => {
+const GENERIC = ['procurement', 'projects', 'docs'].flatMap((m) => {
   const name = MODULES.find((x) => x.id === m).name;
   return [
     { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
@@ -130,6 +131,13 @@ const GENERIC = ['inventory', 'procurement', 'projects', 'docs'].flatMap((m) => 
     { id: `${m}-viewer`, module: m, name: 'Viewer', description: 'Read-only.', scope: 'all', builtIn: true, permissions: pick(m, (r, a) => a === 'view') },
   ];
 });
+// Inventory is company-wide, so every role sees all warehouses; scope only narrows who may act.
+const INV_ROLES = [
+  { id: 'inventory-admin', module: 'inventory', name: 'Inventory admin', description: 'Everything in Inventory, including warehouses.', scope: 'all', builtIn: true, permissions: all('inventory') },
+  { id: 'inventory-manager', module: 'inventory', name: 'Warehouse manager', description: 'Items, receipts, issues, transfers; approves stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create', 'approve'], warehouses: ['view', 'edit'] } },
+  { id: 'inventory-member', module: 'inventory', name: 'Warehouse clerk', description: 'Records receipts, issues and transfers; proposes stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create'], warehouses: ['view'] } },
+  { id: 'inventory-viewer', module: 'inventory', name: 'Viewer', description: 'Read-only: stock levels and movements.', scope: 'all', builtIn: true, permissions: pick('inventory', (r, a) => a === 'view') },
+];
 // HR keeps the ids people already hold. Visibility: HR roles see everyone, a team lead sees their reporting
 // line, employees see themselves. Pay is only visible to HR (payroll edit) and to the employee.
 const HR_ROLES = [
@@ -157,7 +165,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...GENERIC];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...GENERIC];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -208,6 +216,11 @@ export const USERS = [
 ['ava', 'marcus', 'lena', 'u-khoa', 'u-vy', 'u-bao', 'u-trang', 'u-thinh', 'u-mai'].forEach((id) => {
   const u = USERS.find((x) => x.id === id);
   if (u) u.access = { ...u.access, hr: 'hr-lead' };
+});
+// people who see stock levels across the company
+['ava', 'marcus', 'u-minh', 'u-trang'].forEach((id) => {
+  const u = USERS.find((x) => x.id === id);
+  if (u && !u.access.inventory) u.access = { ...u.access, inventory: 'inventory-viewer' };
 });
 
 export const SECURITY = {

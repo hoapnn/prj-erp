@@ -4,6 +4,7 @@ import admin from './admin/manifest';
 import crm from './crm/manifest';
 import finance from './finance/manifest';
 import hr from './hr/manifest';
+import inventory from './inventory/manifest';
 import sales from './sales/manifest';
 
-export default [crm, sales, finance, hr, admin];
+export default [crm, sales, finance, hr, inventory, admin];
