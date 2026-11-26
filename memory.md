@@ -9,7 +9,7 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Báo cáo bằng **tiếng Việt**. Ngắn gọn: đã làm gì, file nào, kiểm thử ra sao, còn gì, và đề xuất module tiếp theo.
 - Sau báo cáo, **đề xuất module kế tiếp và chờ chữ "ok"**. Chưa có "ok" thì không bắt đầu module mới.
 - Được tự chọn phương án kỹ thuật, miễn là nhanh; không hỏi những việc có thể tự quyết.
-- **Thứ tự module đã chốt:** Sales → Finance → HR → Inventory → Purchasing → Projects (đã xong). Tiếp theo đề xuất: Tài liệu, bản dịch VI/ZH.
+- **Thứ tự module đã chốt:** Sales → Finance → HR → Inventory → Purchasing → Projects (đã xong). Tài liệu đã xong (Phase 10). Tiếp theo đề xuất: bản dịch VI/ZH.
 - **Git:** làm trên `hoapnn/prj-erp`, nhánh `vanvatso-erp` (PR từ nhánh làm việc vào `vanvatso-erp`). Không ghi đè `main`.
 - Khi xuất bản: cập nhật **vào artifact cũ** (không tạo artifact mới), và **gửi file mã nguồn zip** cùng lúc.
 - Khi viết lời nhắn cho người dùng, không dùng bảng hay gạch đầu dòng dày đặc nếu không cần.
@@ -34,7 +34,7 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Thay đổi dữ liệu trong test qua `window.__vvsDispatch(...)` hoặc đổi hash, **không tải lại trang** sau khi ghi.
 
 ### Sự kiện và khoá
-- **Khoá đánh số phải duy nhất toàn hệ thống.** Đã xảy ra sự cố: Kho dùng `receipt`, trùng với Finance (PT-), làm hỏng số phiếu thu. Kho nay dùng `stock-…`. Không thêm khoá `receipt`, `invoice`, `order`, `delivery` ở module khác. Mua hàng dùng `po`, `po-request`, `po-bill`; Finance phiếu chi `payment-out`; Dự án `project`.
+- **Khoá đánh số phải duy nhất toàn hệ thống.** Đã xảy ra sự cố: Kho dùng `receipt`, trùng với Finance (PT-), làm hỏng số phiếu thu. Kho nay dùng `stock-…`. Không thêm khoá `receipt`, `invoice`, `order`, `delivery` ở module khác. Mua hàng dùng `po`, `po-request`, `po-bill`; Finance phiếu chi `payment-out`; Dự án `project`; Tài liệu `document`.
 - Mọi người nghe sự kiện phải kiểm tra `tenantId` trước khi xử lý.
 - Dịch vụ nền chạy cho mọi tenant đã bật module, kể cả khi người dùng khác đăng nhập.
 

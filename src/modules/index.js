@@ -2,6 +2,7 @@
 // In a micro-frontend deployment the shell also reads modules.remote.json and loads each URL at start-up.
 import admin from './admin/manifest';
 import crm from './crm/manifest';
+import docs from './docs/manifest';
 import finance from './finance/manifest';
 import hr from './hr/manifest';
 import inventory from './inventory/manifest';
@@ -9,4 +10,4 @@ import procurement from './procurement/manifest';
 import projects from './projects/manifest';
 import sales from './sales/manifest';
 
-export default [crm, sales, finance, hr, inventory, procurement, projects, admin];
+export default [crm, sales, finance, hr, inventory, procurement, projects, docs, admin];

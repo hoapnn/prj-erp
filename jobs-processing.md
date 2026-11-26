@@ -19,6 +19,7 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | `InventoryService` (bổ sung) | Inventory | procurement.receipt.posted, inventory.catalog.request | Ghi phiếu nhập GR- một lần cho mỗi lần nhận hàng của Mua hàng (`received[]`); gửi danh mục hàng và kho (kèm tồn) khi khởi động, khi được hỏi và khi thay đổi |
 | `FinanceService` (bổ sung) | Finance | procurement.bill.recorded, procurement.bills.snapshot | Ghi hóa đơn mua vào công nợ phải trả (idempotent theo id); trả lại số đã trả `finance.bills.snapshot` |
 | `ProjectsService` | Projects | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created/confirmed/delivered, procurement.bills.snapshot, procurement.bill.recorded, platform.reset | Tạo phê duyệt cho bảng giờ đã nộp (người duyệt = quản lý dự án); áp quyết định (duyệt: giờ được duyệt; từ chối: giờ trở lại nháp); lưu danh sách deal, đơn bán, hóa đơn mua để gắn vào dự án; báo khi deal thắng; gắn đơn bán mới vào dự án của deal; khi khởi động hỏi crm.deals.request, sales.orders.request, procurement.bills.request |
+| `DocsService` | Documents | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created, projects.projects.snapshot, projects.project.created, hr.contracts.snapshot, platform.reset | Tạo phê duyệt cho tài liệu đang chờ duyệt (`ap-docs-<doc>-v<n>`, làm lại nếu thiếu); áp quyết định (Approved hoặc Changes asked, giữ lịch sử); báo chủ sở hữu một lần khi tài liệu hết hạn trong 45 ngày; lưu danh sách deal, đơn bán, dự án, hợp đồng lao động để liên kết; khi khởi động hỏi crm.deals.request, sales.orders.request, projects.projects.request, hr.contracts.request |
 | `CrmDealsService` | CRM | crm.deals.request | Đọc bản lưu của CRM và trả crm.deals.snapshot (id, tên, công ty, giai đoạn, người phụ trách) |
 | `SalesService` (bổ sung) | Sales | sales.orders.request | Phát sales.orders.snapshot (số, khách, deal, trạng thái, tiền chưa VAT và có VAT) khi khởi động, khi được hỏi và khi đơn thay đổi |
 | `platform.reset` (lắng nghe trong store, không phải dịch vụ) | Sales, Finance, HR, Inventory, CRM | platform.reset | Đưa store của module về dữ liệu mẫu |
@@ -59,7 +60,11 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | projects.task.completed, projects.milestone.reached | Projects | — | task / milestone, project |
 | projects.timesheet.submitted, projects.timesheet.approved | Projects | — | sheet {id, project, user, week, status}, hours |
 | projects.expense.recorded | Projects | — | expense {id, project, date, description, amount, currency} (để Finance dùng sau) |
-| platform.approval.decided | Platform | CRM, HR, Inventory, Purchasing, Projects | `approval` (status, decidedBy, payload) |
+| projects.projects.request / projects.projects.snapshot | Documents / Projects | Projects / Documents | projects (id, code, name, client, clientName, status) |
+| hr.contracts.request / hr.contracts.snapshot | Documents / HR | HR / Documents | contracts (user, contract, contractEnd) — không có lương |
+| docs.document.created, docs.document.shared, docs.document.linked, docs.document.deleted | Documents | — | document (id, number, name, category, status, version, owner, folder, links, expires) |
+| docs.document.approved, docs.document.rejected, docs.review.submitted, docs.document.expiring, docs.version.added | Documents | — | document, version, by / approvers / days |
+| platform.approval.decided | Platform | CRM, HR, Inventory, Purchasing, Projects, Documents | `approval` (status, decidedBy, payload) |
 | platform.reset | Platform | Sales, Finance, HR, Inventory, CRM | — |
 
 ## 3. Phê duyệt như một tiến trình
@@ -72,7 +77,7 @@ Vòng đời: `pending` → `approved` / `rejected` / `withdrawn`.
 4. Rút đơn: `approval/withdraw`, không phát sự kiện, không thông báo.
 5. Module phải **tự tạo lại** yêu cầu còn thiếu khi khởi động (idempotent theo id `ap-<module>-<chứng từ>`). Ví dụ: `ap-hr-<leave>`, `ap-inv-<move>`.
 
-Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`), đơn mua vượt ngưỡng (`ap-proc-<po>`, resource `orders`, kind `procurement.po`), yêu cầu mua (`ap-proc-<pr>`, resource `requests`, kind `procurement.request`), bảng giờ dự án (`ap-proj-<sheet>`, resource `timesheets`, kind `projects.timesheet`, approvers = quản lý dự án).
+Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`), đơn mua vượt ngưỡng (`ap-proc-<po>`, resource `orders`, kind `procurement.po`), yêu cầu mua (`ap-proc-<pr>`, resource `requests`, kind `procurement.request`), bảng giờ dự án (`ap-proj-<sheet>`, resource `timesheets`, kind `projects.timesheet`, approvers = quản lý dự án), duyệt tài liệu (`ap-docs-<doc>-v<n>`, resource `approvals`, kind `docs.review`, approvers = người duyệt được chọn).
 
 ## 4. Đánh số chứng từ (`takeCode`)
 

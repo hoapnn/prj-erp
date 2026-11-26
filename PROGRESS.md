@@ -128,3 +128,23 @@ received as events), handled, last opened project. Numbering DA- (key `project`)
 - [x] Purchasing: bills come from procurement.bills.snapshot / procurement.bill.recorded (no change to Purchasing)
 - [x] erp_proj.py 60/60 (1512) and 59/59 (390); earlier suites re-run; build:all includes projects
 - Known gaps: no Gantt/timeline, no task dependencies or sub-tasks, no comments/attachments on tasks, no billing of hours to the client
+
+## Phase 10 — Documents module (done, 26/11/2026)
+Design: modules/docs (id `docs`, theme graphite), zustand store per tenant (vvs-docs-v1:<tenant>): folders (tree, each with a share list),
+documents (versions with file details only, tags, category, end date, links, share list, review, review history, activity, stars), links
+(deals / orders / projects / employment contracts received as events), handled (expiry notices sent), last opened document. Numbering TL- (key `document`).
+- [x] platform: docs built; PERMISSIONS.docs (dashboard, documents incl. `share`, folders, approvals); DOCS_ROLES admin / manager (scope department) / member / viewer
+      (scope own); department heads are managers; anphu licensed (8 seats); `share` action added to the admin labels
+- [x] access: a person sees a document when they own it, the role scope covers its owner, they are asked to review it, or it is shared with them
+      (everyone, a department and its sub-departments, a role, a person; view or edit). Folders are shared the same way; new documents copy their folder's sharing
+- [x] pages: overview (KPIs, reviews to decide in place, ending within 45 days, my documents in progress, recent, by category), library (folder tree / select on phones,
+      filters, tag and linked-record filters, search, star), document (file, versions + restore, review, details, linked records, access, activity), reviews (waiting / asked / decided)
+- [x] reviews: ask → `ap-docs-<doc>-v<n>` (resource approvals, approvers picked, default = nearest department head who can approve); a new version withdraws it;
+      decision sets approved / "changes asked" and keeps the history; approved version is kept apart from the current one
+- [x] links: customer or supplier (shared directory), CRM deal, project, sales order, employment contract (HR answers hr.contracts.request with type and end date only — never pay);
+      links open the other module only when the person has access there
+- [x] notices: owners are told once when a document ends within 45 days; people newly added to a share list are told
+- [x] events: docs.document.created/shared/linked/approved/rejected/expiring/deleted, docs.version.added, docs.review.submitted; projects.projects.request/snapshot, hr.contracts.request/snapshot
+- [x] erp_docs.py 57/57 (1512) and 56/56 (390); earlier suites re-run; build:all includes docs
+- Known gaps: no file storage (details only), no preview, no e-signature, no comments on documents, no per-folder inheritance after creation, no retention rules
+

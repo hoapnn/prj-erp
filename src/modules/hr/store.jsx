@@ -103,6 +103,12 @@ export function HrService() {
     }
   });
   useEvent('platform.reset', () => useH.getState().reset());
+  // Documents links employment contracts to people: only the contract type and end date leave HR, never pay
+  useEvent('hr.contracts.request', (e) => {
+    if (e.payload.tenantId !== tenantId) return;
+    const profiles = useH.getState().profiles;
+    publish('hr.contracts.snapshot', { tenantId, contracts: users.filter((u) => profiles[u.id]).map((u) => ({ user: u.id, contract: profiles[u.id].contract || 'indefinite', contractEnd: profiles[u.id].contractEnd || '' })) });
+  });
   return null;
 }
 

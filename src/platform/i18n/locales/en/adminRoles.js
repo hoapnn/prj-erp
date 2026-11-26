@@ -86,6 +86,6 @@ export default {
     inventory: { items: 'Items', stock: 'Stock moves', warehouses: 'Warehouses' },
     procurement: { dashboard: 'Overview', requests: 'Purchase requests', orders: 'Purchase orders', receipts: 'Goods receipts', bills: 'Vendor bills', vendors: 'Vendors', settings: 'Purchasing settings' },
     projects: { dashboard: 'Overview', projects: 'Projects', tasks: 'Tasks', timesheets: 'Timesheets', budget: 'Budget & costs', settings: 'Projects settings' },
-    docs: { documents: 'Documents', approvals: 'Approvals' },
+    docs: { dashboard: 'Overview', documents: 'Documents', folders: 'Folders', approvals: 'Reviews' },
   },
 };
