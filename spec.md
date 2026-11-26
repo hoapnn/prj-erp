@@ -91,12 +91,19 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 ### 5.8 Quản trị (hoàn thành)
 Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (phòng ban cây), vai trò (ma trận quyền), module và seat, bảo mật (SSO, MFA, mật khẩu, phiên, IP), thông tin kinh doanh (tiền tệ, VAT, ngưỡng chiết khấu, hiệu lực báo giá), tích hợp, audit.
 
-### 5.9 Chưa làm
-- Tài liệu (Documents): đã có trong danh mục module nhưng chưa xây.
+### 5.9 Tài liệu (hoàn thành)
+- Thư mục (cây) và tài liệu; bản demo chỉ lưu thông tin tệp (tên, dung lượng, loại), không lưu nội dung. Số TL-năm-0001. Loại: hợp đồng, chính sách, đề xuất, báo cáo, thiết kế, nhân sự, tài chính, khác. Thẻ, ngày hết hạn hoặc gia hạn.
+- Phiên bản: mỗi lần tải lên là một phiên bản mới (giữ thông tin các tệp cũ, có thể đưa bản cũ trở lại thành bản mới nhất). Phiên bản mới huỷ yêu cầu duyệt đang chờ. Lưu trữ và khôi phục; xoá cần xác nhận.
+- Chia sẻ và quyền: chủ sở hữu luôn mở và sửa được. Người khác thấy tài liệu khi: vai trò có phạm vi bao trùm chủ sở hữu (quản lý: phòng ban; admin: tất cả), được chia sẻ (cả tổ chức, phòng ban và phòng con, vai trò, từng người; chỉ xem hoặc được sửa), hoặc được nhờ duyệt. Thư mục chia sẻ theo cách tương tự; tài liệu mới kế thừa chia sẻ của thư mục tại lúc tải lên.
+- Liên kết: khách hàng hoặc nhà cung cấp, deal CRM, dự án, đơn bán, hợp đồng lao động (HR chỉ gửi loại hợp đồng và ngày hết hạn, không gửi lương). Bấm vào liên kết chỉ mở được khi người dùng có quyền ở module đó; lọc thư viện theo bản ghi liên kết.
+- Duyệt tài liệu: người soạn chọn người duyệt (mặc định: trưởng phòng gần nhất có quyền duyệt), duyệt qua hộp phê duyệt chung. Duyệt = Approved (ghi phiên bản được duyệt); từ chối = "Changes asked" kèm ghi chú. Lịch sử duyệt được giữ.
+- Nhắc: chủ sở hữu được báo một lần khi tài liệu hết hạn trong 45 ngày; người mới được chia sẻ được báo.
+- Tổng quan: số tài liệu, chờ tôi duyệt, sắp hết hạn, dung lượng đã dùng (gói vvs 50 GB, anphu 10 GB), tài liệu đang làm của tôi, theo loại.
+- Quyền: docs-admin (tất cả), docs-manager (phòng ban, duyệt, quản lý thư mục), docs-member (của mình và được chia sẻ), docs-viewer (chỉ xem).
 
 ## 6. Quy tắc nghiệp vụ dùng chung
 
-- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`).
+- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`; Tài liệu dùng `document`).
 - **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
 - **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
 - **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.

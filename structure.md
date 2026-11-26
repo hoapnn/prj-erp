@@ -33,6 +33,7 @@ vanvatso-erp/
       inventory/              Kho (hàng hóa, kho, chứng từ kho, kiểm kê)
       procurement/            Mua hàng (yêu cầu mua, đơn mua, nhà cung cấp, nhận hàng, hóa đơn mua)
       projects/               Dự án (dự án, nhiệm vụ kanban/danh sách, mốc, timesheet, ngân sách và chi phí)
+      docs/                   Tài liệu (thư mục, tệp và phiên bản, thẻ, chia sẻ, liên kết bản ghi, duyệt)
       admin/                  Quản trị (người dùng, tổ chức, vai trò, licence, bảo mật, audit)
 ```
 
@@ -73,6 +74,7 @@ Mỗi module có cấu trúc giống nhau: `manifest.jsx`, `messages.js` (từ �
 | Inventory | `vvs-inventory-v1:<tenant>` | Overview, Items, Stock, Documents, Stock counts | sales.order.delivered, procurement.receipt.posted, inventory.catalog.request, platform.approval.decided | inventory.stock.low, inventory.receipt.posted, inventory.catalog.snapshot |
 | Purchasing | `vvs-procurement-v1:<tenant>` | Overview, Requests, Purchase orders, Vendors, Vendor bills | platform.approval.decided, inventory.catalog.snapshot, inventory.receipt.posted, inventory.stock.low, finance.bills.snapshot, procurement.bills.request | procurement.po.submitted/sent, procurement.receipt.posted, procurement.bill.recorded, procurement.bills.snapshot, inventory.catalog.request |
 | Projects | `vvs-projects-v1:<tenant>` | Overview, Projects, Project (overview, tasks, milestones, time, budget), My tasks, Timesheets | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created/confirmed/delivered, procurement.bills.snapshot, procurement.bill.recorded | projects.project.created/status, projects.task.completed, projects.milestone.reached, projects.timesheet.submitted/approved, projects.expense.recorded, crm.deals.request, sales.orders.request, procurement.bills.request |
+| Documents | `vvs-docs-v1:<tenant>` | Overview, Library, Document, Reviews | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created, projects.projects.snapshot, projects.project.created, hr.contracts.snapshot | docs.document.created/shared/linked/approved/rejected/expiring/deleted, docs.version.added, docs.review.submitted, crm.deals.request, sales.orders.request, projects.projects.request, hr.contracts.request |
 | Admin | dữ liệu trong `vvs-platform-v2` | Overview, Users, Org, Roles, Modules, Security, Audit, Business, Integrations | — | platform.reset |
 
 Lưu ý: CRM giữ store riêng (reducer), các module mới dùng zustand persist. Platform lưu `vvs-platform-v2`; bản cũ `vvs-erp-v1` chỉ còn để đọc khi di chuyển dữ liệu.
@@ -83,7 +85,7 @@ Lưu ý: CRM giữ store riêng (reducer), các module mới dùng zustand persi
 2. `platform/` và `ui/` không import module hay shell.
 3. Shell chỉ import manifest của module, không import store hay trang bên trong.
 
-Kết quả gần nhất: `Boundary check: 185 files OK`.
+Kết quả gần nhất: `Boundary check: 230 files OK`.
 
 ## 6. Build
 
@@ -94,7 +96,7 @@ Kết quả gần nhất: `Boundary check: 185 files OK`.
 | `npm run build:single` | `dist-single/index.html`, một file, dùng để publish artifact |
 | `npm run build:shared` | Thư viện dùng chung cho module từ xa |
 | `MODULE=<id> npm run build:module` | Module riêng (`dist/modules/<id>/index.js` và `style.css`) |
-| `npm run build:all` | Tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, projects, admin |
+| `npm run build:all` | Tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, projects, docs, admin |
 
 Host đọc `dist/modules.remote.json` để nạp module từ xa, dạng `[{"id":"hr","url":"./modules/hr/index.js"}]`.
 Lưu ý: file này được tạo tay khi thử nghiệm, không do build sinh ra. Khi triển khai, cần liệt kê đủ các module.

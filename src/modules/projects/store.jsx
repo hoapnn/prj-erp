@@ -4,7 +4,7 @@
 // each person's rate, other expenses and vendor bills from Purchasing. Clients come from the shared partner
 // directory; deals (CRM), sales orders (Sales) and vendor bills (Purchasing) arrive as events. Nothing here
 // imports another module.
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { demoNow } from '../../platform/clock';
@@ -200,6 +200,13 @@ export function ProjectsService() {
   useEvent('procurement.bills.snapshot', (e) => mine(e) && useS.getState().setLinks({ bills: (e.payload.bills || []).map(billFact) }));
   useEvent('procurement.bill.recorded', (e) => mine(e) && useS.getState().setLinks({ bills: upsert(useS.getState().links.bills, billFact(e.payload.bill)) }));
   useEvent('platform.reset', () => useS.getState().reset());
+  // what other modules link to (Documents): the project list, sent on start, on request and on change
+  const projects = useS((s) => s.projects);
+  const [ask, setAsk] = useState(0);
+  useEffect(() => {
+    publish('projects.projects.snapshot', { tenantId, projects: projects.map(projectFact) });
+  }, [projects, ask]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEvent('projects.projects.request', (e) => mine(e) && setAsk((n) => n + 1));
   useEffect(() => {
     publish('crm.deals.request', { tenantId });
     publish('sales.orders.request', { tenantId });

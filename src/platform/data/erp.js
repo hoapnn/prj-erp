@@ -14,7 +14,7 @@ export const MODULES = [
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: true, enabled: true, seats: 10 },
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: true, enabled: true, seats: 10 },
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: true, enabled: true, seats: 40 },
-  { id: 'docs', name: 'Documents', description: 'Documents, e-signature and approvals', icon: FileText, color: '#4a5563', built: false, enabled: true, seats: 60 },
+  { id: 'docs', name: 'Documents', description: 'Folders, files, versions, sharing and reviews', icon: FileText, color: '#4a5563', built: true, enabled: true, seats: 60 },
 ];
 
 // What can be granted, per module. Actions are checked with can(module, resource, action).
@@ -85,8 +85,10 @@ export const PERMISSIONS = {
     { id: 'settings', label: 'Projects settings', actions: ['view', 'manage'] },
   ],
   docs: [
-    { id: 'documents', label: 'Documents', actions: ['view', 'create', 'edit', 'delete'] },
-    { id: 'approvals', label: 'Approvals', actions: ['view', 'create', 'approve'] },
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
+    { id: 'documents', label: 'Documents', actions: ['view', 'create', 'edit', 'delete', 'share'] },
+    { id: 'folders', label: 'Folders', actions: ['view', 'manage'] },
+    { id: 'approvals', label: 'Reviews', actions: ['view', 'create', 'approve'] },
   ],
 };
 
@@ -130,15 +132,15 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['docs'].flatMap((m) => {
-  const name = MODULES.find((x) => x.id === m).name;
-  return [
-    { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
-    { id: `${m}-manager`, module: m, name: 'Manager', description: 'Creates, edits and approves within their department.', scope: 'department', builtIn: true, permissions: pick(m, (r, a) => a !== 'delete') },
-    { id: `${m}-member`, module: m, name: 'Member', description: 'Creates and edits their own records.', scope: 'own', builtIn: true, permissions: pick(m, (r, a) => ['view', 'create', 'edit'].includes(a)) },
-    { id: `${m}-viewer`, module: m, name: 'Viewer', description: 'Read-only.', scope: 'all', builtIn: true, permissions: pick(m, (r, a) => a === 'view') },
-  ];
-});
+// Documents keeps the ids people already hold. What a person sees is decided per document (owner, sharing with
+// people, departments, roles or everyone); the role's scope adds documents owned in the department (manager) or all
+// of them (admin). Managers and admins approve reviews.
+const DOCS_ROLES = [
+  { id: 'docs-admin', module: 'docs', name: 'Documents admin', description: 'Every document and folder, whoever shared it; approves reviews.', scope: 'all', builtIn: true, permissions: all('docs') },
+  { id: 'docs-manager', module: 'docs', name: 'Manager', description: 'Documents owned in their department, folders and sharing; approves reviews.', scope: 'department', builtIn: true, permissions: all('docs') },
+  { id: 'docs-member', module: 'docs', name: 'Member', description: 'Their own documents and what is shared with them; uploads, shares and asks for reviews.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], documents: ['view', 'create', 'edit', 'share'], folders: ['view'], approvals: ['view', 'create'] } },
+  { id: 'docs-viewer', module: 'docs', name: 'Viewer', description: 'Read-only: documents shared with them.', scope: 'own', builtIn: true, permissions: pick('docs', (r, a) => a === 'view') },
+];
 // Inventory is company-wide, so every role sees all warehouses; scope only narrows who may act.
 const INV_ROLES = [
   { id: 'inventory-admin', module: 'inventory', name: 'Inventory admin', description: 'Everything in Inventory, including warehouses.', scope: 'all', builtIn: true, permissions: all('inventory') },
@@ -189,7 +191,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...GENERIC];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...DOCS_ROLES];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -245,6 +247,11 @@ export const USERS = [
 [['u-quan', 'procurement-requester'], ['u-minh', 'procurement-viewer'], ['u-hieu', 'procurement-viewer']].forEach(([id, role]) => {
   const u = USERS.find((x) => x.id === id);
   if (u) u.access = { ...u.access, procurement: role };
+});
+// Documents: department heads run their department's documents and approve reviews
+['u-minh', 'ava', 'u-han', 'u-trang', 'u-mai', 'u-thinh', 'u-bao', 'u-vy', 'u-khoa'].forEach((id) => {
+  const u = USERS.find((x) => x.id === id);
+  if (u) u.access = { ...u.access, docs: 'docs-manager' };
 });
 // people who see stock levels across the company
 ['ava', 'marcus', 'u-minh', 'u-trang'].forEach((id) => {
