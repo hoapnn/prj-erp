@@ -29,7 +29,7 @@ Kiểm thử gần nhất (trên commit 265f423):
 
 | Suite | Kết quả |
 |---|---|
-| erp_assets.py (Tài sản) | 85/85 (1512 và 390) |
+| erp_assets.py (Tài sản) | 87/87 (1512 và 390) |
 | erp_billing.py (thu phí + portal VVS) | 56/56 (1512 và 390) |
 | erp_leads.py (CRM lead) | 43/43 (1512 và 390) |
 | erp_docs.py (Tài liệu) | 57/57 (1512), 56/56 (390) |

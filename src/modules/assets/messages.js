@@ -63,6 +63,8 @@ export default {
       err: {
         incomplete: 'Fill in the name, category, cost and dates.',
         reason: 'Say why it is disposed of.',
+        disposalPending: 'Disposal {number} is dated in this month. Decide it first.',
+        disposedAfter: 'Disposal {number} was posted after this month with its book value, so the month stays closed.',
         residual: 'The residual value must be lower than the cost.',
         serial: 'Another asset already has this serial number.',
         inUse: 'This asset is held by someone. Take it back first.',

@@ -209,11 +209,11 @@ KKTS- `asset-count`, BTTS- `asset-maint`, KHTS- `asset-dep`.
 - [x] stock counts (KKTS-): per location, found with condition / missing; closing can mark missing items lost; lost items can be found again
 - [x] period close (KHTS-): straight-line depreciation of fixed assets (last month takes the rounding), tool allocation (242), subscription costs
       (yearly prepaid 242 spread over 12 months, monthly 331); 641x for selling departments, 642x for the rest; posted once and in order,
-      not past the current month; the latest can be reopened; CSV per close; sent to Finance (`assets.period.posted/reopened`)
+      not past the current month, not while a disposal dated in the month waits; the latest can be reopened unless a later disposal used its book value; CSV per close; sent to Finance (`assets.period.posted/reopened`)
 - [x] reports + CSV: register by category, by department, subscription spend, disposals, next 12 months forecast; settings and categories
 - [x] links: Purchasing bill facts now carry their lines; Documents can link a document to an asset (`asset` link type, `assets.assets.request/snapshot`,
       `docs.assets.request/snapshot`, `docs.document.unlinked`); Finance overview shows "Asset costs" from `assets.journal.snapshot`
-- [x] erp_assets.py 85/85 (1512 and 390); earlier suites re-run
+- [x] erp_assets.py 87/87 (1512 and 390); earlier suites re-run
 - Not done: VI/ZH strings (EN through `t()` like the other modules), a real general ledger in Finance (entries are shown, not booked; a
   subscription bought through a vendor bill is also a payable there), purchase requests raised automatically for renewals, barcode / QR labels,
   revaluation and partial disposal, asset photos

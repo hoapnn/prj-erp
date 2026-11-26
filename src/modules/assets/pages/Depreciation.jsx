@@ -52,7 +52,8 @@ export default function Depreciation() {
   const post = () => {
     const r = act.postPeriod(next);
     setConfirm(false);
-    if (r.error) setErr(t('assets.dep.errOrder', { period: r.want }));
+    if (r.error) setErr(r.error === 'order' ? t('assets.dep.errOrder', { period: r.want }) : t(`assets.err.${r.error}`, { number: r.number }));
+    else setErr('');
   };
   const csv = (run) =>
     downloadCsv(`asset-close-${run.period}.csv`, [
@@ -70,7 +71,7 @@ export default function Depreciation() {
         subtitle={posted ? t('assets.dep.subtitle', { period: posted }) : t('assets.dep.subtitleNone')}
         actions={
           <>
-            {canPost && store.runs.length > 0 && <Btn variant="soft" icon={RotateCcw} onClick={() => act.reopenPeriod()}>{t('assets.dep.reopen', { period: store.runs[0].period })}</Btn>}
+            {canPost && store.runs.length > 0 && <Btn variant="soft" icon={RotateCcw} onClick={() => { const r = act.reopenPeriod(); setErr(r.error ? t(`assets.err.${r.error}`, { number: r.number }) : ''); }}>{t('assets.dep.reopen', { period: store.runs[0].period })}</Btn>}
             {canPost && <Btn icon={Lock} disabled={future || preview.lines.length === 0} onClick={() => setConfirm(true)}>{t('assets.dep.post', { period: next })}</Btn>}
           </>
         }

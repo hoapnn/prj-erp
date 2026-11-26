@@ -699,6 +699,9 @@ export function useAssetActions() {
         const last = posted();
         const want = last ? addMonths(last, 1) : period;
         if (period !== want || period > CURRENT_PERIOD) return { error: 'order', want };
+        // a disposal dated in this month must be decided first (it stops depreciation in its month)
+        const waiting = S().assets.find((a) => a.status === 'pending_disposal' && a.disposal?.status === 'pending' && periodOf(a.disposal.date) <= period);
+        if (waiting) return { error: 'disposalPending', number: waiting.disposal.number };
         const selling = sellingWith(S().settings, state.erp.departments);
         const r = periodLines({ assets: S().assets, subs: S().subs, categories: S().categories, period, cur, selling });
         const run = { id: uid('run'), number: md.takeCode('asset-dep'), period, at: TODAY_ISO, by: me.id, ...r };
@@ -711,11 +714,15 @@ export function useAssetActions() {
       /** Take the latest close back (before Finance closes its books) */
       reopenPeriod() {
         const run = S().runs[0];
-        if (!run) return;
+        if (!run) return { error: 'state' };
+        // a disposal posted after this month used its book value: the month stays closed
+        const after = S().assets.find((a) => a.disposal?.status === 'posted' && periodOf(a.disposal.date) > run.period);
+        if (after) return { error: 'disposedAfter', number: after.disposal.number };
         S().dropRun(run.id);
         audit('period.reopened', `${run.number} · ${run.period}`, 'assets');
         publish('assets.period.reopened', { tenantId, run: runFact(run) });
         toast(`${run.period} reopened`);
+        return {};
       },
 
       // ---- settings ----

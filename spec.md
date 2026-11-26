@@ -117,7 +117,7 @@ Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (ph
 - Yêu cầu cấp tài sản/seat YCTS-: trưởng phòng gần nhất duyệt qua hộp phê duyệt chung; người quản lý tài sản cấp từ kho hoặc cấp seat.
 - Thanh lý TLTS- (bán, huỷ, tặng, xoá sổ, có lý do): người có quyền duyệt thanh lý (không phải người đề nghị) duyệt; khi duyệt ghi giá trị còn lại, lãi/lỗ (711/811) và bút toán. Tài sản đang giao phải thu hồi trước.
 - Bảo trì BTTS- (định kỳ, sửa chữa, bảo hành, kiểm tra): bắt đầu thì tài sản chuyển "đang sửa"; hoàn tất ghi chi phí và lịch lần sau. Kiểm kê KKTS- theo nơi đặt; đóng phiếu có thể đánh dấu tài sản thiếu là mất.
-- Khoá sổ tháng KHTS-: khấu hao đường thẳng theo tháng (tháng cuối nhận phần làm tròn), phân bổ CCDC, chi phí thuê bao (năm: trả trước 242 chia 12 tháng; tháng: 331); 641x cho phòng bán hàng, 642x cho phòng khác. Khoá theo thứ tự, không quá tháng hiện tại; mở lại được kỳ gần nhất; gửi bút toán sang Finance.
+- Khoá sổ tháng KHTS-: khấu hao đường thẳng theo tháng (tháng cuối nhận phần làm tròn), phân bổ CCDC, chi phí thuê bao (năm: trả trước 242 chia 12 tháng; tháng: 331); 641x cho phòng bán hàng, 642x cho phòng khác. Khoá theo thứ tự, không quá tháng hiện tại, không khoá khi còn đề nghị thanh lý đề ngày trong tháng; mở lại được kỳ gần nhất trừ khi đã có thanh lý sau kỳ đó; gửi bút toán sang Finance.
 - Báo cáo (CSV): sổ theo danh mục, theo phòng ban, chi phí thuê bao, thanh lý, dự báo 12 tháng.
 - Quyền: assets-admin, assets-manager (giao/thu, bảo trì, kiểm kê), assets-accountant (khoá sổ, duyệt thanh lý), assets-lead (phòng ban, duyệt yêu cầu), assets-member (của mình, mặc định cho mọi người), assets-viewer.
 
