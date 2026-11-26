@@ -1,6 +1,7 @@
 // Modules bundled into this build (the single-file demo bundles all of them).
 // In a micro-frontend deployment the shell also reads modules.remote.json and loads each URL at start-up.
 import admin from './admin/manifest';
+import assets from './assets/manifest';
 import crm from './crm/manifest';
 import docs from './docs/manifest';
 import finance from './finance/manifest';
@@ -11,4 +12,4 @@ import projects from './projects/manifest';
 import portal from './portal/manifest';
 import sales from './sales/manifest';
 
-export default [crm, sales, finance, hr, inventory, procurement, projects, docs, admin, portal];
+export default [crm, sales, finance, hr, inventory, procurement, projects, docs, assets, admin, portal];

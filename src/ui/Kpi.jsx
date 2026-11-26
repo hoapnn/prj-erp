@@ -9,7 +9,7 @@ export default function Kpi({ icon: Icon, label, value, unit, delta, down, spark
         </span>
         <span className="truncate">{label}</span>
       </div>
-      <div className="mt-[13px] flex items-baseline gap-1.5">
+      <div className="mt-[13px] flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
         <span className="text-[22px] font-bold min-[480px]:text-[27px] leading-none tracking-[-0.03em] text-ink tabular-nums">{value}</span>
         {unit && <span className="truncate text-[11px] font-medium text-ink-4">{unit}</span>}
       </div>

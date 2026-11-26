@@ -10,7 +10,7 @@ import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePl
 import { lineTotals } from '../../ui/LinesEditor';
 import { TERMS, seedFinance } from './data/seed';
 
-const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [] });
+const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } });
 
 const stores = {};
 /** The store of one organization (created on first use) */
@@ -30,9 +30,11 @@ export function financeStore(tenantId) {
         // payables: vendor bills come from Purchasing, payments to vendors are recorded here
         addBill: (b) => set((s) => (s.bills.some((x) => x.id === b.id) ? {} : { bills: [b, ...s.bills] })),
         addBillPayment: (p) => set((s) => ({ billPayments: [p, ...s.billPayments] })),
+        // fixed asset, tool and subscription costs posted by Assets (one run per month, newest first)
+        setJournal: (p) => set((s) => ({ journal: { ...(s.journal || { runs: [], disposals: [] }), ...p } })),
         reset: () => set(fresh(tenantId)),
       }),
-      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, terms: s.terms, bills: s.bills, billPayments: s.billPayments }) },
+      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, terms: s.terms, bills: s.bills, billPayments: s.billPayments, journal: s.journal }) },
     ),
   );
   return stores[tenantId];
@@ -77,14 +79,32 @@ export function FinanceService() {
     for (const b of e.payload.bills || []) useF.getState().addBill(b);
     billsPaid();
   });
+  // Assets: period closes (depreciation, tool allocation, subscriptions) and disposals, as accounting entries
+  const J = () => useF.getState().journal || { runs: [], disposals: [] };
+  const mineJ = (e) => e.payload.tenantId === tenantId;
+  useEvent('assets.journal.snapshot', (e) => mineJ(e) && useF.getState().setJournal({ runs: e.payload.runs || [], disposals: e.payload.disposals || [] }));
+  useEvent('assets.period.posted', (e) => {
+    if (!mineJ(e)) return;
+    const r = e.payload.run;
+    useF.getState().setJournal({ runs: [r, ...J().runs.filter((x) => x.id !== r.id && x.period !== r.period)] });
+    notes.add({ kind: 'journal', title: `${r.number}: asset costs for ${r.period} posted by Assets`, page: 'finance' });
+  });
+  useEvent('assets.period.reopened', (e) => mineJ(e) && useF.getState().setJournal({ runs: J().runs.filter((x) => x.id !== e.payload.run.id) }));
+  useEvent('assets.disposal.posted', (e) => {
+    if (!mineJ(e)) return;
+    const d = e.payload.disposal;
+    useF.getState().setJournal({ disposals: [{ number: d.number, date: d.date, asset: d.asset, gain: d.gain, nbv: d.nbv, proceeds: d.proceeds }, ...J().disposals.filter((x) => x.number !== d.number)] });
+  });
   useEvent('platform.reset', () => {
     useF.getState().reset();
     snapshot();
     publish('procurement.bills.request', { tenantId });
+    publish('assets.journal.request', { tenantId });
   });
   useEffect(() => {
     snapshot();
     publish('procurement.bills.request', { tenantId });
+    publish('assets.journal.request', { tenantId });
   }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -96,7 +116,7 @@ export function FinanceProvider({ children }) {
   return <Ctx.Provider value={financeStore(state.tenant.id)}>{children}</Ctx.Provider>;
 }
 
-const EMPTY = { invoices: [], payments: [], queue: {}, terms: 30, bills: [], billPayments: [] };
+const EMPTY = { invoices: [], payments: [], queue: {}, terms: 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } };
 export const useFinance = (selector = (s) => s) => {
   const useF = useContext(Ctx);
   return useF ? useF(selector) : selector(EMPTY);

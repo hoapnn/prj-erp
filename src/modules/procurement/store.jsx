@@ -86,7 +86,7 @@ export function billState(b) {
 /** What Finance keeps of a vendor bill (its payables ledger) */
 export function billFact(b) {
   const x = lineTotals(b.lines);
-  return { id: b.id, number: b.number, vendorInvoice: b.vendorInvoice, po: b.po, poNumber: b.poNumber, vendor: b.vendor, vendorName: b.vendorName, currency: b.currency, date: b.date, dueDate: b.dueDate, net: round(x.net, b.currency), vat: round(x.vat, b.currency), total: round(x.total, b.currency), by: b.by };
+  return { id: b.id, number: b.number, vendorInvoice: b.vendorInvoice, po: b.po, poNumber: b.poNumber, vendor: b.vendor, vendorName: b.vendorName, currency: b.currency, date: b.date, dueDate: b.dueDate, net: round(x.net, b.currency), vat: round(x.vat, b.currency), total: round(x.total, b.currency), by: b.by, lines: (b.lines || []).map((l) => ({ line: l.line, name: l.name, unit: l.unit, qty: l.qty, price: l.price, discount: l.discount || 0, vat: l.vat })) };
 }
 
 /** Background service (runs while Purchasing is switched on for the organization, whoever is signed in) */

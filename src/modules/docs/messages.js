@@ -19,8 +19,8 @@ export default {
       everyone: 'Everyone',
       status: { draft: 'Draft', in_review: 'In review', approved: 'Approved', rejected: 'Changes asked', archived: 'Archived' },
       category: { contract: 'Contract', policy: 'Policy', proposal: 'Proposal', report: 'Report', design: 'Design', hr: 'HR', finance: 'Finance', other: 'Other' },
-      link: { partner: 'Customer or supplier', deal: 'CRM deal', project: 'Project', order: 'Sales order', employee: 'Employment contract' },
-      linkShort: { partner: 'Partner', deal: 'Deal', project: 'Project', order: 'Order', employee: 'Employee' },
+      link: { partner: 'Customer or supplier', deal: 'CRM deal', project: 'Project', order: 'Sales order', employee: 'Employment contract', asset: 'Asset or equipment' },
+      linkShort: { partner: 'Partner', deal: 'Deal', project: 'Project', order: 'Order', employee: 'Employee', asset: 'Asset' },
       level: { view: 'Can view', edit: 'Can edit' },
       kind: { org: 'Everyone in the organization', dept: 'Department', role: 'Role', user: 'Person' },
       dash: {

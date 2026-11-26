@@ -106,6 +106,7 @@ export default function Dashboard({ onNavigate, params }) {
               {t('finance.nav.receivables')} →
             </button>
           </Card>
+          <AssetJournal />
           <Card className="p-5">
             <CardTitle title={t('finance.dashboard.recent')} />
             <div className="mt-2 space-y-1">
@@ -126,5 +127,29 @@ export default function Dashboard({ onNavigate, params }) {
       </Reveal>
       <PaymentModal open={pay != null} onClose={() => setPay(null)} invoiceId={pay} />
     </div>
+  );
+}
+
+/** Asset costs posted by the Assets module: the latest close by account pair, and the months before it */
+function AssetJournal() {
+  const { t } = useI18n();
+  const md = useMasterData();
+  const journal = useFinance((s) => s.journal);
+  const runs = journal?.runs || [];
+  if (!runs.length) return null;
+  const last = runs[0];
+  const base = md.business.currency;
+  const year = runs.filter((r) => r.period.startsWith(last.period.slice(0, 4))).reduce((n, r) => n + (r.total || 0), 0);
+  return (
+    <Card className="p-5" data-card="asset-journal">
+      <CardTitle title={t('finance.dashboard.assets')} subtitle={t('finance.dashboard.assetsSub', { period: last.period, number: last.number })} />
+      <ul className="mt-2 space-y-1 text-[12.5px]">
+        {(last.entries || []).map((e) => (
+          <li key={`${e.debit}${e.credit}`} className="flex justify-between gap-2"><span className="text-ink-3 tabular-nums">{t('finance.dashboard.entry', { debit: e.debit, credit: e.credit })}</span><b className="tabular-nums">{fmtMoney(e.amount, base)}</b></li>
+        ))}
+        <li className="flex justify-between gap-2 border-t border-black/[.06] pt-1.5"><span className="font-semibold">{t('finance.dashboard.assetsTotal', { period: last.period })}</span><b className="tabular-nums">{fmtMoney(last.total, base)}</b></li>
+        <li className="flex justify-between gap-2 text-ink-4"><span>{t('finance.dashboard.assetsYear', { year: last.period.slice(0, 4) })}</span><span className="tabular-nums">{fmtMoney(year, base)}</span></li>
+      </ul>
+    </Card>
   );
 }

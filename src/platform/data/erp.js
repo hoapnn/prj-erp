@@ -1,6 +1,6 @@
 // Organisation-wide (ERP) directory: modules, departments, users, roles, security, audit.
 // The CRM is one module; its owners/assignees are ERP users (ids 'ava', 'marcus', 'lena', 'diego' are reused by CRM data).
-import { Boxes, FileText, FolderKanban, Handshake, Landmark, ShieldCheck, ShoppingBag, ShoppingCart, Users } from 'lucide-react';
+import { Boxes, FileText, FolderKanban, Handshake, Landmark, Laptop, ShieldCheck, ShoppingBag, ShoppingCart, Users } from 'lucide-react';
 
 export const ORG = { name: 'Vạn Vật Số', domain: 'vanvatso.vn', plan: 'Enterprise', timezone: 'Asia/Ho_Chi_Minh', defaultLocale: 'en' };
 
@@ -15,6 +15,7 @@ export const MODULES = [
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: true, enabled: true, seats: 10 },
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: true, enabled: true, seats: 40 },
   { id: 'docs', name: 'Documents', description: 'Folders, files, versions, sharing and reviews', icon: FileText, color: '#4a5563', built: true, enabled: true, seats: 60 },
+  { id: 'assets', name: 'Assets', description: 'Fixed assets, tools and subscriptions held by people', icon: Laptop, color: '#2f6f73', built: true, enabled: true, seats: 30 },
 ];
 
 // What can be granted, per module. Actions are checked with can(module, resource, action).
@@ -90,6 +91,18 @@ export const PERMISSIONS = {
     { id: 'folders', label: 'Folders', actions: ['view', 'manage'] },
     { id: 'approvals', label: 'Reviews', actions: ['view', 'create', 'approve'] },
   ],
+  assets: [
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
+    { id: 'assets', label: 'Assets & tools', actions: ['view', 'create', 'edit', 'delete', 'assign', 'export'] },
+    { id: 'subscriptions', label: 'Subscriptions', actions: ['view', 'create', 'edit', 'delete', 'assign'] },
+    { id: 'requests', label: 'Requests', actions: ['view', 'create', 'approve'] },
+    { id: 'maintenance', label: 'Maintenance', actions: ['view', 'create', 'edit'] },
+    { id: 'counts', label: 'Stock counts', actions: ['view', 'create', 'approve'] },
+    { id: 'disposals', label: 'Disposals', actions: ['view', 'create', 'approve'] },
+    { id: 'depreciation', label: 'Depreciation & period close', actions: ['view', 'manage'] },
+    { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
+    { id: 'settings', label: 'Assets settings', actions: ['view', 'manage'] },
+  ],
 };
 
 // Data scope: which records a role sees.
@@ -141,6 +154,17 @@ const DOCS_ROLES = [
   { id: 'docs-member', module: 'docs', name: 'Member', description: 'Their own documents and what is shared with them; uploads, shares and asks for reviews.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], documents: ['view', 'create', 'edit', 'share'], folders: ['view'], approvals: ['view', 'create'] } },
   { id: 'docs-viewer', module: 'docs', name: 'Viewer', description: 'Read-only: documents shared with them.', scope: 'own', builtIn: true, permissions: pick('docs', (r, a) => a === 'view') },
 ];
+// Assets: asset managers see the whole register and hand things out; accountants close periods and approve
+// disposals; department heads see what their department holds and approve its requests; everyone else sees what
+// they hold and asks for what they need.
+const ASSET_ROLES = [
+  { id: 'assets-admin', module: 'assets', name: 'Assets admin', description: 'Everything in Assets, including settings and disposals.', scope: 'all', builtIn: true, permissions: all('assets') },
+  { id: 'assets-manager', module: 'assets', name: 'Asset manager', description: 'Registers, hands out and takes back assets and seats; maintenance and counts.', scope: 'all', builtIn: true, permissions: pick('assets', (r, a) => !(r === 'settings' && a === 'manage') && !(r === 'depreciation' && a === 'manage') && !(r === 'disposals' && a === 'approve')) },
+  { id: 'assets-accountant', module: 'assets', name: 'Accountant', description: 'Reads the whole register, closes periods, approves disposals, exports reports.', scope: 'all', builtIn: true, permissions: pick('assets', (r, a) => a === 'view' || a === 'export' || (r === 'depreciation' && a === 'manage') || (r === 'disposals' && a === 'approve')) },
+  { id: 'assets-lead', module: 'assets', name: 'Department head', description: 'What the department holds; approves its requests.', scope: 'department', builtIn: true, permissions: { dashboard: ['view'], assets: ['view'], subscriptions: ['view'], requests: ['view', 'create', 'approve'], maintenance: ['view'], reports: ['view'] } },
+  { id: 'assets-member', module: 'assets', name: 'Employee', description: 'What they hold; confirms handovers and asks for assets or seats.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], assets: ['view'], subscriptions: ['view'], requests: ['view', 'create'] } },
+  { id: 'assets-viewer', module: 'assets', name: 'Viewer', description: 'Read-only: the whole register.', scope: 'all', builtIn: true, permissions: pick('assets', (r, a) => a === 'view') },
+];
 // Inventory is company-wide, so every role sees all warehouses; scope only narrows who may act.
 const INV_ROLES = [
   { id: 'inventory-admin', module: 'inventory', name: 'Inventory admin', description: 'Everything in Inventory, including warehouses.', scope: 'all', builtIn: true, permissions: all('inventory') },
@@ -191,7 +215,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...DOCS_ROLES];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...DOCS_ROLES, ...ASSET_ROLES];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -210,7 +234,7 @@ export const DEPARTMENTS = [
 ];
 
 const D = (n) => Date.UTC(2026, 10, 23, 7, 0) - n * 3600e3; // hours before the demo's "now" (14:00 ICT)
-const base = { hr: 'hr-self', docs: 'docs-member' };
+const base = { hr: 'hr-self', docs: 'docs-member', assets: 'assets-member' };
 
 // status: active | invited | suspended. Times are epoch ms.
 export const USERS = [
@@ -252,6 +276,13 @@ export const USERS = [
 ['u-minh', 'ava', 'u-han', 'u-trang', 'u-mai', 'u-thinh', 'u-bao', 'u-vy', 'u-khoa'].forEach((id) => {
   const u = USERS.find((x) => x.id === id);
   if (u) u.access = { ...u.access, docs: 'docs-manager' };
+});
+// Assets: IT and operations run the register, the warehouse lead keeps it, accountants close the periods,
+// department heads approve their people's requests
+[['u-long', 'assets-admin'], ['u-thinh', 'assets-admin'], ['u-quan', 'assets-manager'], ['u-trang', 'assets-accountant'], ['u-hieu', 'assets-accountant'],
+ ['u-minh', 'assets-lead'], ['ava', 'assets-lead'], ['marcus', 'assets-lead'], ['lena', 'assets-lead'], ['u-khoa', 'assets-lead'], ['u-vy', 'assets-lead'], ['u-bao', 'assets-lead'], ['u-mai', 'assets-lead'], ['u-han', 'assets-lead']].forEach(([id, role]) => {
+  const u = USERS.find((x) => x.id === id);
+  if (u) u.access = { ...u.access, assets: role };
 });
 // people who see stock levels across the company
 ['ava', 'marcus', 'u-minh', 'u-trang'].forEach((id) => {

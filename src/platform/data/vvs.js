@@ -40,9 +40,9 @@ export const PLAN_LIST = [
 
 /** Price book: VND per seat per month, by plan and module. Administration is included in every plan. */
 export const PRICES = {
-  starter: { crm: 290000, sales: 250000, finance: 250000, hr: 220000, inventory: 250000, procurement: 250000, projects: 190000, docs: 90000, admin: 0 },
-  business: { crm: 590000, sales: 490000, finance: 490000, hr: 390000, inventory: 450000, procurement: 450000, projects: 350000, docs: 150000, admin: 0 },
-  enterprise: { crm: 790000, sales: 650000, finance: 650000, hr: 520000, inventory: 600000, procurement: 600000, projects: 480000, docs: 200000, admin: 0 },
+  starter: { crm: 290000, sales: 250000, finance: 250000, hr: 220000, inventory: 250000, procurement: 250000, projects: 190000, docs: 90000, assets: 120000, admin: 0 },
+  business: { crm: 590000, sales: 490000, finance: 490000, hr: 390000, inventory: 450000, procurement: 450000, projects: 350000, docs: 150000, assets: 190000, admin: 0 },
+  enterprise: { crm: 790000, sales: 650000, finance: 650000, hr: 520000, inventory: 600000, procurement: 600000, projects: 480000, docs: 200000, assets: 250000, admin: 0 },
 };
 
 export const BILLING_SETTINGS = {
