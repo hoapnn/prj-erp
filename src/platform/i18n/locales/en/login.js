@@ -7,7 +7,7 @@ export default {
   invited: 'invited, hasn’t signed in yet',
   trialEnds: 'Trial until {date}',
   suspendedTitle: 'This organization is suspended',
-  suspendedText: '{reason}. Its people can’t sign in until Vạn Vật Số reactivates it.',
+  suspendedText: '{reason}. People can still sign in to look at and export their data; nothing new can be created until the invoice is paid.',
   status: { active: 'Active', trial: 'Trial', suspended: 'Suspended' },
   sso: { google: 'Continue with Google', microsoft: 'Continue with Microsoft' },
   soon: 'coming soon',

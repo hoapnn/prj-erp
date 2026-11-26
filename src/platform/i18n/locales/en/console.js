@@ -1,6 +1,7 @@
 export default {
   eyebrow: 'Vạn Vật Số · {role}',
-  roles: { owner: 'Platform owner', support: 'Support' },
+  roles: { owner: 'Platform owner', support: 'Support', billing: 'Billing' },
+  portal: 'Open VVS portal',
   title: 'Console',
   subtitle: 'Customer organizations, their plans and the modules they’re licensed for.',
   kpi: { orgs: 'Organizations', orgsUnit: '{active} active · {trial} on trial', suspended: 'Suspended', seats: 'Seats in use', mrr: 'Monthly revenue', mrrUnit: 'active plans' },

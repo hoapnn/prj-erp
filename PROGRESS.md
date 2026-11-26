@@ -163,3 +163,23 @@ leads get their extra profile from `data/leads.js` (saved fields win). i18n name
 - [x] erp_leads.py 43/43 (1512 and 390); earlier suites re-run
 - Not done (proposals in the PR): service tickets, competitors/partners on deals, marketing campaigns, sales contracts, BPMN/automation builder,
   custom objects and role layouts, business-card scan with AI, create order from Inbox
+
+
+## Phase 12 — Tenant billing and the VVS portal (done, 26/11/2026)
+Design: section 3.9 of `ERP-VVS-DB_Plan_v2.md`. Frontend with a mock adapter (no backend). Billing data is a platform slice `state.vvs`
+(`platform/data/vvs.js`), pure logic in `platform/billing.js`, scheduled work in `BillingJobs` (idempotent, runs as of the billing date `vvs.asOf`).
+- [x] Plans and seats: price book per plan × module (VND per seat per month, VAT 10%), yearly = 10 months, coupons, trial 30 days (reminders 7 and 1 day before)
+- [x] Subscriptions: one per organization (trial, active, past_due, suspended); new organizations start on a trial; seat or module changes in a period are prorated
+      onto the next invoice (`vvs.changes`); tenant requests (module, seats, plan, period) — more seats apply at once, the rest wait for VVS
+- [x] VVS invoices to tenants: own numbering `VVS-YYYY-00001` (not the tenant's `takeCode`), unique key `inv-<tenant>-<period start>`, mock e-invoice code;
+      payments (bank transfer with VietQR picture + transfer note, test gateway, recorded by VVS billing); reminders at 3, 7, 14 days late
+- [x] Suspension: 30 days late → tenant read-only (`access.can` allows only view/export; banner; people can still sign in and pay); paid → restored;
+      VVS can give 7 days' grace or suspend/reactivate by hand
+- [x] VVS portal (`#/portal`, module `portal`, operator only): overview (MRR, ARR, overdue, trials ending, to-do), organizations, organization page (profile, plan,
+      licences and seats, invoices, history, support session with reason and time limit, suspend), plans & prices, subscriptions + requests + changes,
+      invoices, on-premise licences (signed key), VVS staff (owner / billing / support), system (billing date and jobs, rules, gateways, clusters, feedback),
+      operations audit (CSV)
+- [x] Tenant side: Administration → Plan & billing (`#/admin/billing`): plan, cost per seat, invoices, pay, requests, history; Console shows MRR and opens the portal
+- [x] erp_billing.py 56/56 (1512 and 390); earlier suites re-run
+- Not done (needs the backend, G2): real VietQR from the bank, VNPay/MoMo, real e-invoice provider, server-side read-only enforcement, payment matching from bank statements
+

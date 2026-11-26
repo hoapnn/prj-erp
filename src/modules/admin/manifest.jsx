@@ -1,7 +1,8 @@
 // Administration module: the tenant's users, organization, roles, module licences, security and audit log.
-import { Boxes, Briefcase, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import { Boxes, Briefcase, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, Users } from 'lucide-react';
 import { defineModule } from '../../platform/registry';
 import Audit from './pages/Audit';
+import Billing from './pages/Billing';
 import Business from './pages/Business';
 import Integrations from './pages/Integrations';
 import Modules from './pages/Modules';
@@ -25,6 +26,7 @@ export default defineModule({
     'admin-org': { path: 'organization', component: Org, perm: ['org'] },
     'admin-roles': { path: 'roles', component: Roles, perm: ['roles'] },
     'admin-modules': { path: 'modules', component: Modules, perm: ['modules'] },
+    'admin-billing': { path: 'billing', component: Billing, perm: ['modules'] },
     'admin-business': { path: 'business', component: Business, perm: ['org'] },
     'admin-integrations': { path: 'integrations', component: Integrations },
     'admin-security': { path: 'security', component: Security, perm: ['security'] },
@@ -36,6 +38,7 @@ export default defineModule({
     { id: 'admin-org', label: 'shell.nav.adminOrg', icon: Network, perm: ['org'] },
     { id: 'admin-roles', label: 'shell.nav.adminRoles', icon: KeyRound, perm: ['roles'] },
     { id: 'admin-modules', label: 'shell.nav.adminModules', icon: Boxes, perm: ['modules'] },
+    { id: 'admin-billing', label: 'shell.nav.adminBilling', icon: CreditCard, perm: ['modules'] },
     { id: 'admin-business', label: 'shell.nav.adminBusiness', icon: Briefcase, perm: ['org'] },
     { id: 'admin-integrations', label: 'shell.nav.adminIntegrations', icon: Plug },
     { id: 'admin-security', label: 'shell.nav.adminSecurity', icon: ShieldCheck, perm: ['security'] },

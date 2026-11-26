@@ -1,6 +1,8 @@
 // Vạn Vật Số console (platform operators only): customer organizations, their plan and status, and which
 // modules each one is licensed for with how many seats. Operators can open an organization as its admin.
-import { Armchair, Building2, ExternalLink, PauseCircle, Plus, Wallet } from 'lucide-react';
+import { Armchair, Building, Building2, ExternalLink, PauseCircle, Plus, Wallet } from 'lucide-react';
+import { portfolio } from '../platform/billing';
+import { getModule } from '../platform/registry';
 import { useMemo, useState } from 'react';
 import { MODULES } from '../platform/data/erp';
 import { PLANS, newTenantData } from '../platform/data/tenants';
@@ -220,17 +222,16 @@ export default function Console({ onNavigate }) {
   const stats = useMemo(() => {
     let seats = 0;
     let used = 0;
-    let mrr = 0;
     for (const x of state.tenants) {
       const erp = state.data[x.id];
       const lic = erp.modules.filter((m) => m.licensed && m.id !== 'admin');
-      const s = lic.reduce((a, m) => a + (m.seats || 0), 0);
-      seats += s;
+      seats += lic.reduce((a, m) => a + (m.seats || 0), 0);
       used += lic.reduce((a, m) => a + seatsUsed(erp, m.id), 0);
-      if (x.status === 'active' && PLANS[x.plan]?.price) mrr += s * PLANS[x.plan].price;
     }
+    // monthly revenue from the subscriptions (price book × seats, discounts), as the VVS portal counts it
+    const { mrr } = portfolio(state.vvs, state.tenants, state.data);
     return { seats, used, mrr, active: state.tenants.filter((x) => x.status === 'active').length, trial: state.tenants.filter((x) => x.status === 'trial').length, suspended: state.tenants.filter((x) => x.status === 'suspended').length };
-  }, [state.tenants, state.data]);
+  }, [state.tenants, state.data, state.vvs]);
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-14 pt-2 sm:px-6">
@@ -238,7 +239,16 @@ export default function Console({ onNavigate }) {
         eyebrow={t('console.eyebrow', { role: t(`console.roles.${access.operator}`) })}
         title={t('console.title')}
         subtitle={t('console.subtitle')}
-        actions={access.operator === 'owner' && <Btn icon={Plus} onClick={() => setAdding(true)}>{t('console.new.title')}</Btn>}
+        actions={
+          <>
+            {access.role('portal') && getModule('portal') && (
+              <Btn variant="soft" icon={Building} onClick={() => onNavigate('portal')}>
+                {t('console.portal')}
+              </Btn>
+            )}
+            {access.operator === 'owner' && <Btn icon={Plus} onClick={() => setAdding(true)}>{t('console.new.title')}</Btn>}
+          </>
+        }
       />
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon={Building2} label={t('console.kpi.orgs')} value={state.tenants.length} unit={t('console.kpi.orgsUnit', { active: stats.active, trial: stats.trial })} />

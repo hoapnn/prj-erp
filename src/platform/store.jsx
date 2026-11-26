@@ -8,7 +8,10 @@ import { publish } from './events';
 import { setMoneyCurrency } from './format';
 import { SESSION } from './data/erp';
 import { formatNumber, seedMasterData } from './data/masterdata';
-import { HOST_TENANT, OPERATORS, TENANTS, TENANT_DATA } from './data/tenants';
+import { HOST_TENANT, TENANTS, TENANT_DATA } from './data/tenants';
+import { OPERATOR_ROLES, freshVvs } from './data/vvs';
+import { HOST, MONTHS_OF, balanceOf, prorate, subOf } from './billing';
+import { TODAY_ISO, addDays } from './format';
 import { personById, setDirectory } from './people';
 import { getModules } from './registry';
 
@@ -22,6 +25,10 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 const arr = (v, d, ok = isObj) => (Array.isArray(v) ? v.filter(ok) : d);
 let uid = 100;
 const nextId = (p) => `${p}${Date.now().toString(36)}${uid++}`;
+const stamp = () => {
+  const d = new Date(demoNow());
+  return `${TODAY_ISO} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 /** Seed notifications contributed by each registered module (manifest.seed.notifications(tenantId)). */
 const seedNotifications = (tenantIds) =>
@@ -53,8 +60,26 @@ const fresh = () => ({
   data: freshData(),
   notifications: seedNotifications(TENANTS.map((t) => t.id)),
   prefs: {},
+  vvs: freshVvs(),
   session: { tenantId: HOST_TENANT, userId: SESSION.userId, viewAs: null, operator: null, signedIn: false },
 });
+
+/** VVS slice from storage: keep well-formed lists, fill what an older save didn't have */
+function cleanVvs(saved, base) {
+  if (!isObj(saved)) return base;
+  const out = { ...base };
+  for (const k of ['operators', 'plans', 'coupons', 'subscriptions', 'invoices', 'payments', 'dunning', 'changes', 'requests', 'impersonations', 'audit', 'jobs']) out[k] = arr(saved[k], base[k]);
+  out.sent = Array.isArray(saved.sent) ? saved.sent.filter((x) => typeof x === 'string') : base.sent;
+  out.prices = isObj(saved.prices) ? Object.fromEntries(Object.entries(base.prices).map(([p, v]) => [p, { ...v, ...(isObj(saved.prices[p]) ? saved.prices[p] : {}) }])) : base.prices;
+  out.settings = isObj(saved.settings) ? { ...base.settings, ...saved.settings } : base.settings;
+  out.sequence = isObj(saved.sequence) ? { ...base.sequence, ...saved.sequence } : base.sequence;
+  out.asOf = typeof saved.asOf === 'string' && saved.asOf >= TODAY_ISO ? saved.asOf : base.asOf;
+  if (!out.operators.some((o) => o.role === 'owner')) out.operators = base.operators;
+  return out;
+}
+
+const vvsSet = (state, patch) => ({ ...state, vvs: { ...state.vvs, ...patch } });
+const takeBillingNo = (vvs, date) => formatNumber(vvs.sequence, vvs.sequence.next, Number(String(date || vvs.asOf).slice(0, 4)));
 
 /** Keep only well-formed records so one bad entry from an older version can't crash a page. */
 function cleanErp(saved, base) {
@@ -120,6 +145,7 @@ function load() {
         data,
         notifications: { ...base.notifications, ...(isObj(s.notifications) ? Object.fromEntries(Object.entries(s.notifications).map(([k, v]) => [k, arr(v, [])])) : {}) },
         prefs: isObj(s.prefs) ? s.prefs : {},
+        vvs: cleanVvs(s.vvs, base.vvs),
         session: {
           tenantId,
           userId,
@@ -269,13 +295,89 @@ function reducer(state, a) {
       return { ...state, session: { ...state.session, tenantId: state.session.operator.tenantId, userId: state.session.operator.userId, viewAs: null, operator: null } };
 
     // ---- platform (Vạn Vật Số console) ----
-    case 'platform/tenant.add':
+    case 'platform/tenant.add': {
+      const v = state.vvs;
+      // every new organization starts on a trial subscription of its plan
+      const trialEnds = a.tenant.trialEnds || addDays(v.asOf, v.settings.trialDays);
+      const sub = { id: `sub-${a.tenant.id}`, tenantId: a.tenant.id, plan: a.tenant.plan, period: 'month', status: 'trial', startedAt: v.asOf, trialEnds, periodStart: null, periodEnd: null, coupon: a.coupon || null, graceUntil: null };
       return {
         ...state,
-        tenants: [...state.tenants, a.tenant],
+        tenants: [...state.tenants, { ...a.tenant, trialEnds }],
         data: { ...state.data, [a.tenant.id]: a.data },
         notifications: { ...state.notifications, [a.tenant.id]: [] },
+        vvs: subOf(v, a.tenant.id) ? v : { ...v, subscriptions: [...v.subscriptions, sub] },
       };
+    }
+
+    // ---- Vạn Vật Số business: staff, price book, subscriptions, invoices to tenants, payments, reminders ----
+    case 'vvs/operator.set': {
+      const ops = state.vvs.operators;
+      const has = ops.some((o) => o.userId === a.userId);
+      return vvsSet(state, { operators: has ? ops.map((o) => (o.userId === a.userId ? { ...o, role: a.role } : o)) : [...ops, { userId: a.userId, role: a.role, since: state.vvs.asOf }] });
+    }
+    case 'vvs/operator.remove': {
+      const left = state.vvs.operators.filter((o) => o.userId !== a.userId);
+      return left.some((o) => o.role === 'owner') ? vvsSet(state, { operators: left }) : state;
+    }
+    case 'vvs/price.set':
+      return vvsSet(state, { prices: { ...state.vvs.prices, [a.plan]: { ...state.vvs.prices[a.plan], [a.module]: Math.max(0, Math.round(Number(a.amount) || 0)) } } });
+    case 'vvs/plan.update':
+      return vvsSet(state, { plans: state.vvs.plans.map((p) => (p.id === a.id ? { ...p, ...a.patch } : p)) });
+    case 'vvs/coupon.add':
+      return state.vvs.coupons.some((c) => c.code === a.coupon.code) ? state : vvsSet(state, { coupons: [...state.vvs.coupons, a.coupon] });
+    case 'vvs/coupon.remove':
+      return vvsSet(state, { coupons: state.vvs.coupons.filter((c) => c.code !== a.code) });
+    case 'vvs/settings.update':
+      return vvsSet(state, { settings: { ...state.vvs.settings, ...a.patch } });
+    case 'vvs/sub.update':
+      return vvsSet(state, { subscriptions: state.vvs.subscriptions.map((x) => (x.tenantId === a.tenantId ? { ...x, ...a.patch } : x)) });
+    case 'vvs/invoice.add': {
+      // one invoice per tenant and period (key), numbered from VVS's own counter when it is issued
+      const v = state.vvs;
+      if (a.invoice.key && v.invoices.some((i) => i.key === a.invoice.key)) return state;
+      const draft = a.invoice.status === 'draft';
+      const number = draft ? null : takeBillingNo(v, a.invoice.issueDate);
+      const n = v.sequence.next;
+      const invoice = { ...a.invoice, number, einvoice: draft ? null : { provider: v.settings.einvoice, code: `C26TVV${String(n).padStart(7, '0')}` } };
+      const ids = new Set(a.invoice.changeIds || []);
+      return vvsSet(state, { invoices: [...v.invoices, invoice], sequence: draft ? v.sequence : { ...v.sequence, next: n + 1 }, changes: v.changes.map((c) => (ids.has(c.id) ? { ...c, billed: true, invoiceId: invoice.id } : c)) });
+    }
+    case 'vvs/invoice.issue': {
+      const v = state.vvs;
+      const inv = v.invoices.find((i) => i.id === a.id);
+      if (!inv || inv.status !== 'draft') return state;
+      const n = v.sequence.next;
+      const patch = { status: 'issued', number: takeBillingNo(v, v.asOf), issueDate: v.asOf, due: addDays(v.asOf, v.settings.netDays), einvoice: { provider: v.settings.einvoice, code: `C26TVV${String(n).padStart(7, '0')}` } };
+      return vvsSet(state, { invoices: v.invoices.map((i) => (i.id === a.id ? { ...i, ...patch } : i)), sequence: { ...v.sequence, next: n + 1 } });
+    }
+    case 'vvs/invoice.update':
+      return vvsSet(state, { invoices: state.vvs.invoices.map((i) => (i.id === a.id ? { ...i, ...a.patch } : i)) });
+    case 'vvs/payment.add': {
+      const v = state.vvs;
+      const inv = v.invoices.find((i) => i.id === a.payment.invoiceId);
+      if (!inv || !['issued'].includes(inv.status)) return state;
+      const payments = [...v.payments, a.payment];
+      const paid = balanceOf({ ...v, payments }, inv) <= 0;
+      return vvsSet(state, { payments, invoices: v.invoices.map((i) => (i.id === inv.id ? { ...i, status: paid ? 'paid' : i.status, paidAt: paid ? a.payment.paidAt : i.paidAt, reported: paid ? null : i.reported } : i)) });
+    }
+    case 'vvs/dunning.add':
+      return state.vvs.dunning.some((d) => d.id === a.entry.id) ? state : vvsSet(state, { dunning: [...state.vvs.dunning, a.entry] });
+    case 'vvs/change.add':
+      return vvsSet(state, { changes: [{ id: nextId('sc-'), billed: false, ...a.change }, ...state.vvs.changes] });
+    case 'vvs/request.add':
+      return vvsSet(state, { requests: [a.request, ...state.vvs.requests] });
+    case 'vvs/request.decide':
+      return vvsSet(state, { requests: state.vvs.requests.map((r) => (r.id === a.id && r.status === 'pending' ? { ...r, status: a.status, decidedBy: a.by, decidedAt: state.vvs.asOf, reply: a.note || '' } : r)) });
+    case 'vvs/impersonation.add':
+      return vvsSet(state, { impersonations: [{ id: nextId('im-'), ...a.entry }, ...state.vvs.impersonations].slice(0, 200) });
+    case 'vvs/audit.add':
+      return vvsSet(state, { audit: [{ id: nextId('oa-'), at: stamp(), ...a.entry }, ...state.vvs.audit].slice(0, 500) });
+    case 'vvs/job.log':
+      return vvsSet(state, { jobs: [{ id: nextId('job-'), at: stamp(), ...a.entry }, ...state.vvs.jobs].slice(0, 60) });
+    case 'vvs/sent.add':
+      return state.vvs.sent.includes(a.key) ? state : vvsSet(state, { sent: [...state.vvs.sent, a.key].slice(-600) });
+    case 'vvs/asOf':
+      return a.date >= TODAY_ISO ? vvsSet(state, { asOf: a.date }) : state;
     case 'platform/tenant.update':
       return { ...state, tenants: state.tenants.map((t) => (t.id === a.id ? { ...t, ...a.patch } : t)) };
     case 'platform/license.update': {
@@ -357,6 +459,48 @@ function auditEntry(a, st) {
   }
 }
 
+/** What a tenant's request changes once approved */
+export function applyRequest(r, st) {
+  const m = st.data[r.tenantId]?.modules.find((x) => x.id === r.module);
+  if (r.type === 'module' && m) return { type: 'platform/license.update', tenantId: r.tenantId, module: r.module, patch: { licensed: true, seats: Math.max(1, Number(r.seats) || 1) }, system: true };
+  if (r.type === 'seats' && m) return { type: 'platform/license.update', tenantId: r.tenantId, module: r.module, patch: { seats: (m.seats || 0) + Math.max(1, Number(r.seats) || 1) }, system: true };
+  if (r.type === 'plan') return [{ type: 'vvs/sub.update', tenantId: r.tenantId, patch: { plan: r.plan }, system: true }, { type: 'platform/tenant.update', id: r.tenantId, patch: { plan: r.plan }, system: true }];
+  if (r.type === 'period') return { type: 'vvs/sub.update', tenantId: r.tenantId, patch: { period: r.period }, system: true };
+  return null;
+}
+export const requestLabel = (r) => (r.type === 'module' ? `add ${r.module} with ${r.seats} seats` : r.type === 'seats' ? `${r.seats} more ${r.module} seats` : r.type === 'plan' ? `move to ${r.plan}` : `pay ${r.period === 'year' ? 'yearly' : 'monthly'}`);
+
+// Which actions leave a line in Vạn Vật Số's operations audit (portal staff, billing jobs, tenants paying)
+function opsEntry(a, st) {
+  if (!a?.type || a.system) return null;
+  const v = st.vvs;
+  const name = (id) => st.tenants.find((t) => t.id === id)?.name || id;
+  const invNo = (id) => v.invoices.find((i) => i.id === id)?.number || id;
+  switch (a.type) {
+    case 'platform/tenant.add': return ['tenant.created', a.tenant.id, `${a.tenant.name} · ${a.tenant.plan} · trial`];
+    case 'platform/tenant.update': return ['tenant.updated', a.id, Object.entries(a.patch).map(([k, x]) => `${k}: ${x}`).join(', ')];
+    case 'platform/license.update': return ['licence.updated', a.tenantId, `${a.module} · ${Object.entries(a.patch).map(([k, x]) => `${k}: ${x}`).join(', ')}`];
+    case 'session/operate': return ['tenant.operate', a.tenantId, [a.reason, a.minutes ? `${a.minutes} min` : ''].filter(Boolean).join(' · ') || 'Opened from the console'];
+    case 'vvs/operator.set': return ['staff.role', a.userId, a.role];
+    case 'vvs/operator.remove': return ['staff.removed', a.userId, ''];
+    case 'vvs/price.set': return ['price.updated', `${a.plan}.${a.module}`, String(a.amount)];
+    case 'vvs/plan.update': return ['plan.updated', a.id, Object.keys(a.patch).join(', ')];
+    case 'vvs/coupon.add': return ['coupon.created', a.coupon.code, `${a.coupon.pct}%`];
+    case 'vvs/coupon.remove': return ['coupon.deleted', a.code, ''];
+    case 'vvs/settings.update': return ['billing.settings', Object.keys(a.patch).join(', '), ''];
+    case 'vvs/sub.update': return ['subscription.updated', a.tenantId, Object.entries(a.patch).map(([k, x]) => `${k}: ${x}`).join(', ')];
+    case 'vvs/invoice.add': return ['invoice.created', a.invoice.tenantId, `${name(a.invoice.tenantId)} · ${a.invoice.status}`];
+    case 'vvs/invoice.issue': return ['invoice.issued', invNo(a.id), ''];
+    case 'vvs/invoice.update': return [a.patch.status === 'void' ? 'invoice.voided' : a.patch.reported ? 'payment.reported' : 'invoice.updated', invNo(a.id), Object.keys(a.patch).join(', ')];
+    case 'vvs/payment.add': return ['payment.recorded', invNo(a.payment.invoiceId), `${a.payment.amount} · ${a.payment.method}${a.payment.ref ? ` · ${a.payment.ref}` : ''}`];
+    case 'vvs/dunning.add': return ['invoice.reminded', invNo(a.entry.invoiceId), a.entry.manual ? 'Sent by hand' : `${a.entry.step} days`];
+    case 'vvs/request.add': return ['request.created', a.request.tenantId, `${a.request.type}${a.request.module ? ` · ${a.request.module}` : ''}${a.request.seats ? ` · ${a.request.seats}` : ''}`];
+    case 'vvs/request.decide': return [`request.${a.status}`, v.requests.find((r) => r.id === a.id)?.tenantId || a.id, a.note || ''];
+    case 'vvs/asOf': return ['billing.date', a.date, ''];
+    default: return null;
+  }
+}
+
 const StoreCtx = createContext(null);
 const UiCtx = createContext(null);
 
@@ -364,6 +508,7 @@ export function PlatformProvider({ children }) {
   const [state, rawDispatch] = useReducer(reducer, undefined, load);
   const stRef = useRef(state);
   stRef.current = state;
+  const selfRef = useRef(null);
   const dispatch = useCallback((a) => {
     if (a?.type === 'reset') {
       resetDemoClock();
@@ -383,8 +528,45 @@ export function PlatformProvider({ children }) {
         rawDispatch({ type: 'notif/add', n: { module: ap.module, kind: 'approval', title: `${a.status === 'approved' ? 'Approved' : 'Rejected'}: ${ap.title}${a.note ? ` · “${a.note}”` : ''}`, page: ap.ref?.page, params: ap.ref?.params, to: ap.requester } });
       }
     }
-    if (a?.type === 'session/operate') rawDispatch({ type: 'erp/audit.add', tenantId: a.tenantId, entry: { at: demoNow(), actor: st.session.userId, action: 'user.impersonated', target: 'org-admin', module: 'admin', meta: 'Vạn Vật Số operator opened this organization', ip: '203.0.113.24' } });
+    if (a?.type === 'session/operate') rawDispatch({ type: 'erp/audit.add', tenantId: a.tenantId, entry: { at: demoNow(), actor: st.session.userId, action: 'user.impersonated', target: 'org-admin', module: 'admin', meta: `Vạn Vật Số operator opened this organization${a.reason ? `: ${a.reason}` : ''}`, ip: '203.0.113.24' } });
+
+    // ---- Vạn Vật Số billing ----
+    const actor = st.session.operator ? st.session.operator.userId : st.session.userId;
+    const ops = opsEntry(a, st);
+    if (ops) rawDispatch({ type: 'vvs/audit.add', entry: { actor, tenant: st.session.operator ? HOST : st.session.tenantId, action: ops[0], target: ops[1], meta: ops[2] } });
+    // seats or licences changing: one line in the subscription history, extra seats prorated to the next invoice
+    if ((a?.type === 'platform/license.update' || a?.type === 'erp/module.update') && a.patch && ('seats' in a.patch || 'licensed' in a.patch)) {
+      const tid = a.type === 'platform/license.update' ? a.tenantId : st.session.tenantId;
+      const m = st.data[tid]?.modules.find((x) => x.id === (a.module || a.id));
+      const sub = subOf(st.vvs, tid);
+      if (m && sub && tid !== HOST) {
+        const before = m.licensed ? m.seats || 0 : 0;
+        const after = (a.patch.licensed ?? m.licensed) ? a.patch.seats ?? m.seats ?? 0 : 0;
+        if (after !== before) {
+          const p = prorate(st.vvs, sub, m.id, after - before, st.vvs.asOf);
+          rawDispatch({ type: 'vvs/change.add', change: { tenantId: tid, module: m.id, from: before, to: after, amount: p.amount, at: st.vvs.asOf, by: actor, note: p.amount ? `${after - before} seats × ${p.left}/${p.of} days` : after > before ? (sub.status === 'trial' ? 'During the trial' : '') : 'Fewer seats from the next period' } });
+        }
+      }
+    }
+    // staff lifting a billing suspension by hand (console or portal): 7 days' grace, or the jobs would suspend again
+    if (a?.type === 'platform/tenant.update' && !a.system && a.patch.status && a.patch.status !== 'suspended') {
+      const t0 = st.tenants.find((x) => x.id === a.id);
+      if (t0?.status === 'suspended' && t0.suspendedBy === 'billing') {
+        rawDispatch({ type: 'platform/tenant.update', id: a.id, patch: { suspendedBy: null, suspendedReason: null }, system: true });
+        rawDispatch({ type: 'vvs/sub.update', tenantId: a.id, patch: { graceUntil: addDays(st.vvs.asOf, 7), status: 'past_due', suspendedAt: null }, system: true });
+      }
+    }
+    // an approved request changes the subscription (through the same actions an operator would use)
+    if (a?.type === 'vvs/request.decide' && a.status === 'approved') {
+      const r = st.vvs.requests.find((x) => x.id === a.id && x.status === 'pending');
+      if (r) selfRef.current(applyRequest(r, st));
+    }
+    if (a?.type === 'vvs/request.decide') {
+      const r = st.vvs.requests.find((x) => x.id === a.id && x.status === 'pending');
+      if (r) rawDispatch({ type: 'notif/add', tenantId: r.tenantId, n: { module: 'admin', kind: 'billing', title: `Vạn Vật Số ${a.status === 'approved' ? 'approved' : 'declined'} your request: ${requestLabel(r)}${a.note ? ` · “${a.note}”` : ''}`, page: 'admin-billing', to: r.by } });
+    }
   }, []);
+  selfRef.current = (list) => (Array.isArray(list) ? list : [list]).filter(Boolean).forEach((x) => dispatch(x));
 
   // test hook: end-to-end tests drive the store directly instead of writing storage and reloading
   if (typeof window !== 'undefined') window.__vvsDispatch = dispatch;
@@ -399,6 +581,7 @@ export function PlatformProvider({ children }) {
 
   const tenantId = state.session.tenantId;
   const erp = tenantErp(state);
+  const tenant = state.tenants.find((t) => t.id === tenantId) || state.tenants[0];
   setDirectory(erp.users);
   setMoneyCurrency(erp.business?.currency);
 
@@ -408,25 +591,28 @@ export function PlatformProvider({ children }) {
     const real = users.find((u) => u.id === state.session.userId) || users[0];
     const me = (state.session.viewAs && users.find((u) => u.id === state.session.viewAs)) || real;
     const licensed = (id) => erp.modules.find((m) => m.id === id)?.enabled;
-    const role = (module) => (licensed(module) ? roleFor(me, module, roles) : null);
-    const can = (module, resource, action = 'view') => canRole(role(module), resource, action);
+    // Vạn Vật Số staff: their portal role (owner, billing, support) comes from the operator list, in their own organization
+    const opRef = state.session.operator || { tenantId, userId: real.id };
+    const operator = opRef.tenantId === HOST_TENANT ? state.vvs.operators.find((o) => o.userId === opRef.userId)?.role || null : null;
+    const portalRole = operator && !state.session.operator && me.id === real.id ? OPERATOR_ROLES[operator] : null;
+    const role = (module) => (module === 'portal' ? portalRole : licensed(module) ? roleFor(me, module, roles) : null);
+    // an organization suspended for an unpaid invoice is read-only: people can look and export, not create or change
+    const readOnly = tenant.status === 'suspended';
+    const can = (module, resource, action = 'view') => (readOnly && module !== 'portal' && action !== 'view' && action !== 'export' ? false : canRole(role(module), resource, action));
     const scopeFor = (module) => {
       const r = role(module);
       const scope = r?.scope || 'own';
       return { scope, owners: r ? visibleOwners(me, scope, users, departments) : new Set([me.id]) };
     };
     const crm = scopeFor('crm');
-    const modules = erp.modules.filter((m) => m.enabled && !!role(m.id));
-    const opRef = state.session.operator || { tenantId, userId: real.id };
-    const operator = OPERATORS.find((o) => o.tenantId === opRef.tenantId && o.userId === opRef.userId)?.role || null;
-    return { me, real, previewing: me.id !== real.id, role, can, scopeFor, scope: crm.scope, owners: crm.owners, modules, operator, operating: !!state.session.operator, tenantId };
-  }, [erp, state.session, tenantId]);
+    const modules = [...erp.modules.filter((m) => m.enabled && !!role(m.id)), ...(portalRole ? [{ id: 'portal', name: 'VVS portal', color: '#22324a', licensed: true, enabled: true }] : [])];
+    return { me, real, previewing: me.id !== real.id, role, can, scopeFor, scope: crm.scope, owners: crm.owners, modules, operator, operating: !!state.session.operator, tenantId, readOnly };
+  }, [erp, state.session, tenantId, tenant.status, state.vvs.operators]);
 
   const prefs = useMemo(() => ({ ...DEFAULT_PREFS, ...(state.prefs[prefKey(state.session.operator || state.session)] || {}) }), [state.prefs, state.session]);
-  const tenant = state.tenants.find((t) => t.id === tenantId) || state.tenants[0];
   const view = useMemo(
-    () => ({ erp, session: state.session, tenant, tenants: state.tenants, data: state.data, notifications: state.notifications[tenantId] || [], prefs }),
-    [erp, state.session, tenant, state.tenants, state.data, state.notifications, tenantId, prefs],
+    () => ({ erp, session: state.session, tenant, tenants: state.tenants, data: state.data, notifications: state.notifications[tenantId] || [], prefs, vvs: state.vvs }),
+    [erp, state.session, tenant, state.tenants, state.data, state.notifications, tenantId, prefs, state.vvs],
   );
   const store = useMemo(() => ({ state: view, fullState: view, dispatch, access }), [view, dispatch, access]);
 
@@ -565,6 +751,62 @@ export function useApprovals() {
       decide: (id, status, note) => dispatch({ type: 'approval/decide', id, status, note, by: access.me.id }),
     };
   }, [list, access, dispatch]);
+}
+
+/** Vạn Vật Số staff view: the whole VVS slice, every tenant and their directories (portal pages, console) */
+export function useVvs() {
+  const { state, dispatch, access } = useContext(StoreCtx);
+  return useMemo(() => ({ vvs: state.vvs, tenants: state.tenants, data: state.data, dispatch, access }), [state.vvs, state.tenants, state.data, dispatch, access]);
+}
+
+/**
+ * The signed-in organization's own subscription with Vạn Vật Số: plan, seats and what they cost, VVS's invoices,
+ * payments and reminders, requests. Actions: ask for a module/seats/plan/period change, report a bank transfer,
+ * pay online through the payment gateway adapter (mock in the demo).
+ */
+export function useBilling() {
+  const { state, dispatch, access } = useContext(StoreCtx);
+  const v = state.vvs;
+  const tid = state.tenant.id;
+  return useMemo(() => {
+    const sub = subOf(v, tid);
+    const invoices = v.invoices.filter((i) => i.tenantId === tid && i.status !== 'draft').sort((x, y) => y.issueDate.localeCompare(x.issueDate) || String(y.number).localeCompare(String(x.number)));
+    const ids = new Set(invoices.map((i) => i.id));
+    const tellOps = (title, page = 'portal-invoices') => v.operators.filter((o) => o.role !== 'support').forEach((o) => dispatch({ type: 'notif/add', tenantId: HOST, n: { module: 'portal', kind: 'billing', title, page, to: o.userId } }));
+    return {
+      sub,
+      asOf: v.asOf,
+      settings: v.settings,
+      plans: v.plans,
+      prices: v.prices,
+      coupons: v.coupons,
+      vvs: v,
+      months: sub ? MONTHS_OF[sub.period] : 1,
+      invoices,
+      payments: v.payments.filter((p) => ids.has(p.invoiceId)),
+      dunning: v.dunning.filter((d) => ids.has(d.invoiceId)),
+      requests: v.requests.filter((r) => r.tenantId === tid),
+      changes: v.changes.filter((c) => c.tenantId === tid),
+      request(fields) {
+        const auto = (fields.type === 'seats' && v.settings.autoSeats) || (fields.type === 'module' && v.settings.autoModules);
+        const request = { id: nextId('br-'), tenantId: tid, status: 'pending', at: v.asOf, by: access.me.id, ...fields, ...(auto ? { status: 'approved', decidedBy: 'system', decidedAt: v.asOf, reply: 'Approved automatically at the price book price' } : {}) };
+        dispatch({ type: 'vvs/request.add', request });
+        if (auto) [applyRequest(request, state)].flat().filter(Boolean).forEach((x) => dispatch(x));
+        else tellOps(`${state.tenant.name} asks: ${requestLabel(request)}`, 'portal-subscriptions');
+        return request;
+      },
+      reportTransfer(inv, ref) {
+        dispatch({ type: 'vvs/invoice.update', id: inv.id, patch: { reported: { at: v.asOf, by: access.me.id, ref: ref || '' } } });
+        tellOps(`${state.tenant.name} reports a bank transfer for ${inv.number}${ref ? ` (${ref})` : ''}`);
+      },
+      payOnline(inv, amount) {
+        const ref = `MOCK-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+        dispatch({ type: 'vvs/payment.add', payment: { id: nextId('bp-'), invoiceId: inv.id, amount, method: 'gateway', provider: 'mock', ref, paidAt: v.asOf, by: access.me.id } });
+        tellOps(`${state.tenant.name} paid ${inv.number} online (${ref})`);
+        return ref;
+      },
+    };
+  }, [v, tid, dispatch, access.me.id, state.tenant.name]);
 }
 
 export { personById };

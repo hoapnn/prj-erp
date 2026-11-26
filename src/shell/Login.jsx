@@ -3,7 +3,7 @@ import { ArrowRight, Building2, Lock, ServerCog } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import logoUrl from '../assets/brand/logo-128.webp';
 import { MODULES } from '../platform/data/erp';
-import { OPERATORS, PLANS } from '../platform/data/tenants';
+import { PLANS } from '../platform/data/tenants';
 import { useI18n } from '../platform/i18n';
 import { getModule } from '../platform/registry';
 import { useStore } from '../platform/store';
@@ -19,7 +19,7 @@ export default function Login() {
   useEffect(() => applyTheme('indigo'), []);
   const tenant = state.tenants.find((x) => x.id === tenantId) || state.tenants[0];
   const erp = state.data[tenant.id];
-  const blocked = tenant.status === 'suspended';
+  const suspended = tenant.status === 'suspended';
   const people = erp.users.filter((u) => u.status !== 'suspended').sort((a, b) => (a.status === 'invited') - (b.status === 'invited'));
   const roleName = (id) => erp.roles.find((r) => r.id === id)?.name;
   const signIn = (u) => {
@@ -76,17 +76,18 @@ export default function Login() {
               <p className="text-[13px] font-bold text-ink">{t('login.choose', { org: tenant.name })}</p>
               {tenant.status === 'trial' && <Pill tone="amber">{t('login.trialEnds', { date: tenant.trialEnds })}</Pill>}
             </div>
-            {blocked ? (
-              <div className="rounded-2xl bg-[#fdf1de] px-4 py-5 text-[13px] text-[#8a560c]">
+            {suspended && (
+              <div className="mb-2 rounded-2xl bg-[#fdf1de] px-4 py-3 text-[13px] text-[#8a560c]" data-login="suspended">
                 <p className="flex items-center gap-2 font-bold">
                   <Lock size={15} /> {t('login.suspendedTitle')}
                 </p>
                 <p className="mt-1 text-[12.5px]">{t('login.suspendedText', { reason: tenant.suspendedReason || '' })}</p>
               </div>
-            ) : (
+            )}
+            {(
               <div className="max-h-[min(440px,56vh)] space-y-1 overflow-y-auto pr-1">
                 {people.map((u) => {
-                  const op = OPERATORS.find((o) => o.tenantId === tenant.id && o.userId === u.id);
+                  const op = tenant.id === 'vvs' && state.vvs.operators.find((o) => o.userId === u.id);
                   const mods = Object.entries(u.access || {}).filter(([m, r]) => r && MOD[m] && getModule(m) && erp.modules.find((x) => x.id === m)?.enabled);
                   const invited = u.status === 'invited';
                   return (
