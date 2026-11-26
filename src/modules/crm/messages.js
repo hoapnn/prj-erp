@@ -1,6 +1,9 @@
+import crmLeads from './messages.leads';
+
 // English dictionary of the CRM module's newer screens (older CRM pages are extracted in the i18n pass)
 export default {
   en: {
+    crmLeads,
     crm: {
       nav: { commission: 'Commission' },
       commission: {

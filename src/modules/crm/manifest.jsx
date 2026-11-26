@@ -19,6 +19,9 @@ import Deals from './pages/Deals';
 import Help from './pages/Help';
 import Inbox from './pages/Inbox';
 import Integrations from './pages/Integrations';
+import Lead from './pages/Lead';
+import Leads from './pages/Leads';
+import Quarter from './pages/Quarter';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
@@ -38,6 +41,9 @@ export default defineModule({
   pages: {
     dashboard: { path: '', component: Dashboard, perm: ['dashboard'] },
     inbox: { path: 'inbox', component: Inbox, perm: ['inbox'], fullHeight: true },
+    quarter: { path: 'quarter', component: Quarter, perm: ['dashboard'] },
+    leads: { path: 'leads', component: Leads, perm: ['contacts'] },
+    lead: { path: 'lead', component: Lead, perm: ['contacts'] },
     contacts: { path: 'contacts', component: Contacts, perm: ['contacts'] },
     companies: { path: 'companies', component: Companies, perm: ['companies'] },
     deals: { path: 'deals', component: Deals, perm: ['deals'] },
