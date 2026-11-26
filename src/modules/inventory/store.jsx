@@ -2,7 +2,7 @@
 // Stock is never typed in: it is the sum of posted documents (receipts, issues, transfers, count adjustments).
 // Count adjustments that move a lot of stock wait for a manager on the platform approvals. A delivered Sales
 // order takes its stock out automatically, so Sales and Inventory always agree.
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { publish, useEvent } from '../../platform/events';
@@ -14,7 +14,7 @@ import { seedInventory } from './data/seed';
 /** A stock count that moves this many units or more on any line needs a manager's approval */
 export const COUNT_APPROVAL_UNITS = 5;
 
-const EMPTY = { warehouses: [], items: [], moves: [], issued: [] };
+const EMPTY = { warehouses: [], items: [], moves: [], issued: [], received: [] };
 const stores = {};
 /** The store of one organization (created on first use) */
 export function inventoryStore(tenantId) {
@@ -29,9 +29,10 @@ export function inventoryStore(tenantId) {
         addMove: (m) => set((s) => ({ moves: [m, ...s.moves] })),
         patchMove: (id, p) => set((s) => ({ moves: s.moves.map((x) => (x.id === id ? { ...x, ...p } : x)) })),
         markIssued: (orderId) => set((s) => ({ issued: [...s.issued, orderId] })),
+        markReceived: (receiptId) => set((s) => ({ received: [...(s.received || []), receiptId] })),
         reset: () => set(seedInventory(tenantId)),
       }),
-      { name: `vvs-inventory-v1:${tenantId}`, partialize: (s) => ({ items: s.items, warehouses: s.warehouses, moves: s.moves, issued: s.issued }) },
+      { name: `vvs-inventory-v1:${tenantId}`, partialize: (s) => ({ items: s.items, warehouses: s.warehouses, moves: s.moves, issued: s.issued, received: s.received }) },
     ),
   );
   stores[tenantId].setState({}); // write the sample data out now, so it survives a reload before any change
@@ -125,6 +126,7 @@ export function InventoryService() {
   const approvals = state.erp.approvals;
   const moves = useS((s) => s.moves);
   const warehouses = useS((s) => s.warehouses);
+  const [catalogAsk, setCatalogAsk] = useState(0);
   // a count waiting for approval gets its request on the approvals inbox (once)
   useEffect(() => {
     for (const m of moves.filter((x) => x.status === 'pending')) {
@@ -149,6 +151,29 @@ export function InventoryService() {
       publish('inventory.stock.low', { tenantId, item: it.id });
     }
   });
+  // Purchasing received goods on a purchase order: book the receipt (once per Purchasing receipt)
+  useEvent('procurement.receipt.posted', (e) => {
+    const { receipt } = e.payload;
+    const s = useS.getState();
+    if (e.payload.tenantId !== tenantId || (s.received || []).includes(receipt.id)) return;
+    s.markReceived(receipt.id);
+    const wh = s.warehouses.find((w) => w.id === receipt.warehouse && w.active) || s.warehouses.find((w) => w.isDefault && w.active) || s.warehouses[0];
+    const lines = receipt.lines.filter((l) => s.items.some((i) => i.id === l.item));
+    if (!wh || !lines.length) return;
+    const r = bookMove(useS, md, 'receipt', { warehouse: wh.id, lines, partner: receipt.vendorName, ref: receipt.poNumber, note: 'Purchase order receipt', by: receipt.by, date: receipt.date });
+    if (r.move) publish('inventory.receipt.posted', { tenantId, receiptId: receipt.id, moveId: r.move.id, number: r.move.number, warehouse: wh.id });
+  });
+  // what can be stocked, for modules that buy or sell items (Purchasing): sent on start, on request and on change
+  const items = useS((s) => s.items);
+  useEffect(() => {
+    const map = stockMap(moves);
+    publish('inventory.catalog.snapshot', {
+      tenantId,
+      items: items.map((i) => ({ id: i.id, code: i.code, name: i.name, unit: i.unit, cost: i.cost, reorder: i.reorder, active: i.active, onHand: qtyOf(map, i.id) })),
+      warehouses: warehouses.map((w) => ({ id: w.id, code: w.code, name: w.name, isDefault: !!w.isDefault, active: w.active })),
+    });
+  }, [items, warehouses, moves, catalogAsk]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEvent('inventory.catalog.request', (e) => e.payload.tenantId === tenantId && setCatalogAsk((n) => n + 1));
   useEvent('platform.approval.decided', (e) => {
     const ap = e.payload.approval;
     if (e.payload.tenantId !== tenantId || ap.module !== 'inventory' || !ap.payload?.moveId) return;

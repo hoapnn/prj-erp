@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
+Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho → Mua hàng. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
 
 Hiện tại là **frontend với dữ liệu mẫu**, chưa có backend. Mọi trạng thái nằm trong localStorage của trình duyệt.
 
@@ -49,6 +49,7 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 - Hóa đơn (HD-{năm}-) phát hành từ đơn đã giao; hóa đơn nháp không có số; có huỷ hóa đơn.
 - Thu tiền (PT-{năm}-), công nợ theo tuổi nợ, điều khoản thanh toán, xuất CSV.
 - Phát `finance.payment.recorded` để CRM tính hoa hồng theo tiền thực thu (phần chưa VAT).
+- **Công nợ phải trả (Payables):** hóa đơn mua do Mua hàng ghi nhận được chuyển sang; Finance chi tiền (phiếu chi PC-{năm}-), trả một phần hoặc toàn bộ, theo dõi quá hạn và tuổi nợ theo nhà cung cấp, xuất CSV. Số đã trả được báo ngược về Mua hàng.
 
 ### 5.4 Nhân sự (hoàn thành)
 - Hồ sơ nhân viên lấy từ danh bạ chung; HR bổ sung lương, phụ cấp, hợp đồng, người phụ thuộc, tài khoản ngân hàng.
@@ -69,16 +70,24 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 - Kiểm kê (KC-): chênh lệch từ 5 đơn vị trở lên cần quản lý kho duyệt; chênh lệch nhỏ ghi sổ ngay.
 - Tự động: đơn giao đủ xuất kho đúng một lần cho mỗi đơn; mặt hàng xuống mức đặt lại thì báo.
 
-### 5.6 Quản trị (hoàn thành)
+### 5.6 Mua hàng (hoàn thành)
+- Nhà cung cấp: là đối tác có vai trò `supplier` trong danh bạ chung (mã NCC-); Mua hàng giữ thêm điều khoản thanh toán (ngày), thời gian giao (ngày), người liên hệ, nhóm hàng.
+- Yêu cầu mua (PR-{năm}-): ai có quyền đều tạo được; luôn cần người có `requests.approve` duyệt; yêu cầu đã duyệt được chuyển thành đơn mua (trạng thái `ordered`). Vai trò Requester (scope `own`) chỉ thấy yêu cầu của mình.
+- Đơn mua (PO-{năm}-): nháp → gửi → **nếu tổng (gồm VAT, quy về tiền tệ tổ chức) ≥ ngưỡng duyệt thì chờ duyệt**, dưới ngưỡng thì duyệt tự động → gửi nhà cung cấp → nhận một phần / nhận đủ → đã lập hóa đơn. Người tạo không tự duyệt đơn của mình. Bị từ chối thì đưa về nháp để sửa. Ngưỡng mặc định: vvs 5.000 USD, anphu 50.000.000 ₫, khác 20.000.000 ₫; admin chỉnh ở nút “Approval limit”.
+- Dòng đơn mua có thể là hàng hoá của Kho (nhận vào kho) hoặc dịch vụ (chỉ xác nhận).
+- Nhận hàng: không nhận vượt số còn lại. Dòng hàng kho tạo phiếu nhập GR- trong Kho (giá vốn = đơn giá sau chiết khấu, chưa VAT, quy về tiền tệ tổ chức), cập nhật giá bình quân.
+- Hóa đơn mua (HDM-{năm}-): đối chiếu 3 chiều — chỉ lập cho số đã nhận mà chưa lập hóa đơn; đơn giá khác PO được cảnh báo và ghi vào audit; hạn trả = ngày hóa đơn + điều khoản của nhà cung cấp. Hóa đơn sang Finance để chi trả.
+- Tổng quan: chờ quyết định (duyệt ngay tại chỗ), hàng sắp về (trễ tô đỏ), mặt hàng xuống mức đặt lại trong Kho (nút tạo yêu cầu bổ sung), chi tiêu theo nhà cung cấp.
+
+### 5.7 Quản trị (hoàn thành)
 Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (phòng ban cây), vai trò (ma trận quyền), module và seat, bảo mật (SSO, MFA, mật khẩu, phiên, IP), thông tin kinh doanh (tiền tệ, VAT, ngưỡng chiết khấu, hiệu lực báo giá), tích hợp, audit.
 
-### 5.7 Chưa làm
-- **Mua hàng (Purchasing):** đề xuất tiếp theo — yêu cầu mua, đơn mua, duyệt theo ngưỡng, nhận hàng vào kho.
+### 5.8 Chưa làm
 - Dự án (Projects), Tài liệu (Documents): đã có trong danh mục module nhưng chưa xây.
 
 ## 6. Quy tắc nghiệp vụ dùng chung
 
-- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`).
+- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`).
 - **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
 - **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
 - **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.

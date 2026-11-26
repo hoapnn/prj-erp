@@ -92,4 +92,20 @@ Numbering GR- (receipt), GI- (issue), GT- (transfer), KC- (count); sequence keys
 - [x] InventoryService: approval requests for pending counts; sales.order.delivered issues stock from the default warehouse (once per order); low-stock notifications; publishes inventory.stock.low
 - [x] erp_inv.py 21/21 (1512 and 390); erp_hr 35/35, erp_finance 23/23, erp_sales 17/17, erp_smoke 11/11, erp_crm3 17/17, au_flow4 56/56, ac_flow2 37/37, ar_flow2 21/21
 - [x] MFE: build:all includes inventory; remote load verified from dist
-- Known gaps: no purchase orders yet (Purchasing is next); no lot/serial tracking; no stock reservation for confirmed-but-undelivered orders
+- Known gaps: no lot/serial tracking; no stock reservation for confirmed-but-undelivered orders
+
+## Phase 8 — Purchasing module (done, 26/11/2026)
+Design: modules/procurement (id `procurement`, theme plum), zustand store per tenant (vvs-procurement-v1:<tenant>): orders, requests, bills,
+vendor terms, settings (approval limit), catalog (snapshot from Inventory), handled. Numbering PO-, PR-, HDM- (keys `po`, `po-request`, `po-bill`).
+Vendors = suppliers in the shared partner directory. No imports between modules: Purchasing ↔ Inventory ↔ Finance talk through events.
+- [x] platform: procurement built + enabled for vvs (10 seats) and licensed for anphu; PERMISSIONS.procurement (dashboard, requests, orders,
+      receipts, bills, vendors, settings); PROC_ROLES admin / manager / member (Buyer) / requester (scope own) / viewer; finance gets `payables`;
+      plum theme (hidden in CRM settings); LinesEditor takes `catalog` + `catalogKey` (PO lines point at Inventory items)
+- [x] pages: overview (decide in place, expected deliveries, reorder suggestions from Inventory, spend by vendor), requests, purchase orders
+      (+drawer, editor, receive, vendor bill, print, approval limit), vendors, vendor bills
+- [x] approval limit: PO total (VAT incl., in org currency) ≥ limit waits (`ap-proc-<id>`, resource orders); requests always need approval
+- [x] Inventory: listens procurement.receipt.posted → GR- receipt once per receipt (`received[]`), publishes inventory.receipt.posted and
+      inventory.catalog.snapshot (on start, on request, on change). Fixed missing page padding on all Inventory pages.
+- [x] Finance: Payables page (bills from Purchasing, PC- payment vouchers, aging by vendor, CSV); finance.bills.snapshot keeps Purchasing in step
+- [x] erp_proc.py 54/54 (1512 and 390); earlier suites re-run green; build:all includes procurement
+- Known gaps: no RFQ/vendor quotes, no returns to vendor, no multi-level approval (one limit), vendor price lists not kept

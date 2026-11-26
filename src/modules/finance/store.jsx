@@ -10,7 +10,7 @@ import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePl
 import { lineTotals } from '../../ui/LinesEditor';
 import { TERMS, seedFinance } from './data/seed';
 
-const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30 });
+const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [] });
 
 const stores = {};
 /** The store of one organization (created on first use) */
@@ -27,9 +27,12 @@ export function financeStore(tenantId) {
         enqueue: (order) => set((s) => ({ queue: { ...s.queue, [order.id]: order } })),
         dequeue: (orderId) => set((s) => ({ queue: Object.fromEntries(Object.entries(s.queue).filter(([k]) => k !== orderId)) })),
         setTerms: (terms) => set({ terms }),
+        // payables: vendor bills come from Purchasing, payments to vendors are recorded here
+        addBill: (b) => set((s) => (s.bills.some((x) => x.id === b.id) ? {} : { bills: [b, ...s.bills] })),
+        addBillPayment: (p) => set((s) => ({ billPayments: [p, ...s.billPayments] })),
         reset: () => set(fresh(tenantId)),
       }),
-      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, terms: s.terms }) },
+      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, terms: s.terms, bills: s.bills, billPayments: s.billPayments }) },
     ),
   );
   return stores[tenantId];
@@ -59,11 +62,30 @@ export function FinanceService() {
     notes.add({ kind: 'invoice', title: `${order.number} delivered to ${order.company} — ready to invoice`, page: 'finance', params: { queue: order.id } });
   });
   useEvent('finance.payments.request', (e) => e.payload.tenantId === tenantId && snapshot());
+  // payables: a vendor bill recorded in Purchasing is owed from now on
+  const billsPaid = () => {
+    const { bills, billPayments } = useF.getState();
+    publish('finance.bills.snapshot', { tenantId, paid: Object.fromEntries(bills.map((b) => [b.id, paidOf(b, billPayments)])) });
+  };
+  useEvent('procurement.bill.recorded', (e) => {
+    if (e.payload.tenantId !== tenantId) return;
+    useF.getState().addBill(e.payload.bill);
+    notes.add({ kind: 'bill', title: `${e.payload.bill.vendorName} bill ${e.payload.bill.vendorInvoice} to pay by ${e.payload.bill.dueDate}`, page: 'finance-payables', params: { bill: e.payload.bill.id } });
+  });
+  useEvent('procurement.bills.snapshot', (e) => {
+    if (e.payload.tenantId !== tenantId) return;
+    for (const b of e.payload.bills || []) useF.getState().addBill(b);
+    billsPaid();
+  });
   useEvent('platform.reset', () => {
     useF.getState().reset();
     snapshot();
+    publish('procurement.bills.request', { tenantId });
   });
-  useEffect(snapshot, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    snapshot();
+    publish('procurement.bills.request', { tenantId });
+  }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -74,7 +96,7 @@ export function FinanceProvider({ children }) {
   return <Ctx.Provider value={financeStore(state.tenant.id)}>{children}</Ctx.Provider>;
 }
 
-const EMPTY = { invoices: [], payments: [], queue: {}, terms: 30 };
+const EMPTY = { invoices: [], payments: [], queue: {}, terms: 30, bills: [], billPayments: [] };
 export const useFinance = (selector = (s) => s) => {
   const useF = useContext(Ctx);
   return useF ? useF(selector) : selector(EMPTY);
@@ -101,6 +123,20 @@ export function withBalance(inv, payments) {
   const late = inv.status === 'issued' && balance > 0 ? -dayDiff(inv.dueDate) : 0;
   const status = inv.status !== 'issued' ? inv.status : balance <= 0 ? 'paid' : late > 0 ? 'overdue' : paid > 0 ? 'partial' : 'open';
   return { ...inv, totals: x, total: round(x.total, inv.currency), paid, balance, late, state: status, payments: mine };
+}
+
+const paidOf = (b, billPayments) => round(billPayments.filter((p) => p.bill === b.id).reduce((s, p) => s + p.amount, 0), b.currency);
+/** A vendor bill with what's been paid, what's left and where it stands today */
+export function billWithBalance(b, billPayments) {
+  const paid = paidOf(b, billPayments);
+  const balance = round(Math.max(0, b.total - paid), b.currency);
+  const late = balance > 0 ? -dayDiff(b.dueDate) : 0;
+  return { ...b, paid, balance, late, state: balance <= 0 ? 'paid' : late > 0 ? 'overdue' : paid > 0 ? 'partial' : 'open', payments: billPayments.filter((p) => p.bill === b.id) };
+}
+export function usePayables() {
+  const bills = useFinance((s) => s.bills);
+  const billPayments = useFinance((s) => s.billPayments);
+  return useMemo(() => bills.map((b) => billWithBalance(b, billPayments)), [bills, billPayments]);
 }
 
 /** Every invoice with its balance (Finance users see every customer) */
@@ -201,6 +237,20 @@ export function useFinanceActions() {
         audit('payment.deleted', `${p.number} · ${p.company}`, 'finance');
         publish('finance.payment.deleted', { tenantId, payment: { id } });
         toast(`${p.number} deleted`);
+      },
+      /** Money paid to a vendor against a bill from Purchasing (payment voucher PC-) */
+      payBill(billId, { amount, date, method, ref }) {
+        const b = S().bills.find((x) => x.id === billId);
+        const before = billWithBalance(b, S().billPayments);
+        const p = { id: `bp${Date.now().toString(36)}`, number: md.takeCode('payment-out'), bill: b.id, vendor: b.vendorName, date: date || TODAY_ISO, amount: round(Math.min(Number(amount), before.balance), b.currency), currency: b.currency, method, ref: ref || '', by: access.me.id };
+        if (!(p.amount > 0)) return null;
+        S().addBillPayment(p);
+        const after = billWithBalance(b, S().billPayments);
+        audit('bill.paid', `${p.number} · ${b.vendorName} · ${b.vendorInvoice}`, 'finance');
+        publish('finance.bill.payment.recorded', { tenantId, payment: p, bill: b.id, paid: after.paid, balance: after.balance });
+        publish('finance.bills.snapshot', { tenantId, paid: { [b.id]: after.paid } });
+        toast(after.balance <= 0 ? `${b.vendorName} ${b.vendorInvoice} paid in full` : `${p.number} recorded`);
+        return p;
       },
       setTerms: (d) => S().setTerms(Math.max(0, Math.min(180, Number(d) || 0))),
     };

@@ -27,14 +27,14 @@ export default function Moves({ params }) {
   const whName = (id) => warehouses.find((w) => w.id === id)?.name || id;
   const itemName = (id) => items.find((i) => i.id === id)?.name || id;
   return (
-    <div>
+    <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader
         eyebrow={t('inventory.name')}
         title={t('inventory.moves.title')}
         subtitle={t('inventory.moves.subtitle', { count: moves.length })}
         actions={access.can('inventory', 'stock', 'create') && <Btn icon={Plus} onClick={() => setModal('receipt')}>{t('inventory.newDocument')}</Btn>}
       />
-      <Reveal>
+      <Reveal className="mt-5">
         <Segmented
           size="sm"
           value={type}

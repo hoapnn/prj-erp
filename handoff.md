@@ -16,7 +16,7 @@ ERP SaaS đa tổ chức cho doanh nghiệp Việt Nam, xây từ CRM của Vạ
 | Finance | Xong | 73d6a72 |
 | HR (Nhân sự) | Xong | 7d1e814 |
 | Inventory (Kho) | Xong | 265f423 |
-| Purchasing (Mua hàng) | **Chưa làm — đề xuất tiếp theo, chờ "ok"** | — |
+| Purchasing (Mua hàng) | Xong (nhánh `vanvatso-erp`) | xem `git log` |
 | Projects, Documents | Chưa làm (đã có trong danh mục) | — |
 
 Commit mới nhất: `265f423`. Nhánh `main`. Working tree sạch trước khi viết các file này; các file `.md` mới chưa commit.
@@ -25,6 +25,7 @@ Kiểm thử gần nhất (trên commit 265f423):
 
 | Suite | Kết quả |
 |---|---|
+| erp_proc.py (Mua hàng) | 54/54 (1512 và 390) |
 | erp_inv.py (Kho) | 21/21 (1512 và 390) |
 | erp_hr.py (HR) | 35/35 (1512 và 390) |
 | erp_finance.py | 23/23 |
@@ -48,10 +49,10 @@ npm run dev                 # http://localhost:5173, đăng nhập bằng ngư�
 npm run check               # kiểm tra ranh giới module
 npm run build               # host micro-frontend → dist/
 npm run build:single        # một file → dist-single/index.html (artifact)
-npm run build:all           # tất cả: shared, host, crm, sales, finance, hr, inventory, admin
+npm run build:all           # tất cả: shared, host, crm, sales, finance, hr, inventory, procurement, admin
 ```
 
-Chạy thử micro-frontend: sau `build:all`, `dist/modules.remote.json` phải liệt kê đủ module. File này do tay viết khi thử nghiệm, hiện liệt kê `crm, sales, finance, hr, inventory`. Phục vụ bằng `python3 -m http.server 8765` trong `dist/`.
+Chạy thử micro-frontend: sau `build:all`, `dist/modules.remote.json` phải liệt kê đủ module. File này do tay viết khi thử nghiệm, cần liệt kê `crm, sales, finance, hr, inventory, procurement`. Phục vụ bằng `python3 -m http.server 8765` trong `dist/`.
 
 Chạy test: `cd /home/claude/tools && python3 erp_inv.py` (hoặc suite khác). Test đọc `dist-single/index.html`, nên phải `npm run build:single` trước.
 
@@ -86,12 +87,7 @@ Sau khi chuyển, theo thứ tự này:
 
 ## 6. Việc tiếp theo
 
-1. **Mua hàng (Purchasing)** — đề xuất đã gửi, chờ "ok":
-   - Yêu cầu mua (purchase request) → phê duyệt theo ngưỡng giá trị.
-   - Đơn mua hàng (PO) gửi nhà cung cấp; nhà cung cấp lấy từ danh bạ đối tác (đã có vai trò `supplier`).
-   - Nhận hàng: tạo phiếu nhập kho từ đơn mua (module Kho đã sẵn `receipt`, `stock-receipt`).
-   - Công nợ phải trả: hoá đơn nhà cung cấp (có thể để sau).
-   - Quyền đã khai báo sẵn trong `PERMISSIONS.procurement` và vai trò `procurement-*` (chưa bật `built`).
+1. **Mua hàng (Purchasing)** — đã xong (Phase 8 trong `PROGRESS.md`). Test: `erp_proc.py` 54/54. Tiếp theo đề xuất: Dự án, Tài liệu, bản dịch VI/ZH.
 2. Dịch sang tiếng Việt và tiếng Trung: CRM vẫn viết chuỗi tiếng Anh trực tiếp, cần chuyển sang `t()`.
 3. Tài liệu API backend (hợp đồng sự kiện và endpoint) từ `jobs-processing.md`.
 4. Các điểm mở trong HR: giao diện sửa giờ chấm công (`fixPunch` chưa có UI); danh sách ngày lễ chỉ sửa được trong dữ liệu.

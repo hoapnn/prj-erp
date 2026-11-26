@@ -32,9 +32,9 @@ export default function Counts() {
     setMsg('');
   };
   return (
-    <div>
+    <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('inventory.name')} title={t('inventory.counts.title')} subtitle={t('inventory.counts.subtitle', { limit: COUNT_APPROVAL_UNITS })} />
-      <Reveal>
+      <Reveal className="mt-5">
         <Segmented value={wh} onChange={(v) => { setWh(v); setCounted({}); }} size="sm" className="bg-[#f1f3f2]" options={warehouses.map((w) => ({ value: w.id, label: w.name }))} />
       </Reveal>
       <Reveal i={1} className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">

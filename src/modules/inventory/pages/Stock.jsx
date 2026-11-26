@@ -26,9 +26,9 @@ export default function Stock() {
   });
   const total = rows.reduce((s, r) => s + r.value, 0);
   return (
-    <div>
+    <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('inventory.name')} title={t('inventory.stock.title')} subtitle={t('inventory.stock.subtitle', { value: money(total) })} />
-      <Reveal>
+      <Reveal className="mt-5">
         <Card className="p-5">
           <CardTitle
             title={t('inventory.stock.warehouses')}

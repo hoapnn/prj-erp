@@ -12,7 +12,7 @@ export const MODULES = [
   { id: 'hr', name: 'People & HR', description: 'People, leave, attendance and payroll', icon: Users, color: '#b8572a', built: true, enabled: true, seats: 60 },
   { id: 'finance', name: 'Finance', description: 'Invoices, receivables and payments', icon: Landmark, color: '#0f6b8a', built: true, enabled: true, seats: 10 },
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: true, enabled: true, seats: 10 },
-  { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: false, enabled: false, seats: 5 },
+  { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: true, enabled: true, seats: 10 },
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: false, enabled: true, seats: 40 },
   { id: 'docs', name: 'Documents', description: 'Documents, e-signature and approvals', icon: FileText, color: '#4a5563', built: false, enabled: true, seats: 60 },
 ];
@@ -59,6 +59,7 @@ export const PERMISSIONS = {
     { id: 'invoices', label: 'Invoices', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'payments', label: 'Payments', actions: ['view', 'create', 'delete'] },
     { id: 'receivables', label: 'Receivables', actions: ['view', 'export'] },
+    { id: 'payables', label: 'Payables', actions: ['view', 'create', 'export'] },
   ],
   inventory: [
     { id: 'dashboard', label: 'Overview', actions: ['view'] },
@@ -67,9 +68,13 @@ export const PERMISSIONS = {
     { id: 'warehouses', label: 'Warehouses', actions: ['view', 'edit'] },
   ],
   procurement: [
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
     { id: 'requests', label: 'Purchase requests', actions: ['view', 'create', 'approve'] },
     { id: 'orders', label: 'Purchase orders', actions: ['view', 'create', 'edit', 'approve'] },
+    { id: 'receipts', label: 'Goods receipts', actions: ['view', 'create'] },
+    { id: 'bills', label: 'Vendor bills', actions: ['view', 'create'] },
     { id: 'vendors', label: 'Vendors', actions: ['view', 'create', 'edit'] },
+    { id: 'settings', label: 'Purchasing settings', actions: ['view', 'manage'] },
   ],
   projects: [
     { id: 'projects', label: 'Projects', actions: ['view', 'create', 'edit', 'delete'] },
@@ -122,7 +127,7 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['procurement', 'projects', 'docs'].flatMap((m) => {
+const GENERIC = ['projects', 'docs'].flatMap((m) => {
   const name = MODULES.find((x) => x.id === m).name;
   return [
     { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
@@ -137,6 +142,14 @@ const INV_ROLES = [
   { id: 'inventory-manager', module: 'inventory', name: 'Warehouse manager', description: 'Items, receipts, issues, transfers; approves stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create', 'approve'], warehouses: ['view', 'edit'] } },
   { id: 'inventory-member', module: 'inventory', name: 'Warehouse clerk', description: 'Records receipts, issues and transfers; proposes stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create'], warehouses: ['view'] } },
   { id: 'inventory-viewer', module: 'inventory', name: 'Viewer', description: 'Read-only: stock levels and movements.', scope: 'all', builtIn: true, permissions: pick('inventory', (r, a) => a === 'view') },
+];
+// Purchasing: everyone works on the company's purchases (scope all), except requesters who see their own requests.
+const PROC_ROLES = [
+  { id: 'procurement-admin', module: 'procurement', name: 'Purchasing admin', description: 'Everything in Purchasing, including the approval limit.', scope: 'all', builtIn: true, permissions: all('procurement') },
+  { id: 'procurement-manager', module: 'procurement', name: 'Purchasing manager', description: 'Approves requests and purchase orders over the limit; buys, receives and records bills.', scope: 'all', builtIn: true, permissions: pick('procurement', (r, a) => !(r === 'settings' && a === 'manage')) },
+  { id: 'procurement-member', module: 'procurement', name: 'Buyer', description: 'Turns requests into purchase orders, sends them, receives goods and records vendor bills.', scope: 'all', builtIn: true, permissions: pick('procurement', (r, a) => a !== 'approve' && !(r === 'settings' && a === 'manage')) },
+  { id: 'procurement-requester', module: 'procurement', name: 'Requester', description: 'Asks for things to be bought and receives goods at the warehouse.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], requests: ['view', 'create'], orders: ['view'], receipts: ['view', 'create'], vendors: ['view'] } },
+  { id: 'procurement-viewer', module: 'procurement', name: 'Viewer', description: 'Read-only: requests, purchase orders, receipts and bills.', scope: 'all', builtIn: true, permissions: pick('procurement', (r, a) => a === 'view') },
 ];
 // HR keeps the ids people already hold. Visibility: HR roles see everyone, a team lead sees their reporting
 // line, employees see themselves. Pay is only visible to HR (payroll edit) and to the employee.
@@ -165,7 +178,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...GENERIC];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...GENERIC];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -216,6 +229,11 @@ export const USERS = [
 ['ava', 'marcus', 'lena', 'u-khoa', 'u-vy', 'u-bao', 'u-trang', 'u-thinh', 'u-mai'].forEach((id) => {
   const u = USERS.find((x) => x.id === id);
   if (u) u.access = { ...u.access, hr: 'hr-lead' };
+});
+// Purchasing: the warehouse lead asks for stock, the CEO and accountants follow spending
+[['u-quan', 'procurement-requester'], ['u-minh', 'procurement-viewer'], ['u-hieu', 'procurement-viewer']].forEach(([id, role]) => {
+  const u = USERS.find((x) => x.id === id);
+  if (u) u.access = { ...u.access, procurement: role };
 });
 // people who see stock levels across the company
 ['ava', 'marcus', 'u-minh', 'u-trang'].forEach((id) => {

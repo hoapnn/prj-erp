@@ -15,6 +15,9 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | `CommissionService` | CRM | finance.payment.recorded/deleted, finance.payments.snapshot | Ghi nhận tiền thực thu để tính hoa hồng cho người bán |
 | `HrService` | HR | platform.approval.decided | Cập nhật trạng thái nghỉ phép/bảng lương theo quyết định; tạo phê duyệt cho đơn nghỉ đang chờ; lần đầu chạy tạo bảng lương mẫu và chấm công |
 | `InventoryService` | Inventory | sales.order.delivered, platform.approval.decided | Xuất kho một lần cho mỗi đơn đã giao; tạo phê duyệt cho kiểm kê đang chờ; cập nhật chứng từ theo quyết định; báo mặt hàng xuống mức đặt lại |
+| `ProcurementService` | Purchasing | platform.approval.decided, inventory.catalog.snapshot, inventory.receipt.posted, inventory.stock.low, finance.bills.snapshot, procurement.bills.request | Tạo phê duyệt cho đơn mua chờ duyệt và yêu cầu mua; áp quyết định; lưu danh mục hàng/kho từ Kho; gắn số phiếu nhập GR- vào lần nhận hàng; báo người mua khi hàng xuống mức đặt lại; cập nhật số đã trả của hóa đơn mua; gửi danh sách hóa đơn mua cho Finance khi khởi động |
+| `InventoryService` (bổ sung) | Inventory | procurement.receipt.posted, inventory.catalog.request | Ghi phiếu nhập GR- một lần cho mỗi lần nhận hàng của Mua hàng (`received[]`); gửi danh mục hàng và kho (kèm tồn) khi khởi động, khi được hỏi và khi thay đổi |
+| `FinanceService` (bổ sung) | Finance | procurement.bill.recorded, procurement.bills.snapshot | Ghi hóa đơn mua vào công nợ phải trả (idempotent theo id); trả lại số đã trả `finance.bills.snapshot` |
 | `platform.reset` (lắng nghe trong store, không phải dịch vụ) | Sales, Finance, HR, Inventory, CRM | platform.reset | Đưa store của module về dữ liệu mẫu |
 | CRM store: `platform.approval.decided` | CRM | platform.approval.decided | Cập nhật chiết khấu báo giá theo quyết định |
 
@@ -40,7 +43,14 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | finance.payments.snapshot | Finance (khi mở và khi có yêu cầu) | CommissionService | danh sách thanh toán |
 | hr.payroll.paid | HR | — | run bảng lương |
 | inventory.stock.low | Inventory | — | item |
-| platform.approval.decided | Platform | CRM, HR, Inventory | `approval` (status, decidedBy, payload) |
+| inventory.catalog.request / inventory.catalog.snapshot | Purchasing / Inventory | Inventory / Purchasing | items (id, code, name, unit, cost, reorder, onHand), warehouses |
+| procurement.po.submitted, procurement.po.sent | Purchasing | — | po |
+| procurement.receipt.posted | Purchasing (nhận hàng) | InventoryService | `receipt` {id, po, poNumber, vendorName, warehouse, date, lines [{item, qty, cost}]} |
+| inventory.receipt.posted | Inventory | ProcurementService | receiptId, moveId, number (GR-) |
+| procurement.bill.recorded | Purchasing | FinanceService | `bill` {id, number, vendorInvoice, po, vendor, currency, date, dueDate, net, vat, total} |
+| procurement.bills.request / procurement.bills.snapshot | Finance / Purchasing | Purchasing / Finance | danh sách hóa đơn mua |
+| finance.bill.payment.recorded, finance.bills.snapshot | Finance | ProcurementService | payment; `paid` {billId: số đã trả} |
+| platform.approval.decided | Platform | CRM, HR, Inventory, Purchasing | `approval` (status, decidedBy, payload) |
 | platform.reset | Platform | Sales, Finance, HR, Inventory, CRM | — |
 
 ## 3. Phê duyệt như một tiến trình
@@ -53,20 +63,21 @@ Vòng đời: `pending` → `approved` / `rejected` / `withdrawn`.
 4. Rút đơn: `approval/withdraw`, không phát sự kiện, không thông báo.
 5. Module phải **tự tạo lại** yêu cầu còn thiếu khi khởi động (idempotent theo id `ap-<module>-<chứng từ>`). Ví dụ: `ap-hr-<leave>`, `ap-inv-<move>`.
 
-Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`).
+Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`), đơn mua vượt ngưỡng (`ap-proc-<po>`, resource `orders`, kind `procurement.po`), yêu cầu mua (`ap-proc-<pr>`, resource `requests`, kind `procurement.request`).
 
 ## 4. Đánh số chứng từ (`takeCode`)
 
 - Mỗi tenant có bộ đếm theo `sequences` của từng module (prefix, pad, `next`), lưu trong store chung.
 - Lấy số bằng `md.takeCode(key)`; bộ đếm tăng ngay khi lấy. Hủy chứng từ nháp không trả lại số.
-- **Khoá phải duy nhất toàn hệ thống.** Hiện có: `order`, `delivery` (Sales); `invoice`, `receipt` (Finance); `stock-receipt`, `stock-issue`, `stock-transfer`, `stock-count` (Kho); các khoá của CRM và Admin.
+- **Khoá phải duy nhất toàn hệ thống.** Hiện có: `order`, `delivery` (Sales); `invoice`, `receipt` (Finance); `stock-receipt`, `stock-issue`, `stock-transfer`, `stock-count` (Kho); `po`, `po-request`, `po-bill` (Mua hàng); `payment-out` (Finance, phiếu chi); các khoá của CRM và Admin.
 - Khi chuyển sang server: bộ đếm phải nằm trong DB với khoá `UPDATE … RETURNING` (hoặc sequence), không tăng ở client.
 
 ## 5. Xử lý tồn kho và giá vốn (đồng bộ bên trong module)
 
 - **Tồn kho không lưu**: `stockMap(moves)` cộng dồn từ mọi chứng từ `posted`. Chứng từ `pending` và `rejected` không tính.
 - **Giá vốn bình quân** tính lại khi nhập kho: `(tồn cũ × giá cũ + nhập × giá nhập) / (tồn cũ + nhập)`, làm tròn đồng.
-- **Idempotent:** `issued[]` lưu id các đơn đã xuất kho; sự kiện giao hàng lặp lại không xuất thêm.
+- **Idempotent:** `issued[]` lưu id các đơn đã xuất kho; `received[]` lưu id các lần nhận hàng của Mua hàng; sự kiện lặp lại không ghi thêm.
+- **Nhận hàng từ đơn mua:** giá vốn gửi sang là đơn giá sau chiết khấu, chưa VAT, quy về tiền tệ tổ chức theo tỷ giá trong business settings.
 - **Xuất kho từ Sales** được phép âm tồn (`allowShort`) để không chặn việc giao hàng; mặt hàng âm sẽ báo ở tổng quan.
 
 ## 6. Thông báo

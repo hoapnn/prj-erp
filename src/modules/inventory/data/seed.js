@@ -63,6 +63,7 @@ export function seedInventory(tenantId) {
     items: ITEMS[tenantId] || [],
     moves: [...(PENDING_COUNT[tenantId] || []), ...(OPENING[tenantId] || [])],
     issued: [],
+    received: [],
   };
 }
 
