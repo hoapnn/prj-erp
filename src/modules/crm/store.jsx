@@ -112,6 +112,8 @@ function reducer(state, a) {
       return { ...state, quotes: state.quotes.map((q) => (q.id === a.id ? { ...q, ...a.patch } : q)) };
     case 'quote/remove':
       return { ...state, quotes: state.quotes.filter((q) => q.id !== a.id) };
+    case 'contact/remove':
+      return { ...state, contacts: state.contacts.filter((c) => c.id !== a.id) };
     case 'contact/touch':
       return { ...state, contacts: state.contacts.map((c) => (c.id === a.id ? { ...c, lastContact: TODAY_ISO } : c)) };
     // ---- messaging ----
@@ -293,6 +295,14 @@ export function CrmProvider({ children }) {
           const c = st.contacts.find((x) => x.id === a.id);
           rawDispatch(a);
           if (c && a.patch.status && a.patch.status !== 'lead' && c.status === 'lead') ensurePartner(a.patch.company || c.company, c.owner);
+          return;
+        }
+        case 'contact/remove': {
+          const c = st.contacts.find((x) => x.id === a.id);
+          if (!c) return;
+          rawDispatch(a);
+          log('contact.deleted', c.name, 'crm');
+          publish('crm.contact.deleted', { tenantId, contact: { id: c.id, name: c.name, company: c.company } });
           return;
         }
         case 'quote/add': {

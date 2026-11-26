@@ -8,6 +8,9 @@ import { listTime, stripAccents } from '../lib/messaging';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Avatar, Btn, Card, EASE, Empty, PageHeader, Pill, Reveal, Segmented, cx } from '../../../ui/ui';
 import { STAGE_META, repById, useMetrics, useStore, useUi } from '../store';
+import { useStore as usePlatform } from '../../../platform/store';
+import { useI18n } from '../../../platform/i18n';
+import { isLeadRecord, withLeadSeed } from '../data/leads';
 import { dayDiff, fmtDay, fmtK } from '../../../platform/format';
 
 const SOURCE_TONE = { referral: 'green', outbound: 'blue', organic: 'grey', events: 'amber', paid: 'red' };
@@ -19,8 +22,12 @@ const ago = (iso) => {
   return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`;
 };
 
-function Drawer({ contact, onClose, onNavigate }) {
+function Drawer({ contact: rawContact, onClose, onNavigate }) {
   const { state, dispatch } = useStore();
+  const { t } = useI18n();
+  const tenantId = usePlatform().state.tenant.id;
+  // leads carry their record fields (Do not call, extra emails…) on the contact; the demo leads get theirs from the seed
+  const contact = withLeadSeed(rawContact, tenantId);
   const { toast, openModal } = useUi();
   const { can, deny } = useCrm();
   const canLog = can('contacts', 'edit');
@@ -69,7 +76,14 @@ function Drawer({ contact, onClose, onNavigate }) {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <Pill tone={statusOf(contact)[1]}>{statusOf(contact)[0]}</Pill>
                   <Pill tone={SOURCE_TONE[contact.source]}>{cap(contact.source)}</Pill>
+                  {contact.doNotCall && <Pill tone="red">{t('crmLeads.rec.doNotCall')}</Pill>}
                 </div>
+                {isLeadRecord(contact) && (
+                  <button type="button" onClick={() => onNavigate('lead', { lead: contact.id })} className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-brand-700">
+                    {t('crmLeads.rec.openRecord')}
+                    <ChevronRight size={13} />
+                  </button>
+                )}
               </div>
               <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full text-ink-3 hover:bg-black/5" aria-label="Close">
                 <X size={16} />
@@ -81,7 +95,7 @@ function Drawer({ contact, onClose, onNavigate }) {
                   Message
                 </Btn>
               </Locked>
-              <Locked ok={canLog} why={deny('contacts', 'edit')} className="grid">
+              <Locked ok={canLog && !contact.doNotCall} why={contact.doNotCall ? t('crmLeads.rec.dncBlocked', { name: contact.name }) : deny('contacts', 'edit')} className="grid">
                 <Btn
                   variant="soft"
                   className="!px-3"

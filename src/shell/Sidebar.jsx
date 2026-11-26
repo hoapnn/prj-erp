@@ -22,15 +22,17 @@ const FILLET = 15;
 // Pill geometry. Short windows (≤ 720px tall) get a compact rhythm so 7 nav items + the bottom group fit.
 const DIMS = { regular: { h: 42, gap: 11, pad: 13 }, compact: { h: 38, gap: 6, pad: 11 } };
 
-function useShortScreen() {
-  const q = '(max-height: 720px)';
+// Modules with a long nav (more than 9 items) switch to the compact rhythm on taller windows too, so the list still fits.
+function useShortScreen(navCount = 0) {
+  const q = `(max-height: ${navCount > 9 ? 345 + navCount * 53 : 720}px)`;
   const [short, setShort] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
   useEffect(() => {
     const mq = window.matchMedia(q);
     const on = () => setShort(mq.matches);
+    on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
-  }, []);
+  }, [q]);
   return short;
 }
 const SPRING = { type: 'spring', stiffness: 260, damping: 32 };
@@ -110,12 +112,12 @@ export default function Sidebar({ module, page, onNavigate, expanded, setExpande
   const me = access.me;
   const [logoHover, setLogoHover] = useState(false);
   const docked = !mobile;
-  const short = useShortScreen();
+  const short = useShortScreen(NAV.length);
   const dims = short ? DIMS.compact : DIMS.regular;
   const ITEM_H = dims.h;
   const GAP = dims.gap;
   const PITCH = ITEM_H + GAP;
-  const activeIdx = NAV.findIndex((n) => n.id === page);
+  const activeIdx = NAV.findIndex((n) => n.id === page || n.children?.includes(page));
   const showIndicator = activeIdx >= 0;
   const navH = NAV.length * PITCH - GAP;
 
@@ -224,7 +226,7 @@ export default function Sidebar({ module, page, onNavigate, expanded, setExpande
         <div className="absolute inset-0 flex flex-col" style={{ gap: GAP, paddingLeft: LEFT }}>
           {NAV.map((n) => (
             <div key={n.id} className="flex">
-              <NavPill item={n} expanded={isOpen} tone="base" active={n.id === page} counts={badgeCounts} dims={dims} onClick={() => go(n.id)} />
+              <NavPill item={n} expanded={isOpen} tone="base" active={n.id === page || n.children?.includes(page)} counts={badgeCounts} dims={dims} onClick={() => go(n.id)} />
             </div>
           ))}
         </div>

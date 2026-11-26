@@ -148,3 +148,18 @@ documents (versions with file details only, tags, category, end date, links, sha
 - [x] erp_docs.py 57/57 (1512) and 56/56 (390); earlier suites re-run; build:all includes docs
 - Known gaps: no file storage (details only), no preview, no e-signature, no comments on documents, no per-folder inheritance after creation, no retention rules
 
+
+## Phase 11 — CRM leads and quarter home (done, 26/11/2026)
+Ideas taken from a competitor review (features only, no look or labels copied). Lead fields live on the CRM contact record; the host tenant's demo
+leads get their extra profile from `data/leads.js` (saved fields win). i18n namespace `crmLeads`.
+- [x] Leads page (`#/crm/leads`): open / converted / disqualified, stage filter, search, progress bar, rating, owner; table and phone cards
+- [x] Lead record (`#/crm/lead/<id>`): stage bar with progress ring (new, attempted, working, nurturing, qualified), Convert (prospect, partner, optional deal),
+      Disqualify with reason and Reopen, Delete (blocked with deals or conversations; audit `contact.deleted`), several emails and mobiles, Do not call,
+      address, source, rating, activity timeline (logged notes/calls/meetings/emails + CRM tasks + inbox SMS/chat; kind filter, search, sort, expand),
+      Converted records tab, More information (description, owner, industry, annual revenue, employees, company phones, websites, last activity, created, updated)
+- [x] This quarter (`#/crm/quarter`): deals won, new leads, opportunities closing, quotes sent; three lists
+- [x] Contacts drawer: Do not call pill, Log call locked while it is on, Open lead record link
+- [x] Sidebar: navs with more than 9 items use the compact rhythm when the window is shorter than they need; nav `children` highlight their parent
+- [x] erp_leads.py 43/43 (1512 and 390); earlier suites re-run
+- Not done (proposals in the PR): service tickets, competitors/partners on deals, marketing campaigns, sales contracts, BPMN/automation builder,
+  custom objects and role layouts, business-card scan with AI, create order from Inbox
