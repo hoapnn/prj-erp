@@ -1,0 +1,100 @@
+# Structure — Vạn Vật Số ERP
+
+Bản đồ cấu trúc mã nguồn: thư mục nào làm gì, module nằm ở đâu, dữ liệu lưu ở đâu, và quy tắc phụ thuộc.
+Đọc cùng `spec.md` (nghiệp vụ) và `handoff.md` (trạng thái hiện tại).
+
+## 1. Cây thư mục
+
+```
+vanvatso-erp/
+  index.html                  điểm vào Vite
+  package.json                scripts: dev, build, build:single, build:shared, build:module, build:all, check
+  vite.config.js              build thường, build một file (single), build micro-frontend (shared/module)
+  scripts/check-boundaries.mjs  kiểm tra quy tắc phụ thuộc (npm run check)
+  PROGRESS.md                 nhật ký tiến độ theo phase + quyết định đã chốt
+  README.md                   hướng dẫn chạy và trang của bản CRM gốc
+  docs/
+    ARCHITECTURE.md           kiến trúc platform/module, sự kiện, build
+    I18N.md                   cách bật EN/VI/ZH
+    INTEGRATIONS.md           hợp đồng backend kênh liên lạc (REST, SSE, webhook, từng nền tảng)
+  src/
+    main.jsx                  khởi động React
+    index.css                 Tailwind + biến màu theme
+    assets/brand/             logo Vạn Vật Số (64/128/256 webp)
+    shell/                    lớp ERP chung: đăng nhập, Home, tài khoản, console vận hành, sidebar, thông báo
+    platform/                 lõi dùng chung cho mọi module (không chứa nghiệp vụ)
+    ui/                       bộ UI dùng chung (Drawer, Kpi, LinesEditor, charts, Toasts…)
+    modules/                  mỗi phân hệ một thư mục, có manifest.jsx
+      index.js                danh sách module được build vào bản host
+      crm/                    CRM
+      sales/                  Bán hàng
+      finance/                Tài chính (hóa đơn, thanh toán, công nợ)
+      hr/                     Nhân sự (hồ sơ, nghỉ phép, chấm công, bảng lương)
+      inventory/              Kho (hàng hóa, kho, chứng từ kho, kiểm kê)
+      admin/                  Quản trị (người dùng, tổ chức, vai trò, licence, bảo mật, audit)
+```
+
+## 2. Lớp platform (`src/platform/`)
+
+| File | Vai trò |
+|---|---|
+| `data/erp.js` | Dữ liệu mẫu của tổ chức vvs: MODULES (licence, màu, built), PERMISSIONS (tài nguyên và hành động theo module), ROLES (vai trò theo module, có `scope`), USERS (`access: {module: roleId}`), DEPARTMENTS, SECURITY, AUDIT |
+| `data/tenants.js` | Danh sách tenant (vvs, anphu, minhlong, hoabinh) và gói licence |
+| `data/masterdata.js` | Dữ liệu chung của mỗi tenant: đối tác, sản phẩm, nhà cung cấp, cấu hình kinh doanh, số chứng từ |
+| `data/vn.js` | Dữ liệu Việt Nam (tỉnh/thành, mã số thuế…) |
+| `store.jsx` | Store gốc (tenant, directory, master data, approvals, notifications, tasks, audit, ui) + `useAccess`, `useApprovals`, `useMasterData`, `useNotifications`, `useAudit`, `useUi` |
+| `access.js` | `access.can(module, resource, action)`, `role(module)`, `scopeFor` |
+| `registry.js` | `defineModule(...)`: chuẩn hoá manifest (id, nav, pages, services, slots, useBadges, useSearch, seed) |
+| `router.js` | Router hash `#/<module>/<page>/<id>`; `#/<module>` là trang chủ của module |
+| `events.js` | Bus sự kiện trong trình duyệt: `publish(name, payload)`, `useEvent(pattern, handler)` |
+| `i18n/` | `useI18n()`, từ điển theo locale và namespace (`locales/en/*.js`) |
+| `themes.js` | Bảng theme màu theo module (emerald, indigo, ocean, teal, clay, violet, sand, rose, graphite) |
+| `people.js`, `clock.js`, `format.js` | Tra cứu người, đồng hồ demo (`TODAY_ISO`, `demoNow`), định dạng tiền/ngày |
+| `contracts.ts` | Hợp đồng kiểu cho manifest module |
+
+## 3. Shell (`src/shell/`)
+
+- `App.jsx`: chọn module theo hash, chạy `services` của mọi module được bật (kể cả khi người dùng khác đăng nhập), bọc `Provider` của module.
+- `Login.jsx`: chọn người demo; `Home.jsx`: launcher module, việc cần duyệt, tác vụ, tìm kiếm chéo module.
+- `Sidebar.jsx`: menu theo `module.nav` và quyền; `NotificationBell.jsx`, `AppSwitcher.jsx`, `Account.jsx`, `Console.jsx` (vận hành tenant và licence).
+
+## 4. Các module
+
+Mỗi module có cấu trúc giống nhau: `manifest.jsx`, `messages.js` (từ điển EN), `data/seed.js`, `store.jsx` (zustand, persist theo tenant), `components/Topbar.jsx`, `pages/`.
+
+| Module | Store (localStorage) | Trang chính | Sự kiện nghe | Sự kiện phát |
+|---|---|---|---|---|
+| CRM | `vvs-crm-v2:<tenant>` (store riêng, reducer) | Dashboard, Inbox, Contacts, Companies, Deals, Tasks, Calendar, Reports, Commission, Settings, Integrations, Help | — | crm.contact.created, crm.deal.created/moved/won, crm.quote.accepted |
+| Sales | `vvs-sales-v1:<tenant>` | Overview, Orders, Deliveries, Price list, Customers | crm.deal.won, crm.quote.accepted | sales.order.created/confirmed/delivered |
+| Finance | `vvs-finance-v1:<tenant>` | Overview, Invoices, Payments, Receivables | sales.order.delivered | finance.invoice.issued/paid, finance.payment.recorded/deleted, finance.payments.snapshot |
+| HR | `vvs-hr-v1:<tenant>` | Overview, Employees, Leave, Attendance, Payroll | platform.approval.decided | hr.payroll.paid |
+| Inventory | `vvs-inventory-v1:<tenant>` | Overview, Items, Stock, Documents, Stock counts | sales.order.delivered, platform.approval.decided | inventory.stock.low |
+| Admin | dữ liệu trong `vvs-platform-v2` | Overview, Users, Org, Roles, Modules, Security, Audit, Business, Integrations | — | platform.reset |
+
+Lưu ý: CRM giữ store riêng (reducer), các module mới dùng zustand persist. Platform lưu `vvs-platform-v2`; bản cũ `vvs-erp-v1` chỉ còn để đọc khi di chuyển dữ liệu.
+
+## 5. Quy tắc phụ thuộc (kiểm tra bằng `npm run check`)
+
+1. Module không import module khác. Giao tiếp qua sự kiện, approvals, slots và dữ liệu chung ở platform.
+2. `platform/` và `ui/` không import module hay shell.
+3. Shell chỉ import manifest của module, không import store hay trang bên trong.
+
+Kết quả gần nhất: `Boundary check: 185 files OK`.
+
+## 6. Build
+
+| Lệnh | Kết quả |
+|---|---|
+| `npm run dev` | Chạy thử ở cổng 5173 |
+| `npm run build` | `dist/` (host micro-frontend, import map cho React và `@vvs/*`) |
+| `npm run build:single` | `dist-single/index.html`, một file, dùng để publish artifact |
+| `npm run build:shared` | Thư viện dùng chung cho module từ xa |
+| `MODULE=<id> npm run build:module` | Module riêng (`dist/modules/<id>/index.js` và `style.css`) |
+| `npm run build:all` | Tất cả: shared, host, crm, sales, finance, hr, inventory, admin |
+
+Host đọc `dist/modules.remote.json` để nạp module từ xa, dạng `[{"id":"hr","url":"./modules/hr/index.js"}]`.
+Lưu ý: file này được tạo tay khi thử nghiệm, không do build sinh ra. Khi triển khai, cần liệt kê đủ các module.
+
+## 7. Thư mục thử nghiệm (ngoài repo)
+
+Bộ test Python Playwright nằm ở `/home/claude/tools/` (khoảng 70 file, gồm `legacy_shim.py`, các suite `erp_*.py`, `ac_flow2.py`, `au_flow4.py`, `ar_flow2.py`). Chúng **không nằm trong repo**: khi chuyển tài khoản phải chép cùng thư mục. Xem `handoff.md`, mục "Chuyển tài khoản".

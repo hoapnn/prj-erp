@@ -1,0 +1,120 @@
+# Jobs & processing — Vạn Vật Số ERP
+
+Mô tả mọi tiến trình chạy ngầm hiện có: dịch vụ nền, sự kiện, phê duyệt, đánh số, thông báo, đồng bộ kênh liên lạc, và các việc theo lịch. Tài liệu này dùng để chuyển các tiến trình đó sang backend thật.
+
+Hiện tại mọi thứ chạy **trong trình duyệt**. Không có job server, không có hàng đợi thật. Các sự kiện và dịch vụ được thiết kế với đúng tên và đúng ngữ nghĩa để có thể chuyển sang hàng đợi phía server.
+
+## 1. Dịch vụ nền (`manifest.services`)
+
+Component khai báo trong `services` của manifest được shell gắn cho **mọi module đã được tổ chức licence và bật**, bất kể ai đang đăng nhập. Lý do: sự kiện không được bỏ lỡ khi người nhận chưa mở module. Phần giao diện (`Provider`) chỉ gắn khi người dùng có vai trò trong module đó.
+
+| Dịch vụ | Module | Nghe | Làm gì |
+|---|---|---|---|
+| `SalesService` | Sales | crm.deal.won, crm.quote.accepted | Tạo đơn bán nháp từ deal thắng hoặc báo giá được chấp nhận; báo cho người phụ trách |
+| `FinanceService` | Finance | sales.order.delivered, finance.payments.request | Đưa đơn đã giao đủ vào hàng đợi lập hóa đơn; gửi thông báo; trả lời yêu cầu ảnh chụp thanh toán |
+| `CommissionService` | CRM | finance.payment.recorded/deleted, finance.payments.snapshot | Ghi nhận tiền thực thu để tính hoa hồng cho người bán |
+| `HrService` | HR | platform.approval.decided | Cập nhật trạng thái nghỉ phép/bảng lương theo quyết định; tạo phê duyệt cho đơn nghỉ đang chờ; lần đầu chạy tạo bảng lương mẫu và chấm công |
+| `InventoryService` | Inventory | sales.order.delivered, platform.approval.decided | Xuất kho một lần cho mỗi đơn đã giao; tạo phê duyệt cho kiểm kê đang chờ; cập nhật chứng từ theo quyết định; báo mặt hàng xuống mức đặt lại |
+| `platform.reset` (lắng nghe trong store, không phải dịch vụ) | Sales, Finance, HR, Inventory, CRM | platform.reset | Đưa store của module về dữ liệu mẫu |
+| CRM store: `platform.approval.decided` | CRM | platform.approval.decided | Cập nhật chiết khấu báo giá theo quyết định |
+
+## 2. Bus sự kiện (`platform/events.js`)
+
+- `publish(name, payload)` gọi đồng bộ mọi người nghe đã đăng ký theo tên, mẫu `*` hoặc tiền tố `module.*`.
+- `useEvent(pattern, handler)` đăng ký trong vòng đời component; handler luôn là bản mới nhất.
+- Nhật ký gần nhất giữ tối đa 200 sự kiện (`recentEvents()`).
+- Payload luôn có `tenantId`. Mọi người nghe **phải bỏ qua sự kiện của tenant khác**.
+
+### Danh mục sự kiện
+
+| Sự kiện | Phát bởi | Người nhận | Payload chính |
+|---|---|---|---|
+| crm.contact.created, crm.deal.created, crm.deal.moved | CRM | — | deal / contact |
+| crm.deal.won | CRM | SalesService | deal |
+| crm.quote.accepted | CRM | SalesService | quote |
+| sales.order.created, sales.order.confirmed | Sales | — | order |
+| sales.order.delivered | Sales (khi giao đủ) | FinanceService, InventoryService | `order` (lines có `delivered`) |
+| finance.invoice.issued, finance.invoice.paid | Finance | — | invoice |
+| finance.payment.recorded, finance.payment.deleted | Finance | CommissionService | `payment` (có `net` không VAT) |
+| finance.payments.request | CRM (Commission) | Finance | — (Finance trả lời bằng snapshot) |
+| finance.payments.snapshot | Finance (khi mở và khi có yêu cầu) | CommissionService | danh sách thanh toán |
+| hr.payroll.paid | HR | — | run bảng lương |
+| inventory.stock.low | Inventory | — | item |
+| platform.approval.decided | Platform | CRM, HR, Inventory | `approval` (status, decidedBy, payload) |
+| platform.reset | Platform | Sales, Finance, HR, Inventory, CRM | — |
+
+## 3. Phê duyệt như một tiến trình
+
+Vòng đời: `pending` → `approved` / `rejected` / `withdrawn`.
+
+1. Module tạo yêu cầu (`dispatch approval/add`) với `module`, `resource`, `requester`, `approvers` (tuỳ chọn), `payload` (id chứng từ), `ref` (trang và tham số để mở lại).
+2. Yêu cầu hiện trên Home và trong trang module. Chỉ người có `approve` và thuộc `approvers` (nếu có) mới quyết định được; người gửi không tự duyệt.
+3. Quyết định: `approval/decide` → sự kiện `platform.approval.decided` → module cập nhật chứng từ theo `payload`.
+4. Rút đơn: `approval/withdraw`, không phát sự kiện, không thông báo.
+5. Module phải **tự tạo lại** yêu cầu còn thiếu khi khởi động (idempotent theo id `ap-<module>-<chứng từ>`). Ví dụ: `ap-hr-<leave>`, `ap-inv-<move>`.
+
+Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`).
+
+## 4. Đánh số chứng từ (`takeCode`)
+
+- Mỗi tenant có bộ đếm theo `sequences` của từng module (prefix, pad, `next`), lưu trong store chung.
+- Lấy số bằng `md.takeCode(key)`; bộ đếm tăng ngay khi lấy. Hủy chứng từ nháp không trả lại số.
+- **Khoá phải duy nhất toàn hệ thống.** Hiện có: `order`, `delivery` (Sales); `invoice`, `receipt` (Finance); `stock-receipt`, `stock-issue`, `stock-transfer`, `stock-count` (Kho); các khoá của CRM và Admin.
+- Khi chuyển sang server: bộ đếm phải nằm trong DB với khoá `UPDATE … RETURNING` (hoặc sequence), không tăng ở client.
+
+## 5. Xử lý tồn kho và giá vốn (đồng bộ bên trong module)
+
+- **Tồn kho không lưu**: `stockMap(moves)` cộng dồn từ mọi chứng từ `posted`. Chứng từ `pending` và `rejected` không tính.
+- **Giá vốn bình quân** tính lại khi nhập kho: `(tồn cũ × giá cũ + nhập × giá nhập) / (tồn cũ + nhập)`, làm tròn đồng.
+- **Idempotent:** `issued[]` lưu id các đơn đã xuất kho; sự kiện giao hàng lặp lại không xuất thêm.
+- **Xuất kho từ Sales** được phép âm tồn (`allowShort`) để không chặn việc giao hàng; mặt hàng âm sẽ báo ở tổng quan.
+
+## 6. Thông báo
+
+- `useNotifications(module).add({kind, title, page, params, to})` ghi vào `state.notifications`.
+- Thông báo được gắn chuông trên topbar và trong Home. Khi có server: đẩy thông báo theo người nhận (`to`), không gửi cho mọi người.
+
+## 7. Tích hợp kênh liên lạc (CRM)
+
+- `services/messaging/index.js` chọn adapter: **mock** (mặc định, trong trình duyệt) hoặc **http** khi đặt `VITE_API_URL`.
+- Adapter http: REST để gửi tin, lấy hội thoại; **SSE** để nhận tin và trạng thái gửi; webhook từ nền tảng vào backend.
+- Chi tiết hợp đồng và quy định từng nền tảng (khung 24h Zalo, 48h Messenger, mẫu tin WhatsApp…) xem `docs/INTEGRATIONS.md`.
+- Đây là tiến trình nặng nhất khi chuyển sang server: cần worker nhận webhook, hàng đợi gửi lại khi lỗi, và xử lý giới hạn tốc độ của từng nền tảng.
+
+## 8. Migration dữ liệu khi tải (`cleanErp` trong platform store)
+
+Chạy mỗi lần tải store, không phải job định kỳ:
+- Module chuyển từ `built: false` sang `built: true` được coi là mới, người dùng được cấp quyền mặc định.
+- Vai trò tuỳ chỉnh được giữ; vai trò có sẵn lấy từ phiên bản hiện hành.
+- Các dữ liệu từ bản cũ không hợp lệ bị bỏ qua thay vì làm hỏng store.
+Khi có server, bước này chuyển thành migration có số phiên bản.
+
+## 9. Các việc theo lịch (chưa có, cần khi có server)
+
+Hiện không có việc nào chạy theo giờ. Ngày "hôm nay" là hằng số demo (`TODAY_ISO`). Khi có backend cần các job sau:
+
+| Job | Tần suất gợi ý | Nội dung |
+|---|---|---|
+| Đánh dấu hóa đơn quá hạn | hằng ngày | chuyển trạng thái, thông báo kế toán |
+| Nhắc hợp đồng sắp hết hạn | hằng ngày | HR: hợp đồng còn 75 ngày; thông báo HR |
+| Nhắc báo giá hết hiệu lực | hằng ngày | CRM: `quoteValidDays` |
+| Tổng hợp tồn dưới mức đặt lại | hằng ngày | Kho: gửi một thông báo tổng hợp thay vì từng mặt hàng |
+| Chốt bảng lương | theo tháng | tạo bảng lương nháp đầu tháng, nhắc chi trả cuối tháng |
+| Cộng dồn ngày phép và chấm công | theo tháng | HR: tính lại số ngày phép còn lại |
+| Thu hồi phê duyệt quá hạn | hằng ngày | đưa về chờ hoặc tự huỷ theo chính sách |
+| Đồng bộ kênh liên lạc | liên tục | xem mục 7 |
+| Dọn nhật ký audit | theo chính sách lưu trữ | giữ tối thiểu theo quy định |
+
+## 10. Quy tắc khi chuyển sang server
+
+1. Mỗi dịch vụ nền → một consumer của hàng đợi, cùng tên sự kiện.
+2. Mọi consumer phải idempotent (dùng khoá: id đơn, id chứng từ, `issued[]`).
+3. Phát sự kiện **sau khi** ghi DB thành công (outbox), không phát trước.
+4. Không để client quyết định số chứng từ, giá vốn hay tồn kho; server tính.
+5. Kiểm tra quyền và `approvers` ở server, không chỉ ẩn nút ở giao diện.
+6. Giữ nguyên tên sự kiện và cấu trúc payload đã nêu ở mục 2.
+
+## 11. Kiểm chứng
+
+- `erp_inv.py`, `erp_hr.py`, `erp_finance.py`, `erp_sales.py`, `erp_crm3.py` và các suite khác trong `/home/claude/tools` kiểm tra luồng trên, gồm cả phê duyệt, Sales → Kho, và Sales → Finance.
+- Sau mỗi thay đổi về sự kiện hoặc khoá đánh số, chạy lại toàn bộ suite: lần trước, khoá `receipt` trùng nhau đã làm hỏng số phiếu thu của Finance và chỉ phát hiện nhờ suite Finance.

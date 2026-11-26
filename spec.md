@@ -1,0 +1,118 @@
+# Spec — Vạn Vật Số ERP
+
+Đặc tả nghiệp vụ và yêu cầu của sản phẩm. Mô tả *cái gì* và *tại sao*; cấu trúc kỹ thuật xem `structure.md`, tiến độ xem `PROGRESS.md`.
+
+## 1. Mục tiêu
+
+Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
+
+Hiện tại là **frontend với dữ liệu mẫu**, chưa có backend. Mọi trạng thái nằm trong localStorage của trình duyệt.
+
+## 2. Đối tượng sử dụng
+
+| Vai trò tổ chức | Quyền chính |
+|---|---|
+| Quản trị tổ chức (org-admin) | Người dùng, phòng ban, vai trò, licence, bảo mật, thông tin kinh doanh |
+| Vận hành Vạn Vật Số (operator) | Console: tạo tenant, bật module, cấp seat, mở tenant với quyền quản trị |
+| Người dùng theo phân hệ | Quyền theo vai trò từng module (xem, tạo, sửa, xoá, duyệt) |
+
+## 3. Tenant, licence và người dùng
+
+- Mỗi tenant có thư mục nhân sự, dữ liệu chung (đối tác, sản phẩm, nhà cung cấp, cấu hình kinh doanh) và store riêng cho từng module.
+- Gói: Starter, Business, Enterprise (Enterprise không giới hạn seat). Trạng thái tenant: active, trial, suspended.
+- Module được bật theo licence và có số seat. Module vừa được phát hành sẽ cấp quyền mặc định cho người đã có sẵn (migration khi tải dữ liệu).
+- Đăng nhập theo lời mời (invite-only), một người thuộc một tổ chức. Có MFA theo chính sách (tắt, chỉ quản trị, tất cả).
+- Phạm vi dữ liệu (scope) của vai trò: `all` (toàn công ty), `team` (tuyến báo cáo), `department`, `own` (chỉ của mình).
+
+## 4. Quyền, phê duyệt và kiểm soát
+
+- Quyền theo `module → tài nguyên → hành động` (view, create, edit, delete, approve, export…). Vai trò là tập quyền có phạm vi.
+- Hàm kiểm tra quyền ở mọi nơi: nút ẩn/hiện, trang không đủ quyền chuyển về Home, dữ liệu lọc theo scope.
+- **Phê duyệt dùng chung:** một yêu cầu có `requester`, `module`, `resource`, `approvers` (tuỳ chọn), trạng thái pending/approved/rejected/withdrawn. Người có quyền `approve` và thuộc `approvers` mới quyết định được; người gửi không tự duyệt.
+  - Hộp phê duyệt hiện trên Home và trong từng phân hệ.
+  - Quyết định phát sự kiện `platform.approval.decided` để module cập nhật chứng từ tương ứng.
+  - Người gửi có thể rút (`withdrawn`).
+- **Nhật ký kiểm toán:** mọi thay đổi ghi một dòng (người, hành động, đối tượng, thời điểm). Xuất CSV ở Admin.
+
+## 5. Phạm vi từng phân hệ
+
+### 5.1 CRM (hoàn thành)
+Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in), phê duyệt chiết khấu vượt ngưỡng, công việc và lịch dùng chung, trường tuỳ chỉnh, hộp thư hợp nhất (Zalo OA, SMS, Messenger, WhatsApp, Telegram, Slack nội bộ), báo cáo, hoa hồng theo tiền đã thu.
+- Quy tắc riêng: giữ nguyên giao diện CRM (không đổi phong cách khi thêm trang mới).
+
+### 5.2 Bán hàng (hoàn thành)
+- Đơn bán từ deal thắng hoặc báo giá được chấp nhận; trạng thái draft → confirmed → delivering → delivered.
+- Phiếu giao (GH-) từng lần; đơn giao đủ mới phát `sales.order.delivered`.
+- Bảng giá sản phẩm, khách hàng.
+
+### 5.3 Tài chính (hoàn thành)
+- Hóa đơn (HD-{năm}-) phát hành từ đơn đã giao; hóa đơn nháp không có số; có huỷ hóa đơn.
+- Thu tiền (PT-{năm}-), công nợ theo tuổi nợ, điều khoản thanh toán, xuất CSV.
+- Phát `finance.payment.recorded` để CRM tính hoa hồng theo tiền thực thu (phần chưa VAT).
+
+### 5.4 Nhân sự (hoàn thành)
+- Hồ sơ nhân viên lấy từ danh bạ chung; HR bổ sung lương, phụ cấp, hợp đồng, người phụ thuộc, tài khoản ngân hàng.
+- Nghỉ phép: số ngày phép năm = 12 + 1 ngày mỗi 5 năm thâm niên; loại nghỉ có giới hạn (cưới, tang); đơn nghỉ được duyệt qua hộp phê duyệt (quản lý trực tiếp và HR).
+- Chấm công check-in/check-out; xem tháng theo từng người.
+- Bảng lương tháng: nháp → gửi duyệt (giám đốc duyệt) → đã chi trả (`hr.payroll.paid`). Phiếu lương in được; nhân viên xem phiếu của mình.
+- **Quy tắc lương Việt Nam 2026** (chỉnh được trong thẻ Payroll rules, vì luật thay đổi):
+  - Người lao động đóng BHXH 8%, BHYT 1,5%, BHTN 1%; người sử dụng lao động đóng 17,5% / 3% / 1%.
+  - Trần đóng BHXH/BHYT 50.600.000 ₫; trần BHTN 106.200.000 ₫.
+  - Thuế TNCN luỹ tiến 7 bậc; giảm trừ bản thân 15.500.000 ₫/tháng, người phụ thuộc 6.200.000 ₫.
+  - Ngày công chuẩn 22 ngày; nghỉ không lương trừ theo ngày.
+  - Hợp đồng thử việc không đóng bảo hiểm.
+
+### 5.5 Kho (hoàn thành)
+- Hàng hóa: mã IT-, đơn vị, danh mục, mức đặt lại, giá vốn bình quân; có thể liên kết với sản phẩm bán ra.
+- Kho: nhiều kho, một kho mặc định nhận xuất khi Sales giao.
+- Chứng từ: nhập (GR-), xuất (GI-), chuyển (GT-). Không cho xuất vượt tồn. Tồn kho luôn tính từ chứng từ đã ghi sổ, không nhập tay.
+- Kiểm kê (KC-): chênh lệch từ 5 đơn vị trở lên cần quản lý kho duyệt; chênh lệch nhỏ ghi sổ ngay.
+- Tự động: đơn giao đủ xuất kho đúng một lần cho mỗi đơn; mặt hàng xuống mức đặt lại thì báo.
+
+### 5.6 Quản trị (hoàn thành)
+Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (phòng ban cây), vai trò (ma trận quyền), module và seat, bảo mật (SSO, MFA, mật khẩu, phiên, IP), thông tin kinh doanh (tiền tệ, VAT, ngưỡng chiết khấu, hiệu lực báo giá), tích hợp, audit.
+
+### 5.7 Chưa làm
+- **Mua hàng (Purchasing):** đề xuất tiếp theo — yêu cầu mua, đơn mua, duyệt theo ngưỡng, nhận hàng vào kho.
+- Dự án (Projects), Tài liệu (Documents): đã có trong danh mục module nhưng chưa xây.
+
+## 6. Quy tắc nghiệp vụ dùng chung
+
+- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`).
+- **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
+- **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
+- **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.
+- **Đa ngôn ngữ:** giao diện mặc định tiếng Anh. Hạ tầng EN/VI/ZH đã có; bản dịch tiếng Việt và tiếng Trung chưa làm. Chuỗi mới của module phải đi qua `t()`.
+
+## 7. Yêu cầu giao diện
+
+- Giao diện CRM là chuẩn chung: sidebar xanh, thanh active nối vào nội dung, topbar riêng từng module, nút + và ngày ở đầu trang.
+- Mỗi màn hình phải dùng được ở 390px (điện thoại), 768, 1024, 1280, 1512 và 1920px.
+- Không dùng `layout` của framer-motion trong modal (có thể để lại lớp phủ chặn click).
+- Theme màu riêng cho từng module, lấy từ `platform/themes.js`.
+- Không có lỗi hay cảnh báo trên console.
+
+## 8. Yêu cầu phi chức năng
+
+- Chạy hoàn toàn trong trình duyệt với dữ liệu mẫu; mọi thay đổi được lưu theo tenant trong localStorage.
+- Build ba dạng: một file (artifact demo), micro-frontend (host + module tải từ xa), module đơn lẻ.
+- Ranh giới module được kiểm tra tự động (`npm run check`).
+- Bộ kiểm thử E2E phải đạt trước khi báo hoàn thành (xem `handoff.md`).
+
+## 9. Ngoài phạm vi hiện tại
+
+- Backend thật, cơ sở dữ liệu, xác thực thật (SSO, MFA thật).
+- Kết nối thật tới Zalo, SMS, Messenger, WhatsApp, Telegram (hợp đồng API nằm ở `docs/INTEGRATIONS.md`).
+- Theo dõi theo lô và số serial; giữ hàng cho đơn đã xác nhận; kế toán sổ cái đầy đủ; hoá đơn điện tử.
+
+## 10. Thuật ngữ
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| Tenant | Một tổ chức khách hàng trên nền tảng |
+| Module / phân hệ | Một ứng dụng nghiệp vụ (CRM, Sales…) gắn vào nền tảng |
+| Manifest | Khai báo của module: trang, menu, quyền, sự kiện, slot, dịch vụ nền |
+| Slot | Điểm gắn nội dung của module này vào màn hình của module khác |
+| Approval | Yêu cầu chờ người có thẩm quyền quyết định |
+| Scope | Phạm vi dữ liệu của vai trò (toàn công ty, nhóm, phòng ban, của mình) |
+| Seed | Dữ liệu mẫu ban đầu của tổ chức |
