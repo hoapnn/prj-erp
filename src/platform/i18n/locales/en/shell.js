@@ -1,6 +1,6 @@
 export default {
   brand: { name: 'Vạn Vật Số', tagline: 'ERP' },
-  appNames: { crm: 'CRM', sales: 'Sales', admin: 'Administration', home: 'Home', account: 'Account', console: 'Console', finance: 'Finance', hr: 'People & HR', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents' },
+  appNames: { crm: 'CRM', sales: 'Sales', admin: 'Administration', home: 'Home', account: 'Account', console: 'Console', finance: 'Finance', hr: 'People & HR', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents', portal: 'VVS portal' },
   apps: {
     title: 'Apps',
     subtitle: 'Vạn Vật Số ERP',
@@ -13,6 +13,7 @@ export default {
     soon: 'Coming soon',
     home: 'Home',
     console: 'Console',
+    portal: 'VVS portal',
     account: 'Your account',
     more: 'More from Vạn Vật Số',
   },
@@ -26,9 +27,14 @@ export default {
   nav: {
     dashboard: 'Dashboard', inbox: 'Inbox', contacts: 'Contacts', companies: 'Companies', deals: 'Deals', tasks: 'Tasks', calendar: 'Calendar', reports: 'Reports',
     settings: 'Settings', help: 'Help center',
-    adminOverview: 'Overview', adminUsers: 'Users', adminOrg: 'Organization', adminRoles: 'Roles & permissions', adminModules: 'Modules & licenses', adminBusiness: 'Business settings', adminIntegrations: 'Integrations', adminSecurity: 'Security', adminAudit: 'Audit log',
+    adminOverview: 'Overview', adminUsers: 'Users', adminOrg: 'Organization', adminRoles: 'Roles & permissions', adminModules: 'Modules & licenses', adminBusiness: 'Business settings', adminIntegrations: 'Integrations', adminSecurity: 'Security', adminAudit: 'Audit log', adminBilling: 'Plan & billing',
   },
   sidebar: { expand: 'Expand sidebar', collapse: 'Collapse sidebar', quota: 'Q4 quota', quotaOf: '{won} of {quota}', signOut: 'Sign out', switchApp: 'Switch app', account: 'Your account' },
+  suspended: {
+    banner: 'Read-only: this organization is suspended',
+    detail: '{reason}. You can open and export everything; creating or changing records is paused until the invoice is paid.',
+    pay: 'Pay now',
+  },
   preview: {
     banner: 'Previewing as {name}',
     detail: '{role} · sees {scope}. Changes you make are real.',

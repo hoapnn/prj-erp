@@ -1,4 +1,4 @@
-import { ArrowRight, Check, House, LayoutGrid, Lock, ServerCog, UserRound } from 'lucide-react';
+import { ArrowRight, Building, Check, House, LayoutGrid, Lock, ServerCog, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { MODULES } from '../platform/data/erp';
 import { useI18n } from '../platform/i18n';
@@ -60,6 +60,7 @@ export function AppSwitcherPanel({ page, onNavigate, onDone }) {
         <Tile icon={House} color="#4b47b8" label={t('shell.apps.home')} current={page === 'home'} note={page === 'home' ? t('shell.apps.current') : null} onClick={() => go('home')} />
         {mine.map(tile)}
         {access.operator && <Tile icon={ServerCog} color="#22324a" label={t('shell.apps.console')} current={page === 'console'} note={page === 'console' ? t('shell.apps.current') : null} onClick={() => go('console')} />}
+        {access.role('portal') && getModule('portal') && <Tile icon={Building} color="#1d4f6e" label={t('shell.apps.portal')} current={current === 'portal'} note={current === 'portal' ? t('shell.apps.current') : null} onClick={() => go(current === 'portal' ? page : 'portal')} />}
       </div>
       {rest.length > 0 && (
         <>

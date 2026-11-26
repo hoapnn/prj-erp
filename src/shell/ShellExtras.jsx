@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, Lock, ServerCog, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Lock, ServerCog, X } from 'lucide-react';
 import { useI18n } from '../platform/i18n';
 import { getModule } from '../platform/registry';
 import { useAccess, useStore, useUi } from '../platform/store';
@@ -55,6 +55,26 @@ export function OperatorBanner({ onNavigate }) {
       >
         <ArrowLeft size={13} strokeWidth={2.6} /> {t('shell.operator.back')}
       </button>
+    </div>
+  );
+}
+
+/** Red strip while the organization is suspended for an unpaid invoice: everything is read-only until it's paid */
+export function SuspendedBanner({ onNavigate }) {
+  const { t } = useI18n();
+  const { state } = useStore();
+  const access = useAccess();
+  if (!access.readOnly) return null;
+  return (
+    <div role="status" data-banner="suspended" className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 bg-[#fdecea] px-4 py-2 text-[12.5px] text-[#a2322a] sm:px-5">
+      <Lock size={15} strokeWidth={2.4} className="shrink-0" />
+      <b className="font-bold">{t('shell.suspended.banner')}</b>
+      <span className="min-w-0 flex-1 text-[#a2322a]/85">{t('shell.suspended.detail', { reason: state.tenant.suspendedReason || '' })}</span>
+      {access.can('admin', 'modules', 'view') && (
+        <button type="button" onClick={() => onNavigate('admin-billing')} className="flex h-8 items-center gap-1.5 rounded-full bg-[#a2322a] px-3 text-[12px] font-semibold text-white hover:bg-[#86271f]">
+          {t('shell.suspended.pay')} <ArrowRight size={13} strokeWidth={2.6} />
+        </button>
+      )}
     </div>
   );
 }

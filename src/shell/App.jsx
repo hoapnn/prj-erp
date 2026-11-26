@@ -6,6 +6,7 @@ import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, us
 import { useI18n } from '../platform/i18n';
 import { findPage, getModules } from '../platform/registry';
 import { SHELL_PAGES, hrefFor, parseHash } from '../platform/router';
+import BillingJobs from '../platform/BillingJobs';
 import { useAccess, useStore } from '../platform/store';
 import { applyTheme } from '../platform/themes';
 import Toasts from '../ui/Toasts';
@@ -17,7 +18,7 @@ import DefaultTopbar, { AccountMenu } from './DefaultTopbar';
 import Home from './Home';
 import Login from './Login';
 import NotificationBell from './NotificationBell';
-import { NoAccess, OperatorBanner, PreviewBanner } from './ShellExtras';
+import { NoAccess, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
 import Sidebar from './Sidebar';
 
 const SHELL_COMPONENTS = { home: Home, account: Account, console: Console };
@@ -116,12 +117,22 @@ function ModuleProviders({ children }) {
 
 export default function App() {
   const { state } = useStore();
-  if (!state.session.signedIn) return <Login />;
+  // billing jobs run whoever is signed in (or nobody), like the server's scheduler
+  if (!state.session.signedIn)
+    return (
+      <>
+        <BillingJobs />
+        <Login />
+      </>
+    );
   // a different organization (operator console) means different module data: remount the providers
   return (
-    <ModuleProviders key={state.tenant.id}>
-      <Shell />
-    </ModuleProviders>
+    <>
+      <BillingJobs />
+      <ModuleProviders key={state.tenant.id}>
+        <Shell />
+      </ModuleProviders>
+    </>
   );
 }
 
@@ -250,6 +261,7 @@ function Shell() {
 
         <main className="relative z-20 m-[6px] flex min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] bg-panel shadow-[0_0_0_1px_rgba(255,255,255,.06),0_20px_50px_-20px_rgba(0,0,0,.6)] md:my-[8px] md:ml-0 md:mr-[8px]">
           <OperatorBanner onNavigate={navigate} />
+          <SuspendedBanner onNavigate={navigate} />
           <PreviewBanner module={module.id} />
           {ModTopbar ? <ModTopbar page={page} onNavigate={navigate} onMenu={() => setDrawer(true)} slots={slots} /> : <DefaultTopbar title={title} onMenu={() => setDrawer(true)} slots={slots} />}
           <div ref={scroller} className="relative flex-1 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>

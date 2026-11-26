@@ -48,6 +48,11 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Module phải tự tạo lại yêu cầu còn thiếu khi khởi động (idempotent).
 - Quyết định phải được xử lý ở `platform.approval.decided` để chứng từ đổi trạng thái.
 
+### Thu phí tenant
+- Hoá đơn VVS gửi tenant dùng bộ đếm riêng `vvs.sequence` (`VVS-YYYY-00001`), không dùng `takeCode` của tenant; khoá chống trùng `inv-<tenant>-<ngày đầu kỳ>`.
+- Ngày tính phí `vvs.asOf` chỉ tiến lên; job thu phí phải idempotent. Khoá do thu phí (`suspendedBy: 'billing'`) tự mở khi trả đủ; khoá tay của VVS thì không.
+- Tenant bị khoá vẫn đăng nhập, xem, xuất và thanh toán được; server (G2) phải chặn ghi giống `access.can`.
+
 ### Tiền tệ, số, ngày
 - VND: không có phần thập phân, dùng `toLocaleString('vi-VN')` và ký hiệu ₫.
 - USD: hai số lẻ khi cần; `fmtMoney` tự xử lý.

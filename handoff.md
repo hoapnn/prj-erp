@@ -20,6 +20,7 @@ ERP SaaS đa tổ chức cho doanh nghiệp Việt Nam, xây từ CRM của Vạ
 | Projects (Dự án) | Xong (PR riêng, phụ thuộc PR #1 Mua hàng) | xem `git log` |
 | Documents (Tài liệu) | Xong (PR riêng) | xem `git log` |
 | CRM: Leads, hồ sơ lead, This quarter | Xong (PR riêng) | `PROGRESS.md` Phase 11 |
+| Thu phí tenant + portal quản trị VVS | Xong (PR riêng) | `PROGRESS.md` Phase 12 |
 
 Commit mới nhất: `265f423`. Nhánh `main`. Working tree sạch trước khi viết các file này; các file `.md` mới chưa commit.
 
@@ -27,6 +28,7 @@ Kiểm thử gần nhất (trên commit 265f423):
 
 | Suite | Kết quả |
 |---|---|
+| erp_billing.py (thu phí + portal VVS) | 56/56 (1512 và 390) |
 | erp_leads.py (CRM lead) | 43/43 (1512 và 390) |
 | erp_docs.py (Tài liệu) | 57/57 (1512), 56/56 (390) |
 | erp_proj.py (Dự án) | 60/60 (1512), 59/59 (390) |

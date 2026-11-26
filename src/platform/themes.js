@@ -81,6 +81,16 @@ export const THEMES = {
     accent2: '#d595c4',
     accent3: '#f0d6ea',
   },
+  // VVS portal (Vạn Vật Số staff only): deep harbour blue, kept out of the CRM theme picker
+  harbor: {
+    label: 'Harbor',
+    shades: scale(['#edf3f7', '#d6e4ec', '#adc8d9', '#7fa7c0', '#5486a5', '#376b8c', '#285a79', '#1d4f6e', '#1a405a', '#153347']),
+    side: ['#2b5876', '#183448', '#0d1922', '#0a1219'],
+    glow: '#3d7598',
+    accent2: '#6aa7cc',
+    accent3: '#c3dbea',
+    hidden: true,
+  },
   graphite: {
     label: 'Graphite',
     shades: scale(['#f3f4f5', '#e4e6e9', '#c9cdd3', '#a4abb4', '#7d8590', '#626a75', '#4f5660', '#41474f', '#363b42', '#2b2f35']),

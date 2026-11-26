@@ -114,6 +114,12 @@ Chạy mỗi lần tải store, không phải job định kỳ:
 - Các dữ liệu từ bản cũ không hợp lệ bị bỏ qua thay vì làm hỏng store.
 Khi có server, bước này chuyển thành migration có số phiên bản.
 
+## 8b. Job thu phí tenant (`platform/BillingJobs.jsx`, `planJobs` trong `platform/billing.js`)
+
+Chạy mỗi khi dữ liệu đổi, theo ngày tính phí `vvs.asOf` (chỉ tiến lên, giả lập ở Portal → System). Idempotent: chạy lại cùng ngày không tạo gì mới.
+Thứ tự: nhắc dùng thử (7 và 1 ngày) → hết dùng thử: hoá đơn đầu tiên → hoá đơn đầu kỳ (bù các kỳ bị lỡ) → nhắc nợ 3/7/14 ngày → trễ 30 ngày: khoá chỉ xem
+(trừ khi đang gia hạn) → trả đủ: mở lại (chỉ khi khoá do thu phí) → đồng bộ trạng thái subscription. Khi có server: chạy hằng ngày lúc 00:30 theo giờ VN.
+
 ## 9. Các việc theo lịch (chưa có, cần khi có server)
 
 Hiện không có việc nào chạy theo giờ. Ngày "hôm nay" là hằng số demo (`TODAY_ISO`). Khi có backend cần các job sau:

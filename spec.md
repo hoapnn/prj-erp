@@ -91,6 +91,14 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 ### 5.8 Quản trị (hoàn thành)
 Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (phòng ban cây), vai trò (ma trận quyền), module và seat, bảo mật (SSO, MFA, mật khẩu, phiên, IP), thông tin kinh doanh (tiền tệ, VAT, ngưỡng chiết khấu, hiệu lực báo giá), tích hợp, audit.
 
+### 5.10 Thu phí tenant và portal VVS (hoàn thành, bản demo)
+- Bảng giá theo gói × module (VND/seat/tháng, trước VAT 10%); trả theo năm = giá 10 tháng; mã giảm giá; dùng thử 30 ngày, nhắc trước 7 và 1 ngày.
+- Mỗi tổ chức có một subscription (trial, active, past_due, suspended). Thêm seat/module giữa kỳ tính theo ngày còn lại vào hoá đơn kỳ sau; bớt seat tính từ kỳ sau.
+- Hoá đơn VVS gửi tenant: số `VVS-năm-00001` theo bộ đếm riêng của VVS, khoá chống trùng `inv-<tenant>-<ngày đầu kỳ>`; hạn thanh toán 14 ngày; nhắc khi trễ 3, 7, 14 ngày.
+- Trễ 30 ngày → tổ chức chỉ được xem và xuất dữ liệu (vẫn đăng nhập và thanh toán được); trả xong tự mở lại; VVS có thể gia hạn 7 ngày.
+- Thanh toán: chuyển khoản (ảnh VietQR demo + nội dung chuyển khoản), cổng thử nghiệm; VVS ghi nhận thanh toán.
+- Portal VVS (`#/portal`, chỉ nhân sự VVS: owner, billing, support): tổng quan, tổ chức, gói & giá, subscription và yêu cầu, hoá đơn, licence on-premise, nhân sự VVS, hệ thống (ngày tính phí, job), audit vận hành. Phiên hỗ trợ cần lý do và thời hạn, ghi audit.
+
 ### 5.9 Tài liệu (hoàn thành)
 - Thư mục (cây) và tài liệu; bản demo chỉ lưu thông tin tệp (tên, dung lượng, loại), không lưu nội dung. Số TL-năm-0001. Loại: hợp đồng, chính sách, đề xuất, báo cáo, thiết kế, nhân sự, tài chính, khác. Thẻ, ngày hết hạn hoặc gia hạn.
 - Phiên bản: mỗi lần tải lên là một phiên bản mới (giữ thông tin các tệp cũ, có thể đưa bản cũ trở lại thành bản mới nhất). Phiên bản mới huỷ yêu cầu duyệt đang chờ. Lưu trữ và khôi phục; xoá cần xác nhận.
