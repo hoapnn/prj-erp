@@ -13,7 +13,7 @@ export const MODULES = [
   { id: 'finance', name: 'Finance', description: 'Invoices, receivables and payments', icon: Landmark, color: '#0f6b8a', built: true, enabled: true, seats: 10 },
   { id: 'inventory', name: 'Inventory', description: 'Items, stock moves, warehouses', icon: Boxes, color: '#7a5a12', built: true, enabled: true, seats: 10 },
   { id: 'procurement', name: 'Purchasing', description: 'Requests, purchase orders, vendors', icon: ShoppingCart, color: '#8a3b78', built: true, enabled: true, seats: 10 },
-  { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: false, enabled: true, seats: 40 },
+  { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: true, enabled: true, seats: 40 },
   { id: 'docs', name: 'Documents', description: 'Documents, e-signature and approvals', icon: FileText, color: '#4a5563', built: false, enabled: true, seats: 60 },
 ];
 
@@ -77,9 +77,12 @@ export const PERMISSIONS = {
     { id: 'settings', label: 'Purchasing settings', actions: ['view', 'manage'] },
   ],
   projects: [
+    { id: 'dashboard', label: 'Overview', actions: ['view'] },
     { id: 'projects', label: 'Projects', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'tasks', label: 'Tasks', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'timesheets', label: 'Timesheets', actions: ['view', 'create', 'approve'] },
+    { id: 'budget', label: 'Budget & costs', actions: ['view', 'edit'] },
+    { id: 'settings', label: 'Projects settings', actions: ['view', 'manage'] },
   ],
   docs: [
     { id: 'documents', label: 'Documents', actions: ['view', 'create', 'edit', 'delete'] },
@@ -127,7 +130,7 @@ const ADMIN_ROLES = [
   { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
 ];
 
-const GENERIC = ['projects', 'docs'].flatMap((m) => {
+const GENERIC = ['docs'].flatMap((m) => {
   const name = MODULES.find((x) => x.id === m).name;
   return [
     { id: `${m}-admin`, module: m, name: `${name} admin`, description: `Everything in ${name}, including configuration.`, scope: 'all', builtIn: true, permissions: all(m) },
@@ -150,6 +153,14 @@ const PROC_ROLES = [
   { id: 'procurement-member', module: 'procurement', name: 'Buyer', description: 'Turns requests into purchase orders, sends them, receives goods and records vendor bills.', scope: 'all', builtIn: true, permissions: pick('procurement', (r, a) => a !== 'approve' && !(r === 'settings' && a === 'manage')) },
   { id: 'procurement-requester', module: 'procurement', name: 'Requester', description: 'Asks for things to be bought and receives goods at the warehouse.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], requests: ['view', 'create'], orders: ['view'], receipts: ['view', 'create'], vendors: ['view'] } },
   { id: 'procurement-viewer', module: 'procurement', name: 'Viewer', description: 'Read-only: requests, purchase orders, receipts and bills.', scope: 'all', builtIn: true, permissions: pick('procurement', (r, a) => a === 'view') },
+];
+// Projects keeps the ids people already hold. Managers run every project (scope all); members see the projects
+// they are on (scope own = manager or member of the project) and never the money.
+const PROJ_ROLES = [
+  { id: 'projects-admin', module: 'projects', name: 'Projects admin', description: 'Everything in Projects, including the default hourly cost.', scope: 'all', builtIn: true, permissions: all('projects') },
+  { id: 'projects-manager', module: 'projects', name: 'Project manager', description: 'Plans projects, assigns work, approves timesheets and follows budgets.', scope: 'all', builtIn: true, permissions: pick('projects', (r, a) => !(r === 'settings' && a === 'manage')) },
+  { id: 'projects-member', module: 'projects', name: 'Member', description: 'Works on the projects they are on: tasks and their own timesheet.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], projects: ['view'], tasks: ['view', 'create', 'edit'], timesheets: ['view', 'create'] } },
+  { id: 'projects-viewer', module: 'projects', name: 'Viewer', description: 'Read-only: projects, tasks, timesheets and budgets.', scope: 'all', builtIn: true, permissions: pick('projects', (r, a) => a === 'view') },
 ];
 // HR keeps the ids people already hold. Visibility: HR roles see everyone, a team lead sees their reporting
 // line, employees see themselves. Pay is only visible to HR (payroll edit) and to the employee.
@@ -178,7 +189,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...GENERIC];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...GENERIC];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [

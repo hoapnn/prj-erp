@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho → Mua hàng. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
+Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho → Mua hàng → Dự án. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
 
 Hiện tại là **frontend với dữ liệu mẫu**, chưa có backend. Mọi trạng thái nằm trong localStorage của trình duyệt.
 
@@ -79,15 +79,24 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 - Hóa đơn mua (HDM-{năm}-): đối chiếu 3 chiều — chỉ lập cho số đã nhận mà chưa lập hóa đơn; đơn giá khác PO được cảnh báo và ghi vào audit; hạn trả = ngày hóa đơn + điều khoản của nhà cung cấp. Hóa đơn sang Finance để chi trả.
 - Tổng quan: chờ quyết định (duyệt ngay tại chỗ), hàng sắp về (trễ tô đỏ), mặt hàng xuống mức đặt lại trong Kho (nút tạo yêu cầu bổ sung), chi tiêu theo nhà cung cấp.
 
-### 5.7 Quản trị (hoàn thành)
+### 5.7 Dự án (hoàn thành)
+- Dự án (DA-{năm}-): khoá ngắn (ví dụ NWS) dùng làm tiền tố nhiệm vụ (NWS-12); khách hàng lấy từ danh bạ đối tác chung, có thể gắn deal của CRM; quản lý dự án và thành viên lấy từ danh bạ người dùng; ngày bắt đầu/kết thúc; ngân sách theo tiền tệ tổ chức. Trạng thái: lập kế hoạch, đang chạy, tạm dừng, hoàn thành, huỷ.
+- Deal thắng trong CRM được báo cho Dự án và hiện trong “Won deals without a project”; bắt đầu dự án từ deal sẽ điền sẵn tên, khách hàng và gắn sẵn các đơn bán đã có của deal. Đơn bán tạo sau cho deal đó được gắn tự động vào dự án.
+- Nhiệm vụ: cần làm → đang làm → chờ duyệt → xong; ưu tiên, hạn, ước lượng giờ, mốc, người được giao (chỉ trong đội dự án). Bảng kanban (kéo thả, hoặc chọn cột trên thẻ khi dùng điện thoại) và dạng danh sách. Giao việc cho người khác thì người đó nhận thông báo.
+- Mốc (milestone): hạn, tiến độ theo nhiệm vụ của mốc; quá hạn tô đỏ.
+- Ghi giờ: theo ngày, dự án, nhiệm vụ; tối đa 24 giờ/ngày/người. Nộp tuần: mỗi dự án một bảng giờ, quản lý dự án duyệt qua hộp phê duyệt; giờ của chính quản lý được duyệt khi nộp; bị từ chối thì trở lại nháp; tuần đã nộp bị khoá.
+- Chi phí: giờ × đơn giá giờ của thành viên (để trống thì dùng đơn giá mặc định của tổ chức: vvs 30 USD, anphu 120.000 ₫, khác 150.000 ₫), chi phí khác, hóa đơn mua của Mua hàng (phần chưa VAT, mỗi hóa đơn chỉ gắn một dự án). Doanh thu = đơn bán gắn với dự án (chưa VAT). Sức khoẻ: trễ hạn hoặc vượt ngân sách = Off track; có nhiệm vụ quá hạn hoặc chi tiêu vượt tiến độ 25 điểm = At risk.
+- Quyền: quản lý (scope all) lập và sửa mọi dự án, duyệt giờ, xem ngân sách; thành viên (scope own) chỉ thấy dự án mình tham gia, không thấy tiền; người xem đọc tất cả.
+
+### 5.8 Quản trị (hoàn thành)
 Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (phòng ban cây), vai trò (ma trận quyền), module và seat, bảo mật (SSO, MFA, mật khẩu, phiên, IP), thông tin kinh doanh (tiền tệ, VAT, ngưỡng chiết khấu, hiệu lực báo giá), tích hợp, audit.
 
-### 5.8 Chưa làm
-- Dự án (Projects), Tài liệu (Documents): đã có trong danh mục module nhưng chưa xây.
+### 5.9 Chưa làm
+- Tài liệu (Documents): đã có trong danh mục module nhưng chưa xây.
 
 ## 6. Quy tắc nghiệp vụ dùng chung
 
-- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`).
+- **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`).
 - **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
 - **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
 - **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.

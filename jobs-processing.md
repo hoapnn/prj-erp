@@ -18,6 +18,9 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | `ProcurementService` | Purchasing | platform.approval.decided, inventory.catalog.snapshot, inventory.receipt.posted, inventory.stock.low, finance.bills.snapshot, procurement.bills.request | Tạo phê duyệt cho đơn mua chờ duyệt và yêu cầu mua; áp quyết định; lưu danh mục hàng/kho từ Kho; gắn số phiếu nhập GR- vào lần nhận hàng; báo người mua khi hàng xuống mức đặt lại; cập nhật số đã trả của hóa đơn mua; gửi danh sách hóa đơn mua cho Finance khi khởi động |
 | `InventoryService` (bổ sung) | Inventory | procurement.receipt.posted, inventory.catalog.request | Ghi phiếu nhập GR- một lần cho mỗi lần nhận hàng của Mua hàng (`received[]`); gửi danh mục hàng và kho (kèm tồn) khi khởi động, khi được hỏi và khi thay đổi |
 | `FinanceService` (bổ sung) | Finance | procurement.bill.recorded, procurement.bills.snapshot | Ghi hóa đơn mua vào công nợ phải trả (idempotent theo id); trả lại số đã trả `finance.bills.snapshot` |
+| `ProjectsService` | Projects | platform.approval.decided, crm.deals.snapshot, crm.deal.created/moved/won, sales.orders.snapshot, sales.order.created/confirmed/delivered, procurement.bills.snapshot, procurement.bill.recorded, platform.reset | Tạo phê duyệt cho bảng giờ đã nộp (người duyệt = quản lý dự án); áp quyết định (duyệt: giờ được duyệt; từ chối: giờ trở lại nháp); lưu danh sách deal, đơn bán, hóa đơn mua để gắn vào dự án; báo khi deal thắng; gắn đơn bán mới vào dự án của deal; khi khởi động hỏi crm.deals.request, sales.orders.request, procurement.bills.request |
+| `CrmDealsService` | CRM | crm.deals.request | Đọc bản lưu của CRM và trả crm.deals.snapshot (id, tên, công ty, giai đoạn, người phụ trách) |
+| `SalesService` (bổ sung) | Sales | sales.orders.request | Phát sales.orders.snapshot (số, khách, deal, trạng thái, tiền chưa VAT và có VAT) khi khởi động, khi được hỏi và khi đơn thay đổi |
 | `platform.reset` (lắng nghe trong store, không phải dịch vụ) | Sales, Finance, HR, Inventory, CRM | platform.reset | Đưa store của module về dữ liệu mẫu |
 | CRM store: `platform.approval.decided` | CRM | platform.approval.decided | Cập nhật chiết khấu báo giá theo quyết định |
 
@@ -50,7 +53,13 @@ Component khai báo trong `services` của manifest được shell gắn cho **m
 | procurement.bill.recorded | Purchasing | FinanceService | `bill` {id, number, vendorInvoice, po, vendor, currency, date, dueDate, net, vat, total} |
 | procurement.bills.request / procurement.bills.snapshot | Finance / Purchasing | Purchasing / Finance | danh sách hóa đơn mua |
 | finance.bill.payment.recorded, finance.bills.snapshot | Finance | ProcurementService | payment; `paid` {billId: số đã trả} |
-| platform.approval.decided | Platform | CRM, HR, Inventory, Purchasing | `approval` (status, decidedBy, payload) |
+| crm.deals.request / crm.deals.snapshot | Projects / CRM | CRM / Projects | deals (id, name, company, stage, owner, close) |
+| sales.orders.request / sales.orders.snapshot | Projects / Sales | Sales / Projects | orders (id, number, company, partner, deal, status, currency, net, total) |
+| projects.project.created, projects.project.status | Projects | — | project (id, number, code, name, status, client, deal, orders, manager, dates, budget) |
+| projects.task.completed, projects.milestone.reached | Projects | — | task / milestone, project |
+| projects.timesheet.submitted, projects.timesheet.approved | Projects | — | sheet {id, project, user, week, status}, hours |
+| projects.expense.recorded | Projects | — | expense {id, project, date, description, amount, currency} (để Finance dùng sau) |
+| platform.approval.decided | Platform | CRM, HR, Inventory, Purchasing, Projects | `approval` (status, decidedBy, payload) |
 | platform.reset | Platform | Sales, Finance, HR, Inventory, CRM | — |
 
 ## 3. Phê duyệt như một tiến trình
@@ -63,13 +72,13 @@ Vòng đời: `pending` → `approved` / `rejected` / `withdrawn`.
 4. Rút đơn: `approval/withdraw`, không phát sự kiện, không thông báo.
 5. Module phải **tự tạo lại** yêu cầu còn thiếu khi khởi động (idempotent theo id `ap-<module>-<chứng từ>`). Ví dụ: `ap-hr-<leave>`, `ap-inv-<move>`.
 
-Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`), đơn mua vượt ngưỡng (`ap-proc-<po>`, resource `orders`, kind `procurement.po`), yêu cầu mua (`ap-proc-<pr>`, resource `requests`, kind `procurement.request`).
+Các luồng đang dùng: chiết khấu báo giá CRM (`ap-…`), đơn nghỉ phép (`ap-hr-…`), bảng lương (resource `payroll`), kiểm kê kho (resource `stock`, kind `stock.count`), đơn mua vượt ngưỡng (`ap-proc-<po>`, resource `orders`, kind `procurement.po`), yêu cầu mua (`ap-proc-<pr>`, resource `requests`, kind `procurement.request`), bảng giờ dự án (`ap-proj-<sheet>`, resource `timesheets`, kind `projects.timesheet`, approvers = quản lý dự án).
 
 ## 4. Đánh số chứng từ (`takeCode`)
 
 - Mỗi tenant có bộ đếm theo `sequences` của từng module (prefix, pad, `next`), lưu trong store chung.
 - Lấy số bằng `md.takeCode(key)`; bộ đếm tăng ngay khi lấy. Hủy chứng từ nháp không trả lại số.
-- **Khoá phải duy nhất toàn hệ thống.** Hiện có: `order`, `delivery` (Sales); `invoice`, `receipt` (Finance); `stock-receipt`, `stock-issue`, `stock-transfer`, `stock-count` (Kho); `po`, `po-request`, `po-bill` (Mua hàng); `payment-out` (Finance, phiếu chi); các khoá của CRM và Admin.
+- **Khoá phải duy nhất toàn hệ thống.** Hiện có: `order`, `delivery` (Sales); `invoice`, `receipt` (Finance); `stock-receipt`, `stock-issue`, `stock-transfer`, `stock-count` (Kho); `po`, `po-request`, `po-bill` (Mua hàng); `project` (Dự án); `payment-out` (Finance, phiếu chi); các khoá của CRM và Admin.
 - Khi chuyển sang server: bộ đếm phải nằm trong DB với khoá `UPDATE … RETURNING` (hoặc sequence), không tăng ở client.
 
 ## 5. Xử lý tồn kho và giá vốn (đồng bộ bên trong module)

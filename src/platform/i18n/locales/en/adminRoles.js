@@ -85,7 +85,7 @@ export default {
     finance: { invoices: 'Invoices', payments: 'Payments', receivables: 'Receivables', payables: 'Payables', ledger: 'General ledger', budgets: 'Budgets' },
     inventory: { items: 'Items', stock: 'Stock moves', warehouses: 'Warehouses' },
     procurement: { dashboard: 'Overview', requests: 'Purchase requests', orders: 'Purchase orders', receipts: 'Goods receipts', bills: 'Vendor bills', vendors: 'Vendors', settings: 'Purchasing settings' },
-    projects: { projects: 'Projects', tasks: 'Tasks', timesheets: 'Timesheets' },
+    projects: { dashboard: 'Overview', projects: 'Projects', tasks: 'Tasks', timesheets: 'Timesheets', budget: 'Budget & costs', settings: 'Projects settings' },
     docs: { documents: 'Documents', approvals: 'Approvals' },
   },
 };

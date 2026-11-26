@@ -163,6 +163,22 @@ export function scopeCrm(state, owners) {
 
 const NOTIF_PAGE = { deal: 'deals', won: 'deals', lead: 'contacts', task: 'tasks', message: 'inbox' };
 
+/**
+ * Background service: other modules (Projects) ask for the deal list to link records to. The CRM screens keep
+ * their state in the provider and write it to storage, so the saved copy is what gets sent.
+ */
+export function CrmDealsService() {
+  const platform = usePlatform();
+  const tenantId = platform.state.tenant.id;
+  const orgName = platform.state.erp.org.name;
+  useEvent('crm.deals.request', (e) => {
+    if (e.payload.tenantId !== tenantId) return;
+    const deals = load(tenantId, orgName).deals || [];
+    publish('crm.deals.snapshot', { tenantId, deals: deals.map((d) => ({ id: d.id, name: d.name, company: d.company, stage: d.stage, owner: d.owner, close: d.close, value: d.value })) });
+  });
+  return null;
+}
+
 const CrmCtx = createContext(null);
 const CrmUiCtx = createContext(null);
 
