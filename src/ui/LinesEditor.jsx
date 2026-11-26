@@ -27,13 +27,18 @@ export function lineTotals(lines) {
 }
 export const linesValid = (lines) => lines.length > 0 && lines.every((l) => String(l.name).trim() && Number(l.qty) > 0 && Number(l.price) >= 0 && Number(l.discount) >= 0 && Number(l.discount) <= 100);
 
-export function LinesEditor({ lines, onChange, currency, editable = true, extraColumn }) {
+/**
+ * catalog: what the item picker offers (defaults to the shared product catalogue); catalogKey: the line field that
+ * keeps the picked id ('product' for sales documents, 'item' for purchase orders that point at stock items).
+ */
+export function LinesEditor({ lines, onChange, currency, editable = true, extraColumn, catalog, catalogKey = 'product' }) {
   const { t } = useI18n();
   const md = useMasterData();
   const set = (id, patch) => onChange(lines.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+  const options = catalog || md.products.filter((p) => p.active);
   const pick = (id, pid) => {
-    const p = md.products.find((x) => x.id === pid);
-    set(id, p ? { product: p.id, name: p.name, unit: p.unit, price: p.price, vat: p.vat } : { product: null });
+    const p = options.find((x) => x.id === pid);
+    set(id, p ? { [catalogKey]: p.id, name: p.name, unit: p.unit, price: p.price, ...(p.vat != null ? { vat: p.vat } : {}) } : { [catalogKey]: null });
   };
   const box = cx(inputCls, '!h-9 !px-2');
   return (
@@ -58,9 +63,9 @@ export function LinesEditor({ lines, onChange, currency, editable = true, extraC
                 <td className="px-3 py-2">
                   {editable ? (
                     <>
-                      <select aria-label={t('ui.lines.product')} value={l.product || ''} onChange={(e) => pick(l.id, e.target.value)} className={cx(inputCls, '!h-9')}>
+                      <select aria-label={t('ui.lines.product')} value={l[catalogKey] || ''} onChange={(e) => pick(l.id, e.target.value)} className={cx(inputCls, '!h-9')}>
                         <option value="">{t('ui.lines.custom')}</option>
-                        {md.products.filter((p) => p.active).map((p) => (
+                        {options.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.code} · {p.name}
                           </option>

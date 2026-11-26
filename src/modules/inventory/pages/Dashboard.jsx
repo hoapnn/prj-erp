@@ -36,9 +36,9 @@ export default function Dashboard({ onNavigate }) {
   }, [items, warehouses, moves, stock]);
   const whName = (id) => warehouses.find((w) => w.id === id)?.name || id;
   return (
-    <div>
+    <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('inventory.name')} title={t('inventory.dash.title')} subtitle={t('inventory.dash.subtitle', { items: m.active.length, low: m.low.length })} actions={access.can('inventory', 'stock', 'create') && <Btn icon={PackageMinus} onClick={() => onNavigate('inventory-moves', { create: Date.now(), type: 'receipt' })}>{t('inventory.dash.receive')}</Btn>} />
-      <Reveal className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Reveal className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon={Boxes} label={t('inventory.dash.items')} value={m.active.length} />
         <Kpi icon={Wallet} label={t('inventory.dash.value')} value={money(m.value)} />
         <Kpi icon={PackageMinus} label={t('inventory.dash.low')} value={m.low.length} down={m.low.length > 0} />

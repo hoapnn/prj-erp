@@ -44,14 +44,14 @@ export default function Items({ params }) {
     setModal(true);
   };
   return (
-    <div>
+    <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader
         eyebrow={t('inventory.name')}
         title={t('inventory.items.title')}
         subtitle={t('inventory.items.subtitle', { count: items.length })}
         actions={access.can('inventory', 'items', 'create') && <Btn icon={Plus} onClick={() => { setEditing(null); setModal(true); }}>{t('inventory.items.new')}</Btn>}
       />
-      <Reveal className="relative">
+      <Reveal className="relative mt-5">
         <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('inventory.items.search')} aria-label={t('inventory.items.search')} className={`${inputCls} pl-9`} />
       </Reveal>

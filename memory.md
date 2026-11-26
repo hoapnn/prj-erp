@@ -9,7 +9,8 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Báo cáo bằng **tiếng Việt**. Ngắn gọn: đã làm gì, file nào, kiểm thử ra sao, còn gì, và đề xuất module tiếp theo.
 - Sau báo cáo, **đề xuất module kế tiếp và chờ chữ "ok"**. Chưa có "ok" thì không bắt đầu module mới.
 - Được tự chọn phương án kỹ thuật, miễn là nhanh; không hỏi những việc có thể tự quyết.
-- **Thứ tự module đã chốt:** Sales → Finance → HR → Inventory (đã xong) → Purchasing (đề xuất tiếp theo).
+- **Thứ tự module đã chốt:** Sales → Finance → HR → Inventory → Purchasing (đã xong). Tiếp theo đề xuất: Dự án, Tài liệu, bản dịch VI/ZH.
+- **Git:** làm trên `hoapnn/prj-erp`, nhánh `vanvatso-erp` (PR từ nhánh làm việc vào `vanvatso-erp`). Không ghi đè `main`.
 - Khi xuất bản: cập nhật **vào artifact cũ** (không tạo artifact mới), và **gửi file mã nguồn zip** cùng lúc.
 - Khi viết lời nhắn cho người dùng, không dùng bảng hay gạch đầu dòng dày đặc nếu không cần.
 
@@ -33,7 +34,7 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 - Thay đổi dữ liệu trong test qua `window.__vvsDispatch(...)` hoặc đổi hash, **không tải lại trang** sau khi ghi.
 
 ### Sự kiện và khoá
-- **Khoá đánh số phải duy nhất toàn hệ thống.** Đã xảy ra sự cố: Kho dùng `receipt`, trùng với Finance (PT-), làm hỏng số phiếu thu. Kho nay dùng `stock-…`. Không thêm khoá `receipt`, `invoice`, `order`, `delivery` ở module khác.
+- **Khoá đánh số phải duy nhất toàn hệ thống.** Đã xảy ra sự cố: Kho dùng `receipt`, trùng với Finance (PT-), làm hỏng số phiếu thu. Kho nay dùng `stock-…`. Không thêm khoá `receipt`, `invoice`, `order`, `delivery` ở module khác. Mua hàng dùng `po`, `po-request`, `po-bill`; Finance phiếu chi `payment-out`.
 - Mọi người nghe sự kiện phải kiểm tra `tenantId` trước khi xử lý.
 - Dịch vụ nền chạy cho mọi tenant đã bật module, kể cả khi người dùng khác đăng nhập.
 
@@ -75,12 +76,13 @@ Dùng `legacy_shim.py` (`SHIM`) để đăng nhập nhanh; `session/login` nhậ
 | vvs | ava | Trưởng bán hàng; HR team lead; inventory-viewer |
 | vvs | u-minh | CEO; duyệt bảng lương |
 | vvs | u-han | HR admin |
-| vvs | u-thinh | Trưởng vận hành; inventory-admin (duyệt kiểm kê) |
-| vvs | u-quan | Thủ kho; inventory-member |
+| vvs | u-thinh | Trưởng vận hành; inventory-admin (duyệt kiểm kê); procurement-admin |
+| vvs | u-quan | Thủ kho; inventory-member; procurement-requester |
+| vvs | u-trang | Kế toán trưởng; finance-admin; procurement-manager (duyệt đơn mua vượt ngưỡng) |
 | vvs | u-tuan | Nhân viên hỗ trợ (đang nghỉ 23/11) |
 | vvs | lena, marcus | Trưởng nhóm CRM/Sales |
 | anphu | ap-dung | Nhân viên bán hàng (so-member) |
-| anphu | ap-tai | Trưởng kho (inventory-admin) |
+| anphu | ap-tai | Trưởng kho (inventory-admin, procurement-member) |
 
 ## 5. Đường dẫn và công cụ
 

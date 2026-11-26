@@ -72,6 +72,15 @@ export const THEMES = {
     accent2: '#e88aa7',
     accent3: '#f6d3de',
   },
+  plum: {
+    label: 'Plum',
+    hidden: true, // Purchasing's accent; not offered in CRM settings
+    shades: scale(['#faf1f8', '#f3dfee', '#e7bfdc', '#d595c4', '#bf6ba8', '#a54e8f', '#8a3b78', '#723264', '#5d2b52', '#4b2443']),
+    side: ['#8a3b78', '#4e2245', '#1d0f1a', '#150b13'],
+    glow: '#a54e8f',
+    accent2: '#d595c4',
+    accent3: '#f0d6ea',
+  },
   graphite: {
     label: 'Graphite',
     shades: scale(['#f3f4f5', '#e4e6e9', '#c9cdd3', '#a4abb4', '#7d8590', '#626a75', '#4f5660', '#41474f', '#363b42', '#2b2f35']),
