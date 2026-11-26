@@ -1,0 +1,254 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng mua hàng đến chi trả",
+    "output": "04-mua-hang-chi-tra.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Nguồn từ phân hệ khác"
+        },
+        "backend": {
+          "label": "Bước nghiệp vụ"
+        },
+        "messagebus": {
+          "label": "Sự kiện trên bus"
+        },
+        "database": {
+          "label": "Chứng từ được ghi sổ"
+        },
+        "security": {
+          "label": "Phê duyệt, kiểm soát"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "proc",
+      "label": "Mua hàng"
+    },
+    {
+      "id": "appr",
+      "label": "Phê duyệt",
+      "variant": "exception"
+    },
+    {
+      "id": "inv",
+      "label": "Kho"
+    },
+    {
+      "id": "fin",
+      "label": "Tài chính"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "label": "Yêu cầu, đơn mua",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "p2",
+      "label": "Nhận hàng",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p3",
+      "label": "Hóa đơn, chi trả",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "pr",
+    "apr",
+    "po",
+    "check",
+    "sent",
+    "receive",
+    "bill",
+    "pay"
+  ],
+  "nodes": [
+    {
+      "id": "pr",
+      "lane": "proc",
+      "col": 0,
+      "type": "backend",
+      "label": "Yêu cầu mua PR-",
+      "sublabel": "ai có quyền đều tạo"
+    },
+    {
+      "id": "apr",
+      "lane": "appr",
+      "col": 1,
+      "type": "security",
+      "label": "Duyệt yêu cầu",
+      "sublabel": "luôn cần requests.approve",
+      "tag": "ap-proc-<pr>"
+    },
+    {
+      "id": "po",
+      "lane": "proc",
+      "col": 2,
+      "type": "backend",
+      "label": "Đơn mua PO-",
+      "sublabel": "nháp → gửi duyệt",
+      "tag": "ordered"
+    },
+    {
+      "id": "check",
+      "lane": "appr",
+      "col": 2,
+      "type": "security",
+      "label": "Ngưỡng duyệt",
+      "sublabel": "tổng gồm VAT ≥ ngưỡng: chờ duyệt",
+      "tag": "dưới ngưỡng: tự duyệt"
+    },
+    {
+      "id": "sent",
+      "lane": "proc",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Gửi nhà cung cấp",
+      "sublabel": "procurement.po.sent"
+    },
+    {
+      "id": "receive",
+      "lane": "proc",
+      "col": 4,
+      "type": "backend",
+      "label": "Nhận hàng",
+      "sublabel": "không vượt số còn lại",
+      "tag": "partial → received"
+    },
+    {
+      "id": "gr",
+      "lane": "inv",
+      "col": 4,
+      "type": "database",
+      "label": "Phiếu nhập GR-",
+      "sublabel": "giá vốn bình quân",
+      "tag": "received[]"
+    },
+    {
+      "id": "low",
+      "lane": "inv",
+      "col": 0,
+      "type": "security",
+      "label": "Dưới mức đặt lại",
+      "sublabel": "inventory.stock.low"
+    },
+    {
+      "id": "bill",
+      "lane": "proc",
+      "col": 5,
+      "type": "database",
+      "label": "Hóa đơn mua HDM-",
+      "sublabel": "đối chiếu 3 chiều",
+      "tag": "billed"
+    },
+    {
+      "id": "pay",
+      "lane": "fin",
+      "col": 5,
+      "type": "database",
+      "label": "Phiếu chi PC-",
+      "sublabel": "công nợ phải trả",
+      "tag": "trả một phần / đủ"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "pr",
+      "to": "apr",
+      "label": "gửi duyệt",
+      "variant": "security"
+    },
+    {
+      "id": "e2",
+      "from": "apr",
+      "to": "po",
+      "label": "chuyển thành đơn",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "po",
+      "to": "check",
+      "label": "gửi",
+      "variant": "security"
+    },
+    {
+      "id": "e4",
+      "from": "check",
+      "to": "sent",
+      "label": "được duyệt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "sent",
+      "to": "receive",
+      "label": "hàng về"
+    },
+    {
+      "id": "e6",
+      "from": "receive",
+      "to": "gr",
+      "label": "receipt.posted",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e7",
+      "from": "receive",
+      "to": "bill",
+      "label": "lập hóa đơn"
+    },
+    {
+      "id": "e8",
+      "from": "bill",
+      "to": "pay",
+      "label": "bill.recorded",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e10",
+      "from": "low",
+      "to": "pr",
+      "label": "yêu cầu bổ sung",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Kiểm soát",
+      "items": [
+        "Người tạo không tự duyệt đơn của mình; bị từ chối thì đơn về nháp",
+        "Ngưỡng mặc định: vvs 5.000 USD, anphu 50.000.000 ₫, khác 20.000.000 ₫",
+        "Đơn giá hóa đơn khác PO được cảnh báo và ghi audit"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Đồng bộ giữa phân hệ",
+      "items": [
+        "Kho trả số GR- qua inventory.receipt.posted; ghi một lần mỗi lần nhận",
+        "Finance trả số đã trả qua finance.bills.snapshot",
+        "Hạn trả = ngày hóa đơn + điều khoản nhà cung cấp; hóa đơn có thể gắn một dự án"
+      ]
+    }
+  ]
+}

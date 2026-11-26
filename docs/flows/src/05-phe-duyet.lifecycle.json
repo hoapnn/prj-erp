@@ -1,0 +1,159 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời phê duyệt dùng chung",
+    "output": "05-phe-duyet.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "start": {
+          "label": "Module tạo"
+        },
+        "waiting": {
+          "label": "Chờ người duyệt"
+        },
+        "decision": {
+          "label": "Quyết định"
+        },
+        "active": {
+          "label": "Phát sự kiện"
+        },
+        "success": {
+          "label": "Kết quả tốt"
+        },
+        "failure": {
+          "label": "Bị từ chối"
+        },
+        "neutral": {
+          "label": "Đã rút"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "created",
+    "pending",
+    "deciding",
+    "decided",
+    "applied"
+  ],
+  "states": [
+    {
+      "id": "created",
+      "type": "start",
+      "label": "Tạo yêu cầu",
+      "sublabel": "approval/add",
+      "tag": "ap-<module>-<id>",
+      "step": "01"
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending",
+      "sublabel": "Home và module",
+      "tag": "chờ",
+      "step": "02"
+    },
+    {
+      "id": "deciding",
+      "type": "decision",
+      "label": "Quyết định",
+      "sublabel": "quyền approve + approvers",
+      "tag": "không tự duyệt",
+      "step": "03"
+    },
+    {
+      "id": "decided",
+      "type": "active",
+      "label": "Phát sự kiện",
+      "sublabel": "approval.decided",
+      "step": "04"
+    },
+    {
+      "id": "applied",
+      "type": "success",
+      "label": "Approved",
+      "sublabel": "module cập nhật",
+      "step": "05"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Rejected",
+      "sublabel": "chứng từ về nháp hoặc bị trả lại"
+    },
+    {
+      "id": "withdrawn",
+      "type": "neutral",
+      "label": "Withdrawn",
+      "sublabel": "không phát sự kiện, không báo"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "created",
+      "to": "pending",
+      "label": "gửi"
+    },
+    {
+      "id": "t2",
+      "from": "pending",
+      "to": "deciding",
+      "label": "mở"
+    },
+    {
+      "id": "t3",
+      "from": "deciding",
+      "to": "decided",
+      "label": "duyệt/từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t4",
+      "from": "decided",
+      "to": "applied",
+      "label": "approved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t5",
+      "from": "decided",
+      "to": "rejected",
+      "label": "rejected",
+      "variant": "security"
+    },
+    {
+      "id": "t6",
+      "from": "pending",
+      "to": "withdrawn",
+      "label": "người gửi rút",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Các luồng dùng phê duyệt",
+      "items": [
+        "CRM: chiết khấu báo giá vượt ngưỡng",
+        "HR: đơn nghỉ (ap-hr-), bảng lương (payroll)",
+        "Kho: kiểm kê lệch từ 5 đơn vị (stock.count)",
+        "Mua hàng: yêu cầu mua (procurement.request), đơn mua vượt ngưỡng (procurement.po)",
+        "Dự án: bảng giờ (ap-proj-, approvers = PM) · Tài liệu: duyệt (ap-docs-<doc>-v<n>)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Bất biến",
+      "items": [
+        "Module tự tạo lại yêu cầu còn thiếu khi khởi động (idempotent theo id)",
+        "Người nhận sự kiện: CRM, HR, Kho, Mua hàng, Dự án, Tài liệu",
+        "Phiên bản tài liệu mới tự rút yêu cầu duyệt đang chờ"
+      ]
+    }
+  ]
+}

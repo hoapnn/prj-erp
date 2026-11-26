@@ -1,0 +1,252 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng bán hàng đến thu tiền và hoa hồng",
+    "output": "03-ban-hang-thu-tien.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Khởi đầu từ CRM"
+        },
+        "backend": {
+          "label": "Bước nghiệp vụ"
+        },
+        "messagebus": {
+          "label": "Sự kiện trên bus"
+        },
+        "database": {
+          "label": "Chứng từ được ghi sổ"
+        },
+        "security": {
+          "label": "Kiểm soát, cảnh báo"
+        }
+      }
+    },
+    "feedback_links": false
+  },
+  "lanes": [
+    {
+      "id": "crm",
+      "label": "CRM"
+    },
+    {
+      "id": "sales",
+      "label": "Bán hàng"
+    },
+    {
+      "id": "inventory",
+      "label": "Kho"
+    },
+    {
+      "id": "finance",
+      "label": "Tài chính"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p-ban",
+      "label": "Chốt đơn",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p-giao",
+      "label": "Giao hàng",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p-thu",
+      "label": "Hóa đơn, thu tiền",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "deal",
+    "order",
+    "delivery",
+    "delivered",
+    "queue",
+    "invoice",
+    "payment",
+    "commission"
+  ],
+  "nodes": [
+    {
+      "id": "deal",
+      "lane": "crm",
+      "col": 0,
+      "type": "external",
+      "label": "Deal thắng",
+      "sublabel": "hoặc báo giá được chấp nhận",
+      "tag": "crm.deal.won"
+    },
+    {
+      "id": "order",
+      "lane": "sales",
+      "col": 1,
+      "type": "backend",
+      "label": "Đơn bán SO-",
+      "sublabel": "SalesService tạo nháp",
+      "tag": "draft → confirmed"
+    },
+    {
+      "id": "delivery",
+      "lane": "sales",
+      "col": 2,
+      "type": "backend",
+      "label": "Phiếu giao GH-",
+      "sublabel": "giao từng lần",
+      "tag": "delivering"
+    },
+    {
+      "id": "delivered",
+      "lane": "sales",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Đơn giao đủ",
+      "sublabel": "sales.order.delivered",
+      "tag": "delivered"
+    },
+    {
+      "id": "queue",
+      "lane": "finance",
+      "col": 3,
+      "type": "backend",
+      "label": "Hàng đợi lập HĐ",
+      "sublabel": "FinanceService"
+    },
+    {
+      "id": "invoice",
+      "lane": "finance",
+      "col": 4,
+      "type": "database",
+      "label": "Hóa đơn HD-",
+      "sublabel": "nháp chưa có số",
+      "tag": "open / overdue"
+    },
+    {
+      "id": "payment",
+      "lane": "finance",
+      "col": 5,
+      "type": "database",
+      "label": "Phiếu thu PT-",
+      "sublabel": "thu một phần hoặc đủ",
+      "tag": "partial → paid"
+    },
+    {
+      "id": "commission",
+      "lane": "crm",
+      "col": 5,
+      "type": "backend",
+      "label": "Hoa hồng",
+      "sublabel": "theo tiền thu chưa VAT",
+      "tag": "CommissionService"
+    },
+    {
+      "id": "issue",
+      "lane": "inventory",
+      "col": 4,
+      "type": "database",
+      "label": "Phiếu xuất GI-",
+      "sublabel": "một lần mỗi đơn",
+      "tag": "issued[]"
+    },
+    {
+      "id": "low",
+      "lane": "inventory",
+      "col": 5,
+      "type": "security",
+      "label": "Dưới mức đặt lại",
+      "sublabel": "inventory.stock.low"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-deal-order",
+      "from": "deal",
+      "to": "order",
+      "label": "tạo đơn nháp",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-order-delivery",
+      "from": "order",
+      "to": "delivery",
+      "label": "xác nhận"
+    },
+    {
+      "id": "e-delivery-delivered",
+      "from": "delivery",
+      "to": "delivered",
+      "label": "giao đủ"
+    },
+    {
+      "id": "e-delivered-queue",
+      "from": "delivered",
+      "to": "queue",
+      "label": "sự kiện",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-queue-invoice",
+      "from": "queue",
+      "to": "invoice",
+      "label": "phát hành"
+    },
+    {
+      "id": "e-invoice-payment",
+      "from": "invoice",
+      "to": "payment",
+      "label": "ghi nhận thu"
+    },
+    {
+      "id": "e-payment-commission",
+      "from": "payment",
+      "to": "commission",
+      "label": "finance.payment.recorded",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-delivered-issue",
+      "from": "delivered",
+      "to": "issue",
+      "label": "xuất kho",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e-issue-low",
+      "from": "issue",
+      "to": "low",
+      "label": "tồn thấp",
+      "variant": "security",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Quy tắc",
+      "items": [
+        "Đơn chỉ phát sales.order.delivered khi mọi dòng đã giao đủ",
+        "Hóa đơn nháp không lấy số; huỷ hóa đơn không trả lại số",
+        "Xuất kho được phép âm tồn để không chặn giao hàng"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Liên kết khác",
+      "items": [
+        "Dự án: đơn bán của deal đã có dự án được gắn tự động",
+        "Hoa hồng tính trên phần chưa VAT của tiền thực thu",
+        "Xoá phiếu thu phát finance.payment.deleted để trừ lại hoa hồng"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Dịch vụ nền, đánh số chứng từ và thông báo",
+    "output": "09-dich-vu-nen-so-thong-bao.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Shell, giao diện"
+        },
+        "backend": {
+          "label": "Dịch vụ nền của module"
+        },
+        "database": {
+          "label": "Store chung của platform"
+        },
+        "security": {
+          "label": "Phê duyệt"
+        },
+        "messagebus": {
+          "label": "Bus sự kiện"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "shell",
+      "label": "Shell"
+    },
+    {
+      "id": "svc",
+      "label": "Dịch vụ nền module"
+    },
+    {
+      "id": "store",
+      "label": "Store platform"
+    },
+    {
+      "id": "user",
+      "label": "Người dùng"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "label": "Khởi động",
+      "fromCol": 0,
+      "toCol": 3
+    },
+    {
+      "id": "p2",
+      "label": "Khi có sự kiện",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "boot",
+    "mount",
+    "ask",
+    "rebuild",
+    "handle",
+    "notify",
+    "notifs",
+    "bell"
+  ],
+  "nodes": [
+    {
+      "id": "boot",
+      "lane": "shell",
+      "col": 0,
+      "type": "frontend",
+      "label": "Tải tenant",
+      "sublabel": "cleanErp migration"
+    },
+    {
+      "id": "mount",
+      "lane": "shell",
+      "col": 1,
+      "type": "frontend",
+      "label": "Gắn services",
+      "sublabel": "mọi module có licence"
+    },
+    {
+      "id": "ask",
+      "lane": "svc",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Hỏi snapshot",
+      "sublabel": "*.request → *.snapshot"
+    },
+    {
+      "id": "rebuild",
+      "lane": "svc",
+      "col": 3,
+      "type": "backend",
+      "label": "Tạo lại phê duyệt",
+      "sublabel": "id ap-<module>-<chứng từ>"
+    },
+    {
+      "id": "handle",
+      "lane": "svc",
+      "col": 4,
+      "type": "backend",
+      "label": "Xử lý sự kiện",
+      "sublabel": "bỏ qua tenant khác",
+      "tag": "idempotent"
+    },
+    {
+      "id": "notify",
+      "lane": "svc",
+      "col": 5,
+      "type": "backend",
+      "label": "Gửi thông báo",
+      "sublabel": "useNotifications.add"
+    },
+    {
+      "id": "approvals",
+      "lane": "store",
+      "col": 3,
+      "type": "security",
+      "label": "Hộp phê duyệt",
+      "sublabel": "approvals"
+    },
+    {
+      "id": "take",
+      "lane": "store",
+      "col": 4,
+      "type": "database",
+      "label": "takeCode(key)",
+      "sublabel": "bộ đếm theo tenant, năm",
+      "tag": "tăng ngay"
+    },
+    {
+      "id": "notifs",
+      "lane": "store",
+      "col": 5,
+      "type": "database",
+      "label": "state.notifications",
+      "sublabel": "kind, title, to"
+    },
+    {
+      "id": "home",
+      "lane": "user",
+      "col": 3,
+      "type": "frontend",
+      "label": "Home",
+      "sublabel": "việc cần duyệt"
+    },
+    {
+      "id": "bell",
+      "lane": "user",
+      "col": 5,
+      "type": "frontend",
+      "label": "Chuông thông báo",
+      "sublabel": "topbar và Home"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "boot",
+      "to": "mount",
+      "label": "chạy"
+    },
+    {
+      "id": "e2",
+      "from": "mount",
+      "to": "ask",
+      "label": "khởi động"
+    },
+    {
+      "id": "e3",
+      "from": "ask",
+      "to": "rebuild",
+      "label": "đồng bộ"
+    },
+    {
+      "id": "e4",
+      "from": "rebuild",
+      "to": "approvals",
+      "label": "approval/add",
+      "variant": "security"
+    },
+    {
+      "id": "e5",
+      "from": "approvals",
+      "to": "home",
+      "label": "hiện"
+    },
+    {
+      "id": "e6",
+      "from": "rebuild",
+      "to": "handle",
+      "label": "lắng nghe",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "handle",
+      "to": "take",
+      "label": "cấp số",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "e8",
+      "from": "handle",
+      "to": "notify",
+      "label": "báo"
+    },
+    {
+      "id": "e9",
+      "from": "notify",
+      "to": "notifs",
+      "label": "ghi"
+    },
+    {
+      "id": "e10",
+      "from": "notifs",
+      "to": "bell",
+      "label": "hiện"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Khoá đánh số (duy nhất toàn hệ thống)",
+      "items": [
+        "Sales: order, delivery · Finance: invoice HD-, receipt PT-, payment-out PC-",
+        "Kho: stock-receipt GR-, stock-issue GI-, stock-transfer GT-, stock-count KC-",
+        "Mua hàng: po, po-request, po-bill · Dự án: project DA- · Tài liệu: document TL-",
+        "Huỷ chứng từ nháp không trả lại số"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Khi chuyển sang server",
+      "items": [
+        "Mỗi dịch vụ nền thành một consumer hàng đợi, cùng tên sự kiện",
+        "Phát sự kiện sau khi ghi DB (outbox); bộ đếm dùng UPDATE … RETURNING",
+        "Kiểm tra quyền và approvers ở server; thông báo đẩy theo người nhận"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Việc theo lịch cần thêm",
+      "items": [
+        "Hằng ngày: hóa đơn quá hạn, hợp đồng sắp hết hạn, báo giá hết hiệu lực, tồn dưới mức",
+        "Hằng tháng: bảng lương nháp, cộng dồn ngày phép"
+      ]
+    }
+  ]
+}
