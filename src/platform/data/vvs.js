@@ -4,6 +4,8 @@
 // billing) and the billing jobs run whoever is signed in. In production these are the `price`, `subscription*`,
 // `billing_*`, `operator*` tables of DB plan 3.9, without tenant RLS.
 
+import { TODAY_ISO } from '../clock';
+
 /** What a portal role may do. Resource → actions; checked with access.can('portal', resource, action). */
 export const PORTAL_PERMISSIONS = [
   { id: 'dashboard', actions: ['view'] },
@@ -177,6 +179,6 @@ export const freshVvs = () =>
       jobs: [],
       sent: [],
       sequence: BILLING_SEQUENCE,
-      asOf: '2026-11-23',
+      asOf: TODAY_ISO,
     }),
   );

@@ -1,7 +1,7 @@
 // Employee panel: job, contract, leave balance, and (for HR and the person themselves) pay.
 import { Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { fmtDay } from '../../../platform/format';
+import { TODAY_ISO, fmtDay } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess } from '../../../platform/store';
@@ -63,12 +63,12 @@ export default function EmployeeDrawer({ id, onClose }) {
           {row(t('hr.emp.manager'), e.manager ? personById(e.manager)?.name : '')}
           {row(t('hr.emp.email'), e.email)}
           {row(t('hr.emp.location'), e.location)}
-          {row(t('hr.emp.joined'), `${fmtDay(e.joined)} · ${t('hr.emp.years', { n: yearsOfService(e.joined, '2026-11-23') })}`)}
+          {row(t('hr.emp.joined'), `${fmtDay(e.joined)} · ${t('hr.emp.years', { n: yearsOfService(e.joined, TODAY_ISO) })}`)}
           {p.contractEnd && row(t('hr.emp.contractEnd'), fmtDay(p.contractEnd))}
         </div>
         <div className="grid grid-cols-3 gap-2">
           {[
-            ['hr.emp.annualLeft', `${bal.left} / ${annualEntitlement(e.joined, '2026-11-23')}`],
+            ['hr.emp.annualLeft', `${bal.left} / ${annualEntitlement(e.joined, TODAY_ISO)}`],
             ['hr.emp.annualUsed', bal.used],
             ['hr.emp.sickUsed', bal.sick],
           ].map(([k, v]) => (

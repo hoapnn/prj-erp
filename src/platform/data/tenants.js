@@ -1,5 +1,6 @@
 // SaaS tenants. Vạn Vật Số runs the platform and is also its own first tenant ("vvs").
 // Each tenant has its own directory (org, module licences, departments, users, roles, security, audit).
+import { TODAY_ISO } from '../clock';
 import { AUDIT, DEPARTMENTS, MODULES, ORG, ROLES, SECURITY, USERS } from './erp';
 
 export const HOST_TENANT = 'vvs';
@@ -112,7 +113,7 @@ export function newTenantData({ name, domain, adminName, adminEmail, modules }) 
     org: { name, domain, plan: '' },
     licensed: Object.fromEntries(Object.entries(modules).map(([id, seats]) => [id, { seats }])),
     departments: [{ id: `${adminId}-root`, name, parent: null, head: adminId, code: name.slice(0, 3).toUpperCase(), location: '' }],
-    users: [person(adminId, adminName, adminEmail, 'Administrator', `${adminId}-root`, null, { admin: 'org-admin', ...(modules.crm ? { crm: 'crm-admin' } : {}) }, { status: 'invited', mfa: false, lastActive: null, joined: '2026-11-23' })],
+    users: [person(adminId, adminName, adminEmail, 'Administrator', `${adminId}-root`, null, { admin: 'org-admin', ...(modules.crm ? { crm: 'crm-admin' } : {}) }, { status: 'invited', mfa: false, lastActive: null, joined: TODAY_ISO })],
     security: { sso: { ...SECURITY.sso, enabled: false, domain } },
   });
 }

@@ -1,5 +1,6 @@
-export const TODAY_ISO = '2026-11-23';
-export const QUARTER_END = '2026-12-31';
+// Today and the quarter come from the demo clock, the only place that names the demo day
+export { TODAY_ISO, QUARTER_START, QUARTER_END } from './clock';
+import { TODAY_ISO } from './clock';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
