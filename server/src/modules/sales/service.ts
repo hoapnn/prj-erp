@@ -29,6 +29,8 @@ export const DeliveryIn = z.object({
   lines: z.array(z.object({ orderLineId: z.string().uuid(), qty: z.number().positive() })).min(1),
 });
 
+const ORDER_STATUSES = ['draft', 'confirmed', 'delivering', 'delivered', 'cancelled'];
+
 export interface OrderRow {
   id: string;
   number: string | null;
@@ -93,9 +95,13 @@ export async function listOrders(tx: Tx, ctx: Ctx, q: { status?: string; limit?:
   const limit = Math.min(100, Math.max(1, q.limit || 50));
   const params: unknown[] = [];
   const where: string[] = [];
-  if (q.status) where.push(`status = $${params.push(q.status)}`);
+  if (q.status) {
+    if (!ORDER_STATUSES.includes(q.status)) throw new AppError('invalid', 'Trạng thái không hợp lệ', { field: 'status' });
+    where.push(`status = $${params.push(q.status)}`);
+  }
   if (q.cursor) {
     const [d, id] = Buffer.from(q.cursor, 'base64url').toString().split('|');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !/^[0-9a-f-]{36}$/i.test(id || '')) throw new AppError('invalid', 'Con trỏ phân trang không hợp lệ', { field: 'cursor' });
     where.push(`(order_date, id) < ($${params.push(d)}::date, $${params.push(id)}::uuid)`);
   }
   const rows = (await tx.query(`SELECT * FROM sales_order ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY order_date DESC, id DESC LIMIT ${limit + 1}`, params)).rows;

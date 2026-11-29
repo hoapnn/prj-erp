@@ -15,7 +15,7 @@ ERP_TODAY=2026-11-23 npm start   # API http://localhost:3000/api/v1, relay outbo
 npm test               # cần DATABASE_URL tới một CSDL riêng cho test: test xoá sạch schema public
 npm run typecheck
 ```
-Đăng nhập tạm (chỉ dev): header `x-tenant: anphu`, `x-user: u-sales`. Keycloak thay thế ở giai đoạn G2.
+Đăng nhập tạm (chỉ dev): header `x-tenant: anphu`, `x-user: u-sales`. Keycloak thay thế ở giai đoạn G2. Với `NODE_ENV=production` máy chủ không khởi động, trừ khi đặt `ERP_DEV_AUTH=1`.
 
 Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, Tài chính viewer), `u-acct` (Tài chính manager),
 `u-cashier` (Tài chính member, không có Bán hàng), `u-view` (chỉ xem).
@@ -44,11 +44,11 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | POST | `/api/v1/sales/orders/:id/deliveries` (Idempotency-Key) | sales member |
 | GET | `/api/v1/finance/invoice-queue` | finance viewer |
 | GET | `/api/v1/finance/invoices?status=&overdue=true&partnerId=` | finance viewer |
-| POST | `/api/v1/finance/invoices` `{ orderId }` (Idempotency-Key) | finance member |
+| POST | `/api/v1/finance/invoices` `{ orderId }` (Idempotency-Key; chỉ đơn đã giao đủ) | finance member |
 | GET | `/api/v1/finance/invoices/:id` | finance viewer |
 | POST | `/api/v1/finance/invoices/:id/issue` (`{ version }`) | finance manager |
 | POST | `/api/v1/finance/invoices/:id/void` (`{ reason, version }`) | finance manager |
-| POST | `/api/v1/finance/receipts` `{ invoiceId, amount, method, date? }` (Idempotency-Key) | finance member |
+| POST | `/api/v1/finance/receipts` `{ invoiceId, amount, method, date? }` (Idempotency-Key; ngày từ ngày phát hành đến hôm nay) | finance member |
 | GET | `/api/v1/finance/receivables` | finance viewer |
 
 ## Quy tắc đã cài
@@ -65,3 +65,5 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 - pg-boss cho relay và retry có dead letter; SSE `/api/v1/events`.
 - Báo giá và luồng CRM → Bán hàng (`sales.handoff`), hoa hồng (`crm.commission`), phạm vi dữ liệu own/team/department.
 - Ghi sổ cái (`src/platform/accounting`) và hoá đơn điện tử (`src/platform/einvoice`) từ `finance.invoice.issued` và `finance.payment.recorded`.
+
+Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một khoá cho đơn khác trả 409, không trả kết quả của đơn trước.

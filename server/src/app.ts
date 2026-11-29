@@ -25,7 +25,8 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
 
   app.decorateRequest('ctx', null as unknown as Ctx);
   app.addHook('onRequest', async (req) => {
-    if (!req.url.startsWith('/api/v1/') || req.url === '/api/v1/health') return;
+    const path = req.url.split('?')[0];
+    if (!path.startsWith('/api/v1/') || path === '/api/v1/health') return;
     if (auth !== 'dev') throw new AppError('unauthorized', 'Chưa cấu hình đăng nhập');
     const t = req.headers['x-tenant'];
     const u = req.headers['x-user'];
@@ -57,7 +58,8 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   async function once(req: FastifyRequest, reply: FastifyReply, fn: (tx: Tx, ctx: Ctx) => Promise<unknown>, status = 201) {
     const key = req.headers['idempotency-key'];
     if (typeof key !== 'string' || key.length < 8 || key.length > 200) throw new AppError('idempotency_required', 'Cần header Idempotency-Key (8–200 ký tự)');
-    const route = `${req.method} ${req.routeOptions.url}`;
+    // đường dẫn thật (có id), không phải mẫu route: cùng khoá cho hai đơn khác nhau là lỗi của client, không trả nhầm kết quả
+    const route = `${req.method} ${req.url.split('?')[0]}`;
     const replay = async () => {
       const r = await run(req, async (tx) => (await tx.query('SELECT route, status, response FROM idempotency WHERE key = $1', [key])).rows[0]);
       if (r && r.route !== route) throw new AppError('conflict', 'Idempotency-Key đã dùng cho thao tác khác');

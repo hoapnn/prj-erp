@@ -73,4 +73,36 @@ describe('API', () => {
     expect((await call('POST', `/api/v1/finance/invoices/${inv.id}/void`, { user: 'u-sales', body: { reason: 'thử quyền' } })).statusCode).toBe(403);
     expect((await call('GET', '/api/v1/sales/orders/not-a-uuid')).statusCode).toBe(404);
   });
+
+  it('tham số danh sách sai trả 400, không phải 500; health nhận query', async () => {
+    expect((await call('GET', '/api/v1/sales/orders?cursor=rác', { user: 'u-sales' })).json()).toMatchObject({ code: 'invalid', details: { field: 'cursor' } });
+    expect((await call('GET', '/api/v1/sales/orders?status=abc', { user: 'u-sales' })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/health?probe=1' })).statusCode).toBe(200);
+  });
+
+  it('cùng Idempotency-Key cho hai đơn khác nhau bị từ chối, không trả nhầm phiếu giao của đơn kia', async () => {
+    const mk = async (key: string) => {
+      const o = (await call('POST', '/api/v1/sales/orders', { user: 'u-sales', key, body: { partnerId: ids.anphu.partners['KH-0001'], lines: [{ name: 'A', qty: 1, unitPrice: 1000 }] } })).json();
+      await call('POST', `/api/v1/sales/orders/${o.id}/confirm`, { user: 'u-sales' });
+      return o;
+    };
+    const [a, b] = [await mk('same-key-order-a'), await mk('same-key-order-b')];
+    const da = await call('POST', `/api/v1/sales/orders/${a.id}/deliveries`, { user: 'u-sales', key: 'same-delivery-key', body: { lines: [{ orderLineId: a.lines[0].id, qty: 1 }] } });
+    expect(da.statusCode).toBe(201);
+    const db2 = await call('POST', `/api/v1/sales/orders/${b.id}/deliveries`, { user: 'u-sales', key: 'same-delivery-key', body: { lines: [{ orderLineId: b.lines[0].id, qty: 1 }] } });
+    expect(db2.statusCode).toBe(409);
+  });
+
+  it('phân trang bằng con trỏ đi hết danh sách, không trùng', async () => {
+    const seen: string[] = [];
+    let cursor: string | null = '';
+    for (let i = 0; i < 10 && cursor !== null; i++) {
+      const page: { items: { id: string }[]; next: string | null } = (await call('GET', `/api/v1/sales/orders?limit=1${cursor ? `&cursor=${cursor}` : ''}`, { user: 'u-sales' })).json();
+      seen.push(...page.items.map((o) => o.id));
+      cursor = page.next;
+    }
+    const all = (await call('GET', '/api/v1/sales/orders', { user: 'u-sales' })).json().items.map((o: { id: string }) => o.id);
+    expect(all.length).toBeGreaterThan(0);
+    expect(seen).toEqual(all);
+  });
 });

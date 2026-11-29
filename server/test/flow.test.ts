@@ -59,6 +59,8 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
     await expect(as('anphu', 'u-sales', (tx) => sales.deliver(tx, ctxOf('anphu', 'u-sales'), orderId, { lines: [{ orderLineId: l3, qty: 2 }] }))).rejects.toMatchObject({ code: 'invalid' });
     await drainOutbox(db, CONSUMERS, { today: TODAY });
     expect(await as('anphu', 'u-acct', (tx) => finance.listQueue(tx, ctxOf('anphu', 'u-acct')))).toHaveLength(0);
+    // giao dở chưa lập hoá đơn được: phần giao sau sẽ không bao giờ vào hoá đơn
+    await expect(as('anphu', 'u-acct', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-acct'), orderId))).rejects.toMatchObject({ code: 'state' });
     const d2 = await as('anphu', 'u-sales', (tx) => sales.deliver(tx, ctxOf('anphu', 'u-sales'), orderId, { lines: [{ orderLineId: l2, qty: 40 }, { orderLineId: l3, qty: 1 }] }));
     expect(d2.order.status).toBe('delivered');
     const r1 = await drainOutbox(db, CONSUMERS, { today: TODAY });
@@ -83,6 +85,8 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
   it('thu một phần rồi thu đủ; không thu vượt; net theo tỷ lệ chưa VAT', async () => {
     const c = ctxOf('anphu', 'u-cashier');
     await expect(as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 300000000 }))).rejects.toMatchObject({ code: 'invalid' });
+    await expect(as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 1000, date: '2026-11-01' }))).rejects.toMatchObject({ code: 'invalid', details: { field: 'date' } });
+    await expect(as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 1000, date: '2026-12-31' }))).rejects.toMatchObject({ code: 'invalid', details: { field: 'date' } });
     const r1 = await as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 100000000, method: 'bank' }));
     expect(r1.receipt).toMatchObject({ number: 'PT-2026-0001', amount: 100000000, net: Math.round((100000000 * 238400000) / 258172000) });
     expect(r1.invoice).toMatchObject({ status: 'partial', paid_amount: 100000000, balance: 158172000 });
@@ -122,6 +126,10 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
     expect(v).toMatchObject({ status: 'void', void_reason: 'Sai đơn giá' });
     const again = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
     expect(again.total).toBe(3240000);
+    // huỷ hoá đơn nháp là xoá hẳn; đơn lập lại được lần nữa
+    expect(await as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), again.id, { reason: 'Nháp thừa' }))).toEqual({ deleted: true });
+    const third = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
+    expect(third).toMatchObject({ status: 'draft', total: 3240000 });
   });
 });
 
