@@ -25,6 +25,7 @@ Mã nằm trên GitHub `hoapnn/prj-erp`, nhánh **`vanvatso-erp`** (không ghi �
 | Bản dịch tiếng Việt | Đang review | PR #12 |
 | Sổ cái kép + TT200/TT133 (logic thuần) | Đang review | PR #13 |
 | Thiết kế adapter hoá đơn điện tử + mock | Đang review | PR #14 |
+| Backend lát đầu: Bán hàng → Hoá đơn → Thu tiền | Đang review | PR #15, `server/README.md` |
 
 **Kế hoạch củng cố đang làm** (không thêm module mới): test + CI → tài liệu → đồng hồ demo → bản dịch tiếng Việt → sổ cái kép + hệ thống tài khoản TT200/TT133 (logic thuần có test) → thiết kế lớp adapter hoá đơn điện tử → backend cho luồng Bán hàng → Hoá đơn → Thu tiền theo DB Plan v2.
 
@@ -63,7 +64,7 @@ Quy tắc: logic tiền hoặc thuế mới viết trong file `.js` thuần (kh�
 
 ## 6. Điểm cần biết (rủi ro và giới hạn)
 
-- **Không có backend.** Dữ liệu mẫu, lưu localStorage theo tenant; xoá dữ liệu trình duyệt là mất. Sự kiện và dịch vụ nền chạy trong trình duyệt (xem `jobs-processing.md` mục 10 khi chuyển lên server).
+- **Backend mới có lát đầu** (`server/`, PostgreSQL + RLS, chưa nối giao diện). Giao diện vẫn dùng dữ liệu mẫu, lưu localStorage theo tenant; xoá dữ liệu trình duyệt là mất. Sự kiện và dịch vụ nền chạy trong trình duyệt (xem `jobs-processing.md` mục 10 khi chuyển lên server).
 - **Kế toán:** đã có sổ cái kép và hệ thống tài khoản TT200/TT133 dạng logic thuần (`src/platform/accounting/`, `docs/ACCOUNTING.md`) nhưng chưa nối vào màn hình. Tài sản và thu phí sinh bút toán TT200 để hiển thị, chưa ghi vào sổ cái. Hoá đơn điện tử mới có thiết kế và adapter giả lập (`docs/EINVOICE.md`); chưa có tờ khai VAT/TNCN, hồ sơ BHXH.
 - **Ngày demo** là Thứ Hai 23/11/2026, khai báo duy nhất ở `src/platform/clock.js` (`DEMO_DATE`, `TODAY_ISO`, `demoAt`, `demoNow`). Dữ liệu mẫu viết quanh ngày này; mã ngoài seed không được ghi ngày cứng (có unit test chặn).
 - **Quy tắc lương 2026** nằm trong `RULES` (HR, chỉnh được trên giao diện): thuế TNCN 5 bậc theo luật 109/2025/QH15. Danh sách ngày lễ `HOLIDAYS` chưa có Tết âm lịch và ngày nghỉ liền kề Quốc khánh.

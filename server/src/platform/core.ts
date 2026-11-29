@@ -1,0 +1,40 @@
+// Dịch vụ dùng chung trong giao dịch: số chứng từ, outbox, audit, quyền
+import type { Ctx, Tx } from '../db';
+import { AppError } from '../errors';
+
+/** Số chứng từ kế tiếp cho khoá (order, delivery, invoice, receipt…) theo năm của ngày chứng từ */
+export async function nextNumber(tx: Tx, ctx: Ctx, key: string, date: string): Promise<string> {
+  const r = await tx.query('SELECT next_doc_number($1, $2, $3) AS n', [ctx.tenantId, key, Number(date.slice(0, 4))]);
+  return r.rows[0].n;
+}
+
+/** Ghi sự kiện vào outbox trong cùng giao dịch; tên và payload giữ như bus trong trình duyệt */
+export async function emit(tx: Tx, ctx: Ctx, type: string, payload: Record<string, unknown>) {
+  await tx.query('INSERT INTO event_outbox (tenant_id, type, payload, actor) VALUES ($1, $2, $3, $4)', [ctx.tenantId, type, JSON.stringify(payload), ctx.userId]);
+}
+
+export async function audit(tx: Tx, ctx: Ctx, module: string, action: string, target: string, meta: Record<string, unknown> = {}) {
+  await tx.query('INSERT INTO audit_log (tenant_id, actor, module, action, target, meta) VALUES ($1, $2, $3, $4, $5, $6)', [ctx.tenantId, ctx.userId, module, action, target, JSON.stringify(meta)]);
+}
+
+const RANK = { viewer: 1, member: 2, manager: 3, admin: 4 } as const;
+export type Role = keyof typeof RANK;
+
+/** Cần ít nhất vai trò min trong module; không có quyền thì 403 */
+export function need(ctx: Ctx, module: string, min: Role) {
+  const role = ctx.access[module];
+  if (!role || RANK[role] < RANK[min]) throw new AppError('forbidden', `Cần quyền ${min} trong ${module}`);
+}
+
+/** Cập nhật có khoá lạc quan: sai version thì 409 */
+export function checkVersion(row: { version: number }, version: number | undefined) {
+  if (version !== undefined && row.version !== version) throw new AppError('conflict', 'Bản ghi đã bị người khác sửa', { version: row.version });
+}
+
+/** Đọc một dòng theo id, khoá FOR UPDATE; không có thì 404 */
+export async function lockRow<T>(tx: Tx, table: string, id: string, what: string): Promise<T> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError('not_found', `${what} không tồn tại`);
+  const r = await tx.query(`SELECT * FROM ${table} WHERE id = $1 FOR UPDATE`, [id]);
+  if (!r.rows[0]) throw new AppError('not_found', `${what} không tồn tại`);
+  return r.rows[0] as T;
+}

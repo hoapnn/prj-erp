@@ -25,6 +25,9 @@ vanvatso-erp/
     ARCHITECTURE.md           kiến trúc platform/module, sự kiện, build
     I18N.md                   cách bật EN/VI/ZH
     INTEGRATIONS.md           hợp đồng backend kênh liên lạc (REST, SSE, webhook, từng nền tảng)
+    ACCOUNTING.md             sổ cái kép, hệ thống tài khoản TT200/TT133
+    EINVOICE.md               lớp adapter hoá đơn điện tử
+  server/                     backend (Fastify + TypeScript + PostgreSQL/RLS): lát Bán hàng → Hoá đơn → Thu tiền, xem server/README.md
   src/
     main.jsx                  khởi động React
     index.css                 Tailwind + biến màu theme

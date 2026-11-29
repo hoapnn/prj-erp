@@ -239,4 +239,7 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
 - [x] E-invoice adapter design (PR #14): docs/EINVOICE.md; `platform/einvoice/` with the standard draft (NĐ123/TT78 checks:
       template, series, tax codes, totals by VAT rate, amount in Vietnamese words), the adapter contract, shared error codes,
       retry schedule, an in-memory mock adapter (numbers, lookup code, XML) and the background job step. 27 unit tests.
-- [ ] Backend: Sales → Invoice → Payment
+- [x] Backend first slice (PR #15): `server/` (Fastify + TypeScript + PostgreSQL 16 with RLS): orders, deliveries, invoice queue,
+      invoices, receipts, receivables; server-side numbering, idempotency keys, optimistic locking, outbox + consumer.
+      16 tests on a real PostgreSQL (flow, tenant isolation, concurrent numbering, API); CI job with a postgres service.
+- [ ] Frontend `http` adapter for Sales and Finance; legacy suites against the API
