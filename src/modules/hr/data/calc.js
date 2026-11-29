@@ -43,7 +43,12 @@ export function workDays(from, to, holidays = HOLIDAYS) {
 }
 export const isWorkDay = (s, holidays = HOLIDAYS) => workDays(s, s, holidays) === 1;
 export const monthRange = (ym) => [`${ym}-01`, iso(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)))];
-export const yearsOfService = (joined, on) => Math.max(0, Math.floor((at(on) - at(joined)) / (365.25 * 864e5)));
+/** Whole calendar years from the joining date: the anniversary itself counts (365.25-day years missed it) */
+export function yearsOfService(joined, on) {
+  const [y1, m1, d1] = joined.split('-').map(Number);
+  const [y2, m2, d2] = on.split('-').map(Number);
+  return Math.max(0, y2 - y1 - (m2 < m1 || (m2 === m1 && d2 < d1) ? 1 : 0));
+}
 /** 12 days a year, +1 for every 5 years of service (Labour Code 2019, art. 113) */
 export const annualEntitlement = (joined, on) => 12 + Math.floor(yearsOfService(joined, on) / 5);
 

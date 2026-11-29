@@ -282,7 +282,7 @@ export function AssetsProvider({ children }) {
 }
 export const useAssetsStore = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY);
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 
 /** Who the person is and what part of the register they see: everything, their department, or what they hold */

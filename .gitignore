@@ -3,3 +3,7 @@ dist
 dist-single
 *.log
 .DS_Store
+test-results
+playwright-report
+tests/legacy/out
+__pycache__

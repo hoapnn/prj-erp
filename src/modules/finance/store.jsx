@@ -5,10 +5,11 @@ import { createContext, useContext, useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { publish, useEvent } from '../../platform/events';
-import { TODAY_ISO, addDays, dayDiff } from '../../platform/format';
+import { TODAY_ISO, addDays } from '../../platform/format';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
-import { lineTotals } from '../../ui/LinesEditor';
+import { lineTotals } from '../../ui/lines';
 import { TERMS, seedFinance } from './data/seed';
+import { billWithBalance, paidOf, round, withBalance } from './logic';
 
 const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } });
 
@@ -119,40 +120,13 @@ export function FinanceProvider({ children }) {
 const EMPTY = { invoices: [], payments: [], queue: {}, terms: 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } };
 export const useFinance = (selector = (s) => s) => {
   const useF = useContext(Ctx);
-  return useF ? useF(selector) : selector(EMPTY);
+  return useF ? useF(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 export const useFinanceAvailable = () => !!useContext(Ctx);
 
 // status → [label key, pill tone]
-export const INVOICE_STATUS = {
-  draft: ['finance.status.draft', 'grey'],
-  open: ['finance.status.open', 'blue'],
-  partial: ['finance.status.partial', 'violet'],
-  overdue: ['finance.status.overdue', 'red'],
-  paid: ['finance.status.paid', 'green'],
-  void: ['finance.status.void', 'grey'],
-};
-const round = (n, cur) => (cur === 'VND' ? Math.round(n) : Math.round(n * 100) / 100);
+export { INVOICE_STATUS, withBalance, billWithBalance, AGING, agingBucket } from './logic';
 
-/** An invoice with what's been paid, what's left and where it stands today */
-export function withBalance(inv, payments) {
-  const x = lineTotals(inv.lines);
-  const mine = payments.filter((p) => p.invoice === inv.id);
-  const paid = round(mine.reduce((s, p) => s + p.amount, 0), inv.currency);
-  const balance = round(Math.max(0, x.total - paid), inv.currency);
-  const late = inv.status === 'issued' && balance > 0 ? -dayDiff(inv.dueDate) : 0;
-  const status = inv.status !== 'issued' ? inv.status : balance <= 0 ? 'paid' : late > 0 ? 'overdue' : paid > 0 ? 'partial' : 'open';
-  return { ...inv, totals: x, total: round(x.total, inv.currency), paid, balance, late, state: status, payments: mine };
-}
-
-const paidOf = (b, billPayments) => round(billPayments.filter((p) => p.bill === b.id).reduce((s, p) => s + p.amount, 0), b.currency);
-/** A vendor bill with what's been paid, what's left and where it stands today */
-export function billWithBalance(b, billPayments) {
-  const paid = paidOf(b, billPayments);
-  const balance = round(Math.max(0, b.total - paid), b.currency);
-  const late = balance > 0 ? -dayDiff(b.dueDate) : 0;
-  return { ...b, paid, balance, late, state: balance <= 0 ? 'paid' : late > 0 ? 'overdue' : paid > 0 ? 'partial' : 'open', payments: billPayments.filter((p) => p.bill === b.id) };
-}
 export function usePayables() {
   const bills = useFinance((s) => s.bills);
   const billPayments = useFinance((s) => s.billPayments);
@@ -172,15 +146,6 @@ export function useToBase() {
   const { currency: base, fx = {} } = md.business;
   return useMemo(() => (amount, cur) => (cur === base ? amount : base === 'VND' ? amount * (fx[cur] || 1) : cur === 'VND' ? amount / (fx[base] || 1) : amount), [base, fx]);
 }
-
-export const AGING = [
-  ['current', (d) => d <= 0],
-  ['d30', (d) => d > 0 && d <= 30],
-  ['d60', (d) => d > 30 && d <= 60],
-  ['d90', (d) => d > 60 && d <= 90],
-  ['d90p', (d) => d > 90],
-];
-export const agingBucket = (late) => AGING.find(([, f]) => f(late))[0];
 
 /** Everything that changes invoices and payments: numbering, audit log, events */
 export function useFinanceActions() {
