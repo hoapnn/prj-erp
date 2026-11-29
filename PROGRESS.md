@@ -233,6 +233,8 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       (Account → Preferences, ZH still disabled); `format.js` day names follow the language (`T2, 23/11`); unit test keeps
       EN/VI keys and `{placeholders}` in step; E2E opens every page in Vietnamese at 1512 and 390 with no missing key.
       Gaps the sweep found and fixed (missing in EN too): numbering kinds, CRM role resources, audit sentences, portal module name.
-- [ ] Ledger + charts of accounts TT200/TT133
+- [x] Ledger + charts of accounts (PR #13): `platform/accounting/` with TT200 and TT133 charts (levels 1–3), TT200→TT133 map,
+      double-entry posting with period lock and reversals, trial balance, account ledger, period-end closing to 911/4212,
+      bridge from the module {debit, credit, amount} pairs. Pure logic, no screen yet. See docs/ACCOUNTING.md.
 - [ ] E-invoice adapter design
 - [ ] Backend: Sales → Invoice → Payment
