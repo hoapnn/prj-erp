@@ -56,11 +56,12 @@ export async function listQueue(tx: Tx, ctx: Ctx) {
     FROM invoice_queue q JOIN sales_order o ON o.id = q.order_id WHERE q.invoice_id IS NULL ORDER BY q.queued_at`)).rows;
 }
 
-/** Hoá đơn nháp từ đơn đã giao: số lượng là số đã giao, giá và thuế chụp từ dòng đơn. Một đơn một hoá đơn (trừ hoá đơn huỷ). */
+/** Hoá đơn nháp từ đơn đã giao đủ: số lượng là số đã giao, giá và thuế chụp từ dòng đơn. Một đơn một hoá đơn (trừ hoá đơn huỷ). */
 export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string) {
   need(ctx, 'finance', 'member');
   const o = await lockRow<{ id: string; status: string; partner_id: string; currency: string; fx_rate: number; number: string }>(tx, 'sales_order', orderId, 'Đơn bán');
-  if (!['delivering', 'delivered'].includes(o.status)) throw new AppError('state', 'Chỉ lập hoá đơn cho đơn đã giao hàng');
+  // chỉ đơn giao đủ: một đơn một hoá đơn, nên lập hoá đơn lúc đang giao dở thì phần giao sau không bao giờ được lập
+  if (o.status !== 'delivered') throw new AppError('state', 'Chỉ lập hoá đơn cho đơn đã giao đủ');
   const partner = (await tx.query('SELECT payment_term_days FROM partner WHERE id = $1', [o.partner_id])).rows[0];
   const src = (await tx.query('SELECT * FROM sales_order_line WHERE order_id = $1 AND delivered_qty > 0 ORDER BY line_no', [orderId])).rows;
   const lines = src.map((l, i) => {
@@ -161,6 +162,8 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
   const balance = roundMoney(inv.total - inv.paid_amount, inv.currency);
   if (amount <= 0 || amount > balance) throw new AppError('invalid', 'Số tiền vượt số còn phải thu', { field: 'amount', balance });
   const when = r.date || ctx.today;
+  if (when < (inv.issue_date as string)) throw new AppError('invalid', 'Ngày thu trước ngày phát hành hoá đơn', { field: 'date', issueDate: inv.issue_date });
+  if (when > ctx.today) throw new AppError('invalid', 'Ngày thu ở tương lai', { field: 'date' });
   const number = await nextNumber(tx, ctx, 'receipt', when);
   const net = inv.total > 0 ? roundMoney((amount * inv.net) / inv.total, inv.currency) : 0;
   const rec = (await tx.query(

@@ -4,6 +4,11 @@ import { CONSUMERS } from './consumers';
 import { createPool } from './db';
 import { drainOutbox } from './platform/outbox';
 
+// Đăng nhập dev tin header x-tenant/x-user: không chạy như vậy ở production nếu không cố ý bật
+if (process.env.NODE_ENV === 'production' && process.env.ERP_DEV_AUTH !== '1') {
+  console.error('Chưa có đăng nhập thật (Keycloak). Đặt ERP_DEV_AUTH=1 nếu cố ý chạy chế độ dev ở môi trường này.');
+  process.exit(1);
+}
 const db = createPool();
 const app = buildApp({ db, auth: 'dev', today: process.env.ERP_TODAY });
 const timer = setInterval(() => drainOutbox(db, CONSUMERS, { today: process.env.ERP_TODAY }).catch((e) => console.error('outbox', e)), 1000);
