@@ -718,7 +718,7 @@ export function useMasterData() {
       /** Adds a partner with the next code; module = who created it (for the audit log) */
       addPartner(fields, module = 'admin') {
         const supplierOnly = fields.roles?.length === 1 && fields.roles[0] === 'supplier';
-        const partner = { id: nextId('pt-'), code: take(supplierOnly ? 'supplier' : 'partner'), roles: ['customer'], address: { street: '', ward: '', province: '' }, createdAt: '2026-11-23', ...fields };
+        const partner = { id: nextId('pt-'), code: take(supplierOnly ? 'supplier' : 'partner'), roles: ['customer'], address: { street: '', ward: '', province: '' }, createdAt: TODAY_ISO, ...fields };
         dispatch({ type: 'md/partner.add', partner, module });
         return partner;
       },

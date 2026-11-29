@@ -206,7 +206,7 @@ export function useHrActions() {
       },
       punch(kind) {
         const key = `${access.me.id}|${TODAY_ISO}`;
-        const d = new Date();
+        const d = new Date(demoNow()); // the demo clock, not the machine's
         const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         const cur = S().attendance[key];
         S().punch(key, kind === 'in' ? [t, null] : [cur?.[0] || t, t]);

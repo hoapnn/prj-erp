@@ -2,6 +2,7 @@
 // modules each one is licensed for with how many seats. Operators can open an organization as its admin.
 import { Armchair, Building, Building2, ExternalLink, PauseCircle, Plus, Wallet } from 'lucide-react';
 import { portfolio } from '../platform/billing';
+import { TODAY_ISO, addDays } from '../platform/format';
 import { getModule } from '../platform/registry';
 import { useMemo, useState } from 'react';
 import { MODULES } from '../platform/data/erp';
@@ -31,7 +32,7 @@ function NewTenant({ open, onClose }) {
   const submit = (e) => {
     e.preventDefault();
     if (!valid) return;
-    const tenant = { id, name: f.name.trim(), domain: f.domain.trim(), plan: f.plan, status: 'trial', trialEnds: '2026-12-23', region: 'VN-South', createdAt: '2026-11-23', industry: '', contact: f.adminEmail.trim() };
+    const tenant = { id, name: f.name.trim(), domain: f.domain.trim(), plan: f.plan, status: 'trial', trialEnds: addDays(TODAY_ISO, 30), region: 'VN-South', createdAt: TODAY_ISO, industry: '', contact: f.adminEmail.trim() };
     dispatch({ type: 'platform/tenant.add', tenant, data: newTenantData({ name: tenant.name, domain: tenant.domain, adminName: f.adminName.trim(), adminEmail: f.adminEmail.trim(), modules: f.modules }) });
     toast(t('console.created', { name: tenant.name }));
     setF(blank);

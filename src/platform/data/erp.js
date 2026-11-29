@@ -1,5 +1,6 @@
 // Organisation-wide (ERP) directory: modules, departments, users, roles, security, audit.
 // The CRM is one module; its owners/assignees are ERP users (ids 'ava', 'marcus', 'lena', 'diego' are reused by CRM data).
+import { demoAt } from '../clock';
 import { Boxes, FileText, FolderKanban, Handshake, Landmark, Laptop, ShieldCheck, ShoppingBag, ShoppingCart, Users } from 'lucide-react';
 
 export const ORG = { name: 'Vạn Vật Số', domain: 'vanvatso.vn', plan: 'Enterprise', timezone: 'Asia/Ho_Chi_Minh', defaultLocale: 'en' };
@@ -233,7 +234,7 @@ export const DEPARTMENTS = [
   { id: 'd-ops', name: 'Operations & Purchasing', parent: 'd-exec', head: 'u-thinh', code: 'OPS', location: 'Binh Duong' },
 ];
 
-const D = (n) => Date.UTC(2026, 10, 23, 7, 0) - n * 3600e3; // hours before the demo's "now" (14:00 ICT)
+const D = (n) => demoAt('14:00') - n * 3600e3; // hours before the demo's "now" (14:00)
 const base = { hr: 'hr-self', docs: 'docs-member', assets: 'assets-member' };
 
 // status: active | invited | suspended. Times are epoch ms.

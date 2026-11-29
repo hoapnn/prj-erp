@@ -1,7 +1,7 @@
 // Commission on money collected (decision 65). Payments arrive from Finance; the rate is set in the CRM.
 import { BadgePercent, Banknote, CircleDollarSign, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { TODAY_ISO, fmtDay, fmtMoney } from '../../../platform/format';
+import { QUARTER_END, QUARTER_START, TODAY_ISO, fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess, useMasterData, useStore as usePlatform } from '../../../platform/store';
@@ -11,7 +11,7 @@ import { commissionActions, useCommission } from '../commission';
 
 const PERIODS = {
   month: (d) => d.startsWith(TODAY_ISO.slice(0, 7)),
-  quarter: (d) => d >= '2026-10-01' && d <= '2026-12-31',
+  quarter: (d) => d >= QUARTER_START && d <= QUARTER_END,
   year: (d) => d.startsWith(TODAY_ISO.slice(0, 4)),
 };
 
