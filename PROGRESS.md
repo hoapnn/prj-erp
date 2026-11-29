@@ -236,5 +236,7 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
 - [x] Ledger + charts of accounts (PR #13): `platform/accounting/` with TT200 and TT133 charts (levels 1–3), TT200→TT133 map,
       double-entry posting with period lock and reversals, trial balance, account ledger, period-end closing to 911/4212,
       bridge from the module {debit, credit, amount} pairs. Pure logic, no screen yet. See docs/ACCOUNTING.md.
-- [ ] E-invoice adapter design
+- [x] E-invoice adapter design (PR #14): docs/EINVOICE.md; `platform/einvoice/` with the standard draft (NĐ123/TT78 checks:
+      template, series, tax codes, totals by VAT rate, amount in Vietnamese words), the adapter contract, shared error codes,
+      retry schedule, an in-memory mock adapter (numbers, lookup code, XML) and the background job step. 27 unit tests.
 - [ ] Backend: Sales → Invoice → Payment
