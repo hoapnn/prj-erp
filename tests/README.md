@@ -26,3 +26,24 @@ scripts were dropped). `tests/legacy/legacy_env.py` sets where they look:
 
 `bash tests/legacy/run_all.sh [suite ...]` runs each suite at 1512×822 and 390×844 and prints one line per run.
 `pip install playwright && python -m playwright install chromium` first.
+`erp_sales` runs at 1512 only (it was written for the desktop table). Suites that print no `N/M passed` line are
+counted from their `PASS`/`FAIL` lines.
+
+### Last full run (29/11/2026, branch of PR #9 to #12, English interface)
+| Suite | 1512 | 390 |
+|---|---|---|
+| erp_smoke | 11/11 | 11/11 |
+| erp_crm3 | 17/17 | 17/17 |
+| erp_leads | 43/43 | 43/43 |
+| erp_sales | 17/17 | — |
+| erp_finance | 23/23 | 23/23 |
+| erp_hr | 35/35 | 35/35 |
+| erp_inv | 21/21 | 21/21 |
+| erp_proc | 54/54 | 54/54 |
+| erp_proj | 60/60 | 59/59 |
+| erp_docs | 57/57 | 56/56 |
+| erp_assets | 87/87 | 87/87 |
+| erp_billing | 56/56 | 56/56 |
+| au_flow4 | 56/56 | 55/55 |
+| ac_flow2 | 37/37 | 37/37 |
+| ar_flow2 | 35/35 | 33/33 |

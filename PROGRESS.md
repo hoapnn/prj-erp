@@ -38,7 +38,7 @@ erp_smoke.py 11/11 · ac_flow2.py x 37/37 · au_flow4.py 56/56 · ar_flow2.py 35
 - [x] Partner directory (shared), Companies page, products, quotes (VAT, currency, print), discount approvals,
       business settings + numbering, admin Integrations slot, shared tasks/calendar, custom fields
 - [x] erp_crm3.py 17/17, erp_cf.py
-- [ ] CRM page strings → i18n (planned with the VI/ZH pass)
+- [ ] CRM page strings → i18n (still open after the Vietnamese pass, see docs/I18N.md)
 - [x] Reported; user said go (21:06)
 
 ## Then: Sales module
@@ -229,7 +229,10 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
 - [x] One demo clock (PR #10): `platform/clock.js` names the demo day; helpers `TODAY_ISO`, `QUARTER_START/END`, `demoAt`, `demoNow`;
       HR check-in uses the demo clock; a unit test blocks hard-coded demo dates outside seed data.
 - [x] Docs match the code: handoff, README, spec, structure, memory, this file.
-- [ ] Vietnamese translation of every namespace
+- [x] Vietnamese translation (PR #12): `vi` for every platform namespace and every module (`messages.vi.js`); language picker on
+      (Account → Preferences, ZH still disabled); `format.js` day names follow the language (`T2, 23/11`); unit test keeps
+      EN/VI keys and `{placeholders}` in step; E2E opens every page in Vietnamese at 1512 and 390 with no missing key.
+      Gaps the sweep found and fixed (missing in EN too): numbering kinds, CRM role resources, audit sentences, portal module name.
 - [ ] Ledger + charts of accounts TT200/TT133
 - [ ] E-invoice adapter design
 - [ ] Backend: Sales → Invoice → Payment

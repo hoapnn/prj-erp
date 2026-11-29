@@ -1,9 +1,9 @@
 // Languages the app is prepared for. English is the source language; VI and ZH fall back to EN key by key.
 export const LOCALES = [
-  { code: 'en', label: 'English', intl: 'en-US' },
-  { code: 'vi', label: 'Tiếng Việt', intl: 'vi-VN' },
-  { code: 'zh', label: '中文', intl: 'zh-CN' },
+  { code: 'en', label: 'English', intl: 'en-US', ready: true },
+  { code: 'vi', label: 'Tiếng Việt', intl: 'vi-VN', ready: true },
+  { code: 'zh', label: '中文', intl: 'zh-CN', ready: false },
 ];
 export const DEFAULT_LOCALE = 'en';
-// Turn on once the VI/ZH dictionaries are complete (see docs/I18N.md). Until then the picker stays hidden.
-export const LANGUAGE_SWITCHER_ENABLED = false;
+// VI is complete (tests/unit/i18n.test.js keeps it in step with EN). ZH falls back to EN key by key.
+export const LANGUAGE_SWITCHER_ENABLED = true;

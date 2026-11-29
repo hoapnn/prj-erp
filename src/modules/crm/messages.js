@@ -1,4 +1,5 @@
 import crmLeads from './messages.leads';
+import vi from './messages.vi';
 
 // English dictionary of the CRM module's newer screens (older CRM pages are extracted in the i18n pass)
 export default {
@@ -20,4 +21,5 @@ export default {
       },
     },
   },
+  vi: vi,
 };

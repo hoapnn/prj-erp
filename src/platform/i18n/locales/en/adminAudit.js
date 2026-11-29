@@ -57,6 +57,10 @@ export default {
     deal: { moved: '{actor} moved the deal {target}', created: '{actor} created the deal {target}' },
     contact: { created: '{actor} added the contact {target}', exported: '{actor} exported {target}' },
     channel: { connected: '{actor} connected {target}', disconnected: '{actor} disconnected {target}' },
+    approval: { requested: '{actor} asked for approval: {target}', approved: '{actor} approved {target}', rejected: '{actor} declined {target}' },
+    partner: { created: '{actor} added the partner {target}', updated: '{actor} updated the partner {target}' },
+    business: { updated: '{actor} changed business settings: {target}' },
+    numbering: { updated: '{actor} changed the numbering of {target}' },
   },
   securityArea: { sso: 'single sign-on', mfa: 'the two-factor policy', password: 'the password policy', session: 'session settings', ip: 'the IP allowlist' },
   meta: {

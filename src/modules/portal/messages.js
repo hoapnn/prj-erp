@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the VVS portal (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -19,7 +20,7 @@ export default {
       topbar: { billingDate: 'Billing date: invoices, reminders and suspensions are worked out as of this day' },
       system: { actor: 'Billing jobs' },
       nav: { dashboard: 'Overview', tenants: 'Organizations', plans: 'Plans & prices', subscriptions: 'Subscriptions', invoices: 'Invoices', licences: 'On-premise licences', staff: 'VVS staff', system: 'System', audit: 'Operations audit' },
-      moduleName: { crm: 'CRM', admin: 'Administration', sales: 'Sales', hr: 'People & HR', finance: 'Finance', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents' },
+      moduleName: { crm: 'CRM', admin: 'Administration', sales: 'Sales', hr: 'People & HR', finance: 'Finance', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents', assets: 'Assets' },
       tenantStatus: { active: 'Active', trial: 'Trial', suspended: 'Suspended' },
       subStatus: { trial: 'Trial', active: 'Paid up', past_due: 'Payment due', suspended: 'Suspended', cancelled: 'Cancelled', internal: 'Host (no charge)' },
       invStatus: { draft: 'Draft', issued: 'Issued', overdue: 'Overdue', paid: 'Paid', void: 'Void' },
@@ -374,4 +375,5 @@ export default {
       },
     },
   },
+  vi: vi,
 };

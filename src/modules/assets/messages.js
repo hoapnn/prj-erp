@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the Assets module (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -543,4 +544,5 @@ export default {
       cat: { new: 'New category', edit: 'Edit category', editNo: 'Edit {code}', deleteNo: 'Delete {code}', accountHint: 'Circular 200 account, for example 2114, 242 or 153.' },
     },
   },
+  vi: vi,
 };

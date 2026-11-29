@@ -27,7 +27,7 @@ const Row = ({ label, children }) => (
 );
 
 export default function Account({ params }) {
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const { state, dispatch } = useStore();
   const access = useAccess();
   const { toast } = useUi();
@@ -91,10 +91,10 @@ export default function Account({ params }) {
 
           {tab === 'preferences' && (
             <Card className="p-5">
-              <Field label={t('account.prefs.language')} hint={LANGUAGE_SWITCHER_ENABLED ? null : t('account.prefs.languageSoon')}>
-                <select aria-label={t('account.prefs.language')} value={prefs.language} onChange={(e) => setPref({ language: e.target.value })} className={inputCls}>
+              <Field label={t('account.prefs.language')} hint={LOCALES.some((l) => !l.ready) ? t('account.prefs.languageSoon') : null}>
+                <select aria-label={t('account.prefs.language')} value={locale} onChange={(e) => { setLocale(e.target.value); setPref({ language: e.target.value }); }} className={inputCls}>
                   {LOCALES.map((l) => (
-                    <option key={l.code} value={l.code} disabled={!LANGUAGE_SWITCHER_ENABLED && l.code !== 'en'}>
+                    <option key={l.code} value={l.code} disabled={l.code !== 'en' && (!LANGUAGE_SWITCHER_ENABLED || !l.ready)}>
                       {l.label}
                     </option>
                   ))}

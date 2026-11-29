@@ -24,5 +24,5 @@ export default {
   next: 'Next number',
   preview: 'Next code',
   numberingHint: '{YYYY} in a prefix becomes the year. The next number can only go up, so codes are never reused.',
-  kinds: { partner: 'Customer', supplier: 'Supplier', product: 'Product', quote: 'Quote', order: 'Sales order', delivery: 'Delivery note' },
+  kinds: { partner: 'Customer', supplier: 'Supplier', product: 'Product', quote: 'Quote', order: 'Sales order', delivery: 'Delivery note', invoice: 'Sales invoice', receipt: 'Receipt', 'payment-out': 'Payment', 'stock-receipt': 'Goods receipt', 'stock-issue': 'Goods issue', 'stock-transfer': 'Stock transfer', 'stock-count': 'Stock count', po: 'Purchase order', 'po-request': 'Purchase request', 'po-bill': 'Vendor bill', project: 'Project', document: 'Document', asset: 'Asset', 'asset-sub': 'Subscription', 'asset-handover': 'Handover record', 'asset-return': 'Return record', 'asset-request': 'Equipment request', 'asset-disposal': 'Disposal', 'asset-count': 'Asset count', 'asset-maint': 'Maintenance', 'asset-dep': 'Period close' },
 };

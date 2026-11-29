@@ -21,7 +21,8 @@ Mã nằm trên GitHub `hoapnn/prj-erp`, nhánh **`vanvatso-erp`** (không ghi �
 | Deploy demo lên GitHub Pages | Workflow có sẵn | PR #7; cần bật Settings → Pages → Source = GitHub Actions |
 | Test trong repo + CI | Đang review | PR #9 |
 | Đồng hồ demo một nguồn | Đang review | PR #10 (xếp chồng trên #9) |
-| Tài liệu khớp với mã | Đang review | PR này |
+| Tài liệu khớp với mã | Đang review | PR #11 |
+| Bản dịch tiếng Việt | Đang review | PR #12 |
 
 **Kế hoạch củng cố đang làm** (không thêm module mới): test + CI → tài liệu → đồng hồ demo → bản dịch tiếng Việt → sổ cái kép + hệ thống tài khoản TT200/TT133 (logic thuần có test) → thiết kế lớp adapter hoá đơn điện tử → backend cho luồng Bán hàng → Hoá đơn → Thu tiền theo DB Plan v2.
 
@@ -64,7 +65,7 @@ Quy tắc: logic tiền hoặc thuế mới viết trong file `.js` thuần (kh�
 - **Kế toán chưa có sổ cái.** Tài sản và thu phí sinh bút toán TT200 để hiển thị, chưa ghi sổ kép; chưa có hệ thống tài khoản TT133, hoá đơn điện tử NĐ123, tờ khai VAT/TNCN, hồ sơ BHXH.
 - **Ngày demo** là Thứ Hai 23/11/2026, khai báo duy nhất ở `src/platform/clock.js` (`DEMO_DATE`, `TODAY_ISO`, `demoAt`, `demoNow`). Dữ liệu mẫu viết quanh ngày này; mã ngoài seed không được ghi ngày cứng (có unit test chặn).
 - **Quy tắc lương 2026** nằm trong `RULES` (HR, chỉnh được trên giao diện): thuế TNCN 5 bậc theo luật 109/2025/QH15. Danh sách ngày lễ `HOLIDAYS` chưa có Tết âm lịch và ngày nghỉ liền kề Quốc khánh.
-- **Đa ngôn ngữ:** hạ tầng EN/VI/ZH có sẵn; bản dịch tiếng Việt đang làm.
+- **Đa ngôn ngữ:** tiếng Việt đủ cho mọi chuỗi qua `t()` (chọn ở Tài khoản → Tuỳ chọn), có test chặn thiếu khoá. Còn lại: chữ viết cứng ở các trang CRM cũ và một số toast; tiếng Trung chưa dịch. Xem `docs/I18N.md`.
 - **MFE:** `modules.remote.json` không do build sinh ra; phải liệt kê đủ module.
 - **Bảo mật** (SSO, MFA, phiên, IP) chỉ là cấu hình hiển thị.
 

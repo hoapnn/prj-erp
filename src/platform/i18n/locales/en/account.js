@@ -15,7 +15,7 @@ export default {
   },
   prefs: {
     language: 'Language',
-    languageSoon: 'Tiếng Việt and 中文 arrive once the translations are complete.',
+    languageSoon: '中文 arrives once its translation is complete.',
     timeFormat: 'Time format',
     weekStart: 'Week starts on',
     monday: 'Monday',
