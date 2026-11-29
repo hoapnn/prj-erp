@@ -57,3 +57,10 @@ describe('Vietnamese translation', async () => {
     expect(Object.keys(vi).filter((k) => en[k] === undefined)).toEqual([]);
   });
 });
+
+describe('selectable languages', async () => {
+  const { isSelectable } = await import('../../src/platform/i18n/config');
+  it('English and finished translations only', () => {
+    expect(['en', 'vi', 'zh', 'fr', null].map(isSelectable)).toEqual([true, true, false, false, false]);
+  });
+});

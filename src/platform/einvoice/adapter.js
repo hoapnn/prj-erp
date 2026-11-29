@@ -119,6 +119,8 @@ export function createMockAdapter({ now = () => new Date().toISOString(), fail =
     return view(x);
   }
   function successor(ref, draft, opts, kind, newStatus) {
+    // gửi lại sau khi đã thành công (mất phản hồi): trả kết quả cũ, không báo lỗi trạng thái vì hoá đơn gốc đã bị thay
+    if (opts?.idempotencyKey && byKey.has(opts.idempotencyKey)) return view(invoices.get(byKey.get(opts.idempotencyKey)));
     const orig = get(ref);
     if (!['issued', 'accepted', 'adjusted'].includes(orig.status)) throw new EInvoiceError('state');
     if (!String(opts?.reason || '').trim()) throw new EInvoiceError('invalid', 'Thiếu lý do');
@@ -164,7 +166,7 @@ export function createMockAdapter({ now = () => new Date().toISOString(), fail =
       const d = x.draft;
       if (format === 'xml') {
         const lines = d.lines.map((l) => `<HHDVu><STT>${l.no}</STT><THHDVu>${xmlEscape(l.name)}</THHDVu><DVTinh>${xmlEscape(l.unit)}</DVTinh><SLuong>${l.qty}</SLuong><DGia>${l.price}</DGia><ThTien>${l.amount}</ThTien><TSuat>${xmlEscape(l.vat)}</TSuat></HHDVu>`).join('');
-        return { contentType: 'application/xml', body: `<?xml version="1.0" encoding="UTF-8"?><HDon><DLHDon><TTChung><KHMSHDon>${x.templateCode}</KHMSHDon><KHHDon>${x.series}</KHHDon><SHDon>${x.number}</SHDon><NLap>${d.issueDate}</NLap><DVTTe>${d.currency}</DVTTe></TTChung><NDHDon><NBan><Ten>${xmlEscape(d.seller.name)}</Ten><MST>${d.seller.taxCode}</MST></NBan><NMua><Ten>${xmlEscape(d.buyer.name)}</Ten><MST>${d.buyer.taxCode || ''}</MST></NMua><DSHHDVu>${lines}</DSHHDVu><TToan><TgTCThue>${d.totals.net}</TgTCThue><TgTThue>${d.totals.vat}</TgTThue><TgTTTBSo>${d.totals.total}</TgTTTBSo><TgTTTBChu>${xmlEscape(d.totals.inWords)}</TgTTTBChu></TToan></NDHDon></DLHDon><MCCQT>${x.taxAuthorityCode || ''}</MCCQT></HDon>` };
+        return { contentType: 'application/xml', body: `<?xml version="1.0" encoding="UTF-8"?><HDon><DLHDon><TTChung><KHMSHDon>${x.templateCode}</KHMSHDon><KHHDon>${x.series}</KHHDon><SHDon>${x.number}</SHDon><NLap>${d.issueDate}</NLap><DVTTe>${d.currency}</DVTTe></TTChung><NDHDon><NBan><Ten>${xmlEscape(d.seller.name)}</Ten><MST>${xmlEscape(d.seller.taxCode)}</MST></NBan><NMua><Ten>${xmlEscape(d.buyer.name)}</Ten><MST>${xmlEscape(d.buyer.taxCode)}</MST></NMua><DSHHDVu>${lines}</DSHHDVu><TToan><TgTCThue>${d.totals.net}</TgTCThue><TgTThue>${d.totals.vat}</TgTThue><TgTTTBSo>${d.totals.total}</TgTTTBSo><TgTTTBChu>${xmlEscape(d.totals.inWords)}</TgTTTBChu></TToan></NDHDon></DLHDon><MCCQT>${x.taxAuthorityCode || ''}</MCCQT></HDon>` };
       }
       if (format === 'pdf') return { contentType: 'application/pdf', body: `%PDF-mock ${x.series} ${x.number}` };
       throw new EInvoiceError('invalid', 'Định dạng không hỗ trợ');
@@ -177,7 +179,7 @@ export const idempotencyKey = ({ tenantId, invoiceId, kind = 'original', related
 
 /**
  * Một lần chạy của việc nền finance.einvoice cho bản ghi einvoice { tenantId, invoiceId, kind, related, draft, attempts }.
- * Trả về phần cần cập nhật: issued (kèm kết quả), retry (kèm nextAt), hoặc failed (lỗi không thử lại, cần người xử lý).
+ * Trả về phần cần cập nhật: status 'issued' (kèm result), 'queued' (thử lại lúc nextAt) hoặc 'failed' (lỗi không thử lại, cần người xử lý).
  */
 export async function runEInvoiceJob(job, adapter, { now = () => Date.now() } = {}) {
   const attempts = (job.attempts || 0) + 1;

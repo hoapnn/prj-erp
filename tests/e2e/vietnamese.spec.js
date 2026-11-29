@@ -34,3 +34,10 @@ test('the language picker switches to Vietnamese', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Ngôn ngữ' })).toHaveValue('vi');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 });
+
+test('a saved language that is not translated yet opens in English', async ({ page }) => {
+  await freshDemo(page);
+  await page.evaluate(() => localStorage.setItem('vvs-locale', 'zh'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
