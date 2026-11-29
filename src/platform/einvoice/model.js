@@ -17,7 +17,8 @@ export const SERIES_KINDS = { T: 'Doanh nghiệp, tổ chức đăng ký sử d�
 
 /** Thuế suất trên hoá đơn: mã nội bộ của dòng chứng từ → nhãn in trên hoá đơn */
 export const VAT_LABELS = { 0: '0%', 5: '5%', 8: '8%', 10: '10%', exempt: 'KCT', notDeclared: 'KKKNT' };
-const VAT_RATE = { 0: 0, 5: 0.05, 8: 0.08, 10: 0.1, exempt: 0, notDeclared: 0 };
+// phần trăm nguyên: nhân số nguyên rồi chia 100 không dính sai số dấu phẩy động như nhân với 0.1
+const VAT_PCT = { 0: 0, 5: 5, 8: 8, 10: 10, exempt: 0, notDeclared: 0 };
 export const PAYMENT_METHODS = { TM: 'Tiền mặt', CK: 'Chuyển khoản', 'TM/CK': 'Tiền mặt hoặc chuyển khoản', DTCN: 'Đối trừ công nợ', KHAC: 'Khác' };
 
 /** Ký hiệu hoá đơn 6 ký tự, ví dụ C26TAA: C/K (có mã hay không mã của cơ quan thuế), năm, loại, hai chữ người bán tự đặt */
@@ -31,7 +32,8 @@ export function parseSeries(series) {
 export const isTaxCode = (s) => /^(\d{10}(-\d{3})?|\d{12})$/.test(String(s || ''));
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || ''));
 const precision = (currency) => (currency === 'VND' ? 0 : 2);
-const roundTo = (n, p) => Math.round(n * 10 ** p) / 10 ** p;
+// toPrecision(15) bỏ phần lệch nhị phân (1.005 * 100 = 100.49999…) trước khi làm tròn
+const roundTo = (n, p) => Math.round(Number((n * 10 ** p).toPrecision(15))) / 10 ** p;
 
 /**
  * Hoá đơn của Tài chính (dòng: name, unit, qty, price, discount %, vat) → EInvoiceDraft.
@@ -78,7 +80,7 @@ export function computeTotals(draft) {
     g.net = roundTo(g.net + sign * l.amount, p);
     groups.set(l.vat, g);
   }
-  const byRate = [...groups.values()].map((g) => ({ ...g, vatAmount: roundTo(g.net * (VAT_RATE[g.vat] ?? 0), p) }));
+  const byRate = [...groups.values()].map((g) => ({ ...g, vatAmount: roundTo((g.net * (VAT_PCT[g.vat] ?? 0)) / 100, p) }));
   const net = roundTo(byRate.reduce((t, g) => t + g.net, 0), p);
   const vat = roundTo(byRate.reduce((t, g) => t + g.vatAmount, 0), p);
   const total = roundTo(net + vat, p);

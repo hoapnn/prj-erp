@@ -130,7 +130,12 @@ export function closeThrough(ledger, period) {
   if (ledger.closedThrough && period <= ledger.closedThrough) throw new LedgerError(['closed']);
   return { ...ledger, closedThrough: period };
 }
-export const reopen = (ledger, period) => ({ ...ledger, closedThrough: period || null });
+/** Mở lại sổ: chỉ lùi mốc khoá về kỳ trước đó (hoặc null là mở hết), không dùng để khoá thêm */
+export function reopen(ledger, period) {
+  if (period && !PERIOD.test(period)) throw new LedgerError(['period']);
+  if (period && (!ledger.closedThrough || period >= ledger.closedThrough)) throw new LedgerError(['period']);
+  return { ...ledger, closedThrough: period || null };
+}
 
 const inRange = (date, from, to) => (!from || date >= from) && (!to || date <= to);
 
@@ -285,8 +290,10 @@ export function entryFromPairs(pairs, { date, memo, source, toMinor = (n) => Mat
   for (const p of pairs) {
     const amount = toMinor(p.amount);
     if (!amount) continue;
-    lines.push({ account: String(p.debit), debit: amount, credit: 0 });
-    lines.push({ account: String(p.credit), debit: 0, credit: amount });
+    // số âm (ví dụ hoàn nhập, giảm giá trị) là cặp Nợ/Có đảo chiều, không phải dòng Nợ âm
+    const [dr, cr] = amount > 0 ? [p.debit, p.credit] : [p.credit, p.debit];
+    lines.push({ account: String(dr), debit: Math.abs(amount), credit: 0 });
+    lines.push({ account: String(cr), debit: 0, credit: Math.abs(amount) });
   }
   return { date, memo, source, lines };
 }

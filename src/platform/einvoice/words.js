@@ -51,9 +51,10 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function amountInWords(amount, currency = 'VND') {
   const [major, minor] = CURRENCY[currency] || [currency, 'xu'];
   const neg = amount < 0;
-  const abs = Math.abs(amount);
-  const whole = Math.floor(abs + 1e-9);
-  const cents = minor ? Math.round((abs - whole) * 100) : 0;
+  // làm tròn theo đơn vị nhỏ nhất trước rồi mới tách phần nguyên: 1.999 USD là "hai đô la", không phải "một đô la một trăm xu"
+  const units = Math.round(Math.abs(amount) * (minor ? 100 : 1));
+  const whole = minor ? Math.floor(units / 100) : units;
+  const cents = minor ? units % 100 : 0;
   let s = `${numberToWords(whole)} ${major}`;
   if (cents) s += ` ${numberToWords(cents)} ${minor}`;
   return cap(`${neg ? 'âm ' : ''}${s}`);

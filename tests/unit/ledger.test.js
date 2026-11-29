@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHART_TT133, CHART_TT200, TT133, TT200, TT200_TO_TT133, accountLedger, balance, closeThrough, closingEntries, emptyLedger,
-  entryFromPairs, post, reverse, toTT133, trialBalance, validateEntry,
+  entryFromPairs, post, reopen, reverse, toTT133, trialBalance, validateEntry,
 } from '../../src/platform/accounting';
 import { periodLines, disposalEntries } from '../../src/modules/assets/logic';
 
@@ -162,5 +162,27 @@ describe('nối với các phân hệ', () => {
     expect(trialBalance(l.entries, CHART_TT200).balanced).toBe(true);
     const d = disposalEntries({}, { accumulated: 11000000, nbv: 25000000, proceeds: 20000000, costs: 500000 }, '2114');
     expect(validateEntry(entryFromPairs(d, { date: '2026-11-30' }), CHART_TT200)).toEqual([]);
+  });
+});
+
+describe('rà soát vòng 2', () => {
+  it('entryFromPairs: số âm thành cặp Nợ/Có đảo chiều, bút toán vẫn hợp lệ', () => {
+    const e = entryFromPairs([{ debit: '6424', credit: '2141', amount: -500000 }, { debit: '6424', credit: '2141', amount: 2000000 }], { date: '2026-11-30' });
+    expect(e.lines).toEqual([
+      { account: '2141', debit: 500000, credit: 0 },
+      { account: '6424', debit: 0, credit: 500000 },
+      { account: '6424', debit: 2000000, credit: 0 },
+      { account: '2141', debit: 0, credit: 2000000 },
+    ]);
+    expect(validateEntry(e, CHART_TT200)).toEqual([]);
+  });
+  it('reopen chỉ lùi mốc khoá sổ, không khoá thêm', () => {
+    const l = closeThrough(emptyLedger(), '2026-10');
+    expect(reopen(l, '2026-09').closedThrough).toBe('2026-09');
+    expect(reopen(l).closedThrough).toBe(null);
+    expect(() => reopen(l, '2026-12')).toThrow();
+    expect(() => reopen(l, '2026-10')).toThrow();
+    expect(() => reopen(emptyLedger(), '2026-01')).toThrow();
+    expect(() => reopen(l, '10/2026')).toThrow();
   });
 });

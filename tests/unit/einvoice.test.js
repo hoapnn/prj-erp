@@ -136,3 +136,36 @@ describe('việc nền phát hành', () => {
     expect(retryDelay(2, new EInvoiceError('rate_limited'))).toBe(300);
   });
 });
+
+describe('rà soát vòng 2', () => {
+  it('bằng chữ: làm tròn xu trước khi tách phần nguyên', () => {
+    expect(amountInWords(1.999, 'USD')).toBe('Hai đô la Mỹ');
+    expect(amountInWords(0.995, 'USD')).toBe('Một đô la Mỹ');
+    expect(amountInWords(10.1, 'USD')).toBe('Mười đô la Mỹ mười xu');
+    expect(amountInWords(999999.6)).toBe('Một triệu đồng');
+  });
+  it('tiền thuế không lệch vì dấu phẩy động', () => {
+    // 1.005 × 100 = 100.49999… trong số thực: trước đây tiền hàng thành 1.00 thay vì 1.01
+    const d = draftFromInvoice({ id: 'u1', currency: 'USD', lines: [{ name: 'A', qty: 1, price: 1.005, vat: 10 }] }, { seller: SELLER, buyer: BUYER, config: { templateCode: '1', series: 'C26TAA' }, issueDate: '2026-11-23', fxRate: 25000 });
+    expect(d.lines[0].amount).toBe(1.01);
+    expect(d.totals).toMatchObject({ net: 1.01, vat: 0.1, total: 1.11 });
+    const v = draftFromInvoice({ id: 'v1', currency: 'VND', lines: [{ name: 'B', qty: 1, price: 35, vat: 10 }, { name: 'C', qty: 1, price: 1000025, vat: 8 }] }, { seller: SELLER, buyer: BUYER, config: { templateCode: '1', series: 'C26TAA' }, issueDate: '2026-11-23' });
+    expect(v.totals.byRate.map((g) => g.vatAmount)).toEqual([4, 80002]);
+  });
+  it('gửi lại lệnh thay thế đã thành công trả kết quả cũ, không báo lỗi trạng thái', async () => {
+    const a = createMockAdapter();
+    const x = await a.issue(draft(), { idempotencyKey: idempotencyKey({ tenantId: 'vvs', invoiceId: 'inv9' }) });
+    const rk = idempotencyKey({ tenantId: 'vvs', invoiceId: 'inv9', kind: 'replace', related: x.ref });
+    const r1 = await a.replace(x.ref, draft(), { idempotencyKey: rk, reason: 'Sai tên' });
+    const r2 = await a.replace(x.ref, draft(), { idempotencyKey: rk, reason: 'Sai tên' });
+    expect(r2.ref).toBe(r1.ref);
+    const job = await runEInvoiceJob({ tenantId: 'vvs', invoiceId: 'inv9', kind: 'replace', related: x.ref, reason: 'Sai tên', draft: draft() }, a);
+    expect(job).toMatchObject({ status: 'issued', result: { ref: r1.ref } });
+  });
+  it('XML thoát ký tự đặc biệt ở mọi trường văn bản', async () => {
+    const a = createMockAdapter();
+    const x = await a.issue(draft(), { idempotencyKey: 'xml-esc-1' });
+    const { body } = await a.download(x.ref, 'xml');
+    expect(body).not.toMatch(/<MST>[^<]*[&"'][^<]*<\/MST>/);
+  });
+});
