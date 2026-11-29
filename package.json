@@ -11,7 +11,13 @@
     "build:all": "npm run build:shared && npm run build && MODULE=crm npm run build:module && MODULE=sales npm run build:module && MODULE=finance npm run build:module && MODULE=hr npm run build:module && MODULE=inventory npm run build:module && MODULE=procurement npm run build:module && MODULE=projects npm run build:module && MODULE=docs npm run build:module && MODULE=assets npm run build:module && MODULE=admin npm run build:module && MODULE=portal npm run build:module",
     "build:single": "vite build --mode single",
     "check": "node scripts/check-boundaries.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:legacy": "bash tests/legacy/run_all.sh",
+    "verify": "npm run lint && npm run check && npm test && npm run build:single && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.0",
@@ -22,11 +28,16 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.7.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
     "vite": "^5.4.21",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^2.1.9"
   }
 }

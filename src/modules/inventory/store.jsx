@@ -10,6 +10,7 @@ import { demoNow } from '../../platform/clock';
 import { TODAY_ISO } from '../../platform/format';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { seedInventory } from './data/seed';
+import { isLow, movingAverageCost, nextItemCode, qtyOf, stockMap } from './logic';
 
 /** A stock count that moves this many units or more on any line needs a manager's approval */
 export const COUNT_APPROVAL_UNITS = 5;
@@ -39,35 +40,7 @@ export function inventoryStore(tenantId) {
   return stores[tenantId];
 }
 
-/** Stock on hand per "item|warehouse", summed from posted documents only */
-export function stockMap(moves) {
-  const m = {};
-  const add = (k, q) => (m[k] = (m[k] || 0) + q);
-  for (const mv of moves) {
-    if (mv.status !== 'posted') continue;
-    for (const l of mv.lines) {
-      if (mv.type === 'receipt') add(`${l.item}|${mv.warehouse}`, l.qty);
-      else if (mv.type === 'issue') add(`${l.item}|${mv.warehouse}`, -l.qty);
-      else if (mv.type === 'transfer') {
-        add(`${l.item}|${mv.from}`, -l.qty);
-        add(`${l.item}|${mv.to}`, l.qty);
-      } else if (mv.type === 'adjust') add(`${l.item}|${mv.warehouse}`, l.qty);
-    }
-  }
-  return m;
-}
-/** Quantity of one item in one warehouse (or across all of them when no warehouse is given) */
-export function qtyOf(map, item, wh) {
-  if (wh) return map[`${item}|${wh}`] || 0;
-  return Object.keys(map).filter((k) => k.startsWith(`${item}|`)).reduce((s, k) => s + map[k], 0);
-}
-export const isLow = (item, total) => item.reorder > 0 && total <= item.reorder;
-
-/** Next item code, IT-0001, IT-0002 … */
-export function nextItemCode(items) {
-  const n = Math.max(0, ...items.map((i) => Number(String(i.code).replace(/\D/g, '')) || 0));
-  return `IT-${String(n + 1).padStart(4, '0')}`;
-}
+export { stockMap, qtyOf, isLow, nextItemCode, movingAverageCost } from './logic';
 
 /** Books a receipt, issue or transfer. Issues and transfers need the stock unless allowShort (Sales deliveries). */
 export function bookMove(useS, md, type, f) {
@@ -84,8 +57,7 @@ export function bookMove(useS, md, type, f) {
     // moving average cost: what was on the shelf and what came in, weighted by quantity
     for (const l of lines) {
       const it = s.items.find((x) => x.id === l.item);
-      const have = Math.max(0, qtyOf(map, l.item));
-      const cost = have > 0 && it ? Math.round((have * it.cost + l.qty * l.cost) / (have + l.qty)) : l.cost;
+      const cost = it ? movingAverageCost(qtyOf(map, l.item), it.cost, l.qty, l.cost) : l.cost;
       useS.getState().patchItem(l.item, { cost });
     }
   }
@@ -190,7 +162,7 @@ export function InventoryProvider({ children }) {
 }
 export const useInv = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY);
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 /** Stock on hand per "item|warehouse" for the current organization */
 export function useStock() {

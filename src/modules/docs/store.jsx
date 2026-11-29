@@ -217,7 +217,7 @@ export function DocsProvider({ children }) {
 }
 export const useDocsStore = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY);
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 
 /** The person's view of access: who they are, the documents scope, departments */

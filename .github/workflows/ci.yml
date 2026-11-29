@@ -1,0 +1,66 @@
+# Checks every pull request and every push to vanvatso-erp:
+# lint (undefined names, hook order) → module boundaries → unit tests (money, tax, stock, schedules)
+# → single-file build → Playwright smoke at 1512 and 390 px.
+# The long Python suites (tests/legacy) run on demand: Actions → CI → Run workflow → legacy = true.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [vanvatso-erp]
+  workflow_dispatch:
+    inputs:
+      legacy:
+        description: Also run the long legacy Playwright suites (tests/legacy)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:single
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  legacy:
+    if: github.event_name == 'workflow_dispatch' && inputs.legacy
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build:single
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: npm run test:legacy

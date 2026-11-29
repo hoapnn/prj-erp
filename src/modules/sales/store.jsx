@@ -71,7 +71,8 @@ export function SalesProvider({ children }) {
 const EMPTY = { orders: [], handoffs: {} };
 export const useSales = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY); // outside the provider (Sales not licensed / no role): nothing
+  // outside the provider (Sales not licensed / no role): nothing. The provider is there or not for a component's whole life.
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks
 };
 export const useSalesAvailable = () => !!useContext(Ctx);
 

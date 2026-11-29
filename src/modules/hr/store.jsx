@@ -131,7 +131,7 @@ export function HrProvider({ children }) {
 const EMPTY = { profiles: {}, leave: [], attendance: {}, runs: [], rules: RULES, holidays: HOLIDAYS, seeded: true };
 export const useHr = (selector = (s) => s) => {
   const useH = useContext(Ctx);
-  return useH ? useH(selector) : selector(EMPTY);
+  return useH ? useH(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 
 /** People the signed-in person may see in HR: everyone (HR roles), their reporting line (team leads) or themselves */

@@ -176,7 +176,7 @@ export function ProcurementProvider({ children }) {
 }
 export const useProc = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY);
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 
 /** Requests the person may see: requesters (scope own) see their own */

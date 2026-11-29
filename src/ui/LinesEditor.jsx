@@ -1,7 +1,8 @@
 // Line items with products from the shared catalogue, per-line discount and VAT, and totals.
 // Used by any document with lines (sales orders; later invoices, purchase orders).
 import { Plus, Trash2 } from 'lucide-react';
-import { VAT_RATES, vatRate } from '../platform/data/vn';
+import { VAT_RATES } from '../platform/data/vn';
+import { lineNet, lineTotals } from './lines';
 import { fmtMoney } from '../platform/format';
 import { useI18n } from '../platform/i18n';
 import { useMasterData } from '../platform/store';
@@ -9,23 +10,7 @@ import { cx, inputCls } from './ui';
 
 let seq = 0;
 export const newLine = (p) => ({ id: `l${Date.now().toString(36)}${seq++}`, product: p?.id || null, name: p?.name || '', unit: p?.unit || 'unit', qty: 1, price: p?.price || 0, discount: 0, vat: p?.vat ?? '10' });
-export const lineNet = (l) => (Number(l.qty) || 0) * (Number(l.price) || 0) * (1 - (Number(l.discount) || 0) / 100);
-
-export function lineTotals(lines) {
-  let net = 0;
-  let vat = 0;
-  const byRate = {};
-  for (const l of lines) {
-    const n = lineNet(l);
-    const v = n * vatRate(l.vat);
-    net += n;
-    vat += v;
-    const k = l.vat === 'exempt' ? 'exempt' : `${l.vat}%`;
-    byRate[k] = (byRate[k] || 0) + v;
-  }
-  return { net, vat, total: net + vat, byRate };
-}
-export const linesValid = (lines) => lines.length > 0 && lines.every((l) => String(l.name).trim() && Number(l.qty) > 0 && Number(l.price) >= 0 && Number(l.discount) >= 0 && Number(l.discount) <= 100);
+export { lineNet, lineTotals, linesValid } from './lines';
 
 /**
  * catalog: what the item picker offers (defaults to the shared product catalogue); catalogKey: the line field that

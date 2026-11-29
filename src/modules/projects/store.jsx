@@ -236,7 +236,7 @@ export function ProjectsProvider({ children }) {
 }
 export const useProj = (selector = (s) => s) => {
   const useS = useContext(Ctx);
-  return useS ? useS(selector) : selector(EMPTY);
+  return useS ? useS(selector) : selector(EMPTY); // eslint-disable-line react-hooks/rules-of-hooks -- the provider is there or not for the whole life of a component
 };
 export function useToBase() {
   const md = useMasterData();
