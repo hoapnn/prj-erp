@@ -8,9 +8,17 @@ Bản đồ cấu trúc mã nguồn: thư mục nào làm gì, module nằm ở 
 ```
 vanvatso-erp/
   index.html                  điểm vào Vite
-  package.json                scripts: dev, build, build:single, build:shared, build:module, build:all, check
+  package.json                scripts: dev, build*, check, lint, test, test:e2e, test:legacy, verify
   vite.config.js              build thường, build một file (single), build micro-frontend (shared/module)
+  vitest.config.js            unit test (tests/unit)
+  playwright.config.js        E2E (tests/e2e), dự án desktop 1512 và phone 390
+  eslint.config.js            lint: tên chưa định nghĩa, thứ tự hook
   scripts/check-boundaries.mjs  kiểm tra quy tắc phụ thuộc (npm run check)
+  .github/workflows/          ci.yml (lint, check, unit, build, E2E), pages.yml (deploy demo)
+  tests/
+    unit/                     Vitest: quy tắc tiền, thuế, kho, khấu hao, thu phí, đồng hồ demo
+    e2e/                      Playwright JS: smoke và quét mọi trang
+    legacy/                   bộ test Python theo module (chạy tay hoặc Run workflow)
   PROGRESS.md                 nhật ký tiến độ theo phase + quyết định đã chốt
   README.md                   hướng dẫn chạy và trang của bản CRM gốc
   docs/
@@ -53,7 +61,9 @@ vanvatso-erp/
 | `events.js` | Bus sự kiện trong trình duyệt: `publish(name, payload)`, `useEvent(pattern, handler)` |
 | `i18n/` | `useI18n()`, từ điển theo locale và namespace (`locales/en/*.js`) |
 | `themes.js` | Bảng theme màu theo module (emerald, indigo, ocean, teal, clay, violet, sand, rose, graphite) |
-| `people.js`, `clock.js`, `format.js` | Tra cứu người, đồng hồ demo (`TODAY_ISO`, `demoNow`), định dạng tiền/ngày |
+| `clock.js` | Nơi duy nhất khai báo ngày demo: `DEMO_DATE`, `TODAY_ISO`, `QUARTER_START/END`, `demoAt`, `demoNow` |
+| `people.js`, `format.js` | Tra cứu người; định dạng tiền/ngày (`format.js` re-export `TODAY_ISO` từ clock) |
+| `billing.js` | Quy tắc thu phí tenant, hàm thuần (báo giá, proration, hoá đơn kỳ, job nhắc nợ, khoá/mở) |
 | `contracts.ts` | Hợp đồng kiểu cho manifest module |
 
 ## 3. Shell (`src/shell/`)
@@ -65,6 +75,8 @@ vanvatso-erp/
 ## 4. Các module
 
 Mỗi module có cấu trúc giống nhau: `manifest.jsx`, `messages.js` (từ điển EN), `data/seed.js`, `store.jsx` (zustand, persist theo tenant), `components/Topbar.jsx`, `pages/`.
+
+Quy tắc thuần (không React, không storage, có unit test): `ui/lines.js` (dòng chứng từ, VAT), `finance/logic.js` (số dư hoá đơn/hoá đơn mua, tuổi nợ), `inventory/logic.js` (tồn kho, giá vốn bình quân), `hr/data/calc.js` (lương, thuế TNCN, ngày công, phép), `assets/logic.js` (khấu hao, thuê bao, khoá sổ, bút toán), `platform/billing.js`.
 
 | Module | Store (localStorage) | Trang chính | Sự kiện nghe | Sự kiện phát |
 |---|---|---|---|---|
@@ -90,7 +102,7 @@ Lưu ý: CRM giữ store riêng (reducer), các module mới dùng zustand persi
 2. `platform/` và `ui/` không import module hay shell.
 3. Shell chỉ import manifest của module, không import store hay trang bên trong.
 
-Kết quả gần nhất: `Boundary check: 230 files OK`.
+Chạy trong CI trên mọi PR.
 
 ## 6. Build
 
@@ -106,6 +118,6 @@ Kết quả gần nhất: `Boundary check: 230 files OK`.
 Host đọc `dist/modules.remote.json` để nạp module từ xa, dạng `[{"id":"hr","url":"./modules/hr/index.js"}]`.
 Lưu ý: file này được tạo tay khi thử nghiệm, không do build sinh ra. Khi triển khai, cần liệt kê đủ các module.
 
-## 7. Thư mục thử nghiệm (ngoài repo)
+## 7. Kiểm thử
 
-Bộ test Python Playwright nằm ở `/home/claude/tools/` (khoảng 70 file, gồm `legacy_shim.py`, các suite `erp_*.py`, `ac_flow2.py`, `au_flow4.py`, `ar_flow2.py`). Chúng **không nằm trong repo**: khi chuyển tài khoản phải chép cùng thư mục. Xem `handoff.md`, mục "Chuyển tài khoản".
+Tất cả nằm trong repo, thư mục `tests/`. Xem `tests/README.md`.

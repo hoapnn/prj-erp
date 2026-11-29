@@ -34,7 +34,6 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         # CRM hand-over: accept Pinecrest quote, win the deal, create the order from the deal panel
         await go('#/crm/deals'); await pg.wait_for_timeout(1300)
-        print('TOP', await pg.evaluate("(() => { const c = document.querySelector('[aria-label=\"Open Pinecrest Bank · Core platform expansion\"]'); const r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width/2, r.y + 20); return e.outerHTML.slice(0, 200) + ' | ' + JSON.stringify(r); })()"))
         await pg.get_by_role('button', name='Open Pinecrest Bank · Core platform expansion').click(timeout=4000, force=True); await pg.wait_for_timeout(600)
         await pg.get_by_role('button', name='BG-2026-0001').click(); await pg.wait_for_timeout(600)
         await pg.get_by_role('button', name='Customer accepted').click(); await pg.wait_for_timeout(400)

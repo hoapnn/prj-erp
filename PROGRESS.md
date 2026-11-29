@@ -1,17 +1,18 @@
 # PROGRESS — Vạn Vật Số ERP
 
-Plan + decisions: https://claude.ai/artifact/Sr9tvM8Kzgh2yuHFHUFk1K (section "Quyết định đã chốt").
-Published demo (update in place): artifact slug d7e1ccef-e172-446e-8a08-ee32687411ee (publish_files, mode patch).
-Rules: no sub-agents (quota). Work continuously; report to the user (Vietnamese) only when a whole module is done.
-Resume: read this file, `git log --oneline | head`, continue from the first unchecked item.
+Repo: GitHub `hoapnn/prj-erp`, branch `vanvatso-erp` (one PR per step). Demo: `npm run build:single`; GitHub Pages workflow in `.github/workflows/pages.yml`.
+Rules: no sub-agents unless asked. Report to the user in Vietnamese. Tests and CI: `tests/README.md`.
+Resume: read `handoff.md`, this file and `git log --oneline | head`, continue from the first unchecked item.
+History below is kept as written at the time; where it no longer matches the code, a "Correction" line says so.
 
 ## Key decisions
 - SaaS multi-tenant. Platform console (Vạn Vật Số operators): tenants, module subscriptions, seats. Tenant switcher for operators only.
 - Micro-frontend-ready: each module = folder with its own manifest + entry, can be built separately (`npm run build:module -- <id>`); shell loads static (demo) or remote (URL) modules.
-- Router: own small hash router in platform (`#/<module>/<page>/<id>`). Data: TanStack Query + paged adapters for new modules. Module UI state: Zustand. CRM keeps its reducer store.
+- Router: own small hash router in platform (`#/<module>/<page>/<id>`). Data and module state: one zustand persist store per module and tenant; CRM keeps its reducer store.
+  (Correction 29/11: TanStack Query was planned, never added. Paged data adapters come with the backend.)
 - UI: CRM look is the standard. Shell = blue/purple (logo), CRM = emerald. Google-style waffle. Each module owns its topbar. No global Ctrl+K. Account page (Google-Account style) in the identity/admin layer. No PWA.
 - Login: demo user picker. Invite-only. One org per user.
-- Next modules: Sales → Finance → HR → Inventory. Each must be complete before the next (user says "ok").
+- Module order (done): Sales → Finance → HR → Inventory → Purchasing → Projects → Documents → Assets.
 
 ## Phase 0 — stabilise
 - [x] Users page: dept select indentation, display name (full name + preferred name)
@@ -28,9 +29,9 @@ Resume: read this file, `git log --oneline | head`, continue from the first unch
 ## Phase 2 — shell
 - [x] Login picker, ERP home (launcher + cross-module search), Google-style waffle, account page, shared notification bell
 - [x] Platform console (tenants × modules × seats, open as admin), operator banner
-- [ ] Approvals inbox (starts with CRM discount approval, needs quotes)
+- [x] Approvals inbox (Home "Approvals" card + each module's overview; shared `approvals` in the platform store)
 
-Tests (in /home/claude/tools, use legacy_shim + window.__vvsDispatch, no reloads after writes):
+Tests (now in `tests/legacy/`, use legacy_shim + window.__vvsDispatch, no reloads after writes):
 erp_smoke.py 11/11 · ac_flow2.py x 37/37 · au_flow4.py 56/56 · ar_flow2.py 35/35
 
 ## Phase 3 — CRM complete as module
@@ -78,7 +79,8 @@ Visibility: scope all = everyone, scope team = reporting line, otherwise self; p
 - [x] pages: overview, employees (+drawer), leave (balances, approve/reject through the approvals inbox), attendance
       (check in/out), payroll (runs: draft → approval → paid, payslips, CSV, editable 2026 VN rules, My payslips)
 - [x] HrService: seeds October run + attendance, creates approvals for pending leave, applies decisions; publishes hr.payroll.paid
-- [x] payroll maths: BHXH/BHYT/BHTN, 7-bracket PIT, personal + dependant deductions, probation = no insurance
+- [x] payroll maths: BHXH/BHYT/BHTN, PIT, personal + dependant deductions, probation = no insurance
+  (Correction 29/11: the code uses the 5-bracket PIT of law 109/2025/QH15, not 7 brackets.)
 - [x] erp_hr.py 35/35 (1512 and 390); all earlier suites green; MFE build:all includes hr
 
 ## Phase 7 — Inventory module (done)
@@ -217,3 +219,17 @@ KKTS- `asset-count`, BTTS- `asset-maint`, KHTS- `asset-dep`.
 - Not done: VI/ZH strings (EN through `t()` like the other modules), a real general ledger in Finance (entries are shown, not booked; a
   subscription bought through a vendor bill is also a payable there), purchase requests raised automatically for renewals, barcode / QR labels,
   revaluation and partial disposal, asset photos
+
+## Phase 14 — Hardening (in progress, from 29/11/2026)
+No new modules. Order: tests + CI → docs match the code → one demo clock → Vietnamese translation → double-entry ledger with
+TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design → backend for Sales → Invoice → Payment (DB plan v2).
+- [x] Tests in the repo + CI (PR #9): pure rules moved to `ui/lines.js`, `finance/logic.js`, `inventory/logic.js`; Vitest unit tests;
+      Playwright JS smoke + sweep of every page at 1512 and 390; ESLint; legacy Python suites in `tests/legacy/`; `.github/workflows/ci.yml`.
+      Bug found and fixed: years of service missed the anniversary day (leave entitlement one day short).
+- [x] One demo clock (PR #10): `platform/clock.js` names the demo day; helpers `TODAY_ISO`, `QUARTER_START/END`, `demoAt`, `demoNow`;
+      HR check-in uses the demo clock; a unit test blocks hard-coded demo dates outside seed data.
+- [x] Docs match the code: handoff, README, spec, structure, memory, this file.
+- [ ] Vietnamese translation of every namespace
+- [ ] Ledger + charts of accounts TT200/TT133
+- [ ] E-invoice adapter design
+- [ ] Backend: Sales → Invoice → Payment
