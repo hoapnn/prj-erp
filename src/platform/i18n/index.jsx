@@ -2,7 +2,7 @@
 // locale-aware number/date formatting. Dictionaries live in src/i18n/locales/<locale>/<namespace>.js
 // and are picked up automatically.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_LOCALE, LOCALES } from './config';
+import { DEFAULT_LOCALE, LOCALES, isSelectable } from './config';
 import { setFormatLocale } from '../format';
 
 const files = import.meta.glob('./locales/*/*.js', { eager: true });
@@ -62,7 +62,8 @@ export function I18nProvider({ children }) {
   const [locale, setLocaleState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORE_KEY);
-      const code = LOCALES.some((l) => l.code === saved) ? saved : DEFAULT_LOCALE;
+      // a saved language that is no longer selectable (ZH before it is translated) falls back to English
+      const code = isSelectable(saved) ? saved : DEFAULT_LOCALE;
       setFormatLocale(code);
       return code;
     } catch {
@@ -70,7 +71,7 @@ export function I18nProvider({ children }) {
     }
   });
   const setLocale = useCallback((code) => {
-    if (!LOCALES.some((l) => l.code === code)) return;
+    if (!isSelectable(code)) return;
     setFormatLocale(code); // before the re-render, so dates come out in the new language
     setLocaleState(code);
     try {

@@ -4,7 +4,7 @@ import { KeyRound, LayoutGrid, Settings2, ShieldCheck, UserRound } from 'lucide-
 import { useState } from 'react';
 import { MODULES } from '../platform/data/erp';
 import { deptPath } from '../platform/access';
-import { LANGUAGE_SWITCHER_ENABLED, LOCALES } from '../platform/i18n/config';
+import { LOCALES, isSelectable } from '../platform/i18n/config';
 import { useI18n } from '../platform/i18n';
 import { givenName } from '../platform/people';
 import { getModule } from '../platform/registry';
@@ -94,7 +94,7 @@ export default function Account({ params }) {
               <Field label={t('account.prefs.language')} hint={LOCALES.some((l) => !l.ready) ? t('account.prefs.languageSoon') : null}>
                 <select aria-label={t('account.prefs.language')} value={locale} onChange={(e) => { setLocale(e.target.value); setPref({ language: e.target.value }); }} className={inputCls}>
                   {LOCALES.map((l) => (
-                    <option key={l.code} value={l.code} disabled={l.code !== 'en' && (!LANGUAGE_SWITCHER_ENABLED || !l.ready)}>
+                    <option key={l.code} value={l.code} disabled={!isSelectable(l.code)}>
                       {l.label}
                     </option>
                   ))}
