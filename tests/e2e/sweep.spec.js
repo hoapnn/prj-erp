@@ -1,20 +1,8 @@
 // Sweep: every page of every module opens for a user who has it, without errors and without sideways scroll.
 import { expect, test } from '@playwright/test';
 import { freshDemo, go, noSidewaysScroll, realErrors, signIn } from './helpers';
+import { PAGES } from './pages';
 
-const PAGES = {
-  crm: ['', 'inbox', 'quarter', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'reports', 'commission', 'channels'],
-  sales: ['', 'orders', 'deliveries', 'price-list', 'customers'],
-  finance: ['', 'invoices', 'payments', 'receivables', 'payables'],
-  hr: ['', 'employees', 'leave', 'attendance', 'payroll'],
-  inventory: ['', 'items', 'stock', 'moves', 'counts'],
-  procurement: ['', 'requests', 'orders', 'vendors', 'bills'],
-  projects: ['', 'list', 'tasks', 'time'],
-  docs: ['', 'library', 'reviews'],
-  assets: ['', 'register', 'subscriptions', 'people', 'requests', 'maintenance', 'counts', 'depreciation', 'reports', 'settings'],
-  admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit'],
-  portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit'],
-};
 // who opens each module in the seed: the CEO (u-minh) is an operator and has every app of Vạn Vật Số
 const USER = 'u-minh';
 

@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the Purchasing module (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -197,4 +198,5 @@ export default {
       },
     },
   },
+  vi: vi,
 };

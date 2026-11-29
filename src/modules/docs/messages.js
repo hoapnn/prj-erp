@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the Documents module (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -183,4 +184,5 @@ export default {
       contract: { indefinite: 'Indefinite term', fixed: 'Fixed term until {date}', probation: 'Probation until {date}' },
     },
   },
+  vi: vi,
 };

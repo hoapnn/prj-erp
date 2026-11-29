@@ -79,7 +79,7 @@ export default {
   },
   saved: 'Saved',
   resources: {
-    crm: { dashboard: 'Dashboard', contacts: 'Contacts', deals: 'Deals', tasks: 'Tasks', inbox: 'Inbox', calendar: 'Calendar', reports: 'Reports', channels: 'Channels', settings: 'CRM settings' },
+    crm: { dashboard: 'Dashboard', contacts: 'Contacts', deals: 'Deals', tasks: 'Tasks', inbox: 'Inbox', calendar: 'Calendar', reports: 'Reports', channels: 'Channels', settings: 'CRM settings', companies: 'Companies', quotes: 'Quotes' },
     admin: { users: 'Users', org: 'Organization', roles: 'Roles & permissions', modules: 'Modules & licenses', security: 'Security & sign-in', audit: 'Audit log' },
     hr: { employees: 'Employees', leave: 'Leave', payroll: 'Payroll', recruiting: 'Recruiting' },
     finance: { invoices: 'Invoices', payments: 'Payments', receivables: 'Receivables', payables: 'Payables', ledger: 'General ledger', budgets: 'Budgets' },

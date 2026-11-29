@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the Sales module (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -35,4 +36,5 @@ export default {
       partnerEmpty: 'No orders yet.',
     },
   },
+  vi: vi,
 };

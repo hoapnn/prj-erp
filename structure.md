@@ -59,7 +59,7 @@ vanvatso-erp/
 | `registry.js` | `defineModule(...)`: chuẩn hoá manifest (id, nav, pages, services, slots, useBadges, useSearch, seed) |
 | `router.js` | Router hash `#/<module>/<page>/<id>`; `#/<module>` là trang chủ của module |
 | `events.js` | Bus sự kiện trong trình duyệt: `publish(name, payload)`, `useEvent(pattern, handler)` |
-| `i18n/` | `useI18n()`, từ điển theo locale và namespace (`locales/en/*.js`) |
+| `i18n/` | `useI18n()`, từ điển theo locale và namespace (`locales/en/*.js`, `locales/vi/*.js`); phân hệ có `messages.js` + `messages.vi.js` |
 | `themes.js` | Bảng theme màu theo module (emerald, indigo, ocean, teal, clay, violet, sand, rose, graphite) |
 | `clock.js` | Nơi duy nhất khai báo ngày demo: `DEMO_DATE`, `TODAY_ISO`, `QUARTER_START/END`, `demoAt`, `demoNow` |
 | `people.js`, `format.js` | Tra cứu người; định dạng tiền/ngày (`format.js` re-export `TODAY_ISO` từ clock) |

@@ -1,3 +1,4 @@
+import vi from './messages.vi';
 // English dictionary of the Finance module (registered with the platform i18n through the manifest)
 export default {
   en: {
@@ -58,4 +59,5 @@ export default {
       order: { invoice: 'Invoice {number} · {status}', draft: 'Draft invoice · {total}', create: 'Create invoice', hint: 'Delivered in full — Finance can invoice it.' },
     },
   },
+  vi: vi,
 };

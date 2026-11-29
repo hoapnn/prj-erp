@@ -2,8 +2,15 @@
 export { TODAY_ISO, QUARTER_START, QUARTER_END } from './clock';
 import { TODAY_ISO } from './clock';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const NAMES = {
+  en: { months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
+  vi: { months: null, days: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] },
+};
+// The interface language for day and month names (set by the i18n provider; Vietnamese writes days as 23/11)
+const LANG = { code: 'en' };
+export const setFormatLocale = (code) => {
+  LANG.code = NAMES[code] ? code : 'en';
+};
 
 export const parseISO = (s) => {
   const [y, m, d] = s.split('-').map(Number);
@@ -18,15 +25,12 @@ export const addDays = (iso, n) => {
 };
 export const dayDiff = (iso, from = TODAY_ISO) => Math.round((parseISO(iso) - parseISO(from)) / 864e5);
 
-export const fmtDay = (iso) => {
-  const d = parseISO(iso);
-  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
-};
 export const fmtShort = (iso) => {
   const d = parseISO(iso);
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+  return LANG.code === 'vi' ? `${d.getDate()}/${d.getMonth() + 1}` : `${NAMES.en.months[d.getMonth()]} ${d.getDate()}`;
 };
-export const dayName = (iso) => DAYS[parseISO(iso).getDay()];
+export const dayName = (iso) => NAMES[LANG.code].days[parseISO(iso).getDay()];
+export const fmtDay = (iso) => `${dayName(iso)}, ${fmtShort(iso)}`;
 
 export const fmtTime = (t, mode = '12h') => {
   if (!t) return '';
