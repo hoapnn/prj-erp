@@ -22,5 +22,6 @@ export default defineConfig({
   ],
   webServer: process.env.ERP_URL
     ? undefined
-    : { command: `npx vite preview --outDir dist-single --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: !process.env.CI },
+    // --host 127.0.0.1: on CI runners "localhost" can resolve to ::1 only, and the tests call 127.0.0.1
+    : { command: `npx vite preview --outDir dist-single --host 127.0.0.1 --port ${PORT} --strictPort`, url: `http://127.0.0.1:${PORT}/`, reuseExistingServer: !process.env.CI },
 });
