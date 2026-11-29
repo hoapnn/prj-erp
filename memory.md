@@ -4,12 +4,12 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 
 ## 1. Quy ước làm việc với người phụ trách
 
-- **Không dùng sub-agent.** Lý do: hết quota nhanh. Làm tuần tự, trực tiếp bằng công cụ.
-- **Làm liên tục**, không dừng hỏi giữa chừng. Chỉ báo cáo khi **một module hoàn tất**.
+- **Không dùng sub-agent** trừ khi người phụ trách yêu cầu. Lý do: hết quota nhanh. Làm tuần tự, trực tiếp bằng công cụ.
+- **Làm liên tục**, không dừng hỏi giữa chừng. Từ 29/11/2026 người phụ trách cho phép tự đề xuất và chọn phương án, mở PR theo từng bước nhỏ.
 - Báo cáo bằng **tiếng Việt**. Ngắn gọn: đã làm gì, file nào, kiểm thử ra sao, còn gì, và đề xuất module tiếp theo.
 - Sau báo cáo, **đề xuất module kế tiếp và chờ chữ "ok"**. Chưa có "ok" thì không bắt đầu module mới.
 - Được tự chọn phương án kỹ thuật, miễn là nhanh; không hỏi những việc có thể tự quyết.
-- **Thứ tự module đã chốt:** Sales → Finance → HR → Inventory → Purchasing → Projects (đã xong). Tài liệu đã xong (Phase 10). Tiếp theo đề xuất: bản dịch VI/ZH.
+- **Thứ tự module (đã xong):** Sales → Finance → HR → Inventory → Purchasing → Projects → Documents → Assets. Hiện đang củng cố (Phase 14 trong `PROGRESS.md`), không thêm module mới.
 - **Git:** làm trên `hoapnn/prj-erp`, nhánh `vanvatso-erp` (PR từ nhánh làm việc vào `vanvatso-erp`). Không ghi đè `main`.
 - Khi xuất bản: cập nhật **vào artifact cũ** (không tạo artifact mới), và **gửi file mã nguồn zip** cùng lúc.
 - Khi viết lời nhắn cho người dùng, không dùng bảng hay gạch đầu dòng dày đặc nếu không cần.
@@ -61,7 +61,7 @@ File này ghi những điều phải nhớ khi tiếp tục dự án: cách ngư
 ### Tiền tệ, số, ngày
 - VND: không có phần thập phân, dùng `toLocaleString('vi-VN')` và ký hiệu ₫.
 - USD: hai số lẻ khi cần; `fmtMoney` tự xử lý.
-- Ngày hôm nay của demo: **Thứ Hai 23/11/2026** (`TODAY_ISO`). Mọi tính toán quá hạn, phép, công nợ dựa trên ngày này.
+- Ngày hôm nay của demo: **Thứ Hai 23/11/2026**, khai báo duy nhất ở `platform/clock.js`. Mã dùng `TODAY_ISO`, `demoAt`, `demoNow`, `QUARTER_START/END`; không viết ngày cứng ngoài seed (unit test `clock.test.js` chặn). `Date.now()` chỉ dùng làm id hoặc nonce điều hướng.
 
 ### Lương Việt Nam 2026
 - Các mức (BHXH 8/BHYT 1,5/BHTN 1, trần 50,6 và 106,2 triệu, giảm trừ 15,5 và 6,2 triệu, ngày công 22, phép năm 12 + 1/5 năm) nằm trong `RULES`, chỉnh được ở giao diện.
@@ -101,26 +101,18 @@ Dùng `legacy_shim.py` (`SHIM`) để đăng nhập nhanh; `session/login` nhậ
 
 ## 5. Đường dẫn và công cụ
 
-- Repo: `/home/claude/vanvatso-erp` (nhánh `main`, không có remote).
-- Test: `/home/claude/tools/` — chạy bằng `python3 <file>.py [W H]`; Chrome ở `/usr/bin/google-chrome`.
-- Zip mã nguồn: `git archive -o /home/claude/vanvatso-erp-source.zip HEAD`.
-- Build artifact demo: `npx vite build --mode single` → `dist-single/`. **Không** ghi vào `dist` khi làm việc thử.
-- Artifact đã đăng: slug `d7e1ccef-e172-446e-8a08-ee32687411ee`, đường dẫn `https://claude.ai/artifact/TfAdJDrBXxYrVQgGfoTPbs`. Cập nhật bằng `publish_files` với `base_version` là phiên bản hiện hành (lấy từ `get_artifact`).
-- Plan gốc (artifact khác): `https://claude.ai/artifact/Sr9tvM8Kzgh2yuHFHUFk1K`.
+- Repo: GitHub `hoapnn/prj-erp`, nhánh `vanvatso-erp`.
+- Test: `tests/` (xem `tests/README.md`). Bộ Python cũ: `tests/legacy/`, chạy `python3 <file>.py [W H]`, biến `ERP_URL`, `ERP_OUT`, `PW_CHROMIUM`.
+- Build demo: `npm run build:single` → `dist-single/`. **Không** ghi vào `dist` khi làm việc thử.
+- Bản demo công khai: GitHub Pages qua `.github/workflows/pages.yml` (cần bật Pages = GitHub Actions trong Settings của repo).
 
 ## 6. Quy ước commit
 
 - Mỗi module một commit, thông điệp mô tả nội dung chính.
-- Kết thúc thông điệp bằng hai dòng:
-  ```
-  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_01UdSSrZmBuGZegBAmtt5kFc
-  ```
-  Các commit trước dùng `Claude Sonnet 5.5`; giữ nguyên lịch sử cũ.
+- Kết thúc thông điệp bằng dòng ghi công `Co-Authored-By` và `Claude-Session` của phiên đang làm (phiên cung cấp sẵn). Giữ nguyên lịch sử cũ.
 - Không commit file bí mật. `dist`, `dist-single`, `node_modules` đã nằm trong `.gitignore`.
 
 ## 7. Điều chưa rõ / cần hỏi người phụ trách khi tiếp tục
 
-- Mua hàng (Purchasing) có làm trước Dự án và Tài liệu không? Đề xuất: có.
-- Có cần bản dịch tiếng Việt/tiếng Trung ngay không, hay để sau khi đủ module?
-- Khi chuyển sang tài khoản mới, artifact cũ thuộc tài khoản cũ. Cần quyết định có giữ link cũ không.
+- Bản dịch tiếng Trung: làm sau tiếng Việt hay bỏ?
+- Ngày lễ: thêm Tết âm lịch và ngày liền kề Quốc khánh vào `HOLIDAYS` theo thông báo hằng năm của Chính phủ (chưa có).

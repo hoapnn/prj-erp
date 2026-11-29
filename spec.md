@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho → Mua hàng → Dự án. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
+Xây một ERP SaaS đa tổ chức (multi-tenant) cho doanh nghiệp Việt Nam, bắt đầu từ CRM và mở rộng thành các phân hệ liền mạch: Bán hàng → Tài chính → Nhân sự → Kho → Mua hàng → Dự án → Tài liệu → Tài sản, cùng portal thu phí tenant của Vạn Vật Số. Mọi phân hệ dùng chung một khung giao diện, một hệ thống quyền và phê duyệt, một bộ số chứng từ.
 
 Hiện tại là **frontend với dữ liệu mẫu**, chưa có backend. Mọi trạng thái nằm trong localStorage của trình duyệt.
 
@@ -53,13 +53,13 @@ Liên hệ, công ty, deal kanban 5 cột, báo giá (VAT, đa tiền tệ, in),
 
 ### 5.4 Nhân sự (hoàn thành)
 - Hồ sơ nhân viên lấy từ danh bạ chung; HR bổ sung lương, phụ cấp, hợp đồng, người phụ thuộc, tài khoản ngân hàng.
-- Nghỉ phép: số ngày phép năm = 12 + 1 ngày mỗi 5 năm thâm niên; loại nghỉ có giới hạn (cưới, tang); đơn nghỉ được duyệt qua hộp phê duyệt (quản lý trực tiếp và HR).
+- Nghỉ phép: số ngày phép năm = 12 + 1 ngày mỗi 5 năm thâm niên (tính theo năm dương lịch, đủ năm vào đúng ngày kỷ niệm); loại nghỉ có giới hạn (cưới, tang); đơn nghỉ được duyệt qua hộp phê duyệt (quản lý trực tiếp và HR).
 - Chấm công check-in/check-out; xem tháng theo từng người.
 - Bảng lương tháng: nháp → gửi duyệt (giám đốc duyệt) → đã chi trả (`hr.payroll.paid`). Phiếu lương in được; nhân viên xem phiếu của mình.
 - **Quy tắc lương Việt Nam 2026** (chỉnh được trong thẻ Payroll rules, vì luật thay đổi):
   - Người lao động đóng BHXH 8%, BHYT 1,5%, BHTN 1%; người sử dụng lao động đóng 17,5% / 3% / 1%.
   - Trần đóng BHXH/BHYT 50.600.000 ₫; trần BHTN 106.200.000 ₫.
-  - Thuế TNCN luỹ tiến 7 bậc; giảm trừ bản thân 15.500.000 ₫/tháng, người phụ thuộc 6.200.000 ₫.
+  - Thuế TNCN luỹ tiến 5 bậc theo luật 109/2025/QH15 (5% đến 10 triệu, 10% đến 30 triệu, 20% đến 60 triệu, 30% đến 100 triệu, 35% phần trên); giảm trừ bản thân 15.500.000 ₫/tháng, người phụ thuộc 6.200.000 ₫.
   - Ngày công chuẩn 22 ngày; nghỉ không lương trừ theo ngày.
   - Hợp đồng thử việc không đóng bảo hiểm.
 
@@ -109,7 +109,7 @@ Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (ph
 - Tổng quan: số tài liệu, chờ tôi duyệt, sắp hết hạn, dung lượng đã dùng (gói vvs 50 GB, anphu 10 GB), tài liệu đang làm của tôi, theo loại.
 - Quyền: docs-admin (tất cả), docs-manager (phòng ban, duyệt, quản lý thư mục), docs-member (của mình và được chia sẻ), docs-viewer (chỉ xem).
 
-### 5.10 Tài sản (hoàn thành)
+### 5.11 Tài sản (hoàn thành)
 - Ba loại: tài sản cố định (TSCĐ, từ ngưỡng vốn hoá trở lên: vvs 1.200 USD, tenant VND 30.000.000 đ), công cụ dụng cụ (dưới ngưỡng, phân bổ qua 242), thuê bao (tháng hoặc năm, giá cố định hoặc theo seat). Danh mục gắn tài khoản theo Thông tư 200 (2111–2114, 2135, 242) và số tháng mặc định.
 - Sổ tài sản: mã TS-00001, serial không trùng, nhà cung cấp, PO, hoá đơn mua, ngày mua, ngày đưa vào dùng, nguyên giá, giá trị còn lại ước tính, bảo hành, nơi đặt, phòng ban chịu chi phí. Ghi tài sản từ dòng hoá đơn mua đã ghi ở Mua hàng. Đã khấu hao tháng nào thì không sửa nguyên giá và kế hoạch.
 - Bàn giao cho nhân sự: biên bản BBBG-năm-0001 (người nhận xác nhận), điều chuyển giữa hai người, thu hồi BBTH- (tình trạng khi trả, nơi cất). In biên bản song ngữ. Người nghỉ việc (hợp đồng HR hết trong 30 ngày hoặc tài khoản bị khoá): báo người giữ tài sản và thu hồi tất cả một lần.
@@ -125,9 +125,10 @@ Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (ph
 
 - **Số chứng từ:** tiền tố + bộ đếm theo năm, lấy từ `sequences` của module. Mỗi tenant có bộ đếm riêng. Khoá đếm phải duy nhất giữa các module (ví dụ Kho dùng `stock-receipt` vì Tài chính đã dùng `receipt`; Mua hàng dùng `po`, `po-request`, `po-bill`; phiếu chi Finance dùng `payment-out`; Dự án dùng `project`; Tài liệu dùng `document`; Tài sản dùng `asset`, `asset-sub`, `asset-handover`, `asset-return`, `asset-request`, `asset-disposal`, `asset-count`, `asset-maint`, `asset-dep`).
 - **Tiền tệ:** tiền hiển thị theo tiền tệ của tenant (VND hoặc USD); tiền VND không có phần thập phân; USD hiển thị hai số lẻ khi cần.
-- **VAT:** thuế suất theo sản phẩm (`exempt`, `8`, `10`); tổng hợp theo dòng.
-- **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026; quá hạn, công nợ, nghỉ phép tính theo ngày này.
-- **Đa ngôn ngữ:** giao diện mặc định tiếng Anh. Hạ tầng EN/VI/ZH đã có; bản dịch tiếng Việt và tiếng Trung chưa làm. Chuỗi mới của module phải đi qua `t()`.
+- **VAT:** thuế suất theo sản phẩm (`exempt`, `0`, `5`, `8`, `10`); chiết khấu dòng trừ trước VAT; tổng hợp theo thuế suất. Hoá đơn làm tròn tổng về đồng (VND) hoặc cent (USD).
+- **Giá vốn kho:** bình quân gia quyền di động, tính lại ở mỗi lần nhập; tồn bằng 0 hoặc âm thì lấy đơn giá của lần nhập.
+- **Ngày:** "hôm nay" của bản demo là Thứ Hai 23/11/2026, khai báo duy nhất ở `platform/clock.js`; quá hạn, công nợ, nghỉ phép tính theo ngày này. Đồng hồ demo chạy từ 14:20 và không qua nửa đêm.
+- **Đa ngôn ngữ:** giao diện mặc định tiếng Anh. Hạ tầng EN/VI/ZH đã có; bản dịch tiếng Việt đang làm, tiếng Trung chưa. Chuỗi mới của module phải đi qua `t()`.
 
 ## 7. Yêu cầu giao diện
 
@@ -142,13 +143,15 @@ Người dùng (mời, sửa, đình chỉ, xoá, hàng loạt), tổ chức (ph
 - Chạy hoàn toàn trong trình duyệt với dữ liệu mẫu; mọi thay đổi được lưu theo tenant trong localStorage.
 - Build ba dạng: một file (artifact demo), micro-frontend (host + module tải từ xa), module đơn lẻ.
 - Ranh giới module được kiểm tra tự động (`npm run check`).
-- Bộ kiểm thử E2E phải đạt trước khi báo hoàn thành (xem `handoff.md`).
+- Lint, ranh giới module, unit test và E2E smoke chạy trong CI trên mọi PR và phải xanh trước khi merge (xem `tests/README.md`).
+- Quy tắc tiền và thuế viết thành hàm thuần (không React, không storage) có unit test, để backend dùng lại.
 
 ## 9. Ngoài phạm vi hiện tại
 
 - Backend thật, cơ sở dữ liệu, xác thực thật (SSO, MFA thật).
 - Kết nối thật tới Zalo, SMS, Messenger, WhatsApp, Telegram (hợp đồng API nằm ở `docs/INTEGRATIONS.md`).
-- Theo dõi theo lô và số serial; giữ hàng cho đơn đã xác nhận; kế toán sổ cái đầy đủ; hoá đơn điện tử.
+- Theo dõi theo lô và số serial; giữ hàng cho đơn đã xác nhận.
+- Kế toán: sổ cái kép, hệ thống tài khoản TT200/TT133, hoá đơn điện tử NĐ123, tờ khai VAT/TNCN, hồ sơ BHXH (đang lên kế hoạch, xem `handoff.md`).
 
 ## 10. Thuật ngữ
 

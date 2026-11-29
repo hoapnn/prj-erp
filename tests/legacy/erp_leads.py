@@ -173,6 +173,6 @@ async def main():
         ok('lead outside the scope is not shown', 'isn’t in your view' in await pg.inner_text('main'))
 
         ok('no console errors', not errs, errs[:3])
-        print(f'{sum(res)}/{len(res)}')
+        print(f'{sum(res)}/{len(res)} passed')
         await b.close()
 asyncio.run(main())
