@@ -1,0 +1,27 @@
+{
+  "name": "vanvatso-erp-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Backend of Vạn Vật Số ERP: Sales → Invoice → Payment (first slice of DB plan v2)",
+  "scripts": {
+    "migrate": "tsx src/migrate.ts",
+    "seed": "tsx src/seed.ts",
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "5.2.1",
+    "pg": "8.13.1",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "@types/pg": "8.11.10",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "vitest": "2.1.9"
+  }
+}

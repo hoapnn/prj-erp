@@ -1,0 +1,69 @@
+// Dữ liệu mẫu cho môi trường dev, sandbox và test: hai tenant (để kiểm cách ly), người dùng theo vai trò, khách hàng, sản phẩm,
+// đánh số chứng từ giống frontend. npm run seed chạy trên DATABASE_URL (xoá dữ liệu nghiệp vụ cũ của hai tenant này).
+import { fileURLToPath } from 'node:url';
+import { type Db, createPool, migrate } from './db';
+
+export const DEMO = {
+  tenants: [
+    { code: 'anphu', name: 'Công ty CP An Phú', currency: 'VND' },
+    { code: 'minhlong', name: 'Công ty TNHH Minh Long', currency: 'VND' },
+  ],
+  // mã người dùng → vai trò theo module
+  users: [
+    { code: 'u-owner', name: 'Nguyễn Văn An', access: { sales: 'admin', finance: 'admin' } },
+    { code: 'u-sales', name: 'Trần Thị Bình', access: { sales: 'member', finance: 'viewer' } },
+    { code: 'u-acct', name: 'Lê Văn Cường', access: { sales: 'viewer', finance: 'manager' } },
+    { code: 'u-cashier', name: 'Phạm Thị Dung', access: { finance: 'member' } },
+    { code: 'u-view', name: 'Hoàng Minh Đức', access: { sales: 'viewer', finance: 'viewer' } },
+  ],
+  partners: [
+    { code: 'KH-0001', name: 'Công ty TNHH Thương mại Hưng Thịnh', taxCode: '0312345678', province: 'TP. Hồ Chí Minh', term: 30, email: 'ketoan@hungthinh.vn' },
+    { code: 'KH-0002', name: 'Công ty CP Xây dựng Đông Á', taxCode: '0109876543', province: 'Hà Nội', term: 15, email: 'finance@donga.vn' },
+    { code: 'KH-0003', name: 'Anh Lê Quốc Huy', taxCode: null, province: 'Đà Nẵng', term: 0, email: null },
+  ],
+  products: [
+    { code: 'SP-001', name: 'Phần mềm ERP bản quyền năm', unit: 'Gói', price: 36000000, vat: 'exempt' },
+    { code: 'SP-002', name: 'Triển khai và đào tạo', unit: 'Giờ', price: 650000, vat: '8' },
+    { code: 'SP-003', name: 'Máy chủ Dell PowerEdge', unit: 'Chiếc', price: 89500000, vat: '10' },
+  ],
+  sequences: [
+    ['order', 'DH-{YYYY}-'],
+    ['delivery', 'GH-{YYYY}-'],
+    ['invoice', 'HD-{YYYY}-'],
+    ['receipt', 'PT-{YYYY}-'],
+  ],
+} as const;
+
+const BUSINESS_TABLES = ['receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
+
+/** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
+export async function seedDemo(db: Db) {
+  await db.query(`TRUNCATE ${BUSINESS_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
+  const ids: Record<string, { id: string; users: Record<string, string>; partners: Record<string, string>; products: Record<string, string> }> = {};
+  for (const t of DEMO.tenants) {
+    const tenantId = (await db.query('INSERT INTO tenant (code, name, currency) VALUES ($1, $2, $3) RETURNING id', [t.code, t.name, t.currency])).rows[0].id;
+    const x = { id: tenantId, users: {} as Record<string, string>, partners: {} as Record<string, string>, products: {} as Record<string, string> };
+    for (const u of DEMO.users) {
+      const uid = (await db.query('INSERT INTO app_user (tenant_id, code, name) VALUES ($1, $2, $3) RETURNING id', [tenantId, u.code, u.name])).rows[0].id;
+      x.users[u.code] = uid;
+      for (const [m, role] of Object.entries(u.access)) await db.query('INSERT INTO user_access (tenant_id, user_id, module, role) VALUES ($1, $2, $3, $4)', [tenantId, uid, m, role]);
+    }
+    for (const p of DEMO.partners) {
+      x.partners[p.code] = (await db.query('INSERT INTO partner (tenant_id, code, name, tax_code, address, email, payment_term_days) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [tenantId, p.code, p.name, p.taxCode, JSON.stringify({ province: p.province }), p.email, p.term])).rows[0].id;
+    }
+    for (const p of DEMO.products) {
+      x.products[p.code] = (await db.query('INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [tenantId, p.code, p.name, p.unit, p.price, p.vat])).rows[0].id;
+    }
+    for (const [key, prefix] of DEMO.sequences) await db.query('INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) VALUES ($1, $2, $3, 4)', [tenantId, key, prefix]);
+    ids[t.code] = x;
+  }
+  return ids;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const db = createPool();
+  await migrate(db);
+  const ids = await seedDemo(db);
+  console.log(`Đã nạp ${Object.keys(ids).length} tenant demo: ${Object.keys(ids).join(', ')}`);
+  await db.end();
+}

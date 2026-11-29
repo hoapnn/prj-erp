@@ -1,6 +1,6 @@
 # Checks every pull request and every push to vanvatso-erp:
 # lint (undefined names, hook order) → module boundaries → unit tests (money, tax, stock, schedules)
-# → single-file build → Playwright smoke at 1512 and 390 px.
+# → single-file build → Playwright smoke at 1512 and 390 px; the server job runs the backend tests on PostgreSQL.
 # The long Python suites (tests/legacy) run on demand: Actions → CI → Run workflow → legacy = true.
 name: CI
 
@@ -46,6 +46,36 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  server:
+    # Backend (server/): type check + tests on a real PostgreSQL 16 with RLS
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: erp
+          POSTGRES_PASSWORD: erp
+          POSTGRES_DB: erp_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U erp" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      DATABASE_URL: postgres://erp:erp@localhost:5432/erp_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
 
   legacy:
     if: github.event_name == 'workflow_dispatch' && inputs.legacy
