@@ -76,7 +76,7 @@ vanvatso-erp/
 
 Mỗi module có cấu trúc giống nhau: `manifest.jsx`, `messages.js` (từ điển EN), `data/seed.js`, `store.jsx` (zustand, persist theo tenant), `components/Topbar.jsx`, `pages/`.
 
-Quy tắc thuần (không React, không storage, có unit test): `ui/lines.js` (dòng chứng từ, VAT), `finance/logic.js` (số dư hoá đơn/hoá đơn mua, tuổi nợ), `inventory/logic.js` (tồn kho, giá vốn bình quân), `hr/data/calc.js` (lương, thuế TNCN, ngày công, phép), `assets/logic.js` (khấu hao, thuê bao, khoá sổ, bút toán), `platform/billing.js`.
+Quy tắc thuần (không React, không storage, có unit test): `ui/lines.js` (dòng chứng từ, VAT), `finance/logic.js` (số dư hoá đơn/hoá đơn mua, tuổi nợ), `inventory/logic.js` (tồn kho, giá vốn bình quân), `hr/data/calc.js` (lương, thuế TNCN, ngày công, phép), `assets/logic.js` (khấu hao, thuê bao, khoá sổ, bút toán), `platform/billing.js`, `platform/accounting/` (hệ thống tài khoản TT200/TT133, sổ cái kép, bảng cân đối số phát sinh, kết chuyển; xem `docs/ACCOUNTING.md`).
 
 | Module | Store (localStorage) | Trang chính | Sự kiện nghe | Sự kiện phát |
 |---|---|---|---|---|
