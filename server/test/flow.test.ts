@@ -46,7 +46,9 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
   it('xác nhận cấp số DH-; xác nhận lại hoặc sai version bị chặn', async () => {
     const o = await as('anphu', 'u-sales', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-sales'), orderId, 1));
     expect(o).toMatchObject({ status: 'confirmed', number: 'DH-2026-0001', version: 2 });
-    await expect(as('anphu', 'u-sales', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-sales'), orderId))).rejects.toMatchObject({ code: 'state' });
+    await expect(as('anphu', 'u-sales', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-sales'), orderId, 2))).rejects.toMatchObject({ code: 'state' });
+    // khoá lạc quan bắt buộc: thiếu version là 400
+    await expect(as('anphu', 'u-sales', (tx) => sales.cancelOrder(tx, ctxOf('anphu', 'u-sales'), orderId, undefined))).rejects.toMatchObject({ code: 'invalid' });
     await expect(as('anphu', 'u-sales', (tx) => sales.cancelOrder(tx, ctxOf('anphu', 'u-sales'), orderId, 1))).rejects.toMatchObject({ code: 'conflict' });
   });
 
@@ -76,7 +78,7 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
     invoiceId = inv.id;
     expect(inv).toMatchObject({ status: 'draft', number: null, total: 258172000, payment_term_days: 30 });
     await expect(as('anphu', 'u-acct', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-acct'), orderId))).rejects.toMatchObject({ code: 'conflict' });
-    await expect(as('anphu', 'u-cashier', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-cashier'), invoiceId))).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(as('anphu', 'u-cashier', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-cashier'), invoiceId, 1))).rejects.toMatchObject({ code: 'forbidden' });
     const issued = await as('anphu', 'u-acct', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-acct'), invoiceId, 1));
     expect(issued).toMatchObject({ status: 'issued', number: 'HD-2026-0001', issue_date: TODAY, due_date: '2026-12-23', balance: 258172000, overdue: false });
     expect((await as('anphu', 'u-acct', (tx) => finance.listQueue(tx, ctxOf('anphu', 'u-acct'))))).toHaveLength(0);
@@ -90,7 +92,7 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
     const r1 = await as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 100000000, method: 'bank' }));
     expect(r1.receipt).toMatchObject({ number: 'PT-2026-0001', amount: 100000000, net: Math.round((100000000 * 238400000) / 258172000) });
     expect(r1.invoice).toMatchObject({ status: 'partial', paid_amount: 100000000, balance: 158172000 });
-    await expect(as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), invoiceId, { reason: 'Sai khách' }))).rejects.toMatchObject({ code: 'state' });
+    await expect(as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), invoiceId, { reason: 'Sai khách', version: 3 }))).rejects.toMatchObject({ code: 'state' });
     const r2 = await as('anphu', 'u-cashier', (tx) => finance.recordReceipt(tx, c, { invoiceId, amount: 158172000 }));
     expect(r2.invoice).toMatchObject({ status: 'paid', balance: 0 });
     expect(r2.invoice.receipts.map((x: { number: string }) => x.number)).toEqual(['PT-2026-0001', 'PT-2026-0002']);
@@ -104,10 +106,10 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
 
   it('quá hạn và tuổi nợ tính theo ngày nghiệp vụ', async () => {
     const o = await as('anphu', 'u-owner', (tx) => sales.createOrder(tx, ctxOf('anphu', 'u-owner'), { partnerId: ids.anphu.partners['KH-0002'], lines: [{ name: 'Tư vấn', qty: 1, unitPrice: 10000000, vatCode: '10' }] }));
-    await as('anphu', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
+    await as('anphu', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-owner'), o.id, 1));
     await as('anphu', 'u-owner', (tx) => sales.deliver(tx, ctxOf('anphu', 'u-owner'), o.id, { lines: [{ orderLineId: o.lines[0].id, qty: 1 }] }));
     const inv = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
-    await as('anphu', 'u-owner', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-owner', '2026-10-01'), inv.id));
+    await as('anphu', 'u-owner', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-owner', '2026-10-01'), inv.id, 1));
     const late = await as('anphu', 'u-acct', (tx) => finance.getInvoice(tx, ctxOf('anphu', 'u-acct'), inv.id));
     expect(late).toMatchObject({ number: 'HD-2026-0002', due_date: '2026-10-16', overdue: true, daysOverdue: 38, aging: 'd60' });
     const ar = await as('anphu', 'u-acct', (tx) => finance.receivables(tx, ctxOf('anphu', 'u-acct')));
@@ -118,16 +120,16 @@ describe('Bán hàng → Hoá đơn → Thu tiền', () => {
 
   it('huỷ hoá đơn chưa thu, rồi lập lại được cho cùng đơn', async () => {
     const o = await as('anphu', 'u-owner', (tx) => sales.createOrder(tx, ctxOf('anphu', 'u-owner'), { partnerId: ids.anphu.partners['KH-0003'], lines: [{ name: 'Lắp đặt', qty: 2, unitPrice: 1500000, vatCode: '8' }] }));
-    await as('anphu', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
+    await as('anphu', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('anphu', 'u-owner'), o.id, 1));
     await as('anphu', 'u-owner', (tx) => sales.deliver(tx, ctxOf('anphu', 'u-owner'), o.id, { lines: [{ orderLineId: o.lines[0].id, qty: 2 }] }));
     const inv = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
-    await as('anphu', 'u-owner', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-owner'), inv.id));
-    const v = await as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), inv.id, { reason: 'Sai đơn giá' }));
+    await as('anphu', 'u-owner', (tx) => finance.issueInvoice(tx, ctxOf('anphu', 'u-owner'), inv.id, 1));
+    const v = await as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), inv.id, { reason: 'Sai đơn giá', version: 2 }));
     expect(v).toMatchObject({ status: 'void', void_reason: 'Sai đơn giá' });
     const again = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
     expect(again.total).toBe(3240000);
-    // huỷ hoá đơn nháp là xoá hẳn; đơn lập lại được lần nữa
-    expect(await as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), again.id, { reason: 'Nháp thừa' }))).toEqual({ deleted: true });
+    // huỷ hoá đơn nháp: giữ lại với trạng thái 'cancelled' (không xoá, không số); đơn lập lại được lần nữa
+    expect(await as('anphu', 'u-acct', (tx) => finance.voidInvoice(tx, ctxOf('anphu', 'u-acct'), again.id, { reason: 'Nháp thừa', version: 1 }))).toMatchObject({ status: 'cancelled', number: null });
     const third = await as('anphu', 'u-owner', (tx) => finance.invoiceFromOrder(tx, ctxOf('anphu', 'u-owner'), o.id));
     expect(third).toMatchObject({ status: 'draft', total: 3240000 });
   });
@@ -145,13 +147,13 @@ describe('cách ly tenant và quyền', () => {
   });
   it('mỗi tenant đánh số riêng', async () => {
     const o = await as('minhlong', 'u-owner', (tx) => sales.createOrder(tx, ctxOf('minhlong', 'u-owner'), { partnerId: ids.minhlong.partners['KH-0001'], lines: [{ name: 'A', qty: 1, unitPrice: 1000 }] }));
-    const c = await as('minhlong', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('minhlong', 'u-owner'), o.id));
+    const c = await as('minhlong', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('minhlong', 'u-owner'), o.id, 1));
     expect(c.number).toBe('DH-2026-0001');
   });
   it('hai người xác nhận đơn cùng lúc không trùng số', async () => {
     const mk = () => as('minhlong', 'u-owner', (tx) => sales.createOrder(tx, ctxOf('minhlong', 'u-owner'), { partnerId: ids.minhlong.partners['KH-0002'], lines: [{ name: 'B', qty: 1, unitPrice: 1000 }] }));
     const orders = await Promise.all(Array.from({ length: 8 }, mk));
-    const confirmed = await Promise.all(orders.map((o) => as('minhlong', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('minhlong', 'u-owner'), o.id))));
+    const confirmed = await Promise.all(orders.map((o) => as('minhlong', 'u-owner', (tx) => sales.confirmOrder(tx, ctxOf('minhlong', 'u-owner'), o.id, 1))));
     const numbers = confirmed.map((o) => o.number).sort();
     expect(new Set(numbers).size).toBe(8);
     expect(numbers[7]).toBe('DH-2026-0009');

@@ -27,6 +27,7 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | `migrations/0002_sales.sql` | `sales_order`, `sales_order_line` (chặn giao vượt bằng CHECK), `delivery`, `delivery_line` |
 | `migrations/0003_finance.sql` | `invoice` (một đơn một hoá đơn trừ hoá đơn huỷ), `invoice_line`, `invoice_queue`, `receipt` |
 | `migrations/0004_session.sql` | `resolve_session` (SECURITY DEFINER) cho đăng nhập |
+| `migrations/0005_lockdown.sql` | khoá chặt chứng từ ở CSDL: không xoá, bất biến sau phát hành, máy trạng thái, version bắt buộc, tổng = tổng dòng, năm tài chính + kỳ tháng + khoá kỳ, chặn huỷ hoá đơn đã gửi CQT, `app_user.status/kind`, `erp_readonly`, tắt đăng nhập dev mặc định |
 | `src/db.ts` | pool, migrate, `inTenant` (giao dịch dưới vai trò `erp_app` + `app.tenant_id`) |
 | `src/platform/` | số chứng từ, outbox, audit, quyền, khoá lạc quan (`core.ts`); tiền (`money.ts`, dùng lại `src/ui/lines.js`); relay (`outbox.ts`) |
 | `src/modules/sales/service.ts` | tạo, xác nhận, huỷ đơn; giao nhiều lần |
@@ -50,6 +51,10 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | POST | `/api/v1/finance/invoices/:id/void` (`{ reason, version }`) | finance manager |
 | POST | `/api/v1/finance/receipts` `{ invoiceId, amount, method, date? }` (Idempotency-Key; ngày từ ngày phát hành đến hôm nay) | finance member |
 | GET | `/api/v1/finance/receivables` | finance viewer |
+| GET | `/api/v1/finance/periods` | finance viewer |
+| POST | `/api/v1/finance/fiscal-years` `{ code, startDate, months? }` (Idempotency-Key; năm bắt đầu ngày bất kỳ, 1–15 tháng) | finance admin |
+| POST | `/api/v1/finance/periods/:id/close` (`{ version }`; kỳ trước phải khoá trước) | finance manager |
+| POST | `/api/v1/finance/periods/:id/reopen` (`{ reason, version }`; kỳ sau phải còn mở) | finance admin |
 
 ## Quy tắc đã cài
 - Server quyết định số chứng từ (khoá theo năm, không trùng khi đồng thời), tổng tiền (làm tròn từng dòng theo tiền tệ), trạng thái.
@@ -59,6 +64,29 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
   Consumer `finance.invoice-queue` nghe `sales.order.delivered`, ghi `processed_event` cùng giao dịch.
 - "Quá hạn" và tuổi nợ tính khi đọc từ `due_date` và ngày nghiệp vụ (giờ Việt Nam), không lưu.
 - Chứng từ đã phát hành không xoá; hoá đơn đã thu tiền không huỷ được.
+
+## Khoá chặt ở CSDL (0005)
+Các quy tắc dưới đây do PostgreSQL giữ, nên một câu SQL viết tay hay một endpoint mới quên kiểm tra cũng không phá được sổ.
+Lỗi trả về SQLSTATE lớp `VV`, API đổi thành `{ code: 'state' | 'conflict' | 'unauthorized', message, details: { sqlstate } }`.
+
+| Quy tắc | Cách giữ | Mã |
+|---|---|---|
+| Chứng từ không xoá, chỉ huỷ | `erp_app` không còn DELETE trên đơn, hoá đơn, dòng, phiếu giao, phiếu thu, bộ đếm số; trigger chặn xoá với mọi vai trò khi đã rời nháp. Huỷ hoá đơn nháp → `cancelled` | VV005 |
+| Bất biến sau phát hành | UPDATE chỉ cấp theo cột; trigger đóng băng khách, tiền, số, ngày và dòng khi rời nháp | VV001 |
+| Trạng thái không quay ngược | bảng `doc_status_transition` | VV002 |
+| Khoá lạc quan bắt buộc | API thiếu `version` → 400; mọi UPDATE phải tăng `version` đúng 1 | VV006 |
+| Tổng khớp | lúc COMMIT: tổng đầu phiếu = tổng dòng; `paid_amount` = tổng phiếu thu; trạng thái thu khớp số đã thu; `delivered_qty` = tổng phiếu giao | VV003 |
+| Khoá kỳ (Q9) | `fiscal_year` (bắt đầu ngày bất kỳ, ≤ 15 tháng) + `fiscal_period` tháng; khoá theo thứ tự, mở lại cần lý do; phát hành, huỷ, thu, giao có ngày trong kỳ khoá bị chặn. Tenant chưa khai báo năm nào thì chưa áp | VV004 |
+| Hoá đơn đã gửi CQT (Q12) | `einvoice_ref` có rồi thì không `void`; phải lập hoá đơn `kind` điều chỉnh/thay thế với `original_invoice_id` | VV007 |
+| Phiếu thu | cùng tiền tệ, cùng khách với hoá đơn, không trước ngày phát hành | VV001 |
+| Đăng nhập dev | `system_setting.dev_login` mặc định `false`; chỉ `npm run seed` bật. Người dùng `locked/disabled` không đăng nhập được | VV010 |
+
+Vai trò kết nối ở production (tạo một lần bằng superuser, ngoài migration):
+```sql
+CREATE ROLE erp_api LOGIN PASSWORD '...' NOSUPERUSER NOBYPASSRLS NOCREATEROLE IN ROLE erp_app, erp_relay;  -- API + relay outbox
+CREATE ROLE erp_report LOGIN PASSWORD '...' NOSUPERUSER NOBYPASSRLS IN ROLE erp_readonly;            -- bản sao đọc, báo cáo
+```
+Migration chạy bằng vai trò chủ schema. Với `NODE_ENV=production`, `npm start` từ chối chạy nếu `DATABASE_URL` là superuser hoặc BYPASSRLS. Relay outbox chạy dưới `erp_relay` (đọc sự kiện mọi tenant, chỉ cập nhật `published_at`).
 
 ## Chưa làm (bước tiếp)
 - Adapter `http` cho store Bán hàng/Tài chính ở frontend và chạy `erp_sales.py`, `erp_finance.py` trên API.
