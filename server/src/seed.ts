@@ -34,7 +34,7 @@ export const DEMO = {
   ],
 } as const;
 
-const BUSINESS_TABLES = ['receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
+const BUSINESS_TABLES = ['fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {
@@ -55,8 +55,12 @@ export async function seedDemo(db: Db) {
       x.products[p.code] = (await db.query('INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [tenantId, p.code, p.name, p.unit, p.price, p.vat])).rows[0].id;
     }
     for (const [key, prefix] of DEMO.sequences) await db.query('INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) VALUES ($1, $2, $3, 4)', [tenantId, key, prefix]);
+    // năm tài chính dương lịch 2026, 12 kỳ tháng đang mở
+    await db.query("SELECT create_fiscal_year($1, 'FY2026', '2026-01-01', 12)", [tenantId]);
     ids[t.code] = x;
   }
+  // dữ liệu demo đăng nhập bằng mã (x-tenant, x-user); CSDL không chạy seed thì tắt
+  await db.query("UPDATE system_setting SET value = 'true', updated_at = now() WHERE key = 'dev_login'");
   return ids;
 }
 

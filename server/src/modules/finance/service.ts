@@ -13,7 +13,7 @@ export const ReceiptIn = z.object({
   amount: z.number().positive(),
   method: z.enum(['cash', 'bank', 'card', 'other']).default('bank'),
 });
-export const VoidIn = z.object({ reason: z.string().trim().min(3), version: z.number().int().optional() });
+export const VoidIn = z.object({ reason: z.string().trim().min(3), version: z.number().int() });
 
 interface InvoiceRow {
   id: string;
@@ -118,7 +118,7 @@ export async function listInvoices(tx: Tx, ctx: Ctx, q: { status?: string; overd
 }
 
 /** Phát hành: cấp số HD-, ngày phát hành, hạn thanh toán theo điều khoản; phát finance.invoice.issued (hoá đơn điện tử nghe sự kiện này) */
-export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version?: number) {
+export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
   need(ctx, 'finance', 'manager');
   const inv = await lockRow<InvoiceRow>(tx, 'invoice', id, 'Hoá đơn');
   checkVersion(inv, version);
@@ -132,7 +132,10 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version?: numbe
   return getInvoice(tx, ctx, id);
 }
 
-/** Huỷ hoá đơn chưa thu tiền; đơn được lập hoá đơn lại (chỉ mục duy nhất bỏ qua hoá đơn huỷ) */
+/**
+ * Huỷ hoá đơn chưa thu tiền; đơn được lập hoá đơn lại (chỉ mục duy nhất bỏ qua hoá đơn huỷ).
+ * Nháp → 'cancelled' (giữ lại, không số); đã phát hành → 'void' (CSDL chặn nếu đã gửi CQT: phải điều chỉnh/thay thế).
+ */
 export async function voidInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof VoidIn>) {
   need(ctx, 'finance', 'manager');
   const v = VoidIn.parse(input);
@@ -140,11 +143,12 @@ export async function voidInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<t
   checkVersion(inv, v.version);
   if (!['draft', 'issued'].includes(inv.status) || inv.paid_amount > 0) throw new AppError('state', 'Hoá đơn đã thu tiền không huỷ được');
   if (inv.status === 'draft') {
-    await tx.query('DELETE FROM invoice WHERE id = $1', [id]);
+    await tx.query("UPDATE invoice SET status = 'cancelled', void_reason = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE id = $1", [id, v.reason, ctx.userId]);
     if (inv.order_id) await tx.query('UPDATE invoice_queue SET invoice_id = NULL WHERE order_id = $1', [inv.order_id]);
-    await audit(tx, ctx, 'finance', 'invoice.deleted', inv.order_id || id);
-    return { deleted: true };
+    await audit(tx, ctx, 'finance', 'invoice.cancelled', inv.order_id || id, { reason: v.reason });
+    return getInvoice(tx, ctx, id);
   }
+  if (inv.einvoice_ref) throw new AppError('state', 'Hoá đơn đã gửi CQT: lập hoá đơn điều chỉnh hoặc thay thế, không huỷ');
   await tx.query("UPDATE invoice SET status = 'void', void_reason = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE id = $1", [id, v.reason, ctx.userId]);
   if (inv.order_id) await tx.query('UPDATE invoice_queue SET invoice_id = NULL WHERE order_id = $1', [inv.order_id]);
   await emit(tx, ctx, 'finance.invoice.voided', { invoiceId: id, number: inv.number, reason: v.reason });
@@ -192,4 +196,49 @@ export async function receivables(tx: Tx, ctx: Ctx) {
     by.set(k, x);
   }
   return [...by.values()].sort((a, b) => b.total - a.total);
+}
+
+// ───────── Kỳ kế toán (Q9). CSDL giữ thứ tự khoá/mở và chặn chứng từ rơi vào kỳ đã khoá (0005_lockdown.sql). ─────────
+export const FiscalYearIn = z.object({
+  code: z.string().trim().min(2).max(30),
+  startDate: date,
+  months: z.number().int().min(1).max(15).default(12),
+});
+export const ReopenIn = z.object({ reason: z.string().trim().min(3), version: z.number().int() });
+
+export async function listPeriods(tx: Tx, ctx: Ctx) {
+  need(ctx, 'finance', 'viewer');
+  return (await tx.query(`SELECT p.*, y.code AS fiscal_year FROM fiscal_period p JOIN fiscal_year y ON y.id = p.fiscal_year_id ORDER BY p.start_date`)).rows;
+}
+
+/** Năm tài chính mới: bắt đầu ngày bất kỳ (doanh nghiệp đăng ký năm tài chính khác năm dương lịch), 1–15 tháng */
+export async function createFiscalYear(tx: Tx, ctx: Ctx, input: z.input<typeof FiscalYearIn>) {
+  need(ctx, 'finance', 'admin');
+  const y = FiscalYearIn.parse(input);
+  const id = (await tx.query('SELECT create_fiscal_year($1, $2, $3, $4, $5) AS id', [ctx.tenantId, y.code, y.startDate, y.months, ctx.userId])).rows[0].id;
+  await audit(tx, ctx, 'finance', 'fiscal_year.created', y.code, { startDate: y.startDate, months: y.months });
+  return { id, ...y, periods: (await tx.query('SELECT * FROM fiscal_period WHERE fiscal_year_id = $1 ORDER BY period_no', [id])).rows };
+}
+
+/** Khoá kỳ: chứng từ có ngày trong kỳ không phát hành, huỷ, thu, giao được nữa. Kỳ trước phải khoá trước. */
+export async function closePeriod(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
+  need(ctx, 'finance', 'manager');
+  const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
+  checkVersion(p, version);
+  if (p.status !== 'open') throw new AppError('state', 'Kỳ đã khoá');
+  await tx.query("UPDATE fiscal_period SET status = 'closed', closed_at = now(), closed_by = $2, reopen_reason = NULL, version = version + 1 WHERE id = $1", [id, ctx.userId]);
+  await audit(tx, ctx, 'finance', 'period.closed', `${p.start_date}..${p.end_date}`);
+  return (await tx.query('SELECT * FROM fiscal_period WHERE id = $1', [id])).rows[0];
+}
+
+/** Mở lại kỳ: chỉ admin Tài chính (kế toán trưởng), có lý do, kỳ sau phải còn mở */
+export async function reopenPeriod(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof ReopenIn>) {
+  need(ctx, 'finance', 'admin');
+  const r = ReopenIn.parse(input);
+  const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
+  checkVersion(p, r.version);
+  if (p.status !== 'closed') throw new AppError('state', 'Kỳ đang mở');
+  await tx.query("UPDATE fiscal_period SET status = 'open', closed_at = NULL, closed_by = NULL, reopen_reason = $2, version = version + 1 WHERE id = $1", [id, r.reason]);
+  await audit(tx, ctx, 'finance', 'period.reopened', `${p.start_date}..${p.end_date}`, { reason: r.reason });
+  return (await tx.query('SELECT * FROM fiscal_period WHERE id = $1', [id])).rows[0];
 }

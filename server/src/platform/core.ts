@@ -26,9 +26,10 @@ export function need(ctx: Ctx, module: string, min: Role) {
   if (!role || RANK[role] < RANK[min]) throw new AppError('forbidden', `Cần quyền ${min} trong ${module}`);
 }
 
-/** Cập nhật có khoá lạc quan: sai version thì 409 */
+/** Cập nhật có khoá lạc quan, bắt buộc: thiếu version thì 400, sai version thì 409 (CSDL còn chặn UPDATE không tăng version) */
 export function checkVersion(row: { version: number }, version: number | undefined) {
-  if (version !== undefined && row.version !== version) throw new AppError('conflict', 'Bản ghi đã bị người khác sửa', { version: row.version });
+  if (typeof version !== 'number' || !Number.isInteger(version)) throw new AppError('invalid', 'Cần version của bản ghi (khoá lạc quan)', { field: 'version' });
+  if (row.version !== version) throw new AppError('conflict', 'Bản ghi đã bị người khác sửa', { version: row.version });
 }
 
 /** Đọc một dòng theo id, khoá FOR UPDATE; không có thì 404 */

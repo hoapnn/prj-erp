@@ -83,7 +83,7 @@ describe('API', () => {
   it('cùng Idempotency-Key cho hai đơn khác nhau bị từ chối, không trả nhầm phiếu giao của đơn kia', async () => {
     const mk = async (key: string) => {
       const o = (await call('POST', '/api/v1/sales/orders', { user: 'u-sales', key, body: { partnerId: ids.anphu.partners['KH-0001'], lines: [{ name: 'A', qty: 1, unitPrice: 1000 }] } })).json();
-      await call('POST', `/api/v1/sales/orders/${o.id}/confirm`, { user: 'u-sales' });
+      await call('POST', `/api/v1/sales/orders/${o.id}/confirm`, { user: 'u-sales', body: { version: 1 } });
       return o;
     };
     const [a, b] = [await mk('same-key-order-a'), await mk('same-key-order-b')];

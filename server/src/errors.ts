@@ -13,8 +13,21 @@ export class AppError extends Error {
 }
 
 /** Lỗi PostgreSQL thường gặp → lỗi nghiệp vụ */
+// Lỗi do trigger khoá chặt (migrations/0005_lockdown.sql) ném ra, SQLSTATE lớp 'VV'
+const VV: Record<string, ErrorCode> = {
+  VV001: 'state', // bất biến sau phát hành
+  VV002: 'state', // chuyển trạng thái không hợp lệ
+  VV003: 'state', // tổng không khớp (lỗi chương trình, không phải lỗi người dùng)
+  VV004: 'state', // kỳ kế toán đã khoá
+  VV005: 'state', // cấm xoá
+  VV006: 'conflict', // sai version
+  VV007: 'state', // hoá đơn đã gửi CQT
+  VV010: 'unauthorized', // đăng nhập dev bị tắt
+};
+
 export function fromPg(e: unknown): AppError | null {
-  const err = e as { code?: string; constraint?: string; detail?: string };
+  const err = e as { code?: string; constraint?: string; detail?: string; message?: string };
+  if (err?.code && VV[err.code]) return new AppError(VV[err.code], err.message || 'Vi phạm quy tắc chứng từ', { sqlstate: err.code });
   if (err?.code === '23505') return new AppError('conflict', 'Bản ghi trùng', { constraint: err.constraint });
   if (err?.code === '23514') return new AppError('invalid', 'Dữ liệu vi phạm ràng buộc', { constraint: err.constraint });
   if (err?.code === '23503') return new AppError('invalid', 'Tham chiếu không tồn tại', { constraint: err.constraint });
