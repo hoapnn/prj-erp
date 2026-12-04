@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Bản đồ sự kiện giữa các phân hệ",
+    "output": "02-ban-do-su-kien.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Phân hệ và dịch vụ nền"
+        },
+        "security": {
+          "label": "Phê duyệt chung"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "crm",
+      "type": "backend",
+      "label": "CRM",
+      "sublabel": "CommissionService, CrmDealsService"
+    },
+    {
+      "id": "sales",
+      "type": "backend",
+      "label": "Bán hàng",
+      "sublabel": "SalesService"
+    },
+    {
+      "id": "fin",
+      "type": "backend",
+      "label": "Tài chính",
+      "sublabel": "FinanceService"
+    },
+    {
+      "id": "inv",
+      "type": "backend",
+      "label": "Kho",
+      "sublabel": "InventoryService"
+    },
+    {
+      "id": "proc",
+      "type": "backend",
+      "label": "Mua hàng",
+      "sublabel": "ProcurementService"
+    },
+    {
+      "id": "proj",
+      "type": "backend",
+      "label": "Dự án",
+      "sublabel": "ProjectsService"
+    },
+    {
+      "id": "docs",
+      "type": "backend",
+      "label": "Tài liệu",
+      "sublabel": "DocsService"
+    },
+    {
+      "id": "hr",
+      "type": "backend",
+      "label": "Nhân sự",
+      "sublabel": "HrService"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "crm",
+      "to": "sales",
+      "label": "deal.won, quote.accepted",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "sales",
+      "to": "fin",
+      "label": "order.delivered",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "sales",
+      "to": "inv",
+      "label": "order.delivered",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "fin",
+      "to": "crm",
+      "label": "payment.recorded"
+    },
+    {
+      "id": "c5",
+      "from": "proc",
+      "to": "inv",
+      "label": "receipt.posted"
+    },
+    {
+      "id": "c6",
+      "from": "inv",
+      "to": "proc",
+      "label": "catalog, GR-, stock.low",
+      "variant": "dashed"
+    },
+    {
+      "id": "c7",
+      "from": "proc",
+      "to": "fin",
+      "label": "bill.recorded"
+    },
+    {
+      "id": "c8",
+      "from": "fin",
+      "to": "proc",
+      "label": "bills.snapshot (đã trả)",
+      "variant": "dashed"
+    },
+    {
+      "id": "c9",
+      "from": "crm",
+      "to": "proj",
+      "label": "deals.snapshot, deal.won",
+      "variant": "dashed"
+    },
+    {
+      "id": "c10",
+      "from": "sales",
+      "to": "proj",
+      "label": "orders.snapshot",
+      "variant": "dashed"
+    },
+    {
+      "id": "c11",
+      "from": "proc",
+      "to": "proj",
+      "label": "bills.snapshot",
+      "variant": "dashed"
+    },
+    {
+      "id": "c12",
+      "from": "proj",
+      "to": "docs",
+      "label": "projects.snapshot",
+      "variant": "dashed"
+    },
+    {
+      "id": "c13",
+      "from": "hr",
+      "to": "docs",
+      "label": "contracts.snapshot",
+      "variant": "dashed"
+    },
+    {
+      "id": "c14",
+      "from": "crm",
+      "to": "docs",
+      "label": "deals.snapshot",
+      "variant": "dashed"
+    },
+    {
+      "id": "c15",
+      "from": "sales",
+      "to": "docs",
+      "label": "orders.snapshot",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cách bus hoạt động",
+      "items": [
+        "publish(name, payload) gọi đồng bộ mọi người nghe theo tên, * hoặc tiền tố module.*",
+        "Payload luôn có tenantId; người nghe bỏ qua sự kiện của tenant khác",
+        "Nhật ký giữ 200 sự kiện gần nhất (recentEvents)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Mẫu hỏi – trả",
+      "items": [
+        "Bên cần dữ liệu phát *.request khi khởi động; bên giữ dữ liệu trả *.snapshot",
+        "Snapshot cũng được phát lại khi dữ liệu thay đổi",
+        "Đường nét đứt trên sơ đồ là snapshot hoặc dữ liệu tham chiếu"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Không vẽ ở đây",
+      "items": [
+        "platform.approval.decided đi tới CRM, HR, Kho, Mua hàng, Dự án, Tài liệu (xem sơ đồ phê duyệt)",
+        "platform.reset đưa store của module về dữ liệu mẫu",
+        "Sự kiện chỉ để ghi nhận: crm.contact.created, docs.version.added, projects.task.completed…"
+      ]
+    }
+  ]
+}

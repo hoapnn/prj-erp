@@ -1,0 +1,237 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng dự án: từ deal thắng đến ngân sách",
+    "output": "06-du-an.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Nguồn từ phân hệ khác"
+        },
+        "backend": {
+          "label": "Bước nghiệp vụ"
+        },
+        "messagebus": {
+          "label": "Sự kiện trên bus"
+        },
+        "database": {
+          "label": "Chứng từ được ghi sổ"
+        },
+        "security": {
+          "label": "Phê duyệt, kiểm soát"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "src",
+      "label": "CRM, Bán hàng, Mua hàng"
+    },
+    {
+      "id": "proj",
+      "label": "Dự án"
+    },
+    {
+      "id": "appr",
+      "label": "Phê duyệt",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "label": "Khởi tạo",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "p2",
+      "label": "Thực hiện",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p3",
+      "label": "Kiểm soát",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "deal",
+    "nodeal",
+    "project",
+    "tasks",
+    "time",
+    "approve",
+    "budget"
+  ],
+  "nodes": [
+    {
+      "id": "deal",
+      "lane": "src",
+      "col": 0,
+      "type": "external",
+      "label": "Deal thắng",
+      "sublabel": "crm.deal.won"
+    },
+    {
+      "id": "orders",
+      "lane": "src",
+      "col": 2,
+      "type": "external",
+      "label": "Đơn bán của deal",
+      "sublabel": "sales.order.created"
+    },
+    {
+      "id": "bills",
+      "lane": "src",
+      "col": 5,
+      "type": "external",
+      "label": "Hóa đơn mua HDM-",
+      "sublabel": "procurement.bill.recorded"
+    },
+    {
+      "id": "nodeal",
+      "lane": "proj",
+      "col": 1,
+      "type": "backend",
+      "label": "Deal chưa có dự án",
+      "sublabel": "danh sách chờ"
+    },
+    {
+      "id": "project",
+      "lane": "proj",
+      "col": 2,
+      "type": "database",
+      "label": "Dự án DA-",
+      "sublabel": "khoá NWS, ngân sách",
+      "tag": "planning → active"
+    },
+    {
+      "id": "tasks",
+      "lane": "proj",
+      "col": 3,
+      "type": "backend",
+      "label": "Nhiệm vụ, mốc",
+      "sublabel": "todo → doing → review → done",
+      "tag": "NWS-12"
+    },
+    {
+      "id": "time",
+      "lane": "proj",
+      "col": 4,
+      "type": "backend",
+      "label": "Ghi giờ, nộp tuần",
+      "sublabel": "tối đa 24 giờ/ngày",
+      "tag": "tuần nộp bị khoá"
+    },
+    {
+      "id": "approve",
+      "lane": "appr",
+      "col": 4,
+      "type": "security",
+      "label": "Quản lý dự án duyệt",
+      "sublabel": "ap-proj-<sheet>"
+    },
+    {
+      "id": "budget",
+      "lane": "proj",
+      "col": 5,
+      "type": "backend",
+      "label": "Ngân sách, sức khoẻ",
+      "sublabel": "On track / At risk / Off track"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "deal",
+      "to": "nodeal",
+      "label": "báo deal thắng",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "nodeal",
+      "to": "project",
+      "label": "bắt đầu dự án"
+    },
+    {
+      "id": "e3",
+      "from": "orders",
+      "to": "project",
+      "label": "gắn tự động",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e4",
+      "from": "project",
+      "to": "tasks",
+      "label": "giao việc"
+    },
+    {
+      "id": "e5",
+      "from": "tasks",
+      "to": "time",
+      "label": "ghi giờ"
+    },
+    {
+      "id": "e6",
+      "from": "time",
+      "to": "approve",
+      "label": "nộp tuần",
+      "variant": "security"
+    },
+    {
+      "id": "e7",
+      "from": "approve",
+      "to": "budget",
+      "label": "giờ × đơn giá",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "approve",
+      "to": "time",
+      "label": "từ chối: về nháp",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e9",
+      "from": "bills",
+      "to": "budget",
+      "label": "chi phí chưa VAT",
+      "variant": "dashed",
+      "role": "async"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Chi phí và doanh thu",
+      "items": [
+        "Chi phí = giờ × đơn giá + chi phí khác + hóa đơn mua (chưa VAT)",
+        "Đơn giá mặc định: vvs 30 USD, anphu 120.000 ₫, khác 150.000 ₫",
+        "Doanh thu = đơn bán gắn với dự án (chưa VAT)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Sức khoẻ và quyền",
+      "items": [
+        "Trễ hạn hoặc vượt ngân sách: Off track",
+        "Nhiệm vụ quá hạn hoặc chi vượt tiến độ 25 điểm: At risk",
+        "Thành viên chỉ thấy dự án mình tham gia, không thấy tiền; giờ của chính PM được duyệt khi nộp"
+      ]
+    }
+  ]
+}

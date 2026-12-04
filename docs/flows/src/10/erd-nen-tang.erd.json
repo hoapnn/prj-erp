@@ -1,0 +1,788 @@
+{
+ "schema_version": 1,
+ "diagram_type": "erd",
+ "meta": {
+  "title": "Dữ liệu nền tảng: VVS, tenant, tổ chức, phân quyền",
+  "output": "erd-nen-tang.html",
+  "quality_profile": "standard"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "entities": [
+  {
+   "id": "plan",
+   "label": "plan",
+   "row": 0,
+   "col": 1,
+   "tag": "Nhà cung cấp VVS",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar(16)",
+     "key": "pk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "seat_limit",
+     "type": "int"
+    },
+    {
+     "name": "price_vnd",
+     "type": "bigint"
+    }
+   ]
+  },
+  {
+   "id": "operator",
+   "label": "operator",
+   "row": 1,
+   "col": 1,
+   "tag": "Nhà cung cấp VVS",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "email",
+     "type": "varchar(255)",
+     "key": "uk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "role",
+     "type": "varchar(16)"
+    }
+   ]
+  },
+  {
+   "id": "module",
+   "label": "module",
+   "row": 2,
+   "col": 1,
+   "tag": "Nhà cung cấp VVS",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar(24)",
+     "key": "pk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)"
+    },
+    {
+     "name": "built",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "id": "permission",
+   "label": "permission",
+   "row": 3,
+   "col": 1,
+   "tag": "Nhà cung cấp VVS",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "serial",
+     "key": "pk"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)",
+     "key": "fk",
+     "references": "module.id"
+    },
+    {
+     "name": "resource",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "action",
+     "type": "varchar(20)"
+    }
+   ]
+  },
+  {
+   "id": "tenant",
+   "label": "tenant",
+   "row": 0,
+   "col": 0,
+   "tag": "Tenant, licence",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar(24)",
+     "key": "pk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(160)"
+    },
+    {
+     "name": "domain",
+     "type": "varchar(120)",
+     "key": "uk"
+    },
+    {
+     "name": "plan_id",
+     "type": "varchar(16)",
+     "key": "fk",
+     "references": "plan.id"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "trial_ends",
+     "type": "date"
+    },
+    {
+     "name": "suspended_reason",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "tenant_module",
+   "label": "tenant_module",
+   "row": 1,
+   "col": 0,
+   "tag": "Tenant, licence",
+   "attributes": [
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "tenant.id"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "module.id"
+    },
+    {
+     "name": "enabled",
+     "type": "boolean"
+    },
+    {
+     "name": "seats",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "business_settings",
+   "label": "business_settings",
+   "row": 2,
+   "col": 0,
+   "tag": "Tenant, licence",
+   "attributes": [
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "tenant.id"
+    },
+    {
+     "name": "currency",
+     "type": "char(3)"
+    },
+    {
+     "name": "vat_default",
+     "type": "varchar(8)"
+    },
+    {
+     "name": "discount_approval_pct",
+     "type": "numeric"
+    },
+    {
+     "name": "po_approval_limit",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "security_policy",
+   "label": "security_policy",
+   "row": 3,
+   "col": 0,
+   "tag": "Tenant, licence",
+   "attributes": [
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "tenant.id"
+    },
+    {
+     "name": "sso_provider",
+     "type": "varchar(20)"
+    },
+    {
+     "name": "mfa_policy",
+     "type": "varchar(10)"
+    },
+    {
+     "name": "session_idle_min",
+     "type": "int"
+    },
+    {
+     "name": "ip_ranges",
+     "type": "cidr[]"
+    }
+   ]
+  },
+  {
+   "id": "department",
+   "label": "department",
+   "row": 0,
+   "col": 2,
+   "tag": "Tổ chức, phân quyền",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "parent_id",
+     "type": "uuid"
+    },
+    {
+     "name": "code",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "head_id",
+     "type": "uuid"
+    }
+   ]
+  },
+  {
+   "id": "app_user",
+   "label": "app_user",
+   "row": 1,
+   "col": 2,
+   "tag": "Tổ chức, phân quyền",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)",
+     "key": "fk",
+     "references": "tenant.id"
+    },
+    {
+     "name": "email",
+     "type": "varchar(255)",
+     "key": "uk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "department_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "department.id"
+    },
+    {
+     "name": "manager_id",
+     "type": "uuid"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "mfa",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "id": "role",
+   "label": "role",
+   "row": 3,
+   "col": 2,
+   "tag": "Tổ chức, phân quyền",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)"
+    },
+    {
+     "name": "scope",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "built_in",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "id": "role_permission",
+   "label": "role_permission",
+   "row": 4,
+   "col": 2,
+   "tag": "Tổ chức, phân quyền",
+   "attributes": [
+    {
+     "name": "role_id",
+     "type": "uuid",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "role.id"
+    },
+    {
+     "name": "permission_id",
+     "type": "int",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "permission.id"
+    }
+   ]
+  },
+  {
+   "id": "user_module_role",
+   "label": "user_module_role",
+   "row": 2,
+   "col": 2,
+   "tag": "Tổ chức, phân quyền",
+   "attributes": [
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "app_user.id"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "module.id"
+    },
+    {
+     "name": "role_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "role.id"
+    }
+   ]
+  },
+  {
+   "id": "doc_sequence",
+   "label": "doc_sequence",
+   "row": 0,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)",
+     "key": "pk"
+    },
+    {
+     "name": "key",
+     "type": "varchar(24)",
+     "key": "pk"
+    },
+    {
+     "name": "prefix",
+     "type": "varchar(16)"
+    },
+    {
+     "name": "pad",
+     "type": "int"
+    },
+    {
+     "name": "next_value",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "approval",
+   "label": "approval",
+   "row": 1,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "varchar(80)",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "kind",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "requester_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "app_user.id"
+    },
+    {
+     "name": "approver_ids",
+     "type": "uuid[]"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "payload",
+     "type": "jsonb"
+    }
+   ]
+  },
+  {
+   "id": "notification",
+   "label": "notification",
+   "row": 2,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "to_user_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "app_user.id"
+    },
+    {
+     "name": "module_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "title",
+     "type": "text"
+    },
+    {
+     "name": "read_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "audit_log",
+   "label": "audit_log",
+   "row": 3,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigserial",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid"
+    },
+    {
+     "name": "action",
+     "type": "varchar(60)"
+    },
+    {
+     "name": "object",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "event_outbox",
+   "label": "event_outbox",
+   "row": 4,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigserial",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)"
+    },
+    {
+     "name": "payload",
+     "type": "jsonb"
+    },
+    {
+     "name": "published_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "partner",
+   "label": "partner",
+   "row": 5,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "code",
+     "type": "varchar(16)",
+     "key": "uk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(160)"
+    },
+    {
+     "name": "tax_code",
+     "type": "varchar(14)"
+    },
+    {
+     "name": "roles",
+     "type": "varchar[]"
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "label": "product",
+   "row": 6,
+   "col": 3,
+   "tag": "Dịch vụ, danh mục chung",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "tenant_id",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "code",
+     "type": "varchar(16)",
+     "key": "uk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(160)"
+    },
+    {
+     "name": "unit_price",
+     "type": "numeric"
+    },
+    {
+     "name": "vat_rate",
+     "type": "varchar(8)"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r-permission-module-id",
+   "from": "permission",
+   "to": "module",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-tenant-plan-id",
+   "from": "tenant",
+   "to": "plan",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-tenant-module-tenant-id",
+   "from": "tenant_module",
+   "to": "tenant",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-tenant-module-module-id",
+   "from": "tenant_module",
+   "to": "module",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-business-settings-tenant-id",
+   "from": "business_settings",
+   "to": "tenant",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-security-policy-tenant-id",
+   "from": "security_policy",
+   "to": "tenant",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-app-user-tenant-id",
+   "from": "app_user",
+   "to": "tenant",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-app-user-department-id",
+   "from": "app_user",
+   "to": "department",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-role-permission-role-id",
+   "from": "role_permission",
+   "to": "role",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-role-permission-permission-id",
+   "from": "role_permission",
+   "to": "permission",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-user-module-role-user-id",
+   "from": "user_module_role",
+   "to": "app_user",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-user-module-role-module-id",
+   "from": "user_module_role",
+   "to": "module",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-user-module-role-role-id",
+   "from": "user_module_role",
+   "to": "role",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-approval-requester-id",
+   "from": "approval",
+   "to": "app_user",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-notification-to-user-id",
+   "from": "notification",
+   "to": "app_user",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  }
+ ]
+}

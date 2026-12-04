@@ -1,0 +1,207 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng nghỉ phép, chấm công và bảng lương",
+    "output": "07-nghi-phep-bang-luong.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Nguồn từ phân hệ khác"
+        },
+        "backend": {
+          "label": "Bước nghiệp vụ"
+        },
+        "messagebus": {
+          "label": "Sự kiện trên bus"
+        },
+        "database": {
+          "label": "Chứng từ được ghi sổ"
+        },
+        "security": {
+          "label": "Phê duyệt, kiểm soát"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "emp",
+      "label": "Nhân viên"
+    },
+    {
+      "id": "appr",
+      "label": "Phê duyệt",
+      "variant": "exception"
+    },
+    {
+      "id": "hr",
+      "label": "Nhân sự"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "label": "Nghỉ phép",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "p2",
+      "label": "Bảng lương tháng",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "leave",
+    "apl",
+    "balance",
+    "payroll",
+    "app",
+    "paid",
+    "payslip"
+  ],
+  "nodes": [
+    {
+      "id": "leave",
+      "lane": "emp",
+      "col": 0,
+      "type": "external",
+      "label": "Đơn nghỉ phép",
+      "sublabel": "loại nghỉ có giới hạn"
+    },
+    {
+      "id": "apl",
+      "lane": "appr",
+      "col": 1,
+      "type": "security",
+      "label": "Quản lý và HR duyệt",
+      "sublabel": "ap-hr-<leave>"
+    },
+    {
+      "id": "balance",
+      "lane": "hr",
+      "col": 2,
+      "type": "database",
+      "label": "Số ngày phép",
+      "sublabel": "12 + 1 ngày mỗi 5 năm"
+    },
+    {
+      "id": "attend",
+      "lane": "emp",
+      "col": 2,
+      "type": "external",
+      "label": "Chấm công",
+      "sublabel": "check-in, check-out"
+    },
+    {
+      "id": "payroll",
+      "lane": "hr",
+      "col": 3,
+      "type": "backend",
+      "label": "Bảng lương nháp",
+      "sublabel": "BHXH, BHYT, BHTN, TNCN",
+      "tag": "draft"
+    },
+    {
+      "id": "app",
+      "lane": "appr",
+      "col": 4,
+      "type": "security",
+      "label": "Giám đốc duyệt",
+      "sublabel": "resource payroll"
+    },
+    {
+      "id": "paid",
+      "lane": "hr",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Đã chi trả",
+      "sublabel": "hr.payroll.paid"
+    },
+    {
+      "id": "payslip",
+      "lane": "emp",
+      "col": 5,
+      "type": "external",
+      "label": "Phiếu lương",
+      "sublabel": "chỉ xem của mình"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "leave",
+      "to": "apl",
+      "label": "gửi",
+      "variant": "security"
+    },
+    {
+      "id": "e2",
+      "from": "apl",
+      "to": "balance",
+      "label": "được duyệt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "balance",
+      "to": "payroll",
+      "label": "nghỉ không lương"
+    },
+    {
+      "id": "e4",
+      "from": "attend",
+      "to": "payroll",
+      "label": "ngày công",
+      "variant": "dashed",
+      "role": "async"
+    },
+    {
+      "id": "e5",
+      "from": "payroll",
+      "to": "app",
+      "label": "gửi duyệt",
+      "variant": "security"
+    },
+    {
+      "id": "e6",
+      "from": "app",
+      "to": "paid",
+      "label": "được duyệt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "paid",
+      "to": "payslip",
+      "label": "phát hành"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Quy tắc lương Việt Nam 2026",
+      "items": [
+        "Người lao động: BHXH 8%, BHYT 1,5%, BHTN 1%; doanh nghiệp: 17,5% / 3% / 1%",
+        "Trần BHXH/BHYT 50.600.000 ₫; trần BHTN 106.200.000 ₫; thử việc không đóng",
+        "TNCN luỹ tiến 7 bậc; giảm trừ bản thân 15.500.000 ₫, người phụ thuộc 6.200.000 ₫",
+        "Ngày công chuẩn 22; nghỉ không lương trừ theo ngày"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Dịch vụ nền HR",
+      "items": [
+        "HrService nghe platform.approval.decided để cập nhật đơn nghỉ, bảng lương",
+        "Tạo lại phê duyệt cho đơn nghỉ đang chờ khi khởi động",
+        "Trả hr.contracts.snapshot cho Tài liệu: loại hợp đồng và ngày hết hạn, không có lương"
+      ]
+    }
+  ]
+}

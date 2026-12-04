@@ -1,0 +1,242 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Các lớp nghiệp vụ theo đối tượng",
+  "output": "lop.html",
+  "quality_profile": "showcase",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Con người"
+    },
+    "frontend": {
+     "label": "Màn hình quản trị"
+    },
+    "cloud": {
+     "label": "Đơn vị khách hàng"
+    },
+    "security": {
+     "label": "Quyền, licence"
+    },
+    "backend": {
+     "label": "Nghiệp vụ"
+    },
+    "messagebus": {
+     "label": "Dịch vụ dùng chung"
+    },
+    "database": {
+     "label": "Dữ liệu"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "vvs_staff",
+   "type": "external",
+   "label": "Nhân viên VVS",
+   "sublabel": "owner, support"
+  },
+  {
+   "id": "console",
+   "type": "frontend",
+   "label": "Console vận hành",
+   "sublabel": "tạo tenant, đổi trạng thái"
+  },
+  {
+   "id": "catalog",
+   "type": "database",
+   "label": "Gói và module",
+   "sublabel": "Starter, Business, Enterprise"
+  },
+  {
+   "id": "tenant",
+   "type": "cloud",
+   "label": "Tenant khách hàng",
+   "sublabel": "active, trial, suspended"
+  },
+  {
+   "id": "licence",
+   "type": "security",
+   "label": "Licence và seat",
+   "sublabel": "bật module, giới hạn người"
+  },
+  {
+   "id": "org_admin",
+   "type": "external",
+   "label": "Quản trị viên khách hàng",
+   "sublabel": "org-admin, user-manager, auditor"
+  },
+  {
+   "id": "users",
+   "type": "frontend",
+   "label": "Người dùng, phòng ban",
+   "sublabel": "mời, MFA, cây phòng ban"
+  },
+  {
+   "id": "roles",
+   "type": "security",
+   "label": "Vai trò và phạm vi",
+   "sublabel": "own, team, department, all"
+  },
+  {
+   "id": "settings",
+   "type": "frontend",
+   "label": "Bảo mật, cấu hình",
+   "sublabel": "SSO, VAT, tiền tệ, ngưỡng"
+  },
+  {
+   "id": "staff",
+   "type": "external",
+   "label": "Nhân viên khách hàng",
+   "sublabel": "một vai trò mỗi module"
+  },
+  {
+   "id": "modules",
+   "type": "backend",
+   "label": "8 phân hệ nghiệp vụ",
+   "sublabel": "CRM, Bán, Tài chính, Kho, Mua, Dự án, HR, Tài liệu"
+  },
+  {
+   "id": "shared",
+   "type": "messagebus",
+   "label": "Dịch vụ dùng chung",
+   "sublabel": "phê duyệt, số chứng từ, thông báo"
+  },
+  {
+   "id": "data",
+   "type": "database",
+   "label": "Dữ liệu theo tenant",
+   "sublabel": "tách theo tenant_id, có audit"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "1. Nhà cung cấp SaaS: Vạn Vật Số",
+   "wraps": [
+    "vvs_staff",
+    "console",
+    "catalog"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "2. Đơn vị khách hàng và quản trị hệ thống",
+   "wraps": [
+    "tenant",
+    "licence"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "3. Quản trị tổ chức của khách hàng",
+   "wraps": [
+    "org_admin",
+    "users",
+    "roles",
+    "settings"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "4. Nghiệp vụ từng phân hệ",
+   "wraps": [
+    "staff",
+    "modules",
+    "shared",
+    "data"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "c1",
+   "from": "vvs_staff",
+   "to": "console",
+   "label": "vận hành",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c2",
+   "from": "console",
+   "to": "tenant",
+   "label": "tạo, đình chỉ",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c3",
+   "from": "catalog",
+   "to": "licence",
+   "label": "gói giới hạn seat"
+  },
+  {
+   "id": "c4",
+   "from": "tenant",
+   "to": "licence",
+   "label": "bật module, cấp seat",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c5",
+   "from": "licence",
+   "to": "org_admin",
+   "label": "mời quản trị đầu tiên"
+  },
+  {
+   "id": "c6",
+   "from": "org_admin",
+   "to": "users",
+   "label": "mời, đình chỉ"
+  },
+  {
+   "id": "c7",
+   "from": "org_admin",
+   "to": "roles",
+   "label": "gán vai trò"
+  },
+  {
+   "id": "c8",
+   "from": "org_admin",
+   "to": "settings",
+   "label": "cấu hình"
+  },
+  {
+   "id": "c9",
+   "from": "roles",
+   "to": "modules",
+   "label": "can(module, tài nguyên, hành động)",
+   "variant": "security"
+  },
+  {
+   "id": "c10",
+   "from": "staff",
+   "to": "modules",
+   "label": "làm việc",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c11",
+   "from": "modules",
+   "to": "shared",
+   "label": "duyệt, đánh số"
+  },
+  {
+   "id": "c12",
+   "from": "modules",
+   "to": "data",
+   "label": "ghi theo tenant"
+  },
+  {
+   "id": "c13",
+   "from": "settings",
+   "to": "modules",
+   "label": "VAT, ngưỡng duyệt",
+   "variant": "dashed"
+  }
+ ]
+}

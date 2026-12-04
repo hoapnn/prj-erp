@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Vạn Vật Số ERP: tổng quan hoạt động",
+    "output": "01-tong-quan.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Người dùng"
+        },
+        "frontend": {
+          "label": "Shell"
+        },
+        "backend": {
+          "label": "Phân hệ nghiệp vụ"
+        },
+        "messagebus": {
+          "label": "Bus sự kiện"
+        },
+        "security": {
+          "label": "Quyền, phê duyệt"
+        },
+        "database": {
+          "label": "Lưu trữ"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Người dùng",
+      "sublabel": "đăng nhập theo lời mời"
+    },
+    {
+      "id": "shell",
+      "type": "frontend",
+      "label": "Shell",
+      "sublabel": "Home, sidebar, chuông, console",
+      "href": "09-dich-vu-nen-so-thong-bao.html"
+    },
+    {
+      "id": "access",
+      "type": "security",
+      "label": "Quyền và scope",
+      "sublabel": "module → tài nguyên → hành động"
+    },
+    {
+      "id": "crm",
+      "type": "backend",
+      "label": "CRM",
+      "sublabel": "deal, báo giá, hoa hồng",
+      "href": "03-ban-hang-thu-tien.html"
+    },
+    {
+      "id": "sales",
+      "type": "backend",
+      "label": "Bán hàng",
+      "sublabel": "đơn bán, phiếu giao",
+      "href": "03-ban-hang-thu-tien.html"
+    },
+    {
+      "id": "fin",
+      "type": "backend",
+      "label": "Tài chính",
+      "sublabel": "hóa đơn, thu, chi",
+      "drilldowns": [
+        {
+          "href": "03-ban-hang-thu-tien.html",
+          "label": "Bán hàng đến thu tiền",
+          "diagram_type": "workflow"
+        },
+        {
+          "href": "04-mua-hang-chi-tra.html",
+          "label": "Mua hàng đến chi trả",
+          "diagram_type": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "inv",
+      "type": "backend",
+      "label": "Kho",
+      "sublabel": "nhập, xuất, kiểm kê",
+      "drilldowns": [
+        {
+          "href": "03-ban-hang-thu-tien.html",
+          "label": "Xuất kho khi giao đủ",
+          "diagram_type": "workflow"
+        },
+        {
+          "href": "04-mua-hang-chi-tra.html",
+          "label": "Nhập kho khi nhận hàng",
+          "diagram_type": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "proc",
+      "type": "backend",
+      "label": "Mua hàng",
+      "sublabel": "PR, PO, hóa đơn mua",
+      "href": "04-mua-hang-chi-tra.html"
+    },
+    {
+      "id": "proj",
+      "type": "backend",
+      "label": "Dự án",
+      "sublabel": "nhiệm vụ, giờ, ngân sách",
+      "href": "06-du-an.html"
+    },
+    {
+      "id": "hr",
+      "type": "backend",
+      "label": "Nhân sự",
+      "sublabel": "nghỉ phép, lương",
+      "href": "07-nghi-phep-bang-luong.html"
+    },
+    {
+      "id": "docs",
+      "type": "backend",
+      "label": "Tài liệu",
+      "sublabel": "phiên bản, chia sẻ, duyệt",
+      "href": "08-tai-lieu.html"
+    },
+    {
+      "id": "bus",
+      "type": "messagebus",
+      "label": "Bus sự kiện",
+      "sublabel": "publish, useEvent",
+      "href": "02-ban-do-su-kien.html"
+    },
+    {
+      "id": "approvals",
+      "type": "security",
+      "label": "Phê duyệt chung",
+      "sublabel": "pending → decided",
+      "href": "05-phe-duyet.html"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "localStorage theo tenant",
+      "sublabel": "số chứng từ, thông báo, audit",
+      "href": "09-dich-vu-nen-so-thong-bao.html"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Phân hệ nghiệp vụ",
+      "wraps": [
+        "crm",
+        "sales",
+        "fin",
+        "inv",
+        "proc",
+        "proj",
+        "hr",
+        "docs"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "user",
+      "to": "shell",
+      "label": "mở module",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "shell",
+      "to": "access",
+      "label": "kiểm tra quyền"
+    },
+    {
+      "id": "c2b",
+      "from": "shell",
+      "to": "bus",
+      "label": "gắn dịch vụ nền"
+    },
+    {
+      "id": "c2c",
+      "from": "shell",
+      "to": "approvals",
+      "label": "hộp duyệt ở Home"
+    },
+    {
+      "id": "c3",
+      "from": "crm",
+      "to": "sales",
+      "label": "deal thắng",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "sales",
+      "to": "fin",
+      "label": "giao đủ",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c5",
+      "from": "sales",
+      "to": "inv",
+      "label": "xuất kho"
+    },
+    {
+      "id": "c6",
+      "from": "proc",
+      "to": "inv",
+      "label": "nhập kho"
+    },
+    {
+      "id": "c7",
+      "from": "proc",
+      "to": "fin",
+      "label": "hóa đơn mua"
+    },
+    {
+      "id": "c8",
+      "from": "fin",
+      "to": "crm",
+      "label": "tiền đã thu"
+    },
+    {
+      "id": "c9",
+      "from": "crm",
+      "to": "proj",
+      "label": "deal, đơn bán",
+      "variant": "dashed"
+    },
+    {
+      "id": "c10",
+      "from": "proj",
+      "to": "docs",
+      "label": "liên kết",
+      "variant": "dashed"
+    },
+    {
+      "id": "c11",
+      "from": "hr",
+      "to": "docs",
+      "label": "hợp đồng",
+      "variant": "dashed"
+    },
+    {
+      "id": "c12",
+      "from": "approvals",
+      "to": "bus",
+      "label": "approval.decided",
+      "variant": "security"
+    },
+    {
+      "id": "c13",
+      "from": "shell",
+      "to": "store",
+      "label": "lưu theo tenant"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Nguyên tắc",
+      "items": [
+        "Module không import module khác: chỉ qua sự kiện, phê duyệt, slot và dữ liệu chung",
+        "Dịch vụ nền của mọi module có licence luôn chạy, kể cả khi người dùng không mở module",
+        "Bấm vào từng khối để mở sơ đồ chi tiết"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Các sơ đồ chi tiết",
+      "items": [
+        "02 Bản đồ sự kiện · 03 Bán hàng → thu tiền · 04 Mua hàng → chi trả",
+        "05 Phê duyệt · 06 Dự án · 07 Nghỉ phép, bảng lương",
+        "08 Tài liệu · 09 Dịch vụ nền, số chứng từ, thông báo"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Phạm vi",
+      "items": [
+        "Bản hiện tại chạy hoàn toàn trong trình duyệt, chưa có backend",
+        "Admin (người dùng, vai trò, licence, audit) dùng chung store platform"
+      ]
+    }
+  ]
+}

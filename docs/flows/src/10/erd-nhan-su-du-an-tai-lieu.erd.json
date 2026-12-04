@@ -1,0 +1,752 @@
+{
+ "schema_version": 1,
+ "diagram_type": "erd",
+ "meta": {
+  "title": "Dữ liệu nghiệp vụ: nhân sự, dự án, tài liệu",
+  "output": "erd-nhan-su-du-an-tai-lieu.html",
+  "quality_profile": "standard"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "entities": [
+  {
+   "id": "employee",
+   "label": "employee",
+   "row": 0,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "key": "uk"
+    },
+    {
+     "name": "base_salary",
+     "type": "numeric"
+    },
+    {
+     "name": "dependants",
+     "type": "int"
+    },
+    {
+     "name": "bank_account",
+     "type": "varchar(30)"
+    }
+   ]
+  },
+  {
+   "id": "employment_contract",
+   "label": "employment_contract",
+   "row": 1,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "employee_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "employee.id"
+    },
+    {
+     "name": "type",
+     "type": "varchar(16)"
+    },
+    {
+     "name": "start_date",
+     "type": "date"
+    },
+    {
+     "name": "end_date",
+     "type": "date"
+    }
+   ]
+  },
+  {
+   "id": "leave_request",
+   "label": "leave_request",
+   "row": 2,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "employee_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "employee.id"
+    },
+    {
+     "name": "type",
+     "type": "varchar(16)"
+    },
+    {
+     "name": "days",
+     "type": "numeric"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "approval_id",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "attendance",
+   "label": "attendance",
+   "row": 3,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "employee_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "employee.id"
+    },
+    {
+     "name": "date",
+     "type": "date"
+    },
+    {
+     "name": "check_in",
+     "type": "time"
+    },
+    {
+     "name": "check_out",
+     "type": "time"
+    }
+   ]
+  },
+  {
+   "id": "payroll_run",
+   "label": "payroll_run",
+   "row": 4,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "period",
+     "type": "char(7)",
+     "key": "uk"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "approval_id",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "payslip",
+   "label": "payslip",
+   "row": 5,
+   "col": 0,
+   "tag": "Nhân sự",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "run_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "payroll_run.id"
+    },
+    {
+     "name": "employee_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "employee.id"
+    },
+    {
+     "name": "gross",
+     "type": "numeric"
+    },
+    {
+     "name": "insurance",
+     "type": "numeric"
+    },
+    {
+     "name": "pit",
+     "type": "numeric"
+    },
+    {
+     "name": "net",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "project",
+   "label": "project",
+   "row": 0,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "number",
+     "type": "varchar(20)",
+     "key": "uk"
+    },
+    {
+     "name": "code",
+     "type": "varchar(8)",
+     "key": "uk"
+    },
+    {
+     "name": "partner_id",
+     "type": "uuid"
+    },
+    {
+     "name": "deal_id",
+     "type": "uuid"
+    },
+    {
+     "name": "manager_id",
+     "type": "uuid"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "budget",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "project_member",
+   "label": "project_member",
+   "row": 1,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "project.id"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "hourly_rate",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "milestone",
+   "label": "milestone",
+   "row": 2,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "project.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "due_date",
+     "type": "date"
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "label": "task",
+   "row": 3,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "project.id"
+    },
+    {
+     "name": "milestone_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "milestone.id"
+    },
+    {
+     "name": "key",
+     "type": "varchar(16)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "assignee_id",
+     "type": "uuid"
+    },
+    {
+     "name": "estimate_h",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "timesheet",
+   "label": "timesheet",
+   "row": 4,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "project_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "project.id"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid"
+    },
+    {
+     "name": "week",
+     "type": "date"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "approval_id",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "time_entry",
+   "label": "time_entry",
+   "row": 5,
+   "col": 1,
+   "tag": "Dự án",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "timesheet_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "timesheet.id"
+    },
+    {
+     "name": "task_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "task.id"
+    },
+    {
+     "name": "date",
+     "type": "date"
+    },
+    {
+     "name": "hours",
+     "type": "numeric"
+    }
+   ]
+  },
+  {
+   "id": "folder",
+   "label": "folder",
+   "row": 0,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "parent_id",
+     "type": "uuid"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "share",
+     "type": "jsonb"
+    }
+   ]
+  },
+  {
+   "id": "document",
+   "label": "document",
+   "row": 1,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "number",
+     "type": "varchar(20)",
+     "key": "uk"
+    },
+    {
+     "name": "folder_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "folder.id"
+    },
+    {
+     "name": "owner_id",
+     "type": "uuid"
+    },
+    {
+     "name": "category",
+     "type": "varchar(16)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "version",
+     "type": "int"
+    },
+    {
+     "name": "approved_version",
+     "type": "int"
+    },
+    {
+     "name": "expires",
+     "type": "date"
+    }
+   ]
+  },
+  {
+   "id": "doc_version",
+   "label": "doc_version",
+   "row": 2,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "document_id",
+     "type": "uuid",
+     "key": [
+      "pk",
+      "fk"
+     ],
+     "references": "document.id"
+    },
+    {
+     "name": "v",
+     "type": "int",
+     "key": "pk"
+    },
+    {
+     "name": "file_name",
+     "type": "varchar(200)"
+    },
+    {
+     "name": "size",
+     "type": "bigint"
+    },
+    {
+     "name": "by_id",
+     "type": "uuid"
+    }
+   ]
+  },
+  {
+   "id": "doc_share",
+   "label": "doc_share",
+   "row": 3,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "document_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "document.id"
+    },
+    {
+     "name": "target_type",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "target_id",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "can_edit",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "id": "doc_link",
+   "label": "doc_link",
+   "row": 4,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "document_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "document.id"
+    },
+    {
+     "name": "target_type",
+     "type": "varchar(20)"
+    },
+    {
+     "name": "target_id",
+     "type": "uuid"
+    }
+   ]
+  },
+  {
+   "id": "doc_review",
+   "label": "doc_review",
+   "row": 5,
+   "col": 2,
+   "tag": "Tài liệu",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "key": "pk"
+    },
+    {
+     "name": "document_id",
+     "type": "uuid",
+     "key": "fk",
+     "references": "document.id"
+    },
+    {
+     "name": "version",
+     "type": "int"
+    },
+    {
+     "name": "approval_id",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "result",
+     "type": "varchar(12)"
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r-employment-contract-employee-id",
+   "from": "employment_contract",
+   "to": "employee",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-leave-request-employee-id",
+   "from": "leave_request",
+   "to": "employee",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-attendance-employee-id",
+   "from": "attendance",
+   "to": "employee",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-payslip-run-id",
+   "from": "payslip",
+   "to": "payroll_run",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-payslip-employee-id",
+   "from": "payslip",
+   "to": "employee",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-project-member-project-id",
+   "from": "project_member",
+   "to": "project",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-milestone-project-id",
+   "from": "milestone",
+   "to": "project",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-task-project-id",
+   "from": "task",
+   "to": "project",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-task-milestone-id",
+   "from": "task",
+   "to": "milestone",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-timesheet-project-id",
+   "from": "timesheet",
+   "to": "project",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-time-entry-timesheet-id",
+   "from": "time_entry",
+   "to": "timesheet",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-time-entry-task-id",
+   "from": "time_entry",
+   "to": "task",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-document-folder-id",
+   "from": "document",
+   "to": "folder",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-doc-version-document-id",
+   "from": "doc_version",
+   "to": "document",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-doc-share-document-id",
+   "from": "doc_share",
+   "to": "document",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-doc-link-document-id",
+   "from": "doc_link",
+   "to": "document",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "r-doc-review-document-id",
+   "from": "doc_review",
+   "to": "document",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  }
+ ]
+}

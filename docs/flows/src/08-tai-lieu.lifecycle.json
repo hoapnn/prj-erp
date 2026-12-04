@@ -1,0 +1,189 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời tài liệu và duyệt tài liệu",
+    "output": "08-tai-lieu.html",
+    "quality_profile": "showcase",
+    "parentHref": "01-tong-quan.html",
+    "feedback_links": false,
+    "legend": {
+      "entries": {
+        "start": {
+          "label": "Tải lên"
+        },
+        "active": {
+          "label": "Đang soạn"
+        },
+        "waiting": {
+          "label": "Chờ duyệt"
+        },
+        "success": {
+          "label": "Đã duyệt"
+        },
+        "failure": {
+          "label": "Cần sửa"
+        },
+        "neutral": {
+          "label": "Lưu trữ, xoá"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "upload",
+    "draft",
+    "review",
+    "approved"
+  ],
+  "states": [
+    {
+      "id": "upload",
+      "type": "start",
+      "label": "Tải lên v1",
+      "sublabel": "số TL-2026-0001",
+      "tag": "docs.document.created",
+      "step": "01"
+    },
+    {
+      "id": "draft",
+      "type": "active",
+      "label": "Draft",
+      "sublabel": "kế thừa chia sẻ của thư mục",
+      "step": "02"
+    },
+    {
+      "id": "review",
+      "type": "waiting",
+      "label": "In review",
+      "sublabel": "người duyệt được chọn",
+      "tag": "ap-docs-<doc>-v<n>",
+      "step": "03"
+    },
+    {
+      "id": "approved",
+      "type": "success",
+      "label": "Approved",
+      "sublabel": "ghi phiên bản được duyệt",
+      "tag": "docs.document.approved",
+      "step": "04"
+    },
+    {
+      "id": "changes",
+      "type": "failure",
+      "label": "Changes asked",
+      "sublabel": "kèm ghi chú",
+      "tag": "docs.document.rejected"
+    },
+    {
+      "id": "archived",
+      "type": "neutral",
+      "label": "Archived",
+      "sublabel": "khôi phục được"
+    },
+    {
+      "id": "deleted",
+      "type": "neutral",
+      "label": "Đã xoá",
+      "sublabel": "cần xác nhận",
+      "tag": "docs.document.deleted"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "upload",
+      "to": "draft",
+      "label": "lưu"
+    },
+    {
+      "id": "t2",
+      "from": "draft",
+      "to": "review",
+      "label": "gửi duyệt",
+      "variant": "security"
+    },
+    {
+      "id": "t3",
+      "from": "review",
+      "to": "approved",
+      "label": "duyệt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t4",
+      "from": "review",
+      "to": "changes",
+      "label": "yêu cầu sửa",
+      "variant": "security"
+    },
+    {
+      "id": "t5",
+      "from": "changes",
+      "to": "draft",
+      "label": "tải phiên bản mới"
+    },
+    {
+      "id": "t6",
+      "from": "review",
+      "to": "draft",
+      "label": "phiên bản mới / rút",
+      "note": "yêu cầu duyệt đang chờ bị huỷ",
+      "variant": "dashed"
+    },
+    {
+      "id": "t7",
+      "from": "approved",
+      "to": "draft",
+      "label": "phiên bản mới"
+    },
+    {
+      "id": "t8",
+      "from": "approved",
+      "to": "archived",
+      "label": "lưu trữ"
+    },
+    {
+      "id": "t9",
+      "from": "archived",
+      "to": "approved",
+      "label": "khôi phục"
+    },
+    {
+      "id": "t10",
+      "from": "draft",
+      "to": "deleted",
+      "label": "xoá"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ai thấy tài liệu",
+      "items": [
+        "Chủ sở hữu luôn xem và sửa được",
+        "Vai trò có phạm vi bao trùm chủ sở hữu (quản lý: phòng ban, admin: tất cả)",
+        "Được chia sẻ: cả tổ chức, phòng ban và phòng con, vai trò, từng người; xem hoặc sửa",
+        "Người được nhờ duyệt"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Liên kết bản ghi",
+      "items": [
+        "Khách hàng, nhà cung cấp, deal, dự án, đơn bán, hợp đồng lao động",
+        "Dữ liệu từ crm.deals, sales.orders, projects.projects, hr.contracts snapshot",
+        "Mở liên kết chỉ khi người dùng có quyền ở module đó"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Nhắc",
+      "items": [
+        "Chủ sở hữu được báo một lần khi tài liệu hết hạn trong 45 ngày",
+        "Người mới được chia sẻ nhận thông báo (docs.document.shared)",
+        "Khôi phục từ Archived về Approved nếu bản hiện tại đã được duyệt, ngược lại về Draft"
+      ]
+    }
+  ]
+}
