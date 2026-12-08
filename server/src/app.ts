@@ -3,6 +3,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
+import * as einvoice from './modules/finance/einvoice';
 import * as finance from './modules/finance/service';
 import * as sales from './modules/sales/service';
 
@@ -111,6 +112,13 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   app.post<P>('/api/v1/finance/invoices/:id/void', (req) => run(req, (tx, ctx) => finance.voidInvoice(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/finance/receipts', (req, reply) => once(req, reply, (tx, ctx) => finance.recordReceipt(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/receipts/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => finance.reverseReceipt(tx, ctx, req.params.id, req.body as never)));
+  // hoá đơn điện tử, điều chỉnh/thay thế, 04/SS, POS (0010)
+  app.post<P>('/api/v1/finance/invoices/:id/successors', (req, reply) => once(req, reply, (tx, ctx) => einvoice.createSuccessor(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/einvoice-notices', (req, reply) => once(req, reply, (tx, ctx) => einvoice.createErrorNotice(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/einvoice-notices/:id/send', (req) => run(req, (tx, ctx) => einvoice.sendErrorNotice(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/pos-sessions', (req, reply) => once(req, reply, (tx, ctx) => einvoice.openPosSession(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/pos-sessions/:id/close', (req) => run(req, (tx, ctx) => einvoice.closePosSession(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/pos-sessions/:id/sales', (req, reply) => once(req, reply, (tx, ctx) => einvoice.posSale(tx, ctx, req.params.id, req.body as never)));
   app.get('/api/v1/finance/receivables', (req) => run(req, (tx, ctx) => finance.receivables(tx, ctx)));
 
   // Kỳ kế toán (Q9): năm tài chính tuỳ chỉnh, khoá/mở theo tháng
