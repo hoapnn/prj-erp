@@ -24,6 +24,10 @@ const VV: Record<string, ErrorCode> = {
   VV007: 'state', // hoá đơn đã gửi CQT
   VV008: 'state', // cờ tenant chỉ đổi theo hướng mở rộng
   VV009: 'invalid', // tenant thiếu cấu hình bắt buộc
+  VV011: 'invalid', // ngoại tệ chưa bật cho tenant
+  VV012: 'invalid', // tỷ giá/thuế suất không khớp danh mục
+  VV013: 'conflict', // đơn đã có hoá đơn (một đơn một hoá đơn)
+  VV014: 'invalid', // thuế suất không có hiệu lực ở ngày chứng từ
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

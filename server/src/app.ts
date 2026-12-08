@@ -110,6 +110,7 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   app.post<P>('/api/v1/finance/invoices/:id/issue', (req) => run(req, (tx, ctx) => finance.issueInvoice(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/finance/invoices/:id/void', (req) => run(req, (tx, ctx) => finance.voidInvoice(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/finance/receipts', (req, reply) => once(req, reply, (tx, ctx) => finance.recordReceipt(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/receipts/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => finance.reverseReceipt(tx, ctx, req.params.id, req.body as never)));
   app.get('/api/v1/finance/receivables', (req) => run(req, (tx, ctx) => finance.receivables(tx, ctx)));
 
   // Kỳ kế toán (Q9): năm tài chính tuỳ chỉnh, khoá/mở theo tháng

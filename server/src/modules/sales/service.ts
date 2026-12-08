@@ -2,7 +2,9 @@
 import { z } from 'zod';
 import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
+import { resolveFx } from '../finance/service';
 import { audit, checkVersion, emit, lockRow, need, nextNumber } from '../../platform/core';
+import { add, cmp } from '../../platform/decimal.js';
 import { priceLine, sumLines } from '../../platform/money';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -48,7 +50,8 @@ export async function createOrder(tx: Tx, ctx: Ctx, input: z.input<typeof OrderI
   const o = OrderIn.parse(input);
   const tenant = (await tx.query('SELECT currency FROM tenant WHERE id = $1', [ctx.tenantId])).rows[0];
   const currency = o.currency || tenant.currency;
-  if (currency !== tenant.currency && !o.fxRate) throw new AppError('invalid', 'Cần tỷ giá cho đơn ngoại tệ', { field: 'fxRate' });
+  // ngoại tệ không đưa tỷ giá: tra bảng tỷ giá ngày đặt hàng (VCB/sửa tay, loại mặc định cho phải thu)
+  const fx = await resolveFx(tx, ctx, currency, o.orderDate || ctx.today, 'receivable', o.fxRate);
   const partner = (await tx.query('SELECT id FROM partner WHERE id = $1', [o.partnerId])).rows[0];
   if (!partner) throw new AppError('invalid', 'Khách hàng không tồn tại', { field: 'partnerId' });
   const lines = [];
@@ -64,9 +67,9 @@ export async function createOrder(tx: Tx, ctx: Ctx, input: z.input<typeof OrderI
   }
   const t = sumLines(lines, currency);
   const r = await tx.query(
-    `INSERT INTO sales_order (tenant_id, partner_id, owner_id, order_date, delivery_date, currency, fx_rate, net, vat, total, note, branch_id, created_by, updated_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $3, $3) RETURNING id`,
-    [ctx.tenantId, o.partnerId, ctx.userId, o.orderDate || ctx.today, o.deliveryDate || null, currency, o.fxRate || 1, t.net, t.vat, t.total, o.note, o.branchId ?? null],
+    `INSERT INTO sales_order (tenant_id, partner_id, owner_id, order_date, delivery_date, currency, fx_rate, fx_rate_id, net, vat, total, note, branch_id, created_by, updated_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $13, $8, $9, $10, $11, $12, $3, $3) RETURNING id`,
+    [ctx.tenantId, o.partnerId, ctx.userId, o.orderDate || ctx.today, o.deliveryDate || null, currency, fx.fxRate, t.net, t.vat, t.total, o.note, o.branchId ?? null, fx.fxRateId],
   );
   const id = r.rows[0].id;
   for (const l of lines) {
@@ -147,7 +150,7 @@ export async function deliver(tx: Tx, ctx: Ctx, orderId: string, input: z.input<
     const ol = lines.find((x) => x.id === l.orderLineId);
     if (!ol || seen.has(l.orderLineId)) throw new AppError('invalid', 'Dòng không thuộc đơn này hoặc bị lặp', { field: `lines.${i}.orderLineId` });
     seen.add(l.orderLineId);
-    if (ol.delivered_qty + l.qty > ol.qty + 1e-9) throw new AppError('invalid', 'Giao vượt số còn lại', { field: `lines.${i}.qty`, remaining: ol.qty - ol.delivered_qty });
+    if (cmp(add(ol.delivered_qty, l.qty), ol.qty) > 0) throw new AppError('invalid', 'Giao vượt số còn lại', { field: `lines.${i}.qty`, remaining: ol.qty - ol.delivered_qty });
   }
   const dateOf = d.date || ctx.today;
   const number = await nextNumber(tx, ctx, 'delivery', dateOf, o.branch_id as string | null);

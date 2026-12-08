@@ -22,7 +22,7 @@ const sql = (tenant: string, text: string, params: unknown[] = []) => as(tenant,
 /** Đơn (tuỳ chọn chi nhánh, tiền tệ) → giao đủ → hoá đơn phát hành → thu một phần */
 async function flow(tenant: string, opts: { branchId?: string; currency?: string } = {}) {
   const o = await as(tenant, (tx, c) => sales.createOrder(tx, c, {
-    partnerId: ids[tenant].partners['KH-0001'], branchId: opts.branchId, currency: opts.currency, fxRate: opts.currency ? 25000 : undefined,
+    partnerId: ids[tenant].partners['KH-0001'], branchId: opts.branchId, currency: opts.currency,
     lines: [{ name: 'Dịch vụ', qty: 1, unitPrice: 1000, vatCode: '10' }],
   }));
   const confirmed = await as(tenant, (tx, c) => sales.confirmOrder(tx, c, o.id, 1));
@@ -130,6 +130,7 @@ describe('cờ nghiệp vụ chỉ đổi theo hướng mở rộng (Phần B.1)
     await expect(setFlag('minhlong', 'invoice_order_mode', 'one_per_order')).rejects.toMatchObject({ code: 'VV008' });
     await setFlag('minhlong', 'fx_mode', 'multi_reval');
     await setFlag('minhlong', 'fx_mode', 'multi'); // chưa có chứng từ ngoại tệ: còn hạ được
+    await sql('minhlong', "INSERT INTO fx_rate (tenant_id, currency, date, kind, rate, source, reason, created_by) VALUES ($1, 'USD', '2026-11-01', 'buy_transfer', 25000, 'manual', 'Nhập tay cho test', $2)", [ids.minhlong.id, ids.minhlong.users['u-owner']]);
     await flow('minhlong', { currency: 'USD' });
     await expect(setFlag('minhlong', 'fx_mode', 'vnd_only')).rejects.toMatchObject({ code: 'VV008' });
     await setFlag('minhlong', 'fx_mode', 'multi_reval');
