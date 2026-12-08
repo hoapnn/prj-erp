@@ -1,0 +1,138 @@
+// Sổ cái (Q7 = B, migration 0009): chứng từ → bút toán kép trong cùng giao dịch.
+// Logic định khoản là hàm thuần ở src/platform/accounting/posting.js (có unit test); ở đây chỉ đọc chứng từ, quy đổi
+// sang đơn vị nhỏ nhất của tiền hạch toán và ghi journal_entry/journal_line. CSDL kiểm lúc COMMIT: bút toán cân,
+// hoá đơn phát hành/huỷ và phiếu thu nào cũng có bút toán đúng số quy đổi (VV017).
+import type { Ctx, Tx } from '../../db';
+import { AppError } from '../../errors';
+import { nextNumber } from '../../platform/core';
+import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
+import { invoiceLines, receiptLines, reverseLines, totals } from '../../../../src/platform/accounting/posting.js';
+
+interface PostLine {
+  account: string;
+  debit: number;
+  credit: number;
+  partnerId?: string | null;
+  branchId?: string | null;
+  itemId?: string | null;
+  currency?: string | null;
+  amountCur?: number | string | null;
+  fxRate?: number | string | null;
+}
+interface Base { currency: string; prec: number; acc: Record<string, string> }
+
+/** Tiền hạch toán của tenant và bảng vai trò → tài khoản theo chế độ kế toán đang dùng */
+async function base(tx: Tx): Promise<Base> {
+  const r = (await tx.query('SELECT t.currency, gl_accounts_map() AS acc FROM tenant t JOIN business_settings s ON s.tenant_id = t.id')).rows[0];
+  return { currency: r.currency, prec: precision(r.currency), acc: r.acc };
+}
+/** Số tiền hạch toán (numeric) → số nguyên đơn vị nhỏ nhất */
+const minor = (x: number | string, prec: number) => toNumber(round(mul(x, 10 ** prec), 0));
+
+const ACC = (b: Base, foreign: boolean) => ({
+  receivable: b.acc.receivable, revenue: b.acc.revenue, vatOut: b.acc.vat_out,
+  cash: foreign ? b.acc.cash_fx : b.acc.cash, bank: foreign ? b.acc.bank_fx : b.acc.bank,
+  fxGain: b.acc.fx_gain, fxLoss: b.acc.fx_loss,
+});
+
+async function insertEntry(tx: Tx, ctx: Ctx, e: {
+  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt'; sourceId: string;
+  legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
+}) {
+  const t = totals(e.lines);
+  if (!t.balanced) throw new AppError('invalid', `Bút toán không cân: Nợ ${t.debit} ≠ Có ${t.credit}`);
+  const number = await nextNumber(tx, ctx, 'journal', e.date);
+  const id = (await tx.query(
+    `INSERT INTO journal_entry (tenant_id, number, date, legal_entity_id, branch_id, kind, source_type, source_id, reversal_of, memo, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    [ctx.tenantId, number, e.date, e.legalEntityId ?? null, e.branchId ?? null, e.kind, e.sourceType, e.sourceId, e.reversalOf ?? null, e.memo, ctx.userId],
+  )).rows[0].id as string;
+  for (const [i, l] of e.lines.entries()) {
+    await tx.query(
+      `INSERT INTO journal_line (tenant_id, entry_id, line_no, account_code, debit, credit, currency, amount_cur, fx_rate, branch_id, partner_id, item_id, memo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+      [ctx.tenantId, id, i + 1, l.account, l.debit, l.credit, l.currency ?? null, l.currency ? l.amountCur : null, l.fxRate ?? null, l.branchId ?? null, l.partnerId ?? null, l.itemId ?? null, e.memo],
+    );
+  }
+  return { id, number };
+}
+
+/** Bút toán gốc của chứng từ (để đảo) */
+async function sourceEntry(tx: Tx, type: string, id: string) {
+  const e = (await tx.query("SELECT * FROM journal_entry WHERE source_type = $1 AND source_id = $2 AND kind = 'auto'", [type, id])).rows[0];
+  if (!e) throw new AppError('state', `Chứng từ chưa có bút toán gốc để đảo`);
+  const lines = (await tx.query('SELECT * FROM journal_line WHERE entry_id = $1 ORDER BY line_no', [e.id])).rows;
+  return {
+    entry: e,
+    lines: lines.map((l): PostLine => ({
+      account: l.account_code, debit: Number(l.debit), credit: Number(l.credit), partnerId: l.partner_id, branchId: l.branch_id,
+      itemId: l.item_id, currency: l.currency, amountCur: l.amount_cur, fxRate: l.fx_rate,
+    })),
+  };
+}
+
+/** Hoá đơn phát hành: Nợ 131 / Có 511 (từng dòng, chiều mặt hàng) / Có 33311, theo tỷ giá ngày phát hành */
+export async function postInvoice(tx: Tx, ctx: Ctx, invoiceId: string) {
+  const b = await base(tx);
+  const inv = (await tx.query('SELECT * FROM invoice WHERE id = $1', [invoiceId])).rows[0];
+  const lines = (await tx.query('SELECT net, product_id FROM invoice_line WHERE invoice_id = $1 ORDER BY line_no', [invoiceId])).rows;
+  const foreign = inv.currency !== b.currency;
+  const cur = foreign ? { currency: inv.currency, fxRate: inv.fx_rate } : {};
+  const posted = invoiceLines({
+    totalBase: minor(inv.total_base, b.prec), netBase: minor(inv.net_base, b.prec), vatBase: minor(inv.vat_base, b.prec),
+    partnerId: inv.partner_id, branchId: inv.branch_id,
+    lines: lines.map((l) => ({ netBase: minor(toBase(l.net, inv.fx_rate, b.currency), b.prec), itemId: l.product_id })),
+  }, ACC(b, foreign)).map((l: PostLine, i: number) => (foreign && i === 0 ? { ...l, ...cur, amountCur: inv.total } : l));
+  return insertEntry(tx, ctx, {
+    date: inv.issue_date, kind: 'auto', sourceType: 'invoice', sourceId: invoiceId, legalEntityId: inv.legal_entity_id, branchId: inv.branch_id,
+    memo: `Hoá đơn ${inv.number}`, lines: posted,
+  });
+}
+
+/** Huỷ hoá đơn đã phát hành: đảo nguyên bút toán gốc vào ngày huỷ */
+export async function postInvoiceVoid(tx: Tx, ctx: Ctx, invoiceId: string, date: string) {
+  const { entry, lines } = await sourceEntry(tx, 'invoice', invoiceId);
+  return insertEntry(tx, ctx, {
+    date, kind: 'reversal', sourceType: 'invoice', sourceId: invoiceId, legalEntityId: entry.legal_entity_id, branchId: entry.branch_id,
+    reversalOf: entry.id, memo: `Huỷ ${entry.memo}`, lines: reverseLines(lines),
+  });
+}
+
+/**
+ * Phiếu thu: Nợ 111/112 (tỷ giá ngày thu) / Có 131 (phần trừ nợ theo tỷ giá hoá đơn, phần trả trước theo tỷ giá ngày thu);
+ * chênh lệch tỷ giá đã thực hiện vào 515/635.
+ */
+export async function postReceipt(tx: Tx, ctx: Ctx, receiptId: string) {
+  const b = await base(tx);
+  const r = (await tx.query('SELECT * FROM receipt WHERE id = $1', [receiptId])).rows[0];
+  const allocs = (await tx.query(
+    'SELECT a.amount, a.amount_base, i.fx_rate AS invoice_rate FROM receipt_allocation a JOIN invoice i ON i.id = a.invoice_id WHERE a.receipt_id = $1',
+    [receiptId],
+  )).rows;
+  const foreign = r.currency !== b.currency;
+  const posted = receiptLines({
+    amountBase: minor(r.amount_base, b.prec), method: r.method === 'cash' ? 'cash' : 'bank', partnerId: r.partner_id, branchId: r.branch_id,
+    allocations: allocs.map((a) => ({ receiptBase: minor(a.amount_base, b.prec), invoiceBase: minor(toBase(a.amount, a.invoice_rate, b.currency), b.prec) })),
+  }, ACC(b, foreign)).map((l: PostLine, i: number) => (foreign && i === 0 ? { ...l, currency: r.currency, amountCur: r.amount, fxRate: r.fx_rate } : l));
+  return insertEntry(tx, ctx, {
+    date: r.date, kind: 'auto', sourceType: 'receipt', sourceId: receiptId, legalEntityId: r.legal_entity_id, branchId: r.branch_id,
+    memo: `Phiếu thu ${r.number}`, lines: posted,
+  });
+}
+
+/** Phiếu thu đảo (E4): đảo nguyên bút toán của phiếu gốc, nguồn là phiếu đảo */
+export async function postReceiptReversal(tx: Tx, ctx: Ctx, reversalId: string) {
+  const r = (await tx.query('SELECT id, number, date, reversal_of FROM receipt WHERE id = $1', [reversalId])).rows[0];
+  const { entry, lines } = await sourceEntry(tx, 'receipt', r.reversal_of);
+  return insertEntry(tx, ctx, {
+    date: r.date, kind: 'reversal', sourceType: 'receipt', sourceId: reversalId, legalEntityId: entry.legal_entity_id, branchId: entry.branch_id,
+    reversalOf: entry.id, memo: `Phiếu đảo ${r.number} (${entry.memo})`, lines: reverseLines(lines),
+  });
+}
+
+/** Bút toán kèm dòng, đọc theo chứng từ nguồn (API và kiểm thử) */
+export async function entriesFor(tx: Tx, sourceType: string, sourceId: string) {
+  const es = (await tx.query('SELECT * FROM journal_entry WHERE source_type = $1 AND source_id = $2 ORDER BY created_at, number', [sourceType, sourceId])).rows;
+  for (const e of es) e.lines = (await tx.query('SELECT * FROM journal_line WHERE entry_id = $1 ORDER BY line_no', [e.id])).rows;
+  return es;
+}

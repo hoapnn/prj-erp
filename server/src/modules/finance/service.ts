@@ -6,6 +6,7 @@ import { audit, checkVersion, emit, lockRow, need, needPerm, nextNumber } from '
 import { add, cmp, money, prorate, sign, sub, sumOf, toNumber } from '../../platform/decimal.js';
 import { priceLine, sumLines } from '../../platform/money';
 import { agingBucket } from '../../../../src/modules/finance/logic.js';
+import { postInvoice, postInvoiceVoid, postReceipt, postReceiptReversal } from './ledger';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const amount = z.union([z.number().positive(), z.string().regex(/^\d+(\.\d{1,2})?$/)]);
@@ -149,6 +150,7 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   // chưa có tỷ giá ngày phát hành trong bảng thì giữ tỷ giá đã chụp từ đơn
   const rate = await resolveFx(tx, ctx, inv.currency, issueDate, 'receivable').catch(() => ({ fxRate: inv.fx_rate as number, fxRateId: null }));
   await tx.query("UPDATE invoice SET status = 'issued', number = $2, issue_date = $3, due_date = $4, fx_rate = $6, fx_rate_id = $7, version = version + 1, updated_at = now(), updated_by = $5 WHERE id = $1", [id, number, issueDate, due, ctx.userId, rate.fxRate, rate.fxRateId]);
+  await postInvoice(tx, ctx, id);
   await emit(tx, ctx, 'finance.invoice.issued', { invoiceId: id, number, orderId: inv.order_id, total: inv.total, currency: inv.currency });
   await audit(tx, ctx, 'finance', 'invoice.issued', number);
   return getInvoice(tx, ctx, id);
@@ -172,6 +174,7 @@ export async function voidInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<t
   }
   if (inv.einvoice_ref) throw new AppError('state', 'Hoá đơn đã gửi CQT: lập hoá đơn điều chỉnh hoặc thay thế, không huỷ');
   await tx.query("UPDATE invoice SET status = 'void', void_reason = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE id = $1", [id, v.reason, ctx.userId]);
+  await postInvoiceVoid(tx, ctx, id, ctx.today);
   if (inv.order_id) await tx.query('UPDATE invoice_queue SET invoice_id = NULL WHERE order_id = $1', [inv.order_id]);
   await emit(tx, ctx, 'finance.invoice.voided', { invoiceId: id, number: inv.number, reason: v.reason });
   await audit(tx, ctx, 'finance', 'invoice.voided', inv.number as string, { reason: v.reason });
@@ -242,6 +245,7 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
     await emit(tx, ctx, 'finance.payment.recorded', { receiptId: rec.id, number, invoiceId: a.inv.id, invoiceNumber: a.inv.number, orderId: a.inv.order_id, amount: a.amount, net: a.net, currency, date: when });
     await applyToInvoice(tx, ctx, a.inv, a.amount, {});
   }
+  await postReceipt(tx, ctx, rec.id);
   await audit(tx, ctx, 'finance', 'payment.recorded', number, { invoices: allocs.map((a) => a.inv.number), amount: total });
   const receipt = { id: rec.id, number, date: when, amount: total, net, method: r.method, unallocated: money(sub(total, sumOf(allocs, 'amount')), currency) };
   return { receipt, invoice: await getInvoice(tx, ctx, first.id) };
@@ -276,6 +280,7 @@ export async function reverseReceipt(tx: Tx, ctx: Ctx, id: string, input: z.inpu
     await tx.query('INSERT INTO receipt_allocation (tenant_id, receipt_id, invoice_id, amount) VALUES ($1, $2, $3, $4)', [ctx.tenantId, rec.id, a.invoice_id, neg]);
     await applyToInvoice(tx, ctx, invoices[i], neg, { receiptId: rec.id, number, reversalOf: orig.number });
   }
+  await postReceiptReversal(tx, ctx, rec.id);
   await audit(tx, ctx, 'finance', 'payment.reversed', number, { original: orig.number, reason: v.reason });
   return { receipt: (await tx.query('SELECT * FROM receipt WHERE id = $1', [rec.id])).rows[0], invoices: await Promise.all(invoices.map((x) => getInvoice(tx, ctx, x.id))) };
 }
