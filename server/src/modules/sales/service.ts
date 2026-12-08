@@ -111,7 +111,7 @@ export async function listOrders(tx: Tx, ctx: Ctx, q: { status?: string; limit?:
 }
 
 /** Xác nhận: cấp số DH-, khoá nội dung đơn */
-export async function confirmOrder(tx: Tx, ctx: Ctx, id: string, version?: number) {
+export async function confirmOrder(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
   need(ctx, 'sales', 'member');
   const o = await lockRow<OrderRow>(tx, 'sales_order', id, 'Đơn bán');
   checkVersion(o, version);
@@ -124,7 +124,7 @@ export async function confirmOrder(tx: Tx, ctx: Ctx, id: string, version?: numbe
 }
 
 /** Huỷ: đơn chưa giao lần nào */
-export async function cancelOrder(tx: Tx, ctx: Ctx, id: string, version?: number) {
+export async function cancelOrder(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
   need(ctx, 'sales', 'member');
   const o = await lockRow<OrderRow>(tx, 'sales_order', id, 'Đơn bán');
   checkVersion(o, version);

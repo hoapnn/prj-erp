@@ -26,6 +26,8 @@ export async function drainOutbox(db: Db, consumers: Consumer[], { batch = 100, 
   let published = 0;
   try {
     await c.query('BEGIN');
+    // vai trò erp_relay: thấy sự kiện mọi tenant, chỉ được đặt published_at (migrations/0005_lockdown.sql)
+    await c.query('SET LOCAL ROLE erp_relay');
     const events: OutboxEvent[] = (await c.query('SELECT id, tenant_id, type, payload, actor FROM event_outbox WHERE published_at IS NULL ORDER BY id LIMIT $1 FOR NO KEY UPDATE SKIP LOCKED', [batch])).rows;
     for (const e of events) {
       let ok = true;

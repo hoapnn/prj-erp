@@ -10,6 +10,14 @@ if (process.env.NODE_ENV === 'production' && process.env.ERP_DEV_AUTH !== '1') {
   process.exit(1);
 }
 const db = createPool();
+// Kết nối bằng superuser hoặc vai trò BYPASSRLS thì một truy vấn quên SET ROLE sẽ bỏ qua RLS: không chạy production như vậy
+if (process.env.NODE_ENV === 'production') {
+  const r = (await db.query('SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = session_user')).rows[0];
+  if (r?.rolsuper || r?.rolbypassrls) {
+    console.error('DATABASE_URL đang dùng superuser/BYPASSRLS. Dùng vai trò đăng nhập chỉ là thành viên erp_app (server/README.md).');
+    process.exit(1);
+  }
+}
 const app = buildApp({ db, auth: 'dev', today: process.env.ERP_TODAY });
 const timer = setInterval(() => drainOutbox(db, CONSUMERS, { today: process.env.ERP_TODAY }).catch((e) => console.error('outbox', e)), 1000);
 const port = Number(process.env.PORT || 3000);

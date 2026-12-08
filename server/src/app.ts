@@ -37,8 +37,12 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
       await c.query('SET LOCAL ROLE erp_app');
       const s = (await c.query('SELECT * FROM resolve_session($1, $2)', [t, u])).rows[0];
       await c.query('COMMIT');
-      if (!s) throw new AppError('unauthorized', 'Không tìm thấy người dùng');
+      if (!s) throw new AppError('unauthorized', 'Không tìm thấy người dùng hoặc tài khoản đang khoá');
       req.ctx = { tenantId: s.tenant_id, userId: s.user_id, access: s.access, today: today || todayVN() };
+    } catch (e) {
+      // không trả kết nối đang ở giao dịch lỗi về pool
+      await c.query('ROLLBACK').catch(() => {});
+      throw e;
     } finally {
       c.release();
     }
@@ -107,6 +111,12 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   app.post<P>('/api/v1/finance/invoices/:id/void', (req) => run(req, (tx, ctx) => finance.voidInvoice(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/finance/receipts', (req, reply) => once(req, reply, (tx, ctx) => finance.recordReceipt(tx, ctx, req.body as never)));
   app.get('/api/v1/finance/receivables', (req) => run(req, (tx, ctx) => finance.receivables(tx, ctx)));
+
+  // Kỳ kế toán (Q9): năm tài chính tuỳ chỉnh, khoá/mở theo tháng
+  app.get('/api/v1/finance/periods', (req) => run(req, (tx, ctx) => finance.listPeriods(tx, ctx)));
+  app.post<P>('/api/v1/finance/fiscal-years', (req, reply) => once(req, reply, (tx, ctx) => finance.createFiscalYear(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/periods/:id/close', (req) => run(req, (tx, ctx) => finance.closePeriod(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/periods/:id/reopen', (req) => run(req, (tx, ctx) => finance.reopenPeriod(tx, ctx, req.params.id, req.body as never)));
 
   return app;
 }
