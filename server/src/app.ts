@@ -38,7 +38,7 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
       const s = (await c.query('SELECT * FROM resolve_session($1, $2)', [t, u])).rows[0];
       await c.query('COMMIT');
       if (!s) throw new AppError('unauthorized', 'Không tìm thấy người dùng hoặc tài khoản đang khoá');
-      req.ctx = { tenantId: s.tenant_id, userId: s.user_id, access: s.access, today: today || todayVN() };
+      req.ctx = { tenantId: s.tenant_id, userId: s.user_id, access: s.access, perms: s.perms, scopes: s.scopes, today: today || todayVN() };
     } catch (e) {
       // không trả kết nối đang ở giao dịch lỗi về pool
       await c.query('ROLLBACK').catch(() => {});

@@ -30,6 +30,7 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | `migrations/0005_lockdown.sql` | khoá chặt chứng từ ở CSDL: không xoá, bất biến sau phát hành, máy trạng thái, version bắt buộc, tổng = tổng dòng, năm tài chính + kỳ tháng + khoá kỳ, chặn huỷ hoá đơn đã gửi CQT, `app_user.status/kind`, `erp_readonly`, tắt đăng nhập dev mặc định |
 | `migrations/0006_org.sql` | pháp nhân (`legal_entity`, một dòng mặc định), chi nhánh (`branch`, MST `-NNN`), `business_settings` (cờ `accounting_regime` mặc định TT99, `fx_mode`, `invoice_order_mode`, `costing_method`, `credit_policy`, loại tỷ giá VCB), `create_tenant` (bắt buộc năm tài chính), `legal_entity_id/branch_id/external_ref/custom` trên chứng từ, `custom_field_def`, số chứng từ theo chi nhánh |
 | `migrations/0007_money.sql` | `fx_rate_fetch` + `fx_rate` (VCB hằng ngày, sửa tay = dòng mới có lý do, chỉ thêm), `fx_rate_at`; `*_base` trên đơn/hoá đơn/phiếu thu, chặn ngoại tệ khi `fx_mode = vnd_only`; `tax_rate` có hiệu lực theo ngày (VAT 8% đến 31/12/2026) + `line_tax` tự giữ khớp; `receipt_allocation`, phiếu thu đảo (E4); quan hệ đơn – hoá đơn theo `invoice_order_mode` (bỏ chỉ mục một đơn một hoá đơn) |
+| `migrations/0008_access.sql` | `module`, `permission` (nạp từ ma trận quyền frontend + quyền server), `role` (4 vai trò có sẵn mỗi module + vai trò riêng của tenant, `level`, `scope`), `role_permission`, `role_scope`, `user_module_role` (`user_access` thành view), `department`, `user_department`, `approval_rule/step/delegation`, `approval_rule_for` |
 | `src/db.ts` | pool, migrate, `inTenant` (giao dịch dưới vai trò `erp_app` + `app.tenant_id`) |
 | `src/platform/` | số chứng từ, outbox, audit, quyền, khoá lạc quan (`core.ts`); tiền (`money.ts`, dùng lại `src/ui/lines.js`); relay (`outbox.ts`) |
 | `src/modules/sales/service.ts` | tạo, xác nhận, huỷ đơn; giao nhiều lần |
@@ -115,3 +116,10 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - Thuế: `tax_rate` danh mục chung (VAT10/5/0, KCT, VAT8 theo NĐ 15/2022 và 01/07/2023–31/12/2026). Dòng chứng từ tự có `line_tax`; thuế suất sai danh mục → VV012, hết hiệu lực ở ngày chứng từ/ngày phát hành → VV014.
 - Phiếu thu: `receipt_allocation` (một phiếu nhiều hoá đơn, phần dư = trả trước). Huỷ = phiếu đảo âm trỏ phiếu gốc, đảo đủ từng dòng; hoá đơn lùi `paid → partial → issued` chỉ qua phiếu đảo.
 - Đơn – hoá đơn: `one_per_order` chặn hoá đơn thứ hai (VV013); mọi chế độ giữ tổng SL đã lập ≤ đã giao (VV003).
+
+## Phân quyền (0008)
+- Đăng nhập trả `access` (cấp theo module, như cũ), `perms` (quyền chi tiết `module.resource.action`) và `scopes` (own/team/department/all).
+- `needPerm(ctx, 'finance.invoices.issue', 'manager')`: người dùng đăng nhập xét quyền chi tiết; consumer/test dịch vụ không có danh sách quyền thì xét theo cấp. Đang dùng cho phát hành/huỷ hoá đơn, đảo phiếu thu, khoá/mở kỳ.
+- Vai trò có sẵn không sửa được (VV015); quyền khác "view" cần "view" cùng tài nguyên; vai trò không xoá, sửa phải tăng version.
+- Uỷ quyền phê duyệt: bảng có sẵn, chỉ ghi được khi `business_settings.approval_delegation = true` (VV016).
+- Phạm vi dữ liệu (`scope`, `role_scope`) đã lưu; lọc dòng theo phạm vi làm cùng các module dùng nó.

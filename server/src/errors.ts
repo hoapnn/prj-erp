@@ -28,6 +28,8 @@ const VV: Record<string, ErrorCode> = {
   VV012: 'invalid', // tỷ giá/thuế suất không khớp danh mục
   VV013: 'conflict', // đơn đã có hoá đơn (một đơn một hoá đơn)
   VV014: 'invalid', // thuế suất không có hiệu lực ở ngày chứng từ
+  VV015: 'invalid', // vai trò có sẵn/không hợp lệ
+  VV016: 'state', // uỷ quyền phê duyệt chưa bật
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

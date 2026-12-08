@@ -34,16 +34,16 @@ export const DEMO = {
   ],
 } as const;
 
-const BUSINESS_TABLES = ['custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
+const BUSINESS_TABLES = ['custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_module_role', 'user_department', 'approval_delegation', 'approval_step', 'approval_rule', 'department', 'app_user', 'tenant'];
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {
-  // TRUNCATE … CASCADE theo khoá ngoại tới tenant cũng xoá danh mục chung (thuế suất, tỷ giá ngân hàng): giữ lại rồi nạp lại
-  const shared = ['fx_rate_fetch', 'fx_rate', 'tax_rate'];
+  // TRUNCATE … CASCADE theo khoá ngoại tới tenant cũng xoá danh mục chung (thuế suất, tỷ giá ngân hàng, vai trò có sẵn): giữ lại rồi nạp lại
+  const shared = ['fx_rate_fetch', 'fx_rate', 'tax_rate', 'role', 'role_permission'];
   await db.query(`BEGIN;
     ${shared.map((t) => `CREATE TEMP TABLE keep_${t} ON COMMIT DROP AS SELECT * FROM ${t}${t === 'fx_rate_fetch' ? '' : ' WHERE tenant_id IS NULL'};`).join('\n')}
     TRUNCATE ${BUSINESS_TABLES.join(', ')}, ${shared.join(', ')} RESTART IDENTITY CASCADE;
-    ${shared.map((t) => `INSERT INTO ${t} SELECT * FROM keep_${t}; SELECT setval(pg_get_serial_sequence('${t}', 'id'), coalesce((SELECT max(id) FROM ${t}), 0) + 1, false);`).join('\n')}
+    ${shared.map((t) => `INSERT INTO ${t} SELECT * FROM keep_${t};${['fx_rate_fetch', 'fx_rate', 'tax_rate'].includes(t) ? ` SELECT setval(pg_get_serial_sequence('${t}', 'id'), coalesce((SELECT max(id) FROM ${t}), 0) + 1, false);` : ''}`).join('\n')}
     COMMIT;`);
   const ids: Record<string, { id: string; users: Record<string, string>; partners: Record<string, string>; products: Record<string, string> }> = {};
   for (const t of DEMO.tenants) {
@@ -53,7 +53,7 @@ export async function seedDemo(db: Db) {
     for (const u of DEMO.users) {
       const uid = (await db.query('INSERT INTO app_user (tenant_id, code, name) VALUES ($1, $2, $3) RETURNING id', [tenantId, u.code, u.name])).rows[0].id;
       x.users[u.code] = uid;
-      for (const [m, role] of Object.entries(u.access)) await db.query('INSERT INTO user_access (tenant_id, user_id, module, role) VALUES ($1, $2, $3, $4)', [tenantId, uid, m, role]);
+      for (const [m, role] of Object.entries(u.access)) await db.query('SELECT grant_module_level($1, $2, $3, $4)', [tenantId, uid, m, role]);
     }
     for (const p of DEMO.partners) {
       x.partners[p.code] = (await db.query('INSERT INTO partner (tenant_id, code, name, tax_code, address, email, payment_term_days) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [tenantId, p.code, p.name, p.taxCode, JSON.stringify({ province: p.province }), p.email, p.term])).rows[0].id;
