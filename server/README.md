@@ -131,3 +131,11 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - `journal_entry` / `journal_line`: chỉ thêm, số tiền nguyên theo đơn vị nhỏ nhất của tiền hạch toán, chiều cố định (chi nhánh, phòng ban, đối tác, mặt hàng) + 5 chiều tuỳ chỉnh (`analytic_dimension/value`, Q8 = C). Bút toán cân và ≥ 2 dòng kiểm lúc COMMIT (VV017).
 - Bút toán tự động (`src/modules/finance/ledger.ts`, định khoản thuần ở `src/platform/accounting/posting.js`): phát hành hoá đơn Nợ 131 / Có 511 / Có 33311; huỷ hoá đơn đã phát hành → bút toán đảo; phiếu thu Nợ 111/112 / Có 131, chênh lệch tỷ giá 515/635; phiếu thu đảo → đảo bút toán phiếu gốc. CSDL chặn hoá đơn phát hành/huỷ và phiếu thu không có bút toán đúng số quy đổi.
 - Khung sẵn: `fx_revaluation` (đánh giá lại cuối kỳ, cần `fx_mode = multi_reval`), `gl_export_profile/batch` (xuất sang MISA, Fast, Excel; chưa có adapter).
+
+## Hoá đơn điện tử, điều chỉnh/thay thế, POS (0010)
+- `einvoice_provider` (danh mục chung, khớp `PROVIDERS` ở `src/platform/einvoice`), `einvoice_config` nhiều cấu hình song song theo pháp nhân, chi nhánh, mục đích (`sale`/`pos`; POS dùng ký hiệu loại M); một cấu hình mặc định mỗi phạm vi; production cần `secret_ref`.
+- `einvoice_submission`: lần gửi, khoá idempotency, thử lại có giãn cách, `failed` khi lỗi dữ liệu. Số, mã tra cứu, mã CQT không đổi sau khi cấp; cấp số thì hoá đơn phải mang `einvoice_ref` (kiểm lúc COMMIT). Consumer `finance.einvoice` xếp hàng khi hoá đơn phát hành (bỏ qua nếu tenant chưa cấu hình); `processSubmission` gửi qua adapter.
+- Hoá đơn điều chỉnh/thay thế (`POST /finance/invoices/:id/successors`) chỉ cho hoá đơn đã gửi CQT. Thay thế: hoá đơn gốc → `replaced` + bút toán đảo (gốc chưa thu tiền); điều chỉnh giảm: định khoản ngược, cấn trừ ngay vào hoá đơn gốc qua `invoice_credit` (phần dư chờ hoàn tiền); điều chỉnh tăng: hoá đơn thường; điều chỉnh thông tin: không tiền, không bút toán.
+- `einvoice_error_notice` (+ dòng): mẫu 04/SS-HĐĐT, số `TB-SS-{YYYY}-`, chốt nội dung khi gửi.
+- `pos_session`: ca theo quầy, cần `invoice_order_mode = pos`; bán lẻ = hoá đơn gắn ca → phát hành → thu đủ; đóng ca tính tiền mặt kỳ vọng và chênh lệch. Gộp hoá đơn cuối ngày (`pos_daily_summary`) vẫn tắt, chờ tư vấn thuế (E3).
+- Lỗi: VV019 (quy tắc HĐĐT/điều chỉnh/cấn trừ), VV020 (ca POS).

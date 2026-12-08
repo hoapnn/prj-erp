@@ -49,10 +49,18 @@ const addDays = (iso: string, n: number) => {
 };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 864e5);
 
+/** Số còn phải thu = tổng − đã thu − đã cấn trừ; hoá đơn điều chỉnh giảm: số chưa cấn trừ, mang dấu âm (khách được trừ) */
+export function openAmount(inv: InvoiceRow) {
+  const left = sub(sub(inv.total, inv.paid_amount), (inv.credited_amount as number | undefined) ?? 0);
+  return money(inv.kind === 'adjust_down' ? sub(0, left) : left, inv.currency);
+}
+/** Trạng thái thu theo (đã thu + đã cấn trừ) */
+export const settleStatus = (settled: Parameters<typeof cmp>[0], total: Parameters<typeof cmp>[0]) => (cmp(settled, 0) === 0 ? 'issued' : cmp(settled, total) >= 0 ? 'paid' : 'partial');
+
 /** Hoá đơn kèm số còn phải thu, quá hạn hay chưa, số ngày quá hạn và nhóm tuổi nợ (tính khi đọc, không lưu) */
 export function withBalance(inv: InvoiceRow, today: string) {
-  const balance = money(sub(inv.total, inv.paid_amount), inv.currency);
-  const open = ['issued', 'partial'].includes(inv.status);
+  const balance = openAmount(inv);
+  const open = ['issued', 'partial'].includes(inv.status) && inv.kind !== 'adjust_info';
   const daysOverdue = open && inv.due_date ? Math.max(0, dayDiff(today, inv.due_date as string)) : 0;
   return { ...inv, balance, overdue: daysOverdue > 0, daysOverdue, aging: open ? (agingBucket(daysOverdue) as string) : null };
 }
@@ -144,6 +152,7 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   checkVersion(inv, version);
   if (inv.status !== 'draft') throw new AppError('state', 'Chỉ phát hành được hoá đơn nháp');
   const issueDate = ctx.today;
+  if (inv.kind !== 'original') needPerm(ctx, 'finance.invoices.void', 'manager'); // điều chỉnh/thay thế: quyền như huỷ
   const number = await nextNumber(tx, ctx, 'invoice', issueDate, inv.branch_id as string | null);
   const due = addDays(issueDate, inv.payment_term_days);
   // ngoại tệ: tỷ giá ngày phát hành (Q4: phải thu dùng loại mặc định của tenant); CSDL tính *_base
@@ -151,6 +160,8 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   const rate = await resolveFx(tx, ctx, inv.currency, issueDate, 'receivable').catch(() => ({ fxRate: inv.fx_rate as number, fxRateId: null }));
   await tx.query("UPDATE invoice SET status = 'issued', number = $2, issue_date = $3, due_date = $4, fx_rate = $6, fx_rate_id = $7, version = version + 1, updated_at = now(), updated_by = $5 WHERE id = $1", [id, number, issueDate, due, ctx.userId, rate.fxRate, rate.fxRateId]);
   await postInvoice(tx, ctx, id);
+  if (inv.kind === 'replace') await replaceOriginal(tx, ctx, inv.original_invoice_id as string, number);
+  if (inv.kind === 'adjust_down') await creditOriginal(tx, ctx, id, inv.original_invoice_id as string);
   await emit(tx, ctx, 'finance.invoice.issued', { invoiceId: id, number, orderId: inv.order_id, total: inv.total, currency: inv.currency });
   await audit(tx, ctx, 'finance', 'invoice.issued', number);
   return getInvoice(tx, ctx, id);
@@ -192,10 +203,35 @@ export async function resolveFx(tx: Tx, ctx: Ctx, currency: string, when: string
   return { fxRate: r.rate as number, fxRateId: Number(r.id) };
 }
 
+/** Hoá đơn thay thế phát hành: hoá đơn gốc → 'replaced', đảo bút toán của hoá đơn gốc (CSDL chặn nếu gốc đã thu) */
+async function replaceOriginal(tx: Tx, ctx: Ctx, originalId: string, by: string) {
+  const o = await lockRow<InvoiceRow>(tx, 'invoice', originalId, 'Hoá đơn gốc');
+  if (o.status !== 'issued') throw new AppError('state', `Hoá đơn ${o.number} đã thu tiền: đảo phiếu thu trước khi thay thế`);
+  await tx.query("UPDATE invoice SET status = 'replaced', version = version + 1, updated_at = now(), updated_by = $2 WHERE id = $1", [originalId, ctx.userId]);
+  await postInvoiceVoid(tx, ctx, originalId, ctx.today, `Bị thay thế bởi ${by}`);
+  await emit(tx, ctx, 'finance.invoice.replaced', { invoiceId: originalId, number: o.number, by });
+}
+
+/** Hoá đơn điều chỉnh giảm phát hành: cấn trừ ngay vào số còn phải thu của hoá đơn gốc; phần dư chờ cấn trừ/hoàn tiền */
+async function creditOriginal(tx: Tx, ctx: Ctx, creditId: string, originalId: string) {
+  const o = await lockRow<InvoiceRow>(tx, 'invoice', originalId, 'Hoá đơn gốc');
+  const c = (await tx.query('SELECT * FROM invoice WHERE id = $1', [creditId])).rows[0] as InvoiceRow;
+  if (!['issued', 'partial'].includes(o.status)) return;
+  const open = openAmount(o);
+  const amt = cmp(open, c.total) < 0 ? open : money(c.total, c.currency);
+  if (cmp(amt, 0) <= 0) return;
+  await tx.query('INSERT INTO invoice_credit (tenant_id, credit_invoice_id, invoice_id, amount, created_by) VALUES ($1, $2, $3, $4, $5)', [ctx.tenantId, creditId, originalId, amt, ctx.userId]);
+  for (const x of [o, c]) {
+    const credited = money(add((x.credited_amount as number) ?? 0, amt), x.currency);
+    await tx.query('UPDATE invoice SET credited_amount = $2, status = $3, version = version + 1, updated_at = now(), updated_by = $4 WHERE id = $1',
+      [x.id, credited, settleStatus(add(x.paid_amount, credited), x.total), ctx.userId]);
+  }
+}
+
 /** Cộng/trừ số đã thu của một hoá đơn, đặt lại trạng thái thu, phát sự kiện */
 async function applyToInvoice(tx: Tx, ctx: Ctx, inv: InvoiceRow, delta: number | string, ev: Record<string, unknown>) {
   const paid = money(add(inv.paid_amount, delta), inv.currency);
-  const status = paid === 0 ? 'issued' : cmp(paid, inv.total) >= 0 ? 'paid' : 'partial';
+  const status = settleStatus(add(paid, (inv.credited_amount as number | undefined) ?? 0), inv.total);
   await tx.query('UPDATE invoice SET paid_amount = $2, status = $3, version = version + 1, updated_at = now(), updated_by = $4 WHERE id = $1', [inv.id, paid, status, ctx.userId]);
   if (status === 'paid' && inv.status !== 'paid') await emit(tx, ctx, 'finance.invoice.paid', { invoiceId: inv.id, number: inv.number });
   if (sign(delta) < 0) await emit(tx, ctx, 'finance.payment.reversed', { ...ev, invoiceId: inv.id, invoiceNumber: inv.number, amount: toNumber(delta) });
@@ -226,7 +262,7 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
     if (inv.partner_id !== partnerId || inv.currency !== currency) throw new AppError('invalid', 'Hoá đơn khác khách hàng hoặc khác tiền tệ của phiếu thu', { field });
     if (!['issued', 'partial'].includes(inv.status)) throw new AppError('state', 'Chỉ thu tiền cho hoá đơn đã phát hành');
     const amt = money(a.amount, currency);
-    const balance = money(sub(inv.total, inv.paid_amount), currency);
+    const balance = openAmount(inv);
     if (amt <= 0 || cmp(amt, balance) > 0) throw new AppError('invalid', 'Số tiền vượt số còn phải thu', { field: r.allocations ? `${field}.amount` : 'amount', balance });
     if (when < (inv.issue_date as string)) throw new AppError('invalid', 'Ngày thu trước ngày phát hành hoá đơn', { field: 'date', issueDate: inv.issue_date });
     return { inv, amount: amt, net: prorate(amt, inv.net, inv.total, currency) };

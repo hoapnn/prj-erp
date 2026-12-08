@@ -71,10 +71,14 @@ async function sourceEntry(tx: Tx, type: string, id: string) {
   };
 }
 
-/** Hoá đơn phát hành: Nợ 131 / Có 511 (từng dòng, chiều mặt hàng) / Có 33311, theo tỷ giá ngày phát hành */
+/**
+ * Hoá đơn phát hành: Nợ 131 / Có 511 (từng dòng, chiều mặt hàng) / Có 33311, theo tỷ giá ngày phát hành.
+ * Điều chỉnh giảm (0010): định khoản ngược. Điều chỉnh thông tin (số tiền 0): không có bút toán.
+ */
 export async function postInvoice(tx: Tx, ctx: Ctx, invoiceId: string) {
   const b = await base(tx);
   const inv = (await tx.query('SELECT * FROM invoice WHERE id = $1', [invoiceId])).rows[0];
+  if (minor(inv.total_base, b.prec) === 0) return null;
   const lines = (await tx.query('SELECT net, product_id FROM invoice_line WHERE invoice_id = $1 ORDER BY line_no', [invoiceId])).rows;
   const foreign = inv.currency !== b.currency;
   const cur = foreign ? { currency: inv.currency, fxRate: inv.fx_rate } : {};
@@ -83,18 +87,19 @@ export async function postInvoice(tx: Tx, ctx: Ctx, invoiceId: string) {
     partnerId: inv.partner_id, branchId: inv.branch_id,
     lines: lines.map((l) => ({ netBase: minor(toBase(l.net, inv.fx_rate, b.currency), b.prec), itemId: l.product_id })),
   }, ACC(b, foreign)).map((l: PostLine, i: number) => (foreign && i === 0 ? { ...l, ...cur, amountCur: inv.total } : l));
+  const what = inv.kind === 'adjust_down' ? 'Hoá đơn điều chỉnh giảm' : inv.kind === 'adjust_up' ? 'Hoá đơn điều chỉnh tăng' : inv.kind === 'replace' ? 'Hoá đơn thay thế' : 'Hoá đơn';
   return insertEntry(tx, ctx, {
     date: inv.issue_date, kind: 'auto', sourceType: 'invoice', sourceId: invoiceId, legalEntityId: inv.legal_entity_id, branchId: inv.branch_id,
-    memo: `Hoá đơn ${inv.number}`, lines: posted,
+    memo: `${what} ${inv.number}`, lines: inv.kind === 'adjust_down' ? reverseLines(posted) : posted,
   });
 }
 
-/** Huỷ hoá đơn đã phát hành: đảo nguyên bút toán gốc vào ngày huỷ */
-export async function postInvoiceVoid(tx: Tx, ctx: Ctx, invoiceId: string, date: string) {
+/** Huỷ hoá đơn đã phát hành hoặc hoá đơn bị thay thế: đảo nguyên bút toán gốc vào ngày huỷ/thay thế */
+export async function postInvoiceVoid(tx: Tx, ctx: Ctx, invoiceId: string, date: string, why = 'Huỷ') {
   const { entry, lines } = await sourceEntry(tx, 'invoice', invoiceId);
   return insertEntry(tx, ctx, {
     date, kind: 'reversal', sourceType: 'invoice', sourceId: invoiceId, legalEntityId: entry.legal_entity_id, branchId: entry.branch_id,
-    reversalOf: entry.id, memo: `Huỷ ${entry.memo}`, lines: reverseLines(lines),
+    reversalOf: entry.id, memo: `${why}: ${entry.memo}`, lines: reverseLines(lines),
   });
 }
 
