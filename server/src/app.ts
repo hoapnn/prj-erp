@@ -1,4 +1,5 @@
 // API REST /api/v1 (Fastify). Hành động nghiệp vụ là endpoint động từ; client không tự đặt trạng thái (DB Plan v2, mục 3.3).
+import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
@@ -67,9 +68,12 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
     if (typeof key !== 'string' || key.length < 8 || key.length > 200) throw new AppError('idempotency_required', 'Cần header Idempotency-Key (8–200 ký tự)');
     // đường dẫn thật (có id), không phải mẫu route: cùng khoá cho hai đơn khác nhau là lỗi của client, không trả nhầm kết quả
     const route = `${req.method} ${req.url.split('?')[0]}`;
+    // băm nội dung: cùng khoá mà khác nội dung (hoặc khác người gửi) là lỗi của client, không trả kết quả cũ (0011, Report P1)
+    const hash = createHash('sha256').update(JSON.stringify(req.body ?? null)).digest('hex');
     const replay = async () => {
-      const r = await run(req, async (tx) => (await tx.query('SELECT route, status, response FROM idempotency WHERE key = $1', [key])).rows[0]);
+      const r = await run(req, async (tx) => (await tx.query('SELECT route, status, response, user_id, request_hash FROM idempotency WHERE key = $1 AND expires_at > now()', [key])).rows[0]);
       if (r && r.route !== route) throw new AppError('conflict', 'Idempotency-Key đã dùng cho thao tác khác');
+      if (r && ((r.user_id && r.user_id !== req.ctx.userId) || (r.request_hash && r.request_hash !== hash))) throw new AppError('conflict', 'Idempotency-Key đã dùng với nội dung hoặc người gửi khác');
       return r;
     };
     const prior = await replay();
@@ -77,7 +81,9 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
     try {
       const out = await run(req, async (tx, ctx) => {
         const res = await fn(tx, ctx);
-        await tx.query('INSERT INTO idempotency (tenant_id, key, route, status, response) VALUES ($1, $2, $3, $4, $5)', [ctx.tenantId, key, route, status, JSON.stringify(res)]);
+        // khoá cũ đã hết hạn thì dùng lại được
+        await tx.query('DELETE FROM idempotency WHERE key = $1 AND expires_at <= now()', [key]);
+        await tx.query('INSERT INTO idempotency (tenant_id, key, route, status, response, user_id, request_hash) VALUES ($1, $2, $3, $4, $5, $6, $7)', [ctx.tenantId, key, route, status, JSON.stringify(res), ctx.userId, hash]);
         return res;
       });
       return reply.status(status).send(out);

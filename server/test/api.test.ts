@@ -93,6 +93,17 @@ describe('API', () => {
     expect(db2.statusCode).toBe(409);
   });
 
+  it('cùng Idempotency-Key nhưng khác nội dung hoặc khác người gửi bị từ chối (Report P1)', async () => {
+    const body = { partnerId: ids.anphu.partners['KH-0001'], lines: [{ name: 'B', qty: 1, unitPrice: 2000 }] };
+    expect((await call('POST', '/api/v1/sales/orders', { user: 'u-sales', key: 'hash-key-0001', body })).statusCode).toBe(201);
+    const changed = await call('POST', '/api/v1/sales/orders', { user: 'u-sales', key: 'hash-key-0001', body: { ...body, lines: [{ name: 'B', qty: 2, unitPrice: 2000 }] } });
+    expect(changed.statusCode).toBe(409);
+    expect((await call('POST', '/api/v1/sales/orders', { user: 'u-owner', key: 'hash-key-0001', body })).statusCode).toBe(409);
+    // hết hạn thì khoá dùng lại được
+    await db.query("UPDATE idempotency SET expires_at = now() - interval '1 minute' WHERE key = 'hash-key-0001'");
+    expect((await call('POST', '/api/v1/sales/orders', { user: 'u-sales', key: 'hash-key-0001', body })).statusCode).toBe(201);
+  });
+
   it('phân trang bằng con trỏ đi hết danh sách, không trùng', async () => {
     const seen: string[] = [];
     let cursor: string | null = '';

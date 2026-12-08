@@ -576,11 +576,14 @@ CREATE TABLE event_outbox (
   actor uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   published_at timestamptz,
+  attempts int NOT NULL DEFAULT 0 CHECK (attempts >= 0),   -- Report P1: thử lại có giới hạn, hàng chết để xem
+  last_error text,
+  dead_at timestamptz,
   retention_class text NOT NULL DEFAULT 'ops' CHECK (retention_class = 'ops'),
   PRIMARY KEY (id, created_at)
 ) PARTITION BY RANGE (created_at);
 ALTER SEQUENCE event_outbox_id_seq OWNED BY event_outbox.id;
-CREATE INDEX event_outbox_pending ON event_outbox (id) WHERE published_at IS NULL;
+CREATE INDEX event_outbox_pending ON event_outbox (id) WHERE published_at IS NULL AND dead_at IS NULL;
 CREATE TABLE event_outbox_default PARTITION OF event_outbox DEFAULT;
 SELECT ensure_month_partitions('event_outbox', least(coalesce((SELECT min(created_at) FROM event_outbox_old), now()), now())::date,
   (extract(year FROM age(now(), least(coalesce((SELECT min(created_at) FROM event_outbox_old), now()), now()))) * 12
@@ -592,7 +595,7 @@ ALTER TABLE event_outbox FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON event_outbox USING (tenant_id = current_setting('app.tenant_id', true)::uuid) WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
 CREATE POLICY relay_all_tenants ON event_outbox TO erp_relay USING (true) WITH CHECK (true);
 GRANT SELECT, INSERT (id, tenant_id, type, payload, actor, created_at, published_at) ON event_outbox TO erp_app;
-GRANT SELECT, UPDATE (published_at) ON event_outbox TO erp_relay;
+GRANT SELECT, UPDATE (published_at, attempts, last_error, dead_at) ON event_outbox TO erp_relay;
 GRANT SELECT ON event_outbox TO erp_readonly;
 
 /** Dọn sự kiện đã phát quá hạn lưu (retention 'ops'); trả về số dòng xoá */
@@ -602,11 +605,49 @@ BEGIN
   DELETE FROM processed_event p USING event_outbox e WHERE e.id = p.event_id AND e.published_at < p_before;
   DELETE FROM event_outbox WHERE published_at < p_before;
   GET DIAGNOSTICS n = ROW_COUNT;
+  DELETE FROM idempotency WHERE expires_at < now();
   RETURN n;
 END $$;
 REVOKE ALL ON FUNCTION purge_published_events(timestamptz) FROM PUBLIC;
 -- việc bảo trì hằng ngày của server chạy với vai trò relay (server/src/platform/maintenance.ts)
 GRANT EXECUTE ON FUNCTION purge_published_events(timestamptz), ensure_month_partitions(text, date, int) TO erp_relay;
+
+-- ───────────────────────── Report P1: processed_event theo tenant, idempotency chặt hơn, audit tự động ─────────────────────────
+ALTER TABLE processed_event ADD COLUMN tenant_id uuid REFERENCES tenant(id);
+UPDATE processed_event p SET tenant_id = e.tenant_id FROM event_outbox e WHERE e.id = p.event_id;
+DELETE FROM processed_event WHERE tenant_id IS NULL;   -- sự kiện gốc đã mất: dấu "đã xử lý" vô nghĩa
+ALTER TABLE processed_event ALTER tenant_id SET NOT NULL;
+ALTER TABLE processed_event ENABLE ROW LEVEL SECURITY;
+ALTER TABLE processed_event FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON processed_event USING (tenant_id = current_setting('app.tenant_id', true)::uuid) WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+
+-- Idempotency-Key: gắn người gửi và băm nội dung (cùng khoá, khác nội dung = lỗi client), hết hạn sau 24 giờ
+ALTER TABLE idempotency ADD COLUMN user_id uuid, ADD COLUMN request_hash text CHECK (request_hash ~ '^[0-9a-f]{64}$'),
+  ADD COLUMN expires_at timestamptz NOT NULL DEFAULT now() + interval '24 hours';
+CREATE INDEX idempotency_expires ON idempotency (expires_at);
+
+/** Nhật ký thay đổi tự động cho bảng chứng từ/cấu hình (Report P1): ghi cột đổi [trước, sau], không phụ thuộc code nhớ ghi */
+CREATE FUNCTION audit_row_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE o jsonb := to_jsonb(OLD); n jsonb := to_jsonb(NEW); k text; diff jsonb := '{}';
+BEGIN
+  FOR k IN SELECT jsonb_object_keys(n) LOOP
+    IF k NOT IN ('version', 'updated_at', 'updated_by') AND (o -> k) IS DISTINCT FROM (n -> k) THEN
+      diff := diff || jsonb_build_object(k, jsonb_build_array(o -> k, n -> k));
+    END IF;
+  END LOOP;
+  IF diff <> '{}' THEN
+    INSERT INTO audit_log (tenant_id, actor, module, action, target, meta)
+    VALUES (NEW.tenant_id, nullif(current_setting('app.user_id', true), '')::uuid, 'db', TG_TABLE_NAME || '.changed', coalesce(n ->> 'number', n ->> 'code', n ->> 'id', TG_TABLE_NAME), jsonb_build_object('id', n ->> 'id', 'diff', diff));
+  END IF;
+  RETURN NULL;
+END $$;
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['invoice', 'sales_order', 'fiscal_period', 'business_settings', 'einvoice_config', 'bank_account', 'gl_account'] LOOP
+    EXECUTE format('CREATE TRIGGER zz_audit_change AFTER UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION audit_row_change()', t);
+  END LOOP;
+END $$;
 
 -- ───────────────────────── RLS, quyền ─────────────────────────
 DO $$

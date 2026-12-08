@@ -174,3 +174,31 @@ describe('bảo trì hằng ngày', () => {
     expect(typeof r.purgedEvents).toBe('number');
   });
 });
+
+describe('Report P1: outbox hàng chết, processed_event theo tenant, nhật ký thay đổi', () => {
+  it('consumer lỗi mãi: thử tối đa MAX_ATTEMPTS lần rồi chuyển hàng chết, không chặn sự kiện khác', async () => {
+    const { MAX_ATTEMPTS } = await import('../src/platform/outbox');
+    await sql('anphu', "INSERT INTO event_outbox (tenant_id, type, payload) VALUES ($1, 'test.broken', '{}')", [ids.anphu.id]);
+    const broken = { name: 'test.broken', on: ['test.broken'], handle: async () => { throw new Error('hỏng'); } };
+    for (let i = 0; i < MAX_ATTEMPTS; i++) await drainOutbox(db, [broken], { today: TODAY });
+    const e = (await db.query("SELECT attempts, last_error, dead_at FROM event_outbox WHERE type = 'test.broken'")).rows[0];
+    expect(e).toMatchObject({ attempts: MAX_ATTEMPTS, last_error: 'test.broken: hỏng' });
+    expect(e.dead_at).not.toBeNull();
+    // lần sau không lấy lại sự kiện chết
+    const r = await drainOutbox(db, [broken], { today: TODAY });
+    expect(r.failed).toEqual([]);
+  });
+  it('processed_event có tenant_id và RLS: tenant khác không thấy', async () => {
+    await sql('anphu', "INSERT INTO event_outbox (tenant_id, type, payload) VALUES ($1, 'test.ok', '{}')", [ids.anphu.id]);
+    await drainOutbox(db, [{ name: 'test.ok', on: ['test.ok'], handle: async () => {} }], { today: TODAY });
+    expect((await sql('anphu', "SELECT count(*)::int AS n FROM processed_event WHERE consumer = 'test.ok'")).rows[0].n).toBe(1);
+    expect((await sql('minhlong', "SELECT count(*)::int AS n FROM processed_event WHERE consumer = 'test.ok'")).rows[0].n).toBe(0);
+  });
+  it('sửa cấu hình ghi nhật ký cột đổi [trước, sau], không cần code nhớ ghi', async () => {
+    const b = (await sql('anphu', 'SELECT id, bank_name, version FROM bank_account LIMIT 1')).rows[0];
+    await sql('anphu', 'UPDATE bank_account SET bank_name = $2, version = version + 1 WHERE id = $1', [b.id, 'NH Đổi Tên']);
+    const log = (await sql('anphu', "SELECT actor, meta FROM audit_log WHERE action = 'bank_account.changed' ORDER BY at DESC LIMIT 1")).rows[0];
+    expect(log.meta.diff).toEqual({ bank_name: [b.bank_name, 'NH Đổi Tên'] });
+    expect(log.actor).toBe(ids.anphu.users['u-owner']);
+  });
+});

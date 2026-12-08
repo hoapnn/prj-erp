@@ -99,7 +99,7 @@ Migration chạy bằng vai trò chủ schema. Với `NODE_ENV=production`, `npm
 - Báo giá và luồng CRM → Bán hàng (`sales.handoff`), hoa hồng (`crm.commission`), phạm vi dữ liệu own/team/department.
 - Ghi sổ cái (`src/platform/accounting`) và hoá đơn điện tử (`src/platform/einvoice`) từ `finance.invoice.issued` và `finance.payment.recorded`.
 
-Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một khoá cho đơn khác trả 409, không trả kết quả của đơn trước.
+Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một khoá cho đơn khác trả 409, không trả kết quả của đơn trước. Từ 0011 khoá còn gắn người gửi và băm SHA-256 nội dung (khác người hoặc khác nội dung trả 409) và hết hạn sau 24 giờ.
 
 ## Tổ chức và cờ tenant (0006)
 | Quy tắc | Cách giữ | Mã |
@@ -146,3 +146,4 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - Ngân hàng (Q26): `bank_account` (hạch toán 112 hoặc chi tiết), `bank_statement(_line)` (số dư đầu + phát sinh = số dư cuối, mã giao dịch không trùng giữa các sao kê), `reconciliation` chỉ thêm, gỡ bằng dòng đảo; phiếu thu đã đối soát không đảo được (VV022). Đọc số tiền/ngày/nội dung VietQR và gợi ý khớp: `src/platform/bank/match.js`.
 - Lưu trữ (Q29): `retention_policy` + cột `retention_class` (chứng từ kế toán 120 tháng, audit 24 tháng, outbox đã phát 1 tháng).
 - Phân vùng (Q30): `audit_log`, `event_outbox` phân vùng theo tháng (+ phân vùng DEFAULT); `processed_event` bỏ khoá ngoại tới outbox. Server chạy `dailyMaintenance` mỗi ngày (vai trò erp_relay): tạo trước 3 tháng phân vùng, dọn outbox đã phát quá 30 ngày. `journal_line` chưa phân vùng (làm khi vượt vài chục triệu dòng).
+- Report P1: relay outbox thử tối đa 10 lần (`attempts`, `last_error`), quá thì đặt `dead_at` (hàng chết, chờ người xem); `processed_event` có `tenant_id` + RLS; trigger `zz_audit_change` ghi cột đổi `[trước, sau]` vào `audit_log` khi sửa hoá đơn, đơn bán, kỳ kế toán, cài đặt, cấu hình HĐĐT, tài khoản ngân hàng, hệ thống tài khoản.
