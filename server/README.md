@@ -139,3 +139,10 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - `einvoice_error_notice` (+ dòng): mẫu 04/SS-HĐĐT, số `TB-SS-{YYYY}-`, chốt nội dung khi gửi.
 - `pos_session`: ca theo quầy, cần `invoice_order_mode = pos`; bán lẻ = hoá đơn gắn ca → phát hành → thu đủ; đóng ca tính tiền mặt kỳ vọng và chênh lệch. Gộp hoá đơn cuối ngày (`pos_daily_summary`) vẫn tắt, chờ tư vấn thuế (E3).
 - Lỗi: VV019 (quy tắc HĐĐT/điều chỉnh/cấn trừ), VV020 (ca POS).
+
+## Nhập dữ liệu, ngân hàng, lưu trữ (0011)
+- Nhập (Q25): `POST /imports` (tệp đã đọc thành dòng + sha256) → `/validate` (lỗi từng dòng, dòng đã nhập thì bỏ qua) → `/commit` (`dryRun: true` để chạy thử rồi lùi lại). Loại: `partner`, `invoice`, `receipt`, `journal`. Một tệp chỉ ghi một lần; nhập lại cùng mã nguồn không trùng (`import_row_map`).
+- Chứng từ lịch sử đi qua `import_invoice/receipt/journal` (SECURITY DEFINER, tự kiểm tenant): cờ `imported`, chỉ trong kỳ đã khoá (VV021), không sinh bút toán tự động; số dư sổ cái nhập bằng bút toán `opening`. erp_app không ghi được cột `imported`.
+- Ngân hàng (Q26): `bank_account` (hạch toán 112 hoặc chi tiết), `bank_statement(_line)` (số dư đầu + phát sinh = số dư cuối, mã giao dịch không trùng giữa các sao kê), `reconciliation` chỉ thêm, gỡ bằng dòng đảo; phiếu thu đã đối soát không đảo được (VV022). Đọc số tiền/ngày/nội dung VietQR và gợi ý khớp: `src/platform/bank/match.js`.
+- Lưu trữ (Q29): `retention_policy` + cột `retention_class` (chứng từ kế toán 120 tháng, audit 24 tháng, outbox đã phát 1 tháng).
+- Phân vùng (Q30): `audit_log`, `event_outbox` phân vùng theo tháng (+ phân vùng DEFAULT); `processed_event` bỏ khoá ngoại tới outbox. Server chạy `dailyMaintenance` mỗi ngày (vai trò erp_relay): tạo trước 3 tháng phân vùng, dọn outbox đã phát quá 30 ngày. `journal_line` chưa phân vùng (làm khi vượt vài chục triệu dòng).

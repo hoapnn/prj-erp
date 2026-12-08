@@ -3,7 +3,9 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
+import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
+import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as sales from './modules/sales/service';
 
@@ -119,6 +121,18 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   app.post<P>('/api/v1/finance/pos-sessions', (req, reply) => once(req, reply, (tx, ctx) => einvoice.openPosSession(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/pos-sessions/:id/close', (req) => run(req, (tx, ctx) => einvoice.closePosSession(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/finance/pos-sessions/:id/sales', (req, reply) => once(req, reply, (tx, ctx) => einvoice.posSale(tx, ctx, req.params.id, req.body as never)));
+  // nhập dữ liệu, ngân hàng, đối soát (0011)
+  app.post<P>('/api/v1/imports', (req, reply) => once(req, reply, (tx, ctx) => importer.createBatch(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/imports/:id', (req) => run(req, (tx, ctx) => importer.getBatch(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/imports/:id/validate', (req) => run(req, (tx, ctx) => importer.validateBatch(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/imports/:id/commit', (req) => run(req, (tx, ctx) => importer.commitBatch(tx, ctx, req.params.id, { version: version(req.body) as number, dryRun: !!(req.body as { dryRun?: boolean })?.dryRun })));
+  app.post<P>('/api/v1/finance/bank-accounts', (req, reply) => once(req, reply, (tx, ctx) => bank.createBankAccount(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/bank-statements', (req, reply) => once(req, reply, (tx, ctx) => bank.importStatement(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/finance/bank-statements/:id', (req) => run(req, (tx, ctx) => bank.getStatement(tx, ctx, req.params.id)));
+  app.get<P>('/api/v1/finance/bank-lines/:id/suggestions', (req) => run(req, (tx, ctx) => bank.suggestFor(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/finance/bank-lines/:id/reconcile', (req, reply) => once(req, reply, (tx, ctx) => bank.reconcile(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/bank-lines/:id/receipt', (req, reply) => once(req, reply, (tx, ctx) => bank.receiptFromLine(tx, ctx, req.params.id, String((req.body as { invoiceId?: string })?.invoiceId || ''))));
+  app.post<P>('/api/v1/finance/reconciliations/:id/undo', (req, reply) => once(req, reply, (tx, ctx) => bank.unreconcile(tx, ctx, req.params.id, String((req.body as { reason?: string })?.reason || ''))));
   app.get('/api/v1/finance/receivables', (req) => run(req, (tx, ctx) => finance.receivables(tx, ctx)));
 
   // Kỳ kế toán (Q9): năm tài chính tuỳ chỉnh, khoá/mở theo tháng

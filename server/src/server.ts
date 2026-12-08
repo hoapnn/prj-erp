@@ -3,6 +3,7 @@ import { buildApp } from './app';
 import { CONSUMERS } from './consumers';
 import { createPool } from './db';
 import { fetchVcbRates } from './platform/fx/job';
+import { dailyMaintenance } from './platform/maintenance';
 import { drainOutbox } from './platform/outbox';
 
 // Đăng nhập dev tin header x-tenant/x-user: không chạy như vậy ở production nếu không cố ý bật
@@ -34,7 +35,11 @@ if (process.env.ERP_FX_FETCH === '1') {
   tick().catch((e) => console.error('fx', e));
   fxTimer = setInterval(() => tick().catch((e) => console.error('fx', e)), 3600e3);
 }
+// Phân vùng tháng tới và dọn outbox (0011): lúc khởi động và mỗi ngày
+const maintain = () => dailyMaintenance(db).then((r) => console.log('maintenance', r)).catch((e) => console.error('maintenance', e));
+maintain();
+const maintTimer = setInterval(maintain, 24 * 3600e3);
 const port = Number(process.env.PORT || 3000);
 await app.listen({ port, host: '0.0.0.0' });
 console.log(`API http://localhost:${port}/api/v1`);
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { clearInterval(timer); clearInterval(fxTimer); await app.close(); await db.end(); process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { clearInterval(timer); clearInterval(fxTimer); clearInterval(maintTimer); await app.close(); await db.end(); process.exit(0); });
