@@ -212,3 +212,25 @@ Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng 
 | GET / POST / PATCH | `/api/v1/price-lists[/:id]` (POST kèm `items`), `/price-lists/:id/items[/:cid]` | viewer / member |
 | PATCH | `/api/v1/partners/:id/pricing` `{ version, groupId?, priceListId? }` | member |
 | GET | `/api/v1/price?productId=&partnerId=&qty=&currency=&date=` → `{ unitPrice, source }` | viewer |
+
+## Kho và tồn kho (0015)
+| Thành phần | Quy tắc | Mã |
+|---|---|---|
+| `warehouse` | kho đầu tiên tự là mặc định, một mặc định mỗi tenant; ngừng kho cần lý do và kho phải hết tồn; không xoá | VV005, VV006 |
+| `stock_move` + `stock_move_line` | phiếu nhập (`receipt`, cần đơn giá), xuất (`issue`), chuyển kho (`transfer`), điều chỉnh (`adjust`, cần lý do, quyền manager, số lượng âm là hao hụt), đảo (`reversal`); chỉ thêm, không sửa, không xoá; ngày phải thuộc kỳ kế toán đang mở | VV001, VV004 |
+| Hàng | chỉ hàng `goods` đang dùng vào kho; dịch vụ bị từ chối | VV024 |
+| `stock_ledger` → `stock_balance` | số dư do trigger cộng từ sổ biến động nên luôn bằng tổng sổ; ứng dụng chỉ đọc; không âm tồn, xuất quá tồn rollback cả phiếu | VV025 |
+| Giá vốn | bình quân gia quyền di động theo (kho, hàng), hàm thuần `src/platform/stock/cost.js` có unit test; xuất hết tồn lấy đúng toàn bộ giá trị còn lại; chuyển kho giữ nguyên giá trị | |
+| Đảo phiếu | đảo đúng từng dòng sổ (cùng số lượng, cùng giá trị); một phiếu chỉ đảo một lần; phiếu đảo không đảo lại; hàng đã xuất hết thì không đảo được phiếu nhập | |
+| Xuất theo phiếu giao | `business_settings.stock_on_delivery` (mặc định tắt). Bật thì consumer `inventory.issue-on-delivery` xuất các dòng hàng của phiếu giao từ kho mặc định; mỗi phiếu giao xuất một lần. Thiếu tồn thì sự kiện lỗi, thử lại, quá số lần thì vào hàng chết chờ nhập hàng rồi phát lại | VV025 |
+
+`costing_method = periodic_avg` chưa hỗ trợ: hiện mọi tenant dùng bình quân di động. Quyền: module `inventory` (xem = viewer, lập phiếu = member, kho, điều chỉnh, đảo phiếu = manager).
+
+| Phương thức | Đường dẫn | Quyền |
+|---|---|---|
+| GET / POST / PATCH | `/api/v1/warehouses[/:id]` (PATCH cần `version`) | viewer / manager |
+| GET | `/api/v1/stock/balances?warehouseId=&productId=` (kèm `avg_cost`) | viewer |
+| GET | `/api/v1/stock/card?productId=&warehouseId=` (thẻ kho: biến động và số dư luỹ kế) | viewer |
+| GET / POST | `/api/v1/stock/moves?kind=&warehouseId=&productId=&from=&to=` · POST `{ kind, date?, warehouseId, toWarehouseId?, reason?, lines: [{ productId, qty, unitCost? }] }` (cần `Idempotency-Key`) | viewer / member |
+| GET | `/api/v1/stock/moves/:id` | viewer |
+| POST | `/api/v1/stock/moves/:id/reverse` `{ reason }` | manager |
