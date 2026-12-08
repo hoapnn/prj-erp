@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
+import { z } from 'zod';
 import { AppError, fromPg } from './errors';
+import { levelAtLeast } from './platform/core';
 import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
@@ -16,6 +18,8 @@ export interface AppOptions {
   auth?: 'dev';
   /** Ngày nghiệp vụ cố định (demo, test); bỏ trống là hôm nay theo giờ Việt Nam */
   today?: string;
+  /** Nguồn giao diện được gọi API từ trình duyệt (CORS, chỉ dev/demo): danh sách, '*' hoặc 'null' cho file:// */
+  corsOrigins?: string[];
 }
 
 declare module 'fastify' {
@@ -24,13 +28,26 @@ declare module 'fastify' {
   }
 }
 
-export function buildApp({ db, auth = 'dev', today }: AppOptions) {
+export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptions) {
   const app = Fastify({ logger: false });
+
+  // CORS cho giao diện chạy ở nguồn khác (vite dev, bản dựng mở bằng file://). Production đặt giao diện cùng nguồn.
+  if (corsOrigins.length) {
+    app.addHook('onRequest', async (req, reply) => {
+      const origin = req.headers.origin;
+      if (!origin || !(corsOrigins.includes('*') || corsOrigins.includes(origin))) return;
+      reply.header('access-control-allow-origin', origin).header('vary', 'origin')
+        .header('access-control-allow-headers', 'content-type, idempotency-key, x-tenant, x-user')
+        .header('access-control-allow-methods', 'GET, POST, PATCH, DELETE, OPTIONS')
+        .header('access-control-expose-headers', 'idempotent-replay');
+      if (req.method === 'OPTIONS') return reply.status(204).send();
+    });
+  }
 
   app.decorateRequest('ctx', null as unknown as Ctx);
   app.addHook('onRequest', async (req) => {
     const path = req.url.split('?')[0];
-    if (!path.startsWith('/api/v1/') || path === '/api/v1/health') return;
+    if (req.method === 'OPTIONS' || !path.startsWith('/api/v1/') || path === '/api/v1/health') return;
     if (auth !== 'dev') throw new AppError('unauthorized', 'Chưa cấu hình đăng nhập');
     const t = req.headers['x-tenant'];
     const u = req.headers['x-user'];
@@ -97,24 +114,54 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
     }
   }
 
+  /** Đơn theo uuid hoặc theo mã client (external_ref) mà giao diện đang giữ */
+  const orderIdOf = async (tx: Tx, ref: string) => (/^[0-9a-f-]{36}$/i.test(ref) ? ref : ((await tx.query('SELECT id FROM sales_order WHERE external_ref = $1', [ref])).rows[0]?.id ?? ref));
+  const PartnerIn = z.object({ code: z.string().trim().min(1).max(64), externalRef: z.string().trim().min(1).max(64).optional(), name: z.string().trim().min(1).max(300), taxCode: z.string().max(20).nullish(), email: z.string().max(200).nullish(), paymentTermDays: z.number().int().min(0).max(365).default(30) });
   type P = { Params: { id: string }; Body: Record<string, unknown>; Querystring: Record<string, string> };
   const version = (b: Record<string, unknown> | undefined) => (typeof b?.version === 'number' ? b.version : undefined);
 
   app.get('/api/v1/health', async () => ({ ok: true }));
   app.get('/api/v1/me', async (req) => req.ctx);
+  // Danh mục mã ↔ id cho giao diện (adapter http): người dùng, khách hàng, sản phẩm của tenant
+  app.get('/api/v1/refs', (req) => run(req, async (tx) => ({
+    users: (await tx.query('SELECT id, code, name FROM app_user ORDER BY code')).rows,
+    partners: (await tx.query('SELECT id, code, name, payment_term_days, external_ref FROM partner ORDER BY code')).rows,
+    products: (await tx.query('SELECT id, code, name, unit, unit_price, vat_code, external_ref FROM product ORDER BY code')).rows,
+  })));
+  // Khách hàng mới tạo ở giao diện (CRM, đơn bán): thêm theo mã, gửi lại cùng mã trả bản đã có
+  app.post<P>('/api/v1/partners', (req, reply) => run(req, async (tx, ctx) => {
+    if (!['sales', 'finance'].some((m) => levelAtLeast(ctx.access?.[m], 'member'))) throw new AppError('forbidden', 'Cần quyền thành viên Bán hàng hoặc Tài chính');
+    const b = PartnerIn.parse(req.body);
+    const r = await tx.query(`INSERT INTO partner (tenant_id, code, name, tax_code, email, payment_term_days, external_ref) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (tenant_id, code) DO NOTHING RETURNING id, code, name, payment_term_days, external_ref`, [ctx.tenantId, b.code, b.name, b.taxCode ?? null, b.email ?? null, b.paymentTermDays, b.externalRef ?? null]);
+    if (r.rows[0]) {
+      reply.status(201);
+      return r.rows[0];
+    }
+    return (await tx.query('SELECT id, code, name, payment_term_days, external_ref FROM partner WHERE code = $1', [b.code])).rows[0];
+  }));
 
   // Bán hàng
-  app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor })));
+  app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor, full: req.query.full === '1' })));
   app.post<P>('/api/v1/sales/orders', (req, reply) => once(req, reply, (tx, ctx) => sales.createOrder(tx, ctx, req.body as never)));
   app.get<P>('/api/v1/sales/orders/:id', (req) => run(req, (tx, ctx) => sales.getOrder(tx, ctx, req.params.id)));
   app.post<P>('/api/v1/sales/orders/:id/confirm', (req) => run(req, (tx, ctx) => sales.confirmOrder(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/sales/orders/:id/cancel', (req) => run(req, (tx, ctx) => sales.cancelOrder(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/sales/orders/:id/deliveries', (req, reply) => once(req, reply, (tx, ctx) => sales.deliver(tx, ctx, req.params.id, req.body as never)));
+  // 0012: sửa/xoá đơn nháp, khách xác nhận đã nhận phiếu giao
+  app.patch<P>('/api/v1/sales/orders/:id', (req) => run(req, (tx, ctx) => sales.updateOrder(tx, ctx, req.params.id, req.body as never)));
+  app.delete<P>('/api/v1/sales/orders/:id', (req) => run(req, (tx, ctx) => sales.deleteOrder(tx, ctx, req.params.id, Number(req.query.version) || undefined)));
+  app.post<{ Params: { id: string; dv: string }; Body: Record<string, unknown> }>('/api/v1/sales/orders/:id/deliveries/:dv/confirm', (req) =>
+    run(req, (tx, ctx) => sales.confirmDelivery(tx, ctx, req.params.id, req.params.dv, (req.body ?? {}) as never)));
 
   // Tài chính
   app.get('/api/v1/finance/invoice-queue', (req) => run(req, (tx, ctx) => finance.listQueue(tx, ctx)));
-  app.get<P>('/api/v1/finance/invoices', (req) => run(req, (tx, ctx) => finance.listInvoices(tx, ctx, { status: req.query.status, overdue: req.query.overdue === 'true', partnerId: req.query.partnerId })));
-  app.post<P>('/api/v1/finance/invoices', (req, reply) => once(req, reply, (tx, ctx) => finance.invoiceFromOrder(tx, ctx, String(req.body?.orderId || ''))));
+  app.get<P>('/api/v1/finance/invoices', (req) => run(req, (tx, ctx) => finance.listInvoices(tx, ctx, { status: req.query.status, overdue: req.query.overdue === 'true', partnerId: req.query.partnerId, full: req.query.full === '1' })));
+  // có orderId: hoá đơn từ đơn bán; không có: hoá đơn lập tay (0012)
+  app.post<P>('/api/v1/finance/invoices', (req, reply) => once(req, reply, async (tx, ctx) => (req.body?.orderId !== undefined
+    ? finance.invoiceFromOrder(tx, ctx, await orderIdOf(tx, String(req.body.orderId || '')), { externalRef: typeof req.body.externalRef === 'string' ? req.body.externalRef : undefined })
+    : finance.createInvoice(tx, ctx, req.body as never))));
+  app.patch<P>('/api/v1/finance/invoices/:id', (req) => run(req, (tx, ctx) => finance.updateInvoice(tx, ctx, req.params.id, req.body as never)));
   app.get<P>('/api/v1/finance/invoices/:id', (req) => run(req, (tx, ctx) => finance.getInvoice(tx, ctx, req.params.id)));
   app.post<P>('/api/v1/finance/invoices/:id/issue', (req) => run(req, (tx, ctx) => finance.issueInvoice(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/finance/invoices/:id/void', (req) => run(req, (tx, ctx) => finance.voidInvoice(tx, ctx, req.params.id, req.body as never)));

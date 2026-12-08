@@ -20,7 +20,8 @@ if (process.env.NODE_ENV === 'production') {
     process.exit(1);
   }
 }
-const app = buildApp({ db, auth: 'dev', today: process.env.ERP_TODAY });
+// ERP_CORS: nguồn giao diện được gọi API (vd. http://localhost:5173,null); bỏ trống = cùng nguồn
+const app = buildApp({ db, auth: 'dev', today: process.env.ERP_TODAY, corsOrigins: (process.env.ERP_CORS || '').split(',').map((s) => s.trim()).filter(Boolean) });
 const timer = setInterval(() => drainOutbox(db, CONSUMERS, { today: process.env.ERP_TODAY }).catch((e) => console.error('outbox', e)), 1000);
 // Tỷ giá VCB (Q4): mỗi giờ kiểm, sau 8 giờ sáng (giờ Việt Nam) mà hôm nay chưa lấy được thì lấy. Bật bằng ERP_FX_FETCH=1.
 let fxTimer: NodeJS.Timeout | undefined;

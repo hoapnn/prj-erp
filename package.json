@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:legacy": "bash tests/legacy/run_all.sh",
+    "test:legacy:http": "bash tests/legacy/run_http.sh",
     "verify": "npm run lint && npm run check && npm test && npm run build:single && npm run test:e2e"
   },
   "dependencies": {

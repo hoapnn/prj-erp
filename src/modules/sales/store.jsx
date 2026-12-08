@@ -3,11 +3,13 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { apiClient, apiEnabled } from '../../platform/api';
 import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO, addDays } from '../../platform/format';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { lineTotals } from '../../ui/LinesEditor';
 import { seedOrders } from './data/seed';
+import { httpSalesActions, syncSales } from './http';
 
 const stores = {};
 /** The store of one organization (created on first use) */
@@ -15,13 +17,14 @@ export function salesStore(tenantId) {
   stores[tenantId] ||= create(
     persist(
       (set) => ({
-        orders: seedOrders(tenantId),
+        // on the server (adapter http): starts empty, SalesService reads the orders; the browser copy is a cache
+        orders: apiEnabled(tenantId) ? [] : seedOrders(tenantId),
         handoffs: {}, // deal id → { deal, quote } handed over by the CRM when a deal is won / a quote accepted
         upsert: (order) => set((s) => ({ orders: s.orders.some((o) => o.id === order.id) ? s.orders.map((o) => (o.id === order.id ? order : o)) : [order, ...s.orders] })),
         patch: (id, p) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, ...p } : o)) })),
         remove: (id) => set((s) => ({ orders: s.orders.filter((o) => o.id !== id) })),
         handoff: (dealId, data) => set((s) => ({ handoffs: { ...s.handoffs, [dealId]: { ...(s.handoffs[dealId] || {}), ...data } } })),
-        reset: () => set({ orders: seedOrders(tenantId), handoffs: {} }),
+        reset: () => set({ orders: apiEnabled(tenantId) ? [] : seedOrders(tenantId), handoffs: {} }),
       }),
       { name: `vvs-sales-v1:${tenantId}`, partialize: (s) => ({ orders: s.orders, handoffs: s.handoffs }) },
     ),
@@ -31,12 +34,25 @@ export function salesStore(tenantId) {
 
 const Ctx = createContext(null);
 
+/** The API client of the organization when its Sales live on the server, acting as the person signed in (or previewed) */
+function useApi() {
+  const { state } = usePlatform();
+  const tenantId = state.tenant.id;
+  const who = state.session.viewAs || state.session.userId;
+  return apiEnabled(tenantId) ? apiClient(tenantId, () => who) : null;
+}
+
 /** Background service (runs while Sales is switched on for the organization): takes hand-overs from the CRM */
 export function SalesService() {
   const { state } = usePlatform();
   const tenantId = state.tenant.id;
   const useS = salesStore(tenantId);
   const notes = useNotifications('sales');
+  const api = useApi();
+  // adapter http: read the orders from the server on start and after a demo reset
+  useEffect(() => {
+    if (api) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
+  }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
   // a won deal or an accepted quote is a hand-over from the CRM: keep it, and tell Sales there's an order to make
   useEvent('crm.quote.accepted', (e) => e.payload.tenantId === tenantId && useS.getState().handoff(e.payload.quote.deal, { quote: e.payload.quote }));
   useEvent('crm.deal.won', (e) => {
@@ -45,7 +61,10 @@ export function SalesService() {
     useS.getState().handoff(deal.id, { deal });
     notes.add({ kind: 'won', title: `${deal.company} won — create the sales order`, page: 'sales-orders', params: { fromDeal: deal.id } });
   });
-  useEvent('platform.reset', () => useS.getState().reset());
+  useEvent('platform.reset', () => {
+    useS.getState().reset();
+    if (api) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
+  });
   // what other modules link to (Projects): the order list, sent on start, on request and on change
   const orders = useS((s) => s.orders);
   const [ask, setAsk] = useState(0);
@@ -103,7 +122,9 @@ export function useSalesActions() {
   const { toast } = useUi();
   const { state } = usePlatform();
   const tenantId = state.tenant.id;
+  const api = useApi();
   return useMemo(() => {
+    if (api) return httpSalesActions({ useS, api, md, audit, toast, publish, tenantId, me: access.me.id, today: TODAY_ISO, addDays, remaining });
     const get = (id) => useS.getState().orders.find((o) => o.id === id);
     const ensurePartner = (company) => md.partnerByName(company) || md.addPartner({ name: company, owner: access.me.id, source: 'sales' }, 'sales');
     return {
@@ -159,7 +180,7 @@ export function useSalesActions() {
         toast(done ? `${o.number} fully delivered` : `${dv.number} delivered`);
       },
     };
-  }, [useS, md, audit, access.me.id, toast, tenantId]);
+  }, [useS, md, audit, access.me.id, toast, tenantId, api]);
 }
 
 export { orderTotals as totalsOf };

@@ -23,6 +23,9 @@ export async function audit(tx: Tx, ctx: Ctx, module: string, action: string, ta
 const RANK = { viewer: 1, member: 2, manager: 3, admin: 4 } as const;
 export type Role = keyof typeof RANK;
 
+/** Vai trò role có đạt cấp min không (không có vai trò = không đạt) */
+export const levelAtLeast = (role: string | undefined, min: Role) => !!role && (RANK[role as Role] ?? 0) >= RANK[min];
+
 /** Cần ít nhất vai trò min trong module; không có quyền thì 403 */
 export function need(ctx: Ctx, module: string, min: Role) {
   const role = ctx.access[module];

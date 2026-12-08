@@ -4,14 +4,17 @@
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { apiClient, apiEnabled } from '../../platform/api';
 import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO, addDays } from '../../platform/format';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { lineTotals } from '../../ui/lines';
 import { TERMS, seedFinance } from './data/seed';
+import { fromServerQueue, httpFinanceActions, mergeQueue, syncFinance } from './http';
 import { billWithBalance, paidOf, round, withBalance } from './logic';
 
-const fresh = (tenantId) => ({ ...seedFinance(tenantId), queue: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } });
+// on the server (adapter http) invoices and payments start empty and FinanceService reads them; the rest stays here
+const fresh = (tenantId) => ({ ...(apiEnabled(tenantId) ? { invoices: [], payments: [] } : seedFinance(tenantId)), queue: {}, skipped: {}, terms: TERMS[tenantId] || 30, bills: [], billPayments: [], journal: { runs: [], disposals: [] } });
 
 const stores = {};
 /** The store of one organization (created on first use) */
@@ -35,7 +38,7 @@ export function financeStore(tenantId) {
         setJournal: (p) => set((s) => ({ journal: { ...(s.journal || { runs: [], disposals: [] }), ...p } })),
         reset: () => set(fresh(tenantId)),
       }),
-      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, terms: s.terms, bills: s.bills, billPayments: s.billPayments, journal: s.journal }) },
+      { name: `vvs-finance-v1:${tenantId}`, partialize: (s) => ({ invoices: s.invoices, payments: s.payments, queue: s.queue, skipped: s.skipped, terms: s.terms, bills: s.bills, billPayments: s.billPayments, journal: s.journal }) },
     ),
   );
   return stores[tenantId];
@@ -47,12 +50,33 @@ export function paymentFact(p, inv) {
   return { id: p.id, number: p.number, date: p.date, amount: p.amount, currency: p.currency, company: p.company, invoice: inv.id, invoiceNumber: inv.number, owner: inv.owner || null, deal: inv.deal || null, net: x.total > 0 ? (p.amount * x.net) / x.total : 0 };
 }
 
+/** The API client of the organization when its Finance lives on the server, acting as the person signed in (or previewed) */
+function useApi() {
+  const { state } = usePlatform();
+  const tenantId = state.tenant.id;
+  const who = state.session.viewAs || state.session.userId;
+  return apiEnabled(tenantId) ? apiClient(tenantId, () => who) : null;
+}
+
 /** Background service (runs while Finance is switched on for the organization, whoever is signed in) */
 export function FinanceService() {
   const { state } = usePlatform();
   const tenantId = state.tenant.id;
   const useF = financeStore(tenantId);
   const notes = useNotifications('finance');
+  const api = useApi();
+  // adapter http: invoices, payments and the queue from the server, then tell the CRM what was collected
+  const sync = () => api && syncFinance(useF, api).then(() => snapshot(), (e) => console.warn('finance sync', e.message));
+  // the server queues a delivered order when its event relay runs (about a second): read the queue again a little later
+  const syncQueueSoon = () => {
+    if (!api) return;
+    const read = () =>
+      api.get('/finance/invoice-queue').then((q) => {
+        const s = useF.getState();
+        useF.setState({ queue: mergeQueue(s.queue, q.map(fromServerQueue), s.invoices, s.skipped) });
+      });
+    for (const ms of [1500, 4000]) setTimeout(() => read().catch(() => {}), ms);
+  };
   const snapshot = () => {
     const { invoices, payments } = useF.getState();
     publish('finance.payments.snapshot', { tenantId, payments: payments.map((p) => invoices.find((i) => i.id === p.invoice) && paymentFact(p, invoices.find((i) => i.id === p.invoice))).filter(Boolean) });
@@ -63,6 +87,7 @@ export function FinanceService() {
     if (e.payload.tenantId !== tenantId || useF.getState().invoices.some((i) => i.order === order.id && i.status !== 'void')) return;
     useF.getState().enqueue(order);
     notes.add({ kind: 'invoice', title: `${order.number} delivered to ${order.company} — ready to invoice`, page: 'finance', params: { queue: order.id } });
+    syncQueueSoon();
   });
   useEvent('finance.payments.request', (e) => e.payload.tenantId === tenantId && snapshot());
   // payables: a vendor bill recorded in Purchasing is owed from now on
@@ -99,11 +124,13 @@ export function FinanceService() {
   useEvent('platform.reset', () => {
     useF.getState().reset();
     snapshot();
+    sync();
     publish('procurement.bills.request', { tenantId });
     publish('assets.journal.request', { tenantId });
   });
   useEffect(() => {
     snapshot();
+    sync();
     publish('procurement.bills.request', { tenantId });
     publish('assets.journal.request', { tenantId });
   }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -147,8 +174,26 @@ export function useToBase() {
   return useMemo(() => (amount, cur) => (cur === base ? amount : base === 'VND' ? amount * (fx[cur] || 1) : cur === 'VND' ? amount / (fx[base] || 1) : amount), [base, fx]);
 }
 
-/** Everything that changes invoices and payments: numbering, audit log, events */
+/** Everything that changes invoices and payments. Adapter http: invoices and receipts on the server; vendor bills and
+ *  payment terms stay in the browser (Purchasing isn't on the server yet). */
 export function useFinanceActions() {
+  const local = useLocalFinanceActions();
+  const useF = useContext(Ctx);
+  const md = useMasterData();
+  const audit = useAudit();
+  const access = useAccess();
+  const { toast } = useUi();
+  const { state } = usePlatform();
+  const tenantId = state.tenant.id;
+  const api = useApi();
+  return useMemo(
+    () => (api ? { ...httpFinanceActions({ useF, api, audit, toast, publish, tenantId, me: access.me.id, today: TODAY_ISO, paymentFact, withBalance, md }), payBill: local.payBill, setTerms: local.setTerms } : local),
+    [local, useF, md, audit, access.me.id, toast, tenantId, api],
+  );
+}
+
+/** Invoices and payments in the browser store: numbering, audit log, events */
+function useLocalFinanceActions() {
   const useF = useContext(Ctx);
   const md = useMasterData();
   const audit = useAudit();

@@ -73,6 +73,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const db = createPool();
   await migrate(db);
   const ids = await seedDemo(db);
-  console.log(`Đã nạp ${Object.keys(ids).length} tenant demo: ${Object.keys(ids).join(', ')}`);
+  // dữ liệu nghiệp vụ demo: tenant vvs khớp giao diện (adapter http) + vài tháng mua bán cho anphu/minhlong
+  const { seedVietnam, seedVvs } = await import('./seed-demo');
+  await seedVvs(db);
+  const vn = await seedVietnam(db, ids, process.env.ERP_TODAY || '2026-11-23');
+  console.log(`Đã nạp tenant demo: ${[...Object.keys(ids), 'vvs'].join(', ')}`, vn);
   await db.end();
 }

@@ -1,8 +1,8 @@
 # Backend: Bán hàng → Hoá đơn → Thu tiền
 
 Lát cắt đầu tiên của backend theo DB Plan v2 (`CLAUDE OUTPUTS/ERP-VVS/ERP-VVS-DB_Plan_v2.md`): Node.js + TypeScript, Fastify,
-PostgreSQL 16 với Row Level Security, outbox cho sự kiện. Frontend chưa gọi API này (vẫn chạy bằng dữ liệu trong trình duyệt);
-bước sau là adapter `http` cho store Bán hàng và Tài chính.
+PostgreSQL 16 với Row Level Security, outbox cho sự kiện. Giao diện gọi API này qua adapter `http` của Bán hàng và Tài chính
+khi bản dựng đặt `VITE_ERP_API` (mục "Giao diện trên API" bên dưới); không đặt thì giao diện chạy bằng dữ liệu trong trình duyệt như cũ.
 
 ## Chạy
 ```bash
@@ -10,8 +10,8 @@ cd server
 npm install
 export DATABASE_URL=postgres://erp:erp@localhost:5432/erp_dev   # người dùng có quyền tạo bảng và role
 npm run migrate        # migrations/*.sql theo thứ tự
-npm run seed           # 2 tenant demo (anphu, minhlong), 5 người dùng, khách hàng, sản phẩm, đánh số
-ERP_TODAY=2026-11-23 npm start   # API http://localhost:3000/api/v1, relay outbox mỗi giây
+npm run seed           # tenant anphu, minhlong (5 người dùng, ~3 tháng mua bán tiếng Việt) + vvs (khớp dữ liệu mẫu của giao diện)
+ERP_TODAY=2026-11-23 ERP_CORS=null,http://localhost:5173 npm start   # API http://localhost:3000/api/v1, relay outbox mỗi giây
 npm test               # cần DATABASE_URL tới một CSDL riêng cho test: test xoá sạch schema public
 npm run typecheck
 ```
@@ -94,7 +94,7 @@ CREATE ROLE erp_report LOGIN PASSWORD '...' NOSUPERUSER NOBYPASSRLS IN ROLE erp_
 Migration chạy bằng vai trò chủ schema. Với `NODE_ENV=production`, `npm start` từ chối chạy nếu `DATABASE_URL` là superuser hoặc BYPASSRLS. Relay outbox chạy dưới `erp_relay` (đọc sự kiện mọi tenant, chỉ cập nhật `published_at`).
 
 ## Chưa làm (bước tiếp)
-- Adapter `http` cho store Bán hàng/Tài chính ở frontend và chạy `erp_sales.py`, `erp_finance.py` trên API.
+- Liên hệ đối tác/địa chỉ, danh mục sản phẩm đầy đủ, kho (P1 hoãn), Mua hàng/phải trả và Tài sản lên server.
 - pg-boss cho relay và retry có dead letter; SSE `/api/v1/events`.
 - Báo giá và luồng CRM → Bán hàng (`sales.handoff`), hoa hồng (`crm.commission`), phạm vi dữ liệu own/team/department.
 - Ghi sổ cái (`src/platform/accounting`) và hoá đơn điện tử (`src/platform/einvoice`) từ `finance.invoice.issued` và `finance.payment.recorded`.
@@ -147,3 +147,27 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - Lưu trữ (Q29): `retention_policy` + cột `retention_class` (chứng từ kế toán 120 tháng, audit 24 tháng, outbox đã phát 1 tháng).
 - Phân vùng (Q30): `audit_log`, `event_outbox` phân vùng theo tháng (+ phân vùng DEFAULT); `processed_event` bỏ khoá ngoại tới outbox. Server chạy `dailyMaintenance` mỗi ngày (vai trò erp_relay): tạo trước 3 tháng phân vùng, dọn outbox đã phát quá 30 ngày. `journal_line` chưa phân vùng (làm khi vượt vài chục triệu dòng).
 - Report P1: relay outbox thử tối đa 10 lần (`attempts`, `last_error`), quá thì đặt `dead_at` (hàng chết, chờ người xem); `processed_event` có `tenant_id` + RLS; trigger `zz_audit_change` ghi cột đổi `[trước, sau]` vào `audit_log` khi sửa hoá đơn, đơn bán, kỳ kế toán, cài đặt, cấu hình HĐĐT, tài khoản ngân hàng, hệ thống tài khoản.
+
+## Giao diện trên API (0012, adapter http)
+Bản dựng có `VITE_ERP_API` thì Bán hàng và Tài chính của các tenant trong `VITE_ERP_API_TENANTS` (mặc định `vvs`) đọc/ghi server;
+tenant khác, phải trả (hoá đơn mua từ Mua hàng), tài sản và điều khoản thanh toán mặc định vẫn ở trình duyệt.
+```bash
+VITE_ERP_API=http://127.0.0.1:3000 VITE_ERP_API_TENANTS=vvs npx vite build --mode single --outDir /tmp/dist-http --emptyOutDir
+DATABASE_URL=... bash tests/legacy/run_http.sh      # dựng bản http, chạy API, nạp lại dữ liệu trước mỗi lượt erp_sales / erp_finance
+```
+Cách adapter làm (`src/platform/api.js`, `src/modules/sales/http.js`, `src/modules/finance/http.js`):
+- Trang không đổi: store giữ nguyên dạng, hành động giữ tên. Hành động sửa store ngay rồi gọi server theo hàng đợi tuần tự của tenant;
+  kết quả server (số chứng từ, tổng tiền, trạng thái, version) thay bản trong trình duyệt. Server từ chối thì hiện lý do và đọc lại từ server.
+- Id do trình duyệt đặt (`so…`, `inv…`, `pay…`, `dv…`) gửi làm `external_ref` (duy nhất theo tenant), nên id không đổi; khoá Idempotency-Key cố định theo id.
+- Đăng nhập dev: `x-tenant` = tenant, `x-user` = người đăng nhập hoặc người đang xem thử (viewAs). Người dùng phải có trên server (seed vvs có đủ danh bạ demo).
+- Xoá phiếu thu ở giao diện = phiếu thu đảo trên server (E4); cặp phiếu gốc + phiếu đảo không hiện trong danh sách. Xoá hoá đơn nháp = huỷ nháp (giữ dòng, không số).
+
+| Thay đổi 0012 | Cách giữ |
+|---|---|
+| `external_ref` của giao diện, người liên hệ, cơ hội CRM (`deal_ref`), báo giá (`quote_ref`) trên đơn; người bán (`owner_id`) trên hoá đơn (CRM tính hoa hồng); số tham chiếu ngân hàng `receipt.ref` | cột mới, quyền INSERT/UPDATE theo cột |
+| Giao hai bước: `POST …/deliveries { status: 'shipped' }` rồi `POST …/deliveries/:dv/confirm` | phiếu giao chỉ đi `shipped → delivered` (VV002); đơn `delivered` khi giao đủ và không còn phiếu chờ nhận (VV003 lúc COMMIT). Mặc định vẫn giao một bước |
+| Sửa/xoá đơn nháp `PATCH/DELETE /sales/orders/:id`, sửa hoá đơn nháp `PATCH /finance/invoices/:id` | erp_app vẫn không có DELETE (0005); xoá dòng nháp chỉ qua `draft_order_delete`, `draft_invoice_lines_delete` (SECURITY DEFINER, tự kiểm tenant + nháp) |
+| Hoá đơn lập tay `POST /finance/invoices { partnerId, ownerId?, lines }` (không `orderId`); `orderId` nhận cả mã client của đơn | như hoá đơn từ đơn: phát hành, bút toán, khoá kỳ |
+| Xác nhận đơn nháp đã giữ số (dữ liệu chuyển sang) dùng lại số đó | |
+| `GET /refs` (người dùng, khách, sản phẩm: mã ↔ id), `POST /partners` (thêm khách theo mã, gửi lại trả bản cũ), `?full=1` cho danh sách đơn/hoá đơn (kèm dòng, phiếu giao, phiếu thu), hàng chờ lập hoá đơn kèm dòng | |
+| CORS cho giao diện ở nguồn khác: `ERP_CORS` (danh sách nguồn, `null` cho file://) | chỉ dev/demo; production đặt giao diện cùng nguồn |
