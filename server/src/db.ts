@@ -3,9 +3,16 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { cmp, dec } from './platform/decimal.js';
 
-// numeric và bigint trả về chuỗi theo mặc định; tiền ở đây vừa trong số thực an toàn (≤ 18 chữ số có 2 số lẻ được làm tròn)
-pg.types.setTypeParser(1700, (v) => Number(v));
+const sameDecimal = (n: number, s: string) => cmp(dec(n), dec(s)) === 0;
+
+// numeric: đọc thành Number chỉ khi chính xác tuyệt đối, không thì giữ chuỗi (Report P0 #9). Mọi phép tính tiền đi qua
+// platform/decimal.js (BigInt), nhận cả số lẫn chuỗi, nên không có giá trị nào bị làm tròn âm thầm.
+pg.types.setTypeParser(1700, (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && sameDecimal(n, v) ? n : v;
+});
 pg.types.setTypeParser(20, (v) => Number(v));
 pg.types.setTypeParser(1082, (v) => v); // date giữ dạng 'YYYY-MM-DD'
 

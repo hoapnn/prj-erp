@@ -1,13 +1,11 @@
-// Tiền trên dòng chứng từ: dùng lại đúng hàm của frontend (src/ui/lines.js, src/platform/data/vn.js) rồi làm tròn
-// theo tiền tệ (VND đến đồng, ngoại tệ đến cent) từng dòng; tổng chứng từ = tổng các dòng (DB Plan v2, mục 2.2).
-import { lineNet } from '../../../src/ui/lines.js';
+// Tiền trên dòng chứng từ (DB Plan v2, mục 2.2): thuế suất lấy từ danh mục dùng chung với frontend (src/platform/data/vn.js),
+// tính bằng số thập phân chính xác (decimal.js, 0007 / Report P0 #9), làm tròn theo tiền tệ từng dòng; tổng = tổng các dòng.
 import { vatRate } from '../../../src/platform/data/vn.js';
+import { lineAmounts, money, mul, precision as precisionOf, sumOf, toNumber } from './decimal.js';
 
-export const precision = (currency: string) => (currency === 'VND' ? 0 : 2);
-export const roundMoney = (n: number, currency: string) => {
-  const f = 10 ** precision(currency);
-  return Math.round((n + Number.EPSILON) * f) / f;
-};
+export const precision = precisionOf as (currency: string) => number;
+/** Làm tròn tiền theo tiền tệ (chính xác, không qua phép tính Number) */
+export const roundMoney = (n: number | string, currency: string): number => money(n, currency);
 
 export interface LineInput {
   qty: number;
@@ -22,14 +20,15 @@ export interface Priced {
   total: number;
 }
 
+/** Thuế suất VAT theo phần trăm (8, 10…), chính xác */
+export const vatPct = (code: string): number => toNumber(mul(vatRate(code), 100));
+
 export function priceLine(l: LineInput, currency: string): Priced {
-  const net = roundMoney(lineNet({ qty: l.qty, price: l.unitPrice, discount: l.discountPct }), currency);
-  const rate: number = vatRate(l.vatCode);
-  const vat = roundMoney(net * rate, currency);
-  return { vatRate: Math.round(rate * 10000) / 100, net, vat, total: roundMoney(net + vat, currency) };
+  const ratePct = vatPct(l.vatCode);
+  return { vatRate: ratePct, ...lineAmounts({ qty: l.qty, unitPrice: l.unitPrice, discountPct: l.discountPct, ratePct }, currency) };
 }
 
 export function sumLines(lines: Priced[], currency: string) {
-  const s = (k: 'net' | 'vat' | 'total') => roundMoney(lines.reduce((t, l) => t + l[k], 0), currency);
+  const s = (k: 'net' | 'vat' | 'total') => money(sumOf(lines, k), currency);
   return { net: s('net'), vat: s('vat'), total: s('total') };
 }

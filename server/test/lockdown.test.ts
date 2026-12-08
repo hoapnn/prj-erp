@@ -141,8 +141,11 @@ describe('hoá đơn điện tử và phiếu thu', () => {
     const ins = (currency: string, partner: string) => sql('anphu', "INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, created_by) VALUES ($1, 'PT-X', $2, $3, $4, 1000, 0, 'bank', $5, $6)", [ids.anphu.id, invoiceId, partner, TODAY, currency, ids.anphu.users['u-owner']]);
     await expect(ins('USD', ids.anphu.partners['KH-0001'])).rejects.toMatchObject({ code: 'VV001' });
     await expect(ins('VND', ids.anphu.partners['KH-0002'])).rejects.toMatchObject({ code: 'VV001' });
-    // đúng tiền tệ, đúng khách nhưng không cập nhật paid_amount: lệch lúc COMMIT
-    await expect(ins('VND', ids.anphu.partners['KH-0001'])).rejects.toMatchObject({ code: 'VV003' });
+    // đúng tiền tệ, đúng khách, phân bổ vào hoá đơn nhưng không cập nhật paid_amount: lệch lúc COMMIT
+    await expect(as('anphu', async (tx) => {
+      const r = (await tx.query("INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, created_by) VALUES ($1, 'PT-Y', $2, $3, $4, 1000, 0, 'bank', 'VND', $5) RETURNING id", [ids.anphu.id, invoiceId, ids.anphu.partners['KH-0001'], TODAY, ids.anphu.users['u-owner']])).rows[0];
+      await tx.query('INSERT INTO receipt_allocation (tenant_id, receipt_id, invoice_id, amount) VALUES ($1, $2, $3, 1000)', [ids.anphu.id, r.id, invoiceId]);
+    })).rejects.toMatchObject({ code: 'VV003' });
     await expect(sql('anphu', 'UPDATE receipt SET amount = 1')).rejects.toMatchObject({ code: '42501' });
   });
 });

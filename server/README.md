@@ -29,6 +29,7 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | `migrations/0004_session.sql` | `resolve_session` (SECURITY DEFINER) cho đăng nhập |
 | `migrations/0005_lockdown.sql` | khoá chặt chứng từ ở CSDL: không xoá, bất biến sau phát hành, máy trạng thái, version bắt buộc, tổng = tổng dòng, năm tài chính + kỳ tháng + khoá kỳ, chặn huỷ hoá đơn đã gửi CQT, `app_user.status/kind`, `erp_readonly`, tắt đăng nhập dev mặc định |
 | `migrations/0006_org.sql` | pháp nhân (`legal_entity`, một dòng mặc định), chi nhánh (`branch`, MST `-NNN`), `business_settings` (cờ `accounting_regime` mặc định TT99, `fx_mode`, `invoice_order_mode`, `costing_method`, `credit_policy`, loại tỷ giá VCB), `create_tenant` (bắt buộc năm tài chính), `legal_entity_id/branch_id/external_ref/custom` trên chứng từ, `custom_field_def`, số chứng từ theo chi nhánh |
+| `migrations/0007_money.sql` | `fx_rate_fetch` + `fx_rate` (VCB hằng ngày, sửa tay = dòng mới có lý do, chỉ thêm), `fx_rate_at`; `*_base` trên đơn/hoá đơn/phiếu thu, chặn ngoại tệ khi `fx_mode = vnd_only`; `tax_rate` có hiệu lực theo ngày (VAT 8% đến 31/12/2026) + `line_tax` tự giữ khớp; `receipt_allocation`, phiếu thu đảo (E4); quan hệ đơn – hoá đơn theo `invoice_order_mode` (bỏ chỉ mục một đơn một hoá đơn) |
 | `src/db.ts` | pool, migrate, `inTenant` (giao dịch dưới vai trò `erp_app` + `app.tenant_id`) |
 | `src/platform/` | số chứng từ, outbox, audit, quyền, khoá lạc quan (`core.ts`); tiền (`money.ts`, dùng lại `src/ui/lines.js`); relay (`outbox.ts`) |
 | `src/modules/sales/service.ts` | tạo, xác nhận, huỷ đơn; giao nhiều lần |
@@ -51,6 +52,8 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | POST | `/api/v1/finance/invoices/:id/issue` (`{ version }`) | finance manager |
 | POST | `/api/v1/finance/invoices/:id/void` (`{ reason, version }`) | finance manager |
 | POST | `/api/v1/finance/receipts` `{ invoiceId, amount, method, date? }` (Idempotency-Key; ngày từ ngày phát hành đến hôm nay) | finance member |
+| POST | `/api/v1/finance/receipts` `{ partnerId, amount, allocations: [{ invoiceId, amount }] }` (phân bổ nhiều hoá đơn, phần dư là trả trước; 0007) | finance member |
+| POST | `/api/v1/finance/receipts/:id/reverse` `{ reason, date? }` (Idempotency-Key; huỷ bằng phiếu đảo, hoá đơn lùi trạng thái thu) | finance manager |
 | GET | `/api/v1/finance/receivables` | finance viewer |
 | GET | `/api/v1/finance/periods` | finance viewer |
 | POST | `/api/v1/finance/fiscal-years` `{ code, startDate, months? }` (Idempotency-Key; năm bắt đầu ngày bất kỳ, 1–15 tháng) | finance admin |
@@ -105,3 +108,10 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 | Chi nhánh | chứng từ con thừa hưởng `legal_entity_id/branch_id` từ chứng từ nguồn; chi nhánh phải thuộc pháp nhân; MST chi nhánh bắt đầu bằng MST pháp nhân; ghi lúc tạo, không sửa | VV001 |
 | Số theo chi nhánh | chi nhánh có `doc_sequence_setting` riêng thì có bộ đếm riêng, không thì dùng chung bộ đếm tenant | |
 | Trường tuỳ chỉnh | `custom` kiểm theo `custom_field_def` (khoá đã khai báo, kiểu, bắt buộc) | 23514 |
+
+## Tiền, tỷ giá, thuế (0007)
+- Mọi phép tính tiền đi qua `src/platform/decimal.js` (BigInt, làm tròn half-up, có unit test); `numeric` đọc thành Number chỉ khi chính xác tuyệt đối, không thì giữ chuỗi (Report P0 #9).
+- Tỷ giá: `src/platform/fx/vcb.js` đọc XML Vietcombank, `fx/job.ts` ghi log + tỷ giá chung dưới vai trò `erp_fx`; máy chủ chạy job khi `ERP_FX_FETCH=1` (sau 8 giờ sáng, mỗi giờ kiểm). Mặc định phải thu dùng tỷ giá mua chuyển khoản, phải trả dùng tỷ giá bán (E2, `business_settings.fx_kind_*`). Cần kế toán xác nhận.
+- Thuế: `tax_rate` danh mục chung (VAT10/5/0, KCT, VAT8 theo NĐ 15/2022 và 01/07/2023–31/12/2026). Dòng chứng từ tự có `line_tax`; thuế suất sai danh mục → VV012, hết hiệu lực ở ngày chứng từ/ngày phát hành → VV014.
+- Phiếu thu: `receipt_allocation` (một phiếu nhiều hoá đơn, phần dư = trả trước). Huỷ = phiếu đảo âm trỏ phiếu gốc, đảo đủ từng dòng; hoá đơn lùi `paid → partial → issued` chỉ qua phiếu đảo.
+- Đơn – hoá đơn: `one_per_order` chặn hoá đơn thứ hai (VV013); mọi chế độ giữ tổng SL đã lập ≤ đã giao (VV003).

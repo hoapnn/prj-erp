@@ -38,7 +38,13 @@ const BUSINESS_TABLES = ['custom_field_def', 'business_settings', 'branch', 'leg
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {
-  await db.query(`TRUNCATE ${BUSINESS_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
+  // TRUNCATE … CASCADE theo khoá ngoại tới tenant cũng xoá danh mục chung (thuế suất, tỷ giá ngân hàng): giữ lại rồi nạp lại
+  const shared = ['fx_rate_fetch', 'fx_rate', 'tax_rate'];
+  await db.query(`BEGIN;
+    ${shared.map((t) => `CREATE TEMP TABLE keep_${t} ON COMMIT DROP AS SELECT * FROM ${t}${t === 'fx_rate_fetch' ? '' : ' WHERE tenant_id IS NULL'};`).join('\n')}
+    TRUNCATE ${BUSINESS_TABLES.join(', ')}, ${shared.join(', ')} RESTART IDENTITY CASCADE;
+    ${shared.map((t) => `INSERT INTO ${t} SELECT * FROM keep_${t}; SELECT setval(pg_get_serial_sequence('${t}', 'id'), coalesce((SELECT max(id) FROM ${t}), 0) + 1, false);`).join('\n')}
+    COMMIT;`);
   const ids: Record<string, { id: string; users: Record<string, string>; partners: Record<string, string>; products: Record<string, string> }> = {};
   for (const t of DEMO.tenants) {
     // tenant + pháp nhân mặc định + trụ sở + cờ nghiệp vụ + năm tài chính dương lịch 2026 (12 kỳ tháng đang mở), một giao dịch
