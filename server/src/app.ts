@@ -1,9 +1,12 @@
 // API REST /api/v1 (Fastify). Hành động nghiệp vụ là endpoint động từ; client không tự đặt trạng thái (DB Plan v2, mục 3.3).
+import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
+import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
+import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as sales from './modules/sales/service';
 
@@ -65,9 +68,12 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
     if (typeof key !== 'string' || key.length < 8 || key.length > 200) throw new AppError('idempotency_required', 'Cần header Idempotency-Key (8–200 ký tự)');
     // đường dẫn thật (có id), không phải mẫu route: cùng khoá cho hai đơn khác nhau là lỗi của client, không trả nhầm kết quả
     const route = `${req.method} ${req.url.split('?')[0]}`;
+    // băm nội dung: cùng khoá mà khác nội dung (hoặc khác người gửi) là lỗi của client, không trả kết quả cũ (0011, Report P1)
+    const hash = createHash('sha256').update(JSON.stringify(req.body ?? null)).digest('hex');
     const replay = async () => {
-      const r = await run(req, async (tx) => (await tx.query('SELECT route, status, response FROM idempotency WHERE key = $1', [key])).rows[0]);
+      const r = await run(req, async (tx) => (await tx.query('SELECT route, status, response, user_id, request_hash FROM idempotency WHERE key = $1 AND expires_at > now()', [key])).rows[0]);
       if (r && r.route !== route) throw new AppError('conflict', 'Idempotency-Key đã dùng cho thao tác khác');
+      if (r && ((r.user_id && r.user_id !== req.ctx.userId) || (r.request_hash && r.request_hash !== hash))) throw new AppError('conflict', 'Idempotency-Key đã dùng với nội dung hoặc người gửi khác');
       return r;
     };
     const prior = await replay();
@@ -75,7 +81,9 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
     try {
       const out = await run(req, async (tx, ctx) => {
         const res = await fn(tx, ctx);
-        await tx.query('INSERT INTO idempotency (tenant_id, key, route, status, response) VALUES ($1, $2, $3, $4, $5)', [ctx.tenantId, key, route, status, JSON.stringify(res)]);
+        // khoá cũ đã hết hạn thì dùng lại được
+        await tx.query('DELETE FROM idempotency WHERE key = $1 AND expires_at <= now()', [key]);
+        await tx.query('INSERT INTO idempotency (tenant_id, key, route, status, response, user_id, request_hash) VALUES ($1, $2, $3, $4, $5, $6, $7)', [ctx.tenantId, key, route, status, JSON.stringify(res), ctx.userId, hash]);
         return res;
       });
       return reply.status(status).send(out);
@@ -119,6 +127,18 @@ export function buildApp({ db, auth = 'dev', today }: AppOptions) {
   app.post<P>('/api/v1/finance/pos-sessions', (req, reply) => once(req, reply, (tx, ctx) => einvoice.openPosSession(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/pos-sessions/:id/close', (req) => run(req, (tx, ctx) => einvoice.closePosSession(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/finance/pos-sessions/:id/sales', (req, reply) => once(req, reply, (tx, ctx) => einvoice.posSale(tx, ctx, req.params.id, req.body as never)));
+  // nhập dữ liệu, ngân hàng, đối soát (0011)
+  app.post<P>('/api/v1/imports', (req, reply) => once(req, reply, (tx, ctx) => importer.createBatch(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/imports/:id', (req) => run(req, (tx, ctx) => importer.getBatch(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/imports/:id/validate', (req) => run(req, (tx, ctx) => importer.validateBatch(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/imports/:id/commit', (req) => run(req, (tx, ctx) => importer.commitBatch(tx, ctx, req.params.id, { version: version(req.body) as number, dryRun: !!(req.body as { dryRun?: boolean })?.dryRun })));
+  app.post<P>('/api/v1/finance/bank-accounts', (req, reply) => once(req, reply, (tx, ctx) => bank.createBankAccount(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/bank-statements', (req, reply) => once(req, reply, (tx, ctx) => bank.importStatement(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/finance/bank-statements/:id', (req) => run(req, (tx, ctx) => bank.getStatement(tx, ctx, req.params.id)));
+  app.get<P>('/api/v1/finance/bank-lines/:id/suggestions', (req) => run(req, (tx, ctx) => bank.suggestFor(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/finance/bank-lines/:id/reconcile', (req, reply) => once(req, reply, (tx, ctx) => bank.reconcile(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/bank-lines/:id/receipt', (req, reply) => once(req, reply, (tx, ctx) => bank.receiptFromLine(tx, ctx, req.params.id, String((req.body as { invoiceId?: string })?.invoiceId || ''))));
+  app.post<P>('/api/v1/finance/reconciliations/:id/undo', (req, reply) => once(req, reply, (tx, ctx) => bank.unreconcile(tx, ctx, req.params.id, String((req.body as { reason?: string })?.reason || ''))));
   app.get('/api/v1/finance/receivables', (req) => run(req, (tx, ctx) => finance.receivables(tx, ctx)));
 
   // Kỳ kế toán (Q9): năm tài chính tuỳ chỉnh, khoá/mở theo tháng

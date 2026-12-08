@@ -34,6 +34,8 @@ const VV: Record<string, ErrorCode> = {
   VV018: 'invalid', // tài khoản không hạch toán được (tổng hợp, ngừng dùng, sai tiền tệ)
   VV019: 'state', // hoá đơn điện tử, điều chỉnh/thay thế, cấn trừ sai quy tắc
   VV020: 'state', // ca bán lẻ POS (chưa bật, đã đóng, khác chi nhánh)
+  VV021: 'invalid', // nhập dữ liệu lịch sử sai quy tắc (kỳ chưa khoá, lô sai trạng thái)
+  VV022: 'state', // đối soát ngân hàng sai quy tắc
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 
