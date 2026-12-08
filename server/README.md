@@ -191,3 +191,24 @@ Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng 
 | GET / PATCH | `/api/v1/partners/:id` (PATCH cần `version`; kèm `contacts`, `addresses`, `bankAccounts`) | viewer / member |
 | POST / PATCH | `/api/v1/partners/:id/contacts[/:cid]`, `/addresses[/:cid]`, `/bank-accounts[/:cid]` | member |
 
+
+## Hàng hoá: nhóm hàng, đơn vị, bảng giá (0014)
+| Thành phần | Quy tắc | Mã |
+|---|---|---|
+| `product` | thêm loại (hàng/dịch vụ), nhóm hàng, mã vạch (duy nhất theo tenant), `sellable`/`purchasable`, mô tả, `version`, dấu vết; ngừng bán (`active = false`) bắt buộc có lý do; không xoá | VV005, VV006 |
+| `product_category` | cây nhóm hàng, chặn vòng lặp cha–con | VV001 |
+| `uom_conversion` | 1 đơn vị phụ = `factor` đơn vị cơ sở; không trùng đơn vị cơ sở của hàng | VV001 |
+| `partner_group`, `price_list`, `price_list_item` | bảng giá theo tiền tệ, hiệu lực từ–đến, bậc số lượng (`min_qty`); một bảng mặc định đang dùng mỗi tiền tệ | |
+| Dòng đơn bán / hoá đơn mới | không trỏ tới hàng đã ngừng hoặc `sellable = false` (hoá đơn nhập lịch sử vẫn được) | VV024 |
+
+**Chọn giá** khi dòng không gửi `unitPrice` (hàm thuần `src/platform/pricing/resolve.js`, có unit test): bảng giá của đối tác > của nhóm đối tác > mặc định theo tiền tệ > giá niêm yết trên hàng. Bảng giá hết hạn, ngừng dùng hoặc sai tiền tệ bị bỏ qua; trong một bảng lấy bậc `min_qty` cao nhất mà số lượng đạt. Chứng từ ngoại tệ không có bảng giá thì dùng giá niêm yết như trước.
+
+| Phương thức | Đường dẫn | Quyền |
+|---|---|---|
+| GET / POST | `/api/v1/products?q=&categoryId=&kind=&active=&sellable=` (q khớp tên, mã, mã vạch; POST gửi lại cùng mã trả bản cũ) | viewer / member |
+| GET / PATCH | `/api/v1/products/:id` (kèm `uoms`, `prices`), PATCH cần `version` | viewer / member |
+| POST / PATCH | `/api/v1/products/:id/uoms[/:cid]` | member |
+| GET / POST / PATCH | `/api/v1/product-categories[/:id]`, `/api/v1/partner-groups[/:id]` | viewer / member |
+| GET / POST / PATCH | `/api/v1/price-lists[/:id]` (POST kèm `items`), `/price-lists/:id/items[/:cid]` | viewer / member |
+| PATCH | `/api/v1/partners/:id/pricing` `{ version, groupId?, priceListId? }` | member |
+| GET | `/api/v1/price?productId=&partnerId=&qty=&currency=&date=` → `{ unitPrice, source }` | viewer |

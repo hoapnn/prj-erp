@@ -9,6 +9,7 @@ import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as partner from './modules/master/partner';
+import * as product from './modules/master/product';
 import * as sales from './modules/sales/service';
 
 export interface AppOptions {
@@ -142,6 +143,38 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.patch<PC>('/api/v1/partners/:id/addresses/:cid', (req) => run(req, (tx, ctx) => partner.updateAddress(tx, ctx, req.params.id, req.params.cid, req.body as never)));
   app.post<PC>('/api/v1/partners/:id/bank-accounts', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), partner.addBankAccount(tx, ctx, req.params.id, req.body as never))));
   app.patch<PC>('/api/v1/partners/:id/bank-accounts/:cid', (req) => run(req, (tx, ctx) => partner.updateBankAccount(tx, ctx, req.params.id, req.params.cid, req.body as never)));
+  app.patch<P>('/api/v1/partners/:id/pricing', (req) => run(req, (tx, ctx) => product.assignPartner(tx, ctx, req.params.id, req.body as never)));
+
+  // Danh mục hàng hoá (0014): hàng, nhóm hàng, quy đổi đơn vị, nhóm đối tác, bảng giá, chọn giá
+  app.get<P>('/api/v1/products', (req) => run(req, (tx, ctx) => product.listProducts(tx, ctx, { q: req.query.q, categoryId: req.query.categoryId, kind: req.query.kind, active: req.query.active === undefined ? undefined : req.query.active === 'true', sellable: req.query.sellable === undefined ? undefined : req.query.sellable === 'true', limit: Number(req.query.limit) || undefined })));
+  app.post<P>('/api/v1/products', (req, reply) => run(req, async (tx, ctx) => {
+    const r = await product.createProduct(tx, ctx, req.body as never);
+    reply.status(r.created ? 201 : 200);
+    return r.product;
+  }));
+  app.get<P>('/api/v1/products/:id', (req) => run(req, (tx, ctx) => product.getProduct(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/products/:id', (req) => run(req, (tx, ctx) => product.updateProduct(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/products/:id/uoms', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), product.addUom(tx, ctx, req.params.id, req.body as never))));
+  app.patch<PC>('/api/v1/products/:id/uoms/:cid', (req) => run(req, (tx, ctx) => product.updateUom(tx, ctx, req.params.id, req.params.cid, req.body as never)));
+  app.get<P>('/api/v1/product-categories', (req) => run(req, (tx, ctx) => product.listCategories(tx, ctx)));
+  app.post<P>('/api/v1/product-categories', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), product.createCategory(tx, ctx, req.body as never))));
+  app.patch<P>('/api/v1/product-categories/:id', (req) => run(req, (tx, ctx) => product.updateCategory(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/partner-groups', (req) => run(req, (tx, ctx) => product.listGroups(tx, ctx)));
+  app.post<P>('/api/v1/partner-groups', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), product.createGroup(tx, ctx, req.body as never))));
+  app.patch<P>('/api/v1/partner-groups/:id', (req) => run(req, (tx, ctx) => product.updateGroup(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/price-lists', (req) => run(req, (tx, ctx) => product.listPriceLists(tx, ctx)));
+  app.post<P>('/api/v1/price-lists', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), product.createPriceList(tx, ctx, req.body as never))));
+  app.get<P>('/api/v1/price-lists/:id', (req) => run(req, (tx, ctx) => product.getPriceList(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/price-lists/:id', (req) => run(req, (tx, ctx) => product.updatePriceList(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/price-lists/:id/items', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), product.addPriceItem(tx, ctx, req.params.id, req.body as never))));
+  app.patch<PC>('/api/v1/price-lists/:id/items/:cid', (req) => run(req, (tx, ctx) => product.updatePriceItem(tx, ctx, req.params.id, req.params.cid, req.body as never)));
+  // chọn giá: ?productId&partnerId&qty&currency&date
+  app.get<P>('/api/v1/price', (req) => run(req, async (tx, ctx) => {
+    const q = req.query;
+    if (!q.productId) throw new AppError('invalid', 'Cần productId', { field: 'productId' });
+    const cur = q.currency || (await tx.query('SELECT currency FROM tenant WHERE id = $1', [ctx.tenantId])).rows[0].currency;
+    return product.priceFor(tx, ctx, { productId: q.productId, partnerId: q.partnerId, qty: Number(q.qty) || 1, currency: cur, date: q.date || ctx.today });
+  }));
 
   // Bán hàng
   app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor, full: req.query.full === '1' })));

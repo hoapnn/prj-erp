@@ -6,6 +6,7 @@ import { resolveFx } from '../finance/service';
 import { audit, checkVersion, emit, lockRow, need, nextNumber } from '../../platform/core';
 import { add, cmp } from '../../platform/decimal.js';
 import { priceLine, sumLines } from '../../platform/money';
+import { priceFor } from '../master/product';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const OrderLineIn = z.object({
@@ -63,7 +64,7 @@ export async function createOrder(tx: Tx, ctx: Ctx, input: z.input<typeof OrderI
   const fx = await resolveFx(tx, ctx, currency, o.orderDate || ctx.today, 'receivable', o.fxRate);
   const partner = (await tx.query('SELECT id FROM partner WHERE id = $1', [o.partnerId])).rows[0];
   if (!partner) throw new AppError('invalid', 'Khách hàng không tồn tại', { field: 'partnerId' });
-  const lines = await priceOrderLines(tx, o.lines, currency);
+  const lines = await priceOrderLines(tx, ctx, o.lines, currency, o.partnerId, o.orderDate || ctx.today);
   const t = sumLines(lines, currency);
   const r = await tx.query(
     `INSERT INTO sales_order (tenant_id, partner_id, owner_id, order_date, delivery_date, currency, fx_rate, fx_rate_id, net, vat, total, note, branch_id, created_by, updated_by, external_ref, contact_name, deal_ref, quote_ref)
@@ -78,13 +79,14 @@ export async function createOrder(tx: Tx, ctx: Ctx, input: z.input<typeof OrderI
 
 type PricedLine = Awaited<ReturnType<typeof priceOrderLines>>[number];
 /** Dòng có sản phẩm thì lấy tên, đơn vị, giá, thuế suất mặc định từ sản phẩm; tiền tính theo từng dòng */
-async function priceOrderLines(tx: Tx, input: z.output<typeof OrderLineIn>[], currency: string) {
+async function priceOrderLines(tx: Tx, ctx: Ctx, input: z.output<typeof OrderLineIn>[], currency: string, partnerId: string, date: string) {
   const lines = [];
   for (const [i, l] of input.entries()) {
     const p = l.productId ? (await tx.query('SELECT * FROM product WHERE id = $1', [l.productId])).rows[0] : null;
     if (l.productId && !p) throw new AppError('invalid', 'Sản phẩm không tồn tại', { field: `lines.${i}.productId` });
     const name = l.name ?? p?.name;
-    const unitPrice = l.unitPrice ?? p?.unit_price;
+    // không gửi đơn giá: chọn từ bảng giá của đối tác > nhóm > mặc định > giá niêm yết (0014)
+    const unitPrice = l.unitPrice ?? (p ? (await priceFor(tx, ctx, { productId: p.id, partnerId, qty: l.qty, currency, date })).unitPrice ?? p.unit_price : undefined);
     const vatCode = l.vatCode ?? p?.vat_code ?? '10';
     if (!name || unitPrice === undefined) throw new AppError('invalid', 'Dòng thiếu tên hoặc đơn giá', { field: `lines.${i}` });
     const line = { lineNo: i + 1, productId: l.productId ?? null, name, unit: l.unit ?? p?.unit ?? '', qty: l.qty, unitPrice, discountPct: l.discountPct, vatCode };
@@ -114,7 +116,7 @@ export async function updateOrder(tx: Tx, ctx: Ctx, id: string, input: z.input<t
   if (p.partnerId && !(await tx.query('SELECT 1 FROM partner WHERE id = $1', [p.partnerId])).rowCount) throw new AppError('invalid', 'Khách hàng không tồn tại', { field: 'partnerId' });
   let totals = { net: o.net, vat: o.vat, total: o.total } as Record<string, unknown>;
   if (p.lines) {
-    const lines = await priceOrderLines(tx, p.lines, currency);
+    const lines = await priceOrderLines(tx, ctx, p.lines, currency, p.partnerId || o.partner_id, p.orderDate || (o.order_date as string) || ctx.today);
     totals = sumLines(lines, currency);
     await tx.query('SELECT draft_order_delete($1, false)', [id]);
     await insertOrderLines(tx, ctx, id, lines);
