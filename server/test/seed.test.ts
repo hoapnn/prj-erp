@@ -1,7 +1,7 @@
 // Dữ liệu demo (npm run seed): tenant vvs khớp dữ liệu mẫu của giao diện; anphu/minhlong có mua bán và sổ cái cân
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db';
-import { seedVietnam, seedVvs } from '../src/seed-demo';
+import { seedPartnerDetails, seedVietnam, seedVvs } from '../src/seed-demo';
 import { TODAY, freshDb } from './setup';
 
 let db: Db;
@@ -10,6 +10,7 @@ beforeAll(async () => {
   ({ db, ids } = await freshDb());
   await seedVvs(db);
   await seedVietnam(db, ids, TODAY);
+  await seedPartnerDetails(db);
 });
 afterAll(() => db.end());
 
@@ -29,6 +30,16 @@ describe('dữ liệu demo', () => {
       { external_ref: 'inv4', number: 'HD-2026-0004', issue_date: '2026-10-10', due_date: '2026-11-09', total: '11300.00', paid_amount: '5000.00', code: 'diego' },
     ]);
     expect((await q("SELECT string_agg(r.number || '=' || r.external_ref, ',' ORDER BY r.number) AS s FROM receipt r JOIN tenant t ON t.id = r.tenant_id WHERE t.code = 'vvs'"))[0].s).toBe('PT-2026-0001=pay1,PT-2026-0002=pay2,PT-2026-0003=pay3');
+  });
+
+  it('mọi đối tác có liên hệ chính, địa chỉ xuất hoá đơn và giao hàng mặc định', async () => {
+    const r = (await db.query(`SELECT count(*)::int AS n,
+        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM partner_contact c WHERE c.partner_id = p.id AND c.is_primary)) AS contacts,
+        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM partner_address a WHERE a.partner_id = p.id AND a.kind = 'billing' AND a.is_default)
+                          AND EXISTS (SELECT 1 FROM partner_address a WHERE a.partner_id = p.id AND a.kind = 'shipping' AND a.is_default)) AS addresses FROM partner p`)).rows[0];
+    expect(r.n).toBeGreaterThan(20);
+    expect(Number(r.contacts)).toBe(r.n);
+    expect(Number(r.addresses)).toBe(r.n);
   });
 
   it('mọi tenant: có hoá đơn và phiếu thu, mỗi bút toán cân, chế độ TT99', async () => {

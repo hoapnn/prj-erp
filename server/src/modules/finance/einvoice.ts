@@ -96,7 +96,9 @@ async function buildDraft(tx: Tx, inv: Row, config: Row) {
   const seller = (await tx.query(
     `SELECT l.name, coalesce(b.tax_code, l.tax_code) AS tax_code, coalesce(b.address, l.address) AS address
        FROM legal_entity l LEFT JOIN branch b ON b.id = $2 AND NOT b.is_head WHERE l.id = coalesce($1, (SELECT id FROM legal_entity WHERE is_default))`, [inv.legal_entity_id, inv.branch_id])).rows[0];
-  const buyer = (await tx.query('SELECT name, tax_code, address, email FROM partner WHERE id = $1', [inv.partner_id])).rows[0];
+  // người mua theo ảnh chụp lúc phát hành (0013); hoá đơn cũ chưa có thì đọc hồ sơ hiện tại
+  const buyer = (await tx.query('SELECT buyer FROM invoice_party WHERE invoice_id = $1', [inv.id])).rows[0]?.buyer
+    ?? (await tx.query('SELECT name, tax_code, address, email FROM partner WHERE id = $1', [inv.partner_id])).rows[0];
   const lines = (await tx.query('SELECT * FROM invoice_line WHERE invoice_id = $1 ORDER BY line_no', [inv.id])).rows;
   return draftFromInvoice(
     { id: inv.id, number: inv.number, currency: inv.currency, lines: lines.map((l) => ({ product: l.product_id, name: l.name, unit: l.unit, qty: l.qty, price: l.unit_price, discount: l.discount_pct, vat: l.vat_code })) },

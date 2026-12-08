@@ -52,7 +52,9 @@ beforeAll(async () => {
   for (const t of ['anphu', 'minhlong']) {
     await db.query(`UPDATE legal_entity SET tax_code = '0312345678', address = '{"line": "1 Lê Lợi", "district": "Quận 1", "province": "TP. Hồ Chí Minh"}' WHERE tenant_id = $1`, [ids[t].id]);
   }
-  await db.query(`UPDATE partner SET tax_code = '0109876543', address = '{"line": "2 Tràng Tiền", "province": "Hà Nội"}' WHERE tenant_id = $1`, [ids.anphu.id]);
+  // MST duy nhất theo tenant (0013): KH-0002 nhường MST cho KH-0001, người mua trong các test hoá đơn điện tử
+  await db.query(`UPDATE partner SET version = version + 1, tax_code = '0100000001' WHERE tenant_id = $1 AND code = 'KH-0002'`, [ids.anphu.id]);
+  await db.query(`UPDATE partner SET version = version + 1, tax_code = '0109876543', address = '{"line": "2 Tràng Tiền", "province": "Hà Nội"}' WHERE tenant_id = $1 AND code = 'KH-0001'`, [ids.anphu.id]);
 });
 afterAll(() => db.end());
 

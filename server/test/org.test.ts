@@ -147,8 +147,8 @@ describe('trường tuỳ chỉnh (Q28) và external_ref (Q25)', () => {
     await sql('anphu', `INSERT INTO custom_field_def (tenant_id, table_name, key, label, type, options, required) VALUES
       ($1, 'partner', 'kenh', 'Kênh', 'select', '["si","le"]', false), ($1, 'partner', 'ngay_ky', 'Ngày ký HĐ khung', 'date', '[]', false)`, [ids.anphu.id]);
     const pid = ids.anphu.partners['KH-0002'];
-    await sql('anphu', `UPDATE partner SET custom = '{"kenh":"si","ngay_ky":"2026-01-15"}' WHERE id = $1`, [pid]);
-    await expect(sql('anphu', `UPDATE partner SET custom = '{"la":1}' WHERE id = $1`, [pid])).rejects.toMatchObject({ code: '23514' });
+    await sql('anphu', `UPDATE partner SET version = version + 1, custom = '{"kenh":"si","ngay_ky":"2026-01-15"}' WHERE id = $1`, [pid]);
+    await expect(sql('anphu', `UPDATE partner SET version = version + 1, custom = '{"la":1}' WHERE id = $1`, [pid])).rejects.toMatchObject({ code: '23514' });
     await expect(sql('anphu', `UPDATE partner SET custom = '{"kenh":"online"}' WHERE id = $1`, [pid])).rejects.toMatchObject({ code: '23514' });
     await expect(sql('anphu', `UPDATE partner SET custom = '{"ngay_ky":"15/01/2026"}' WHERE id = $1`, [pid])).rejects.toMatchObject({ code: '23514' });
     await sql('anphu', "UPDATE custom_field_def SET required = true WHERE key = 'kenh'");

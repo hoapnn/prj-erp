@@ -256,3 +256,40 @@ export async function seedVietnam(db: Db, ids: Record<string, { id: string; user
   }
   return out;
 }
+
+const LAST = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi'];
+const MID = ['Thị Lan', 'Văn Tuấn', 'Minh Hạnh', 'Quốc Bảo', 'Thu Hà', 'Hoài Nam', 'Ngọc Mai', 'Đức Phong'];
+const TITLES = ['Kế toán trưởng', 'Trưởng phòng mua hàng', 'Giám đốc', 'Nhân viên kế toán', 'Thủ kho'];
+const BANKS: [string, string][] = [['Vietcombank', 'Chi nhánh TP.HCM'], ['Techcombank', 'Chi nhánh Hà Nội'], ['BIDV', 'Chi nhánh Bình Dương'], ['ACB', 'Chi nhánh Sài Gòn']];
+const CITIES: Record<string, [string, string]> = { 'TP. Hồ Chí Minh': ['Quận 1', 'Bến Nghé'], 'Hà Nội': ['Quận Hoàn Kiếm', 'Tràng Tiền'], 'Đà Nẵng': ['Quận Hải Châu', 'Thạch Thang'], 'Bình Dương': ['TP. Thủ Dầu Một', 'Phú Cường'] };
+
+/**
+ * Hồ sơ đối tác cho mọi tenant (0013): 1–3 người liên hệ (một người chính), địa chỉ xuất hoá đơn + giao hàng (+ văn phòng),
+ * tài khoản ngân hàng cho đối tác có MST. Dữ liệu cố định theo thứ tự mã nên mỗi lần nạp giống nhau.
+ */
+export async function seedPartnerDetails(db: Db) {
+  const rows = (await db.query('SELECT tenant_id, id, code, name, tax_code, address FROM partner ORDER BY tenant_id, code')).rows as { tenant_id: string; id: string; code: string; name: string; tax_code: string | null; address: { province?: string } }[];
+  let n = 0;
+  for (const [i, p] of rows.entries()) {
+    const province = p.address?.province || 'TP. Hồ Chí Minh';
+    const [district, ward] = CITIES[province] ?? ['', ''];
+    const slug = p.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/(công ty|cong ty|tnhh|cp|co|hộ kinh doanh|ho kinh doanh)\b/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 14) || 'khach';
+    const contacts = p.tax_code ? 1 + (i % 3) : 1;
+    for (let c = 0; c < contacts; c++) {
+      const name = `${LAST[(i + c) % LAST.length]} ${MID[(i * 3 + c) % MID.length]}`;
+      await db.query('INSERT INTO partner_contact (tenant_id, partner_id, name, title, email, phone, is_primary) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [p.tenant_id, p.id, name, p.tax_code ? TITLES[(i + c) % TITLES.length] : '', `lienhe${c + 1}@${slug}.vn`, `09${String(10000000 + ((i * 7919 + c * 104729) % 90000000)).slice(0, 8)}`, c === 0]);
+    }
+    const line = `${10 + ((i * 13) % 190)} ${['Nguyễn Huệ', 'Lê Lợi', 'Trần Hưng Đạo', 'Hai Bà Trưng', 'Điện Biên Phủ'][i % 5]}`;
+    await db.query(`INSERT INTO partner_address (tenant_id, partner_id, kind, line, ward, district, province, is_default) VALUES ($1, $2, 'billing', $3, $4, $5, $6, true)`, [p.tenant_id, p.id, line, ward, district, province]);
+    await db.query(`INSERT INTO partner_address (tenant_id, partner_id, kind, label, line, district, province, is_default) VALUES ($1, $2, 'shipping', 'Kho giao hàng', $3, $4, $5, true)`, [p.tenant_id, p.id, `Kho ${100 + i}, KCN ${province.replace('TP. ', '')}`, district, province]);
+    if (p.tax_code) {
+      const [bank, branch] = BANKS[i % BANKS.length];
+      await db.query('INSERT INTO partner_bank_account (tenant_id, partner_id, bank_name, account_no, account_name, branch, is_default) VALUES ($1, $2, $3, $4, $5, $6, true)',
+        [p.tenant_id, p.id, bank, `00${71000000 + i * 4231}`, p.name.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/Đ/g, 'D'), branch]);
+    }
+    await db.query('UPDATE partner SET address = $2, phone = $3, version = version + 1 WHERE id = $1', [p.id, JSON.stringify({ line, ward, district, province }), `028 38${String(100000 + i * 137).slice(0, 6)}`]);
+    n++;
+  }
+  return n;
+}

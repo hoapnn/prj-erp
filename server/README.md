@@ -171,3 +171,23 @@ Cách adapter làm (`src/platform/api.js`, `src/modules/sales/http.js`, `src/mod
 | Xác nhận đơn nháp đã giữ số (dữ liệu chuyển sang) dùng lại số đó | |
 | `GET /refs` (người dùng, khách, sản phẩm: mã ↔ id), `POST /partners` (thêm khách theo mã, gửi lại trả bản cũ), `?full=1` cho danh sách đơn/hoá đơn (kèm dòng, phiếu giao, phiếu thu), hàng chờ lập hoá đơn kèm dòng | |
 | CORS cho giao diện ở nguồn khác: `ERP_CORS` (danh sách nguồn, `null` cho file://) | chỉ dev/demo; production đặt giao diện cùng nguồn |
+
+## Đối tác: liên hệ, địa chỉ, ngân hàng (0013)
+| Thành phần | Quy tắc | Mã |
+|---|---|---|
+| `partner` | thêm loại (công ty/cá nhân), điện thoại, website, `version`, dấu vết tạo/sửa; `roles` chỉ `customer`/`supplier`; MST duy nhất theo tenant; ngừng giao dịch (`active = false`) bắt buộc có lý do; không xoá | VV005, VV006 |
+| `partner_contact` | nhiều người liên hệ, đúng một người chính (người đầu tiên tự là chính; đổi người chính chuyển cờ; ngừng liên hệ bỏ cờ chính) | |
+| `partner_address` | loại `billing`/`shipping`/`office`, một địa chỉ mặc định mỗi loại; địa chỉ xuất hoá đơn mặc định được chép vào `partner.address` (dạng cũ giao diện và hoá đơn điện tử đọc) | |
+| `partner_bank_account` | không trùng (ngân hàng, số tài khoản), một tài khoản mặc định mỗi tiền tệ | |
+| `invoice_party` | ảnh chụp người mua (tên, MST, địa chỉ xuất hoá đơn, email, liên hệ) lúc phát hành, chỉ thêm; hoá đơn điện tử đọc từ đây, sửa hồ sơ về sau không đổi hoá đơn đã phát hành | VV001 |
+| Đối tác ngừng giao dịch | không lên đơn bán, hoá đơn mới (hoá đơn nhập lịch sử vẫn được) | VV023 |
+
+Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng version bị `guard_master_row` chặn (trigger dùng chung cho các danh mục sau). Thay đổi vào `audit_log` qua `audit_row_change`.
+
+| Phương thức | Đường dẫn | Quyền |
+|---|---|---|
+| GET | `/api/v1/partners?q=&role=&active=&limit=` | viewer ở một module dùng đối tác (sales, finance, crm, procurement, inventory) |
+| POST | `/api/v1/partners` `{ code, name, taxCode?, roles?, … }` (gửi lại cùng mã trả bản cũ, 200) | member |
+| GET / PATCH | `/api/v1/partners/:id` (PATCH cần `version`; kèm `contacts`, `addresses`, `bankAccounts`) | viewer / member |
+| POST / PATCH | `/api/v1/partners/:id/contacts[/:cid]`, `/addresses[/:cid]`, `/bank-accounts[/:cid]` | member |
+
