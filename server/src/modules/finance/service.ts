@@ -124,7 +124,7 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   checkVersion(inv, version);
   if (inv.status !== 'draft') throw new AppError('state', 'Chỉ phát hành được hoá đơn nháp');
   const issueDate = ctx.today;
-  const number = await nextNumber(tx, ctx, 'invoice', issueDate);
+  const number = await nextNumber(tx, ctx, 'invoice', issueDate, inv.branch_id as string | null);
   const due = addDays(issueDate, inv.payment_term_days);
   await tx.query("UPDATE invoice SET status = 'issued', number = $2, issue_date = $3, due_date = $4, version = version + 1, updated_at = now(), updated_by = $5 WHERE id = $1", [id, number, issueDate, due, ctx.userId]);
   await emit(tx, ctx, 'finance.invoice.issued', { invoiceId: id, number, orderId: inv.order_id, total: inv.total, currency: inv.currency });
@@ -168,7 +168,7 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
   const when = r.date || ctx.today;
   if (when < (inv.issue_date as string)) throw new AppError('invalid', 'Ngày thu trước ngày phát hành hoá đơn', { field: 'date', issueDate: inv.issue_date });
   if (when > ctx.today) throw new AppError('invalid', 'Ngày thu ở tương lai', { field: 'date' });
-  const number = await nextNumber(tx, ctx, 'receipt', when);
+  const number = await nextNumber(tx, ctx, 'receipt', when, inv.branch_id as string | null);
   const net = inv.total > 0 ? roundMoney((amount * inv.net) / inv.total, inv.currency) : 0;
   const rec = (await tx.query(
     'INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id',

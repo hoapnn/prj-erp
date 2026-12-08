@@ -28,6 +28,7 @@ Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, 
 | `migrations/0003_finance.sql` | `invoice` (một đơn một hoá đơn trừ hoá đơn huỷ), `invoice_line`, `invoice_queue`, `receipt` |
 | `migrations/0004_session.sql` | `resolve_session` (SECURITY DEFINER) cho đăng nhập |
 | `migrations/0005_lockdown.sql` | khoá chặt chứng từ ở CSDL: không xoá, bất biến sau phát hành, máy trạng thái, version bắt buộc, tổng = tổng dòng, năm tài chính + kỳ tháng + khoá kỳ, chặn huỷ hoá đơn đã gửi CQT, `app_user.status/kind`, `erp_readonly`, tắt đăng nhập dev mặc định |
+| `migrations/0006_org.sql` | pháp nhân (`legal_entity`, một dòng mặc định), chi nhánh (`branch`, MST `-NNN`), `business_settings` (cờ `accounting_regime` mặc định TT99, `fx_mode`, `invoice_order_mode`, `costing_method`, `credit_policy`, loại tỷ giá VCB), `create_tenant` (bắt buộc năm tài chính), `legal_entity_id/branch_id/external_ref/custom` trên chứng từ, `custom_field_def`, số chứng từ theo chi nhánh |
 | `src/db.ts` | pool, migrate, `inTenant` (giao dịch dưới vai trò `erp_app` + `app.tenant_id`) |
 | `src/platform/` | số chứng từ, outbox, audit, quyền, khoá lạc quan (`core.ts`); tiền (`money.ts`, dùng lại `src/ui/lines.js`); relay (`outbox.ts`) |
 | `src/modules/sales/service.ts` | tạo, xác nhận, huỷ đơn; giao nhiều lần |
@@ -95,3 +96,12 @@ Migration chạy bằng vai trò chủ schema. Với `NODE_ENV=production`, `npm
 - Ghi sổ cái (`src/platform/accounting`) và hoá đơn điện tử (`src/platform/einvoice`) từ `finance.invoice.issued` và `finance.payment.recorded`.
 
 Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một khoá cho đơn khác trả 409, không trả kết quả của đơn trước.
+
+## Tổ chức và cờ tenant (0006)
+| Quy tắc | Cách giữ | Mã |
+|---|---|---|
+| Tenant đủ cấu hình | `create_tenant(code, name, fy_start, …)` tạo tenant + pháp nhân mặc định + trụ sở + `business_settings` + năm tài chính trong một giao dịch; thiếu thứ nào thì COMMIT bị từ chối. Khoá kỳ vì thế luôn áp dụng | VV009 |
+| Cờ chỉ mở rộng | đã có chứng từ thì không đổi `accounting_regime`, `costing_method`; `invoice_order_mode` chỉ rời `one_per_order`; `fx_mode` không hạ khi đã có chứng từ ngoại tệ | VV008 |
+| Chi nhánh | chứng từ con thừa hưởng `legal_entity_id/branch_id` từ chứng từ nguồn; chi nhánh phải thuộc pháp nhân; MST chi nhánh bắt đầu bằng MST pháp nhân; ghi lúc tạo, không sửa | VV001 |
+| Số theo chi nhánh | chi nhánh có `doc_sequence_setting` riêng thì có bộ đếm riêng, không thì dùng chung bộ đếm tenant | |
+| Trường tuỳ chỉnh | `custom` kiểm theo `custom_field_def` (khoá đã khai báo, kiểu, bắt buộc) | 23514 |

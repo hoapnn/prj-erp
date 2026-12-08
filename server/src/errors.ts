@@ -22,6 +22,8 @@ const VV: Record<string, ErrorCode> = {
   VV005: 'state', // cấm xoá
   VV006: 'conflict', // sai version
   VV007: 'state', // hoá đơn đã gửi CQT
+  VV008: 'state', // cờ tenant chỉ đổi theo hướng mở rộng
+  VV009: 'invalid', // tenant thiếu cấu hình bắt buộc
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

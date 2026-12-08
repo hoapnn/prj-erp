@@ -22,6 +22,7 @@ export const OrderIn = z.object({
   currency: z.string().length(3).optional(),
   fxRate: z.number().positive().optional(),
   note: z.string().max(2000).default(''),
+  branchId: z.string().uuid().optional(), // Q2: null = trụ sở; hoá đơn, phiếu giao, phiếu thu thừa hưởng
   lines: z.array(OrderLineIn).min(1),
 });
 export const DeliveryIn = z.object({
@@ -63,9 +64,9 @@ export async function createOrder(tx: Tx, ctx: Ctx, input: z.input<typeof OrderI
   }
   const t = sumLines(lines, currency);
   const r = await tx.query(
-    `INSERT INTO sales_order (tenant_id, partner_id, owner_id, order_date, delivery_date, currency, fx_rate, net, vat, total, note, created_by, updated_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $3, $3) RETURNING id`,
-    [ctx.tenantId, o.partnerId, ctx.userId, o.orderDate || ctx.today, o.deliveryDate || null, currency, o.fxRate || 1, t.net, t.vat, t.total, o.note],
+    `INSERT INTO sales_order (tenant_id, partner_id, owner_id, order_date, delivery_date, currency, fx_rate, net, vat, total, note, branch_id, created_by, updated_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $3, $3) RETURNING id`,
+    [ctx.tenantId, o.partnerId, ctx.userId, o.orderDate || ctx.today, o.deliveryDate || null, currency, o.fxRate || 1, t.net, t.vat, t.total, o.note, o.branchId ?? null],
   );
   const id = r.rows[0].id;
   for (const l of lines) {
@@ -116,7 +117,7 @@ export async function confirmOrder(tx: Tx, ctx: Ctx, id: string, version: number
   const o = await lockRow<OrderRow>(tx, 'sales_order', id, 'Đơn bán');
   checkVersion(o, version);
   if (o.status !== 'draft') throw new AppError('state', 'Chỉ xác nhận được đơn nháp');
-  const number = await nextNumber(tx, ctx, 'order', o.order_date as string);
+  const number = await nextNumber(tx, ctx, 'order', o.order_date as string, o.branch_id as string | null);
   await tx.query("UPDATE sales_order SET status = 'confirmed', number = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE id = $1", [id, number, ctx.userId]);
   await emit(tx, ctx, 'sales.order.confirmed', { orderId: id, number });
   await audit(tx, ctx, 'sales', 'order.confirmed', number);
@@ -149,7 +150,7 @@ export async function deliver(tx: Tx, ctx: Ctx, orderId: string, input: z.input<
     if (ol.delivered_qty + l.qty > ol.qty + 1e-9) throw new AppError('invalid', 'Giao vượt số còn lại', { field: `lines.${i}.qty`, remaining: ol.qty - ol.delivered_qty });
   }
   const dateOf = d.date || ctx.today;
-  const number = await nextNumber(tx, ctx, 'delivery', dateOf);
+  const number = await nextNumber(tx, ctx, 'delivery', dateOf, o.branch_id as string | null);
   const dl = (await tx.query('INSERT INTO delivery (tenant_id, number, order_id, date, created_by) VALUES ($1, $2, $3, $4, $5) RETURNING id', [ctx.tenantId, number, orderId, dateOf, ctx.userId])).rows[0];
   for (const l of d.lines) {
     await tx.query('INSERT INTO delivery_line (tenant_id, delivery_id, order_line_id, qty) VALUES ($1, $2, $3, $4)', [ctx.tenantId, dl.id, l.orderLineId, l.qty]);
