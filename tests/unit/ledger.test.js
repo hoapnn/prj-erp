@@ -1,7 +1,7 @@
-// Sổ cái kép và hệ thống tài khoản TT200 / TT133
+// Sổ cái kép và hệ thống tài khoản TT99 / TT200 / TT133
 import { describe, expect, it } from 'vitest';
 import {
-  CHART_TT133, CHART_TT200, TT133, TT200, TT200_TO_TT133, accountLedger, balance, closeThrough, closingEntries, emptyLedger,
+  CHART_TT133, CHART_TT200, CHART_TT99, TT133, TT200, TT99, TT200_TO_TT133, accountLedger, balance, closeThrough, closingEntries, emptyLedger,
   entryFromPairs, post, reopen, reverse, toTT133, trialBalance, validateEntry,
 } from '../../src/platform/accounting';
 import { periodLines, disposalEntries } from '../../src/modules/assets/logic';
@@ -9,6 +9,17 @@ import { periodLines, disposalEntries } from '../../src/modules/assets/logic';
 const L = (account, debit, credit = 0) => ({ account, debit, credit });
 
 describe('hệ thống tài khoản', () => {
+  it('TT99/2025: 71 tài khoản cấp 1, có 215 tài sản sinh học và 332, bỏ 161/441/461/466; cấp dưới có cha', () => {
+    const codes = TT99.map((r) => r[0]);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(codes.filter((c) => c.length === 3)).toHaveLength(71);
+    for (const c of codes) if (c.length > 3) expect(codes.some((p) => p.length < c.length && c.startsWith(p)), c).toBe(true);
+    for (const c of ['215', '2295', '332', '33311', '82112']) expect(CHART_TT99.has(c), c).toBe(true);
+    for (const c of ['161', '441', '461', '466']) expect(CHART_TT99.has(c), c).toBe(false);
+    expect(CHART_TT99.get('112').name).toBe('Tiền gửi không kỳ hạn');
+    expect(CHART_TT99.get('214').normal).toBe('credit');
+    expect(CHART_TT99.get('215122')).toMatchObject({ normal: 'credit', parent: '21512', level: 4 });
+  });
   it('số hiệu không trùng, cấp 1 có 3 chữ số, cấp dưới có cha', () => {
     for (const rows of [TT200, TT133]) {
       const codes = rows.map((r) => r[0]);

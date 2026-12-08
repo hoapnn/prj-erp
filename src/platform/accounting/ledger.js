@@ -2,6 +2,7 @@
 // Số tiền là số nguyên theo đơn vị nhỏ nhất của tiền tệ (đồng; cent nếu là USD) để cộng trừ không lệch.
 import { TT133, TT133_CONTRA, TT200_TO_TT133 } from './chart-tt133';
 import { TT200, TT200_CONTRA } from './chart-tt200';
+import { TT99, TT99_CONTRA } from './chart-tt99';
 
 // Loại tài khoản theo chữ số đầu và số dư thông thường
 const CLASS = {
@@ -47,7 +48,8 @@ export function makeChart(id, rows, contra = []) {
 
 export const CHART_TT200 = makeChart('tt200', TT200, TT200_CONTRA);
 export const CHART_TT133 = makeChart('tt133', TT133, TT133_CONTRA);
-export const CHARTS = { tt200: CHART_TT200, tt133: CHART_TT133 };
+export const CHART_TT99 = makeChart('tt99', TT99, TT99_CONTRA);
+export const CHARTS = { tt99: CHART_TT99, tt200: CHART_TT200, tt133: CHART_TT133 };
 
 /** Tài khoản TT133 tương ứng với một tài khoản TT200 (null khi TT133 không có tài khoản tương ứng) */
 export function toTT133(code) {

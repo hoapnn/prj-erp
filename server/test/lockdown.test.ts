@@ -4,6 +4,7 @@ import { buildApp } from '../src/app';
 import { CONSUMERS } from '../src/consumers';
 import { type Ctx, type Db, type Tx, inTenant } from '../src/db';
 import * as finance from '../src/modules/finance/service';
+import * as ledger from '../src/modules/finance/ledger';
 import * as sales from '../src/modules/sales/service';
 import { drainOutbox } from '../src/platform/outbox';
 import { DEMO } from '../src/seed';
@@ -142,9 +143,10 @@ describe('hoá đơn điện tử và phiếu thu', () => {
     await expect(ins('USD', ids.anphu.partners['KH-0001'])).rejects.toMatchObject({ code: 'VV001' });
     await expect(ins('VND', ids.anphu.partners['KH-0002'])).rejects.toMatchObject({ code: 'VV001' });
     // đúng tiền tệ, đúng khách, phân bổ vào hoá đơn nhưng không cập nhật paid_amount: lệch lúc COMMIT
-    await expect(as('anphu', async (tx) => {
+    await expect(as('anphu', async (tx, c) => {
       const r = (await tx.query("INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, created_by) VALUES ($1, 'PT-Y', $2, $3, $4, 1000, 0, 'bank', 'VND', $5) RETURNING id", [ids.anphu.id, invoiceId, ids.anphu.partners['KH-0001'], TODAY, ids.anphu.users['u-owner']])).rows[0];
       await tx.query('INSERT INTO receipt_allocation (tenant_id, receipt_id, invoice_id, amount) VALUES ($1, $2, $3, 1000)', [ids.anphu.id, r.id, invoiceId]);
+      await ledger.postReceipt(tx, c, r.id); // có bút toán (0009) để chỉ còn lỗi lệch số đã thu
     })).rejects.toMatchObject({ code: 'VV003' });
     await expect(sql('anphu', 'UPDATE receipt SET amount = 1')).rejects.toMatchObject({ code: '42501' });
   });

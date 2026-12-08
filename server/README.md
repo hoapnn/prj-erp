@@ -123,3 +123,11 @@ Idempotency-Key gắn với đường dẫn thật (có id): dùng lại một k
 - Vai trò có sẵn không sửa được (VV015); quyền khác "view" cần "view" cùng tài nguyên; vai trò không xoá, sửa phải tăng version.
 - Uỷ quyền phê duyệt: bảng có sẵn, chỉ ghi được khi `business_settings.approval_delegation = true` (VV016).
 - Phạm vi dữ liệu (`scope`, `role_scope`) đã lưu; lọc dòng theo phạm vi làm cùng các module dùng nó.
+
+## Sổ cái (0009)
+- Hệ thống tài khoản theo chế độ: `gl_chart_account` có TT99/2025 (mặc định cho tenant mới, E1), TT200, TT133. Tenant dữ liệu cũ giữ TT200. Danh mục TT99 nạp từ Phụ lục II: **kế toán cần soát lại**.
+- `gl_account`: bản tài khoản của tenant, dựng lại khi đổi chế độ (chỉ được khi chưa có chứng từ). Tenant mở tài khoản chi tiết (`custom`) dưới tài khoản chưa có phát sinh; chỉ hạch toán vào tài khoản chi tiết (VV018).
+- `gl_posting_rule`: vai trò → tài khoản (mặc định theo chế độ, tenant ghi đè). `gl_accounts_map()` trả bảng cho tenant hiện tại.
+- `journal_entry` / `journal_line`: chỉ thêm, số tiền nguyên theo đơn vị nhỏ nhất của tiền hạch toán, chiều cố định (chi nhánh, phòng ban, đối tác, mặt hàng) + 5 chiều tuỳ chỉnh (`analytic_dimension/value`, Q8 = C). Bút toán cân và ≥ 2 dòng kiểm lúc COMMIT (VV017).
+- Bút toán tự động (`src/modules/finance/ledger.ts`, định khoản thuần ở `src/platform/accounting/posting.js`): phát hành hoá đơn Nợ 131 / Có 511 / Có 33311; huỷ hoá đơn đã phát hành → bút toán đảo; phiếu thu Nợ 111/112 / Có 131, chênh lệch tỷ giá 515/635; phiếu thu đảo → đảo bút toán phiếu gốc. CSDL chặn hoá đơn phát hành/huỷ và phiếu thu không có bút toán đúng số quy đổi.
+- Khung sẵn: `fx_revaluation` (đánh giá lại cuối kỳ, cần `fx_mode = multi_reval`), `gl_export_profile/batch` (xuất sang MISA, Fast, Excel; chưa có adapter).
