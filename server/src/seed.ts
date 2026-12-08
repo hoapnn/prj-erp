@@ -34,14 +34,15 @@ export const DEMO = {
   ],
 } as const;
 
-const BUSINESS_TABLES = ['fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
+const BUSINESS_TABLES = ['custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_access', 'app_user', 'tenant'];
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {
   await db.query(`TRUNCATE ${BUSINESS_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
   const ids: Record<string, { id: string; users: Record<string, string>; partners: Record<string, string>; products: Record<string, string> }> = {};
   for (const t of DEMO.tenants) {
-    const tenantId = (await db.query('INSERT INTO tenant (code, name, currency) VALUES ($1, $2, $3) RETURNING id', [t.code, t.name, t.currency])).rows[0].id;
+    // tenant + pháp nhân mặc định + trụ sở + cờ nghiệp vụ + năm tài chính dương lịch 2026 (12 kỳ tháng đang mở), một giao dịch
+    const tenantId = (await db.query("SELECT create_tenant($1, $2, '2026-01-01', $3) AS id", [t.code, t.name, t.currency])).rows[0].id;
     const x = { id: tenantId, users: {} as Record<string, string>, partners: {} as Record<string, string>, products: {} as Record<string, string> };
     for (const u of DEMO.users) {
       const uid = (await db.query('INSERT INTO app_user (tenant_id, code, name) VALUES ($1, $2, $3) RETURNING id', [tenantId, u.code, u.name])).rows[0].id;
@@ -55,8 +56,6 @@ export async function seedDemo(db: Db) {
       x.products[p.code] = (await db.query('INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [tenantId, p.code, p.name, p.unit, p.price, p.vat])).rows[0].id;
     }
     for (const [key, prefix] of DEMO.sequences) await db.query('INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) VALUES ($1, $2, $3, 4)', [tenantId, key, prefix]);
-    // năm tài chính dương lịch 2026, 12 kỳ tháng đang mở
-    await db.query("SELECT create_fiscal_year($1, 'FY2026', '2026-01-01', 12)", [tenantId]);
     ids[t.code] = x;
   }
   // dữ liệu demo đăng nhập bằng mã (x-tenant, x-user); CSDL không chạy seed thì tắt

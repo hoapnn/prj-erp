@@ -2,9 +2,12 @@
 import type { Ctx, Tx } from '../db';
 import { AppError } from '../errors';
 
-/** Số chứng từ kế tiếp cho khoá (order, delivery, invoice, receipt…) theo năm của ngày chứng từ */
-export async function nextNumber(tx: Tx, ctx: Ctx, key: string, date: string): Promise<string> {
-  const r = await tx.query('SELECT next_doc_number($1, $2, $3) AS n', [ctx.tenantId, key, Number(date.slice(0, 4))]);
+/**
+ * Số chứng từ kế tiếp cho khoá (order, delivery, invoice, receipt…) theo năm của ngày chứng từ.
+ * branchId: chi nhánh có cài đặt đánh số riêng thì dùng bộ đếm riêng, không thì bộ đếm chung (0006, Q2).
+ */
+export async function nextNumber(tx: Tx, ctx: Ctx, key: string, date: string, branchId: string | null = null): Promise<string> {
+  const r = await tx.query('SELECT next_doc_number($1, $2, $3, $4) AS n', [ctx.tenantId, key, Number(date.slice(0, 4)), branchId]);
   return r.rows[0].n;
 }
 
