@@ -1,0 +1,46 @@
+// Dữ liệu demo (npm run seed): tenant vvs khớp dữ liệu mẫu của giao diện; anphu/minhlong có mua bán và sổ cái cân
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Db } from '../src/db';
+import { seedVietnam, seedVvs } from '../src/seed-demo';
+import { TODAY, freshDb } from './setup';
+
+let db: Db;
+let ids: Awaited<ReturnType<typeof freshDb>>['ids'];
+beforeAll(async () => {
+  ({ db, ids } = await freshDb());
+  await seedVvs(db);
+  await seedVietnam(db, ids, TODAY);
+});
+afterAll(() => db.end());
+
+describe('dữ liệu demo', () => {
+  it('vvs: cùng số chứng từ, số tiền, người phụ trách như src/modules/*/data/seed.js', async () => {
+    const q = async (sql: string) => (await db.query(`${sql}`)).rows;
+    expect(await q("SELECT o.external_ref, o.number, o.status, o.total::text, u.code FROM sales_order o JOIN tenant t ON t.id = o.tenant_id JOIN app_user u ON u.id = o.owner_id WHERE t.code = 'vvs' ORDER BY o.number")).toEqual([
+      { external_ref: 'so1', number: 'DH-2026-0001', status: 'delivered', total: '16400.00', code: 'ava' },
+      { external_ref: 'so2', number: 'DH-2026-0002', status: 'delivered', total: '25980.00', code: 'ava' },
+      { external_ref: 'so3', number: 'DH-2026-0003', status: 'confirmed', total: '15150.00', code: 'marcus' },
+      { external_ref: 'so4', number: 'DH-2026-0004', status: 'draft', total: '12900.00', code: 'marcus' },
+    ]);
+    expect(await q("SELECT i.external_ref, i.number, i.issue_date, i.due_date, i.total::text, i.paid_amount::text, u.code FROM invoice i JOIN tenant t ON t.id = i.tenant_id JOIN app_user u ON u.id = i.owner_id WHERE t.code = 'vvs' ORDER BY i.number")).toEqual([
+      { external_ref: 'inv1', number: 'HD-2026-0001', issue_date: '2026-10-21', due_date: '2026-11-20', total: '16400.00', paid_amount: '16400.00', code: 'ava' },
+      { external_ref: 'inv2', number: 'HD-2026-0002', issue_date: '2026-11-07', due_date: '2026-12-07', total: '25980.00', paid_amount: '13000.00', code: 'ava' },
+      { external_ref: 'inv3', number: 'HD-2026-0003', issue_date: '2026-10-31', due_date: '2026-11-15', total: '20750.00', paid_amount: '0.00', code: 'lena' },
+      { external_ref: 'inv4', number: 'HD-2026-0004', issue_date: '2026-10-10', due_date: '2026-11-09', total: '11300.00', paid_amount: '5000.00', code: 'diego' },
+    ]);
+    expect((await q("SELECT string_agg(r.number || '=' || r.external_ref, ',' ORDER BY r.number) AS s FROM receipt r JOIN tenant t ON t.id = r.tenant_id WHERE t.code = 'vvs'"))[0].s).toBe('PT-2026-0001=pay1,PT-2026-0002=pay2,PT-2026-0003=pay3');
+  });
+
+  it('mọi tenant: có hoá đơn và phiếu thu, mỗi bút toán cân, chế độ TT99', async () => {
+    const r = (await db.query(`SELECT t.code, (SELECT count(*)::int FROM invoice i WHERE i.tenant_id = t.id AND i.status <> 'draft') AS invoices,
+        (SELECT count(*)::int FROM receipt x WHERE x.tenant_id = t.id) AS receipts, s.accounting_regime
+      FROM tenant t JOIN business_settings s ON s.tenant_id = t.id ORDER BY t.code`)).rows;
+    for (const x of r) {
+      expect(x.invoices).toBeGreaterThan(3);
+      expect(x.receipts).toBeGreaterThan(0);
+      expect(x.accounting_regime).toBe('tt99');
+    }
+    const unbalanced = (await db.query('SELECT entry_id FROM journal_line GROUP BY entry_id HAVING sum(debit) <> sum(credit)')).rows;
+    expect(unbalanced).toEqual([]);
+  });
+});

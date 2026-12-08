@@ -24,6 +24,10 @@ scripts were dropped). `tests/legacy/legacy_env.py` sets where they look:
 - `ERP_OUT` — screenshots, default `tests/legacy/out/` (git-ignored)
 - `PW_CHROMIUM` — a Chromium binary to use instead of Playwright's own
 
+`bash tests/legacy/run_http.sh [suite ...]` (or `npm run test:legacy:http`) runs suites against the real backend: it builds with
+`VITE_ERP_API`, starts `server/` on PostgreSQL (`DATABASE_URL`) and reseeds before every run. Last run 08/12/2026:
+erp_sales 17/17 (1512), erp_finance 23/23 (1512 and 390); the e2e smoke (every page at 1512 and 390) also passes on that build.
+
 `bash tests/legacy/run_all.sh [suite ...]` runs each suite at 1512×822 and 390×844 and prints one line per run.
 `pip install playwright && python -m playwright install chromium` first.
 `erp_sales` runs at 1512 only (it was written for the desktop table). Suites that print no `N/M passed` line are

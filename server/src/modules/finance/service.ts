@@ -22,8 +22,30 @@ export const ReceiptIn = z.object({
   amount,
   method: z.enum(['cash', 'bank', 'card', 'other']).default('bank'),
   fxRate: z.number().positive().optional(),
+  ref: z.string().max(100).default(''), // 0012: số tham chiếu ngân hàng / chứng từ của khách
+  externalRef: z.string().trim().min(1).max(64).optional(),
   allocations: z.array(z.object({ invoiceId: z.string().uuid(), amount })).min(1).optional(),
 }).refine((r) => !!r.invoiceId !== !!r.allocations, { message: 'Cần invoiceId hoặc allocations (một trong hai)' });
+/** Hoá đơn lập tay (0012): không từ đơn bán (dịch vụ, phí, bán lẻ ngoài luồng) */
+const InvoiceLineIn = z.object({
+  productId: z.string().uuid().optional(),
+  name: z.string().trim().min(1).optional(),
+  unit: z.string().optional(),
+  qty: z.number().positive(),
+  unitPrice: z.number().min(0).optional(),
+  discountPct: z.number().min(0).max(100).default(0),
+  vatCode: z.enum(['exempt', '0', '5', '8', '10']).optional(),
+});
+export const InvoiceIn = z.object({
+  partnerId: z.string().uuid(),
+  currency: z.string().length(3).optional(),
+  ownerId: z.string().uuid().nullish(),
+  contactName: z.string().max(200).default(''),
+  dealRef: z.string().max(64).nullish(),
+  externalRef: z.string().trim().min(1).max(64).optional(),
+  lines: z.array(InvoiceLineIn).min(1),
+});
+export const InvoicePatch = z.object({ version: z.number().int(), contactName: z.string().max(200).optional(), lines: z.array(InvoiceLineIn).min(1).optional() });
 export const ReverseIn = z.object({ reason: z.string().trim().min(3), date: date.optional() });
 export const VoidIn = z.object({ reason: z.string().trim().min(3), version: z.number().int() });
 
@@ -72,8 +94,14 @@ export async function queueDeliveredOrder(tx: Tx, ctx: Ctx, orderId: string) {
 
 export async function listQueue(tx: Tx, ctx: Ctx) {
   need(ctx, 'finance', 'viewer');
-  return (await tx.query(`SELECT q.order_id, q.queued_at, o.number AS order_number, o.partner_id, o.total, o.currency
-    FROM invoice_queue q JOIN sales_order o ON o.id = q.order_id WHERE q.invoice_id IS NULL ORDER BY q.queued_at`)).rows;
+  const rows = (await tx.query(`SELECT q.order_id, q.queued_at, o.number AS order_number, o.partner_id, o.total, o.currency,
+      coalesce(o.external_ref, o.id::text) AS order_ref, p.name AS partner_name, coalesce(p.external_ref, p.code) AS partner_ref, u.code AS owner_code, o.contact_name, o.deal_ref
+    FROM invoice_queue q JOIN sales_order o ON o.id = q.order_id JOIN partner p ON p.id = o.partner_id LEFT JOIN app_user u ON u.id = o.owner_id
+    WHERE q.invoice_id IS NULL ORDER BY q.queued_at`)).rows;
+  // dòng đơn (số đã giao) để giao diện dựng hoá đơn nháp trước khi server trả về
+  const lines = rows.length ? (await tx.query(`SELECT l.order_id, l.line_no, l.name, l.unit, l.qty, l.delivered_qty, l.unit_price, l.discount_pct, l.vat_code, coalesce(pr.external_ref, pr.code) AS product_ref
+    FROM sales_order_line l LEFT JOIN product pr ON pr.id = l.product_id WHERE l.order_id = ANY($1) ORDER BY l.line_no`, [rows.map((r) => r.order_id)])).rows : [];
+  return rows.map((r) => ({ ...r, lines: lines.filter((l) => l.order_id === r.order_id) }));
 }
 
 /**
@@ -81,9 +109,9 @@ export async function listQueue(tx: Tx, ctx: Ctx) {
  * Chế độ one_per_order (mặc định): chỉ đơn đã giao đủ, một đơn một hoá đơn (CSDL chặn bằng VV013).
  * Chế độ many_to_many / pos (Q13): lập hoá đơn nhiều lần cho phần đã giao; CSDL giữ tổng đã lập ≤ đã giao.
  */
-export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string) {
+export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string, opts: { externalRef?: string } = {}) {
   need(ctx, 'finance', 'member');
-  const o = await lockRow<{ id: string; status: string; partner_id: string; currency: string; fx_rate: number; number: string }>(tx, 'sales_order', orderId, 'Đơn bán');
+  const o = await lockRow<{ id: string; status: string; partner_id: string; currency: string; fx_rate: number; number: string; owner_id: string; contact_name: string; deal_ref: string | null }>(tx, 'sales_order', orderId, 'Đơn bán');
   const mode = (await tx.query('SELECT invoice_order_mode FROM business_settings')).rows[0].invoice_order_mode as string;
   if (mode === 'one_per_order' && o.status !== 'delivered') throw new AppError('state', 'Chỉ lập hoá đơn cho đơn đã giao đủ');
   if (mode !== 'one_per_order' && !['delivering', 'delivered'].includes(o.status)) throw new AppError('state', 'Chỉ lập hoá đơn cho phần đã giao');
@@ -101,9 +129,9 @@ export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string) {
   try {
     await tx.query('SAVEPOINT inv');
     id = (await tx.query(
-      `INSERT INTO invoice (tenant_id, order_id, partner_id, payment_term_days, currency, fx_rate, net, vat, total, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10) RETURNING id`,
-      [ctx.tenantId, orderId, o.partner_id, partner.payment_term_days, o.currency, o.fx_rate, t.net, t.vat, t.total, ctx.userId],
+      `INSERT INTO invoice (tenant_id, order_id, partner_id, payment_term_days, currency, fx_rate, net, vat, total, created_by, updated_by, owner_id, contact_name, deal_ref, external_ref)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14) RETURNING id`,
+      [ctx.tenantId, orderId, o.partner_id, partner.payment_term_days, o.currency, o.fx_rate, t.net, t.vat, t.total, ctx.userId, o.owner_id, o.contact_name ?? '', o.deal_ref ?? null, opts.externalRef ?? null],
     )).rows[0].id;
     await tx.query('RELEASE SAVEPOINT inv');
   } catch (e) {
@@ -124,25 +152,105 @@ export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string) {
   return getInvoice(tx, ctx, id);
 }
 
+/** Dòng hoá đơn lập tay: sản phẩm cho tên, đơn vị, giá, thuế suất mặc định */
+async function priceInvoiceLines(tx: Tx, input: z.output<typeof InvoiceLineIn>[], currency: string) {
+  const lines = [];
+  for (const [i, l] of input.entries()) {
+    const p = l.productId ? (await tx.query('SELECT * FROM product WHERE id = $1', [l.productId])).rows[0] : null;
+    if (l.productId && !p) throw new AppError('invalid', 'Sản phẩm không tồn tại', { field: `lines.${i}.productId` });
+    const name = l.name ?? p?.name;
+    const unitPrice = l.unitPrice ?? p?.unit_price;
+    if (!name || unitPrice === undefined) throw new AppError('invalid', 'Dòng thiếu tên hoặc đơn giá', { field: `lines.${i}` });
+    const base = { lineNo: i + 1, orderLineId: null, productId: l.productId ?? null, name, unit: l.unit ?? p?.unit ?? '', qty: l.qty, unitPrice, discountPct: l.discountPct, vatCode: l.vatCode ?? p?.vat_code ?? '10' };
+    lines.push({ ...base, ...priceLine(base, currency) });
+  }
+  return lines;
+}
+async function insertInvoiceLines(tx: Tx, ctx: Ctx, id: string, lines: Awaited<ReturnType<typeof priceInvoiceLines>>) {
+  for (const l of lines) {
+    await tx.query(
+      `INSERT INTO invoice_line (tenant_id, invoice_id, line_no, order_line_id, product_id, name, unit, qty, unit_price, discount_pct, vat_code, vat_rate, net, vat, total)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      [ctx.tenantId, id, l.lineNo, l.orderLineId, l.productId, l.name, l.unit, l.qty, l.unitPrice, l.discountPct, l.vatCode, l.vatRate, l.net, l.vat, l.total],
+    );
+  }
+}
+
+/** Hoá đơn nháp lập tay (0012): không gắn đơn bán; người bán (ownerId) để CRM tính hoa hồng */
+export async function createInvoice(tx: Tx, ctx: Ctx, input: z.input<typeof InvoiceIn>) {
+  need(ctx, 'finance', 'member');
+  const v = InvoiceIn.parse(input);
+  const partner = (await tx.query('SELECT payment_term_days FROM partner WHERE id = $1', [v.partnerId])).rows[0];
+  if (!partner) throw new AppError('invalid', 'Khách hàng không tồn tại', { field: 'partnerId' });
+  const tenant = (await tx.query('SELECT currency FROM tenant WHERE id = $1', [ctx.tenantId])).rows[0];
+  const currency = v.currency || tenant.currency;
+  const fx = await resolveFx(tx, ctx, currency, ctx.today, 'receivable');
+  const lines = await priceInvoiceLines(tx, v.lines, currency);
+  const t = sumLines(lines, currency);
+  const id = (await tx.query(
+    `INSERT INTO invoice (tenant_id, partner_id, payment_term_days, currency, fx_rate, net, vat, total, created_by, updated_by, owner_id, contact_name, deal_ref, external_ref)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $11, $12, $13) RETURNING id`,
+    [ctx.tenantId, v.partnerId, partner.payment_term_days, currency, fx.fxRate, t.net, t.vat, t.total, ctx.userId, v.ownerId ?? null, v.contactName, v.dealRef ?? null, v.externalRef ?? null],
+  )).rows[0].id;
+  await insertInvoiceLines(tx, ctx, id, lines);
+  await audit(tx, ctx, 'finance', 'invoice.drafted', id);
+  return getInvoice(tx, ctx, id);
+}
+
+/** Sửa hoá đơn nháp (0012): người liên hệ, thay toàn bộ dòng */
+export async function updateInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof InvoicePatch>) {
+  need(ctx, 'finance', 'member');
+  const v = InvoicePatch.parse(input);
+  const inv = await lockRow<InvoiceRow>(tx, 'invoice', id, 'Hoá đơn');
+  checkVersion(inv, v.version);
+  if (inv.status !== 'draft') throw new AppError('state', 'Chỉ sửa được hoá đơn nháp');
+  let t = { net: inv.net, vat: inv.vat, total: inv.total } as Record<string, unknown>;
+  if (v.lines) {
+    if (inv.order_id) throw new AppError('state', 'Hoá đơn lập từ đơn bán: dòng theo số đã giao, không sửa tay');
+    const lines = await priceInvoiceLines(tx, v.lines, inv.currency);
+    t = sumLines(lines, inv.currency);
+    await tx.query('SELECT draft_invoice_lines_delete($1)', [id]);
+    await insertInvoiceLines(tx, ctx, id, lines);
+  }
+  await tx.query('UPDATE invoice SET contact_name = $2, net = $3, vat = $4, total = $5, version = version + 1, updated_at = now(), updated_by = $6 WHERE id = $1',
+    [id, v.contactName ?? inv.contact_name, t.net, t.vat, t.total, ctx.userId]);
+  await audit(tx, ctx, 'finance', 'invoice.updated', id);
+  return getInvoice(tx, ctx, id);
+}
+
 export async function getInvoice(tx: Tx, ctx: Ctx, id: string) {
   need(ctx, 'finance', 'viewer');
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError('not_found', 'Hoá đơn không tồn tại');
-  const inv = (await tx.query('SELECT * FROM invoice WHERE id = $1', [id])).rows[0];
+  const inv = (await tx.query(`${INVOICE_SELECT} WHERE i.id = $1`, [id])).rows[0];
   if (!inv) throw new AppError('not_found', 'Hoá đơn không tồn tại');
-  const lines = (await tx.query('SELECT * FROM invoice_line WHERE invoice_id = $1 ORDER BY line_no', [id])).rows;
-  const receipts = (await tx.query('SELECT id, number, date, amount, method FROM receipt WHERE invoice_id = $1 ORDER BY date, number', [id])).rows;
-  return { ...withBalance(inv, ctx.today), lines, receipts };
+  return (await invoiceDetails(tx, ctx, [inv]))[0];
 }
 
-export async function listInvoices(tx: Tx, ctx: Ctx, q: { status?: string; overdue?: boolean; partnerId?: string }) {
+/** Hoá đơn kèm mã/tên khách, mã người bán, mã và số đơn nguồn (giao diện dùng mã, không dùng uuid) */
+const INVOICE_SELECT = `SELECT i.*, p.code AS partner_code, coalesce(p.external_ref, p.code) AS partner_ref, p.name AS partner_name, u.code AS owner_code,
+    o.number AS order_number, coalesce(o.external_ref, o.id::text) AS order_ref
+  FROM invoice i JOIN partner p ON p.id = i.partner_id LEFT JOIN app_user u ON u.id = i.owner_id LEFT JOIN sales_order o ON o.id = i.order_id`;
+
+/** Dòng và phiếu thu (kể cả phiếu đảo) của một loạt hoá đơn */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dòng CSDL, như getInvoice cũ
+async function invoiceDetails(tx: Tx, ctx: Ctx, rows: InvoiceRow[]): Promise<any[]> {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const lines = (await tx.query('SELECT l.*, p.code AS product_code, coalesce(p.external_ref, p.code) AS product_ref FROM invoice_line l LEFT JOIN product p ON p.id = l.product_id WHERE l.invoice_id = ANY($1) ORDER BY l.line_no', [ids])).rows;
+  const receipts = (await tx.query(`SELECT r.id, r.number, r.date, r.amount, r.method, r.ref, r.kind, r.reversal_of, r.external_ref, r.currency, r.invoice_id, u.code AS created_by_code
+    FROM receipt r LEFT JOIN app_user u ON u.id = r.created_by WHERE r.invoice_id = ANY($1) ORDER BY r.date, r.number`, [ids])).rows;
+  return rows.map((r) => ({ ...withBalance(r, ctx.today), lines: lines.filter((l) => l.invoice_id === r.id), receipts: receipts.filter((x) => x.invoice_id === r.id) }));
+}
+
+export async function listInvoices(tx: Tx, ctx: Ctx, q: { status?: string; overdue?: boolean; partnerId?: string; full?: boolean }) {
   need(ctx, 'finance', 'viewer');
   const params: unknown[] = [];
   const where: string[] = [];
-  if (q.status) where.push(`status = $${params.push(q.status)}`);
-  if (q.partnerId) where.push(`partner_id = $${params.push(q.partnerId)}`);
-  if (q.overdue) where.push(`status IN ('issued', 'partial') AND due_date < $${params.push(ctx.today)}::date`);
-  const rows = (await tx.query(`SELECT * FROM invoice ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY coalesce(issue_date, created_at::date) DESC, number DESC NULLS FIRST LIMIT 200`, params)).rows;
-  return rows.map((r) => withBalance(r, ctx.today));
+  if (q.status) where.push(`i.status = $${params.push(q.status)}`);
+  if (q.partnerId) where.push(`i.partner_id = $${params.push(q.partnerId)}`);
+  if (q.overdue) where.push(`i.status IN ('issued', 'partial') AND i.due_date < $${params.push(ctx.today)}::date`);
+  const rows = (await tx.query(`${INVOICE_SELECT} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY coalesce(i.issue_date, i.created_at::date) DESC, i.number DESC NULLS FIRST LIMIT ${q.full ? 1000 : 200}`, params)).rows;
+  return q.full ? invoiceDetails(tx, ctx, rows) : rows.map((r) => withBalance(r, ctx.today));
 }
 
 /** Phát hành: cấp số HD-, ngày phát hành, hạn thanh toán theo điều khoản; phát finance.invoice.issued (hoá đơn điện tử nghe sự kiện này) */
@@ -272,9 +380,9 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
   const net = money(sumOf(allocs, 'net'), currency);
   const number = await nextNumber(tx, ctx, 'receipt', when, first.branch_id as string | null);
   const rec = (await tx.query(
-    `INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, fx_rate, fx_rate_id, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id, amount_base`,
-    [ctx.tenantId, number, r.invoiceId ?? null, partnerId, when, total, net, r.method, currency, fx.fxRate, fx.fxRateId, ctx.userId],
+    `INSERT INTO receipt (tenant_id, number, invoice_id, partner_id, date, amount, net, method, currency, fx_rate, fx_rate_id, created_by, ref, external_ref)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id, amount_base`,
+    [ctx.tenantId, number, r.invoiceId ?? null, partnerId, when, total, net, r.method, currency, fx.fxRate, fx.fxRateId, ctx.userId, r.ref, r.externalRef ?? null],
   )).rows[0];
   for (const a of allocs) {
     await tx.query('INSERT INTO receipt_allocation (tenant_id, receipt_id, invoice_id, amount) VALUES ($1, $2, $3, $4)', [ctx.tenantId, rec.id, a.inv.id, a.amount]);
@@ -283,7 +391,7 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
   }
   await postReceipt(tx, ctx, rec.id);
   await audit(tx, ctx, 'finance', 'payment.recorded', number, { invoices: allocs.map((a) => a.inv.number), amount: total });
-  const receipt = { id: rec.id, number, date: when, amount: total, net, method: r.method, unallocated: money(sub(total, sumOf(allocs, 'amount')), currency) };
+  const receipt = { id: rec.id, number, date: when, amount: total, net, method: r.method, ref: r.ref, external_ref: r.externalRef ?? null, unallocated: money(sub(total, sumOf(allocs, 'amount')), currency) };
   return { receipt, invoice: await getInvoice(tx, ctx, first.id) };
 }
 
