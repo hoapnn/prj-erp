@@ -52,6 +52,10 @@ export interface Ctx {
   tenantId: string;
   userId: string;
   access: Record<string, 'viewer' | 'member' | 'manager' | 'admin'>;
+  /** Quyền chi tiết 'module.resource.action' từ vai trò (0008); bỏ trống (consumer, test dịch vụ) thì xét theo cấp */
+  perms?: string[];
+  /** Phạm vi dữ liệu theo module: own/team/department/all (0008, Q21) */
+  scopes?: Record<string, string>;
   today: string;
 }
 

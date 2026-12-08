@@ -29,6 +29,16 @@ export function need(ctx: Ctx, module: string, min: Role) {
   if (!role || RANK[role] < RANK[min]) throw new AppError('forbidden', `Cần quyền ${min} trong ${module}`);
 }
 
+/**
+ * Cần quyền chi tiết (0008, Q21): người dùng đăng nhập có danh sách quyền từ vai trò thì xét quyền đó;
+ * ngữ cảnh không có danh sách (consumer hệ thống, test dịch vụ) thì xét theo cấp tối thiểu như need().
+ */
+export function needPerm(ctx: Ctx, perm: string, minLevel: Role) {
+  const module = perm.split('.')[0];
+  if (!ctx.perms) return need(ctx, module, minLevel);
+  if (!ctx.perms.includes(perm)) throw new AppError('forbidden', `Cần quyền ${perm}`);
+}
+
 /** Cập nhật có khoá lạc quan, bắt buộc: thiếu version thì 400, sai version thì 409 (CSDL còn chặn UPDATE không tăng version) */
 export function checkVersion(row: { version: number }, version: number | undefined) {
   if (typeof version !== 'number' || !Number.isInteger(version)) throw new AppError('invalid', 'Cần version của bản ghi (khoá lạc quan)', { field: 'version' });

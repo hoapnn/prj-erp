@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { Ctx, Tx } from '../../db';
 import { AppError, fromPg } from '../../errors';
-import { audit, checkVersion, emit, lockRow, need, nextNumber } from '../../platform/core';
+import { audit, checkVersion, emit, lockRow, need, needPerm, nextNumber } from '../../platform/core';
 import { add, cmp, money, prorate, sign, sub, sumOf, toNumber } from '../../platform/decimal.js';
 import { priceLine, sumLines } from '../../platform/money';
 import { agingBucket } from '../../../../src/modules/finance/logic.js';
@@ -138,7 +138,7 @@ export async function listInvoices(tx: Tx, ctx: Ctx, q: { status?: string; overd
 
 /** Phát hành: cấp số HD-, ngày phát hành, hạn thanh toán theo điều khoản; phát finance.invoice.issued (hoá đơn điện tử nghe sự kiện này) */
 export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
-  need(ctx, 'finance', 'manager');
+  needPerm(ctx, 'finance.invoices.issue', 'manager');
   const inv = await lockRow<InvoiceRow>(tx, 'invoice', id, 'Hoá đơn');
   checkVersion(inv, version);
   if (inv.status !== 'draft') throw new AppError('state', 'Chỉ phát hành được hoá đơn nháp');
@@ -159,7 +159,7 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
  * Nháp → 'cancelled' (giữ lại, không số); đã phát hành → 'void' (CSDL chặn nếu đã gửi CQT: phải điều chỉnh/thay thế).
  */
 export async function voidInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof VoidIn>) {
-  need(ctx, 'finance', 'manager');
+  needPerm(ctx, 'finance.invoices.void', 'manager');
   const v = VoidIn.parse(input);
   const inv = await lockRow<InvoiceRow>(tx, 'invoice', id, 'Hoá đơn');
   checkVersion(inv, v.version);
@@ -252,7 +252,7 @@ export async function recordReceipt(tx: Tx, ctx: Ctx, input: z.input<typeof Rece
  * hoá đơn lùi trạng thái thu (đã thu → thu một phần → chưa thu). Ngày phiếu đảo phải trong kỳ mở.
  */
 export async function reverseReceipt(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof ReverseIn>) {
-  need(ctx, 'finance', 'manager');
+  needPerm(ctx, 'finance.payments.reverse', 'manager');
   const v = ReverseIn.parse(input);
   // phiếu thu chỉ đọc (erp_app không có quyền khoá dòng); hai lần đảo đồng thời bị chỉ mục duy nhất receipt_reversed_once chặn
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError('not_found', 'Phiếu thu không tồn tại');
@@ -319,7 +319,7 @@ export async function createFiscalYear(tx: Tx, ctx: Ctx, input: z.input<typeof F
 
 /** Khoá kỳ: chứng từ có ngày trong kỳ không phát hành, huỷ, thu, giao được nữa. Kỳ trước phải khoá trước. */
 export async function closePeriod(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
-  need(ctx, 'finance', 'manager');
+  needPerm(ctx, 'finance.periods.close', 'manager');
   const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
   checkVersion(p, version);
   if (p.status !== 'open') throw new AppError('state', 'Kỳ đã khoá');
@@ -330,7 +330,7 @@ export async function closePeriod(tx: Tx, ctx: Ctx, id: string, version: number 
 
 /** Mở lại kỳ: chỉ admin Tài chính (kế toán trưởng), có lý do, kỳ sau phải còn mở */
 export async function reopenPeriod(tx: Tx, ctx: Ctx, id: string, input: z.input<typeof ReopenIn>) {
-  need(ctx, 'finance', 'admin');
+  needPerm(ctx, 'finance.periods.reopen', 'admin');
   const r = ReopenIn.parse(input);
   const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
   checkVersion(p, r.version);
