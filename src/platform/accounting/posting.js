@@ -135,6 +135,53 @@ export function vendorPaymentLines(p, acc) {
   return [line(acc.payable, p.amountBase, 0, dims), line(p.method === 'cash' ? acc.cash : acc.bank, 0, p.amountBase, dims)];
 }
 
+/**
+ * Chạy khấu hao kỳ: TSCĐ Nợ chi phí khấu hao (6424) / Có hao mòn (2141, hoặc 2143 nếu tài khoản nguyên giá thuộc 213);
+ * công cụ dụng cụ Nợ chi phí đồ dùng (6423) / Có chi phí trả trước (242). Gộp theo cặp tài khoản; số nguyên đơn vị nhỏ nhất.
+ * @param {{ kind: 'fixed' | 'tool', amount: number, assetAccount: string }[]} items
+ * @param {{ expenseFixed: string, expenseTool: string, accumDep: string, accumDepIntangible: string, prepaid: string }} acc
+ */
+export function assetRunLines(items, acc) {
+  const debit = new Map();
+  const credit = new Map();
+  for (const it of items) {
+    const v = int(it.amount, 'amount');
+    if (v < 0) throw new RangeError('Số khấu hao phải không âm');
+    if (v === 0) continue;
+    const dr = it.kind === 'fixed' ? acc.expenseFixed : acc.expenseTool;
+    const cr = it.kind === 'fixed' ? (String(it.assetAccount).startsWith('213') ? acc.accumDepIntangible : acc.accumDep) : acc.prepaid;
+    debit.set(dr, (debit.get(dr) || 0) + v);
+    credit.set(cr, (credit.get(cr) || 0) + v);
+  }
+  return [...[...debit].map(([a, v]) => line(a, v, 0)), ...[...credit].map(([a, v]) => line(a, 0, v))];
+}
+
+/**
+ * Thanh lý: TSCĐ Nợ hao mòn (đã hạch toán) + Nợ 811 (giá trị còn lại) / Có nguyên giá; công cụ Nợ 811 / Có 242 (phần chưa phân bổ).
+ * Tiền thu Nợ 131 / Có 711; chi phí thanh lý Nợ 811 / Có 331.
+ * @param {{ kind: 'fixed' | 'tool', cost: number, accumulated: number, proceeds: number, costs: number, assetAccount: string }} d
+ * @param {{ accumDep: string, accumDepIntangible: string, prepaid: string, disposalExpense: string, otherIncome: string, receivable: string, payable: string }} acc
+ */
+export function assetDisposalLines(d, acc) {
+  const cost = int(d.cost, 'cost');
+  const accumulated = int(d.accumulated, 'accumulated');
+  const nbv = cost - accumulated;
+  if (nbv < 0) throw new RangeError('Hao mòn lớn hơn nguyên giá');
+  const out = [];
+  if (d.kind === 'fixed') {
+    if (accumulated) out.push(line(String(d.assetAccount).startsWith('213') ? acc.accumDepIntangible : acc.accumDep, accumulated, 0));
+    if (nbv) out.push(line(acc.disposalExpense, nbv, 0));
+    out.push(line(d.assetAccount, 0, cost));
+  } else if (nbv) {
+    out.push(line(acc.disposalExpense, nbv, 0), line(acc.prepaid, 0, nbv));
+  }
+  const proceeds = int(d.proceeds || 0, 'proceeds');
+  const costs = int(d.costs || 0, 'costs');
+  if (proceeds) out.push(line(acc.receivable, proceeds, 0), line(acc.otherIncome, 0, proceeds));
+  if (costs) out.push(line(acc.disposalExpense, costs, 0), line(acc.payable, 0, costs));
+  return out;
+}
+
 /** Bút toán đảo: đổi bên Nợ/Có từng dòng, giữ nguyên chiều phân tích */
 export const reverseLines = (lines) => lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
 

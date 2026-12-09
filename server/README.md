@@ -253,3 +253,9 @@ Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng 
 - Nhận hàng: dòng hàng hoá tạo phiếu nhập kho (giá theo đơn mua, kho của đơn hoặc kho mặc định), dòng dịch vụ chỉ ghi nhận đã nhận. Đơn đã nhận hàng không huỷ được; đơn quá nháp không sửa nội dung (VV027).
 - Sổ cái: hoá đơn mua Nợ 3388 (hàng, khi `stock_gl` bật; tắt thì Nợ 156) hoặc 6427/6422 (dịch vụ) + Nợ 1331 / Có 331; trả tiền Nợ 331 / Có 111-112. Chênh lệch giá nhận và giá hoá đơn nằm lại ở 3388. CSDL chặn lúc COMMIT nếu thiếu bút toán (VV017).
 - Lát đầu chỉ dùng tiền hạch toán của tenant (chưa ngoại tệ), chưa có yêu cầu mua và trả hàng. Vai trò người dùng demo: sales member (người mua), acct manager (duyệt, chi tiền).
+
+## Tài sản cố định và công cụ dụng cụ (0019)
+- Nhóm tài sản (`/assets/categories`: TSCĐ chọn tài khoản nguyên giá 211x/213x, công cụ luôn 242), sổ tài sản (`/assets/items`), chạy khấu hao (`POST /assets/runs {period}`), thanh lý (`POST /assets/items/:id/dispose`).
+- Khấu hao đường thẳng theo tháng, tháng cuối nhận phần làm tròn (hàm thuần `src/platform/assets/depreciation.js`, test so khớp với module Assets ở giao diện). Chạy tuần tự từng tháng, mỗi tháng một lần, chỉ kỳ đã kết thúc; `UNIQUE (asset_id, period)` chặn khấu hao hai lần. Tài sản mới phải bắt đầu khấu hao sau tháng đã chạy gần nhất (chưa hỗ trợ hao mòn đầu kỳ).
+- Sổ cái: TSCĐ Nợ 6424 / Có 2141 (2143 nếu nguyên giá thuộc 213), công cụ Nợ 6423 / Có 242; TT133 dùng 6422. Thanh lý: Nợ hao mòn + Nợ 811 (giá trị còn lại) / Có nguyên giá; công cụ Nợ 811 / Có 242; tiền thu Nợ 131 / Có 711; chi phí thanh lý Nợ 811 / Có 331. CSDL chặn lúc COMMIT nếu thiếu bút toán (VV017). Nguyên giá, kế hoạch và nhóm của tài sản không đổi sau khi đăng ký (VV028).
+- Chưa làm: nghiệp vụ mua tài sản (ghi Nợ 211 từ hoá đơn mua), thuê bao, cấp phát, bảo trì, yêu cầu, chi phí bán hàng 641x, adapter http cho giao diện Assets.

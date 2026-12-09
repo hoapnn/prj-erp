@@ -6,7 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { nextNumber } from '../../platform/core';
 import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
-import { billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
+import { assetDisposalLines, assetRunLines, billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
 
 interface PostLine {
   account: string;
@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -204,4 +204,32 @@ export async function postVendorPayment(tx: Tx, ctx: Ctx, paymentId: string) {
     date: p.date, kind: 'auto', sourceType: 'vendor_payment', sourceId: paymentId, legalEntityId: null, branchId: null,
     memo: `Trả tiền người bán ${p.number}`, lines: posted,
   });
+}
+
+const assetAcc = (b: Base) => ({
+  expenseFixed: b.acc.dep_expense_fixed, expenseTool: b.acc.dep_expense_tool, accumDep: b.acc.accum_dep, accumDepIntangible: b.acc.accum_dep_intangible,
+  prepaid: b.acc.prepaid_expense, disposalExpense: b.acc.disposal_expense, otherIncome: b.acc.other_income, receivable: b.acc.receivable, payable: b.acc.payable,
+});
+
+/** Chạy khấu hao kỳ (0019): TSCĐ Nợ 6424 / Có 2141 (2143), công cụ Nợ 6423 / Có 242; một bút toán cho cả kỳ */
+export async function postAssetRun(tx: Tx, ctx: Ctx, runId: string) {
+  const b = await base(tx);
+  const run = (await tx.query('SELECT * FROM asset_run WHERE id = $1', [runId])).rows[0];
+  const items = (await tx.query(
+    'SELECT l.amount, a.kind, a.asset_account FROM asset_run_line l JOIN fixed_asset a ON a.id = l.asset_id WHERE l.run_id = $1 ORDER BY a.code', [runId])).rows;
+  const posted = assetRunLines(items.map((i) => ({ kind: i.kind, amount: minor(i.amount, b.prec), assetAccount: i.asset_account })), assetAcc(b)) as PostLine[];
+  if (!posted.length) return null;
+  return insertEntry(tx, ctx, { date: run.date, kind: 'auto', sourceType: 'asset_run', sourceId: runId, legalEntityId: null, branchId: null, memo: `Khấu hao và phân bổ kỳ ${run.period}`, lines: posted });
+}
+
+/** Thanh lý tài sản: giá trị còn lại ra sổ, tiền thu và chi phí thanh lý */
+export async function postAssetDisposal(tx: Tx, ctx: Ctx, disposalId: string) {
+  const b = await base(tx);
+  const d = (await tx.query(
+    'SELECT d.*, a.kind, a.asset_account, a.cost, a.code FROM asset_disposal d JOIN fixed_asset a ON a.id = d.asset_id WHERE d.id = $1', [disposalId])).rows[0];
+  const posted = assetDisposalLines({
+    kind: d.kind, cost: minor(d.cost, b.prec), accumulated: minor(d.accumulated, b.prec), proceeds: minor(d.proceeds, b.prec), costs: minor(d.costs, b.prec), assetAccount: d.asset_account,
+  }, assetAcc(b)) as PostLine[];
+  if (!posted.length) return null;
+  return insertEntry(tx, ctx, { date: d.date, kind: 'auto', sourceType: 'asset_disposal', sourceId: disposalId, legalEntityId: null, branchId: null, memo: `Thanh lý tài sản ${d.code}`, lines: posted });
 }
