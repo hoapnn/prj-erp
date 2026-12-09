@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDelta, averageCost, issueValue, receiptValue, replay } from '../../src/platform/stock/cost.js';
+import { applyDelta, averageCost, issueValue, receiptValue, periodClose, replay } from '../../src/platform/stock/cost.js';
 
 describe('giá vốn bình quân di động', () => {
   it('nhập hai lần rồi xuất: giá vốn theo bình quân', () => {
@@ -47,5 +47,26 @@ describe('giá vốn bình quân di động', () => {
   it('hết tồn thì giá bình quân 0', () => {
     expect(averageCost({ qty: 0, value: 0 })).toBe(0);
     expect(averageCost(undefined)).toBe(0);
+  });
+});
+
+describe('periodClose (giá vốn bình quân kỳ)', () => {
+  it('bình quân kỳ = (đầu kỳ + nhập) / (số lượng), chênh so với giá tạm', () => {
+    const r = periodClose({ open: { qty: 0, value: 0 }, inQty: 20, inValue: 3000, issueQty: 5, issueProv: 500 }, 0);
+    expect(r).toEqual({ avg: 150, issueValue: 750, delta: 250 });
+  });
+  it('xuất hết tồn lấy đúng toàn bộ giá trị, không dư số lẻ', () => {
+    const r = periodClose({ open: { qty: 1, value: 100 }, inQty: 2, inValue: 201, issueQty: 3, issueProv: 300 }, 0);
+    expect(r.issueValue).toBe(301);
+    expect(r.delta).toBe(1);
+  });
+  it('chuyển kho đi giữ nguyên giá; không xuất trong kỳ thì không chênh; xuất vượt tồn bị chặn', () => {
+    expect(periodClose({ open: { qty: 10, value: 1000 }, fixedOutQty: 4, fixedOutValue: 400, issueQty: 3, issueProv: 300 }, 0).delta).toBe(0);
+    expect(periodClose({ open: { qty: 10, value: 1000 } }, 0).delta).toBe(0);
+    expect(() => periodClose({ open: { qty: 1, value: 100 }, issueQty: 2, issueProv: 200 }, 0)).toThrow(/vượt tồn/);
+  });
+  it('giá vốn giảm: delta âm', () => {
+    const r = periodClose({ open: { qty: 10, value: 2000 }, inQty: 10, inValue: 1000, issueQty: 5, issueProv: 1000 }, 0);
+    expect(r.delta).toBe(-250); // bình quân 150, giá tạm 200/chiếc
   });
 });
