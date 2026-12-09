@@ -1,7 +1,7 @@
 // Dữ liệu demo (npm run seed): tenant vvs khớp dữ liệu mẫu của giao diện; anphu/minhlong có mua bán và sổ cái cân
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db';
-import { seedPartnerDetails, seedVietnam, seedVvs } from '../src/seed-demo';
+import { seedPartnerDetails, seedProductCatalog, seedVietnam, seedVvs } from '../src/seed-demo';
 import { TODAY, freshDb } from './setup';
 
 let db: Db;
@@ -11,6 +11,7 @@ beforeAll(async () => {
   await seedVvs(db);
   await seedVietnam(db, ids, TODAY);
   await seedPartnerDetails(db);
+  await seedProductCatalog(db);
 });
 afterAll(() => db.end());
 
@@ -53,5 +54,18 @@ describe('dữ liệu demo', () => {
     }
     const unbalanced = (await db.query('SELECT entry_id FROM journal_line GROUP BY entry_id HAVING sum(debit) <> sum(credit)')).rows;
     expect(unbalanced).toEqual([]);
+  });
+
+  it('mọi hàng có nhóm, mã vạch (hàng vật lý) và giá bậc thang; khách thuộc nhóm', async () => {
+    const r = (await db.query(`SELECT count(*)::int AS n, count(category_id)::int AS cats,
+        count(*) FILTER (WHERE kind = 'goods' AND barcode IS NULL)::int AS no_barcode FROM product`)).rows[0];
+    expect(r.n).toBeGreaterThan(10);
+    expect(r.cats).toBe(r.n);
+    expect(r.no_barcode).toBe(0);
+    const t = (await db.query(`SELECT count(*)::int AS lists, (SELECT count(*) FROM price_list_item)::int AS items,
+        (SELECT count(*) FROM partner WHERE 'customer' = ANY(roles) AND group_id IS NULL)::int AS ungrouped FROM price_list`)).rows[0];
+    expect(t.lists).toBeGreaterThanOrEqual(2);
+    expect(t.items).toBeGreaterThan(r.n * 3);
+    expect(t.ungrouped).toBe(0);
   });
 });

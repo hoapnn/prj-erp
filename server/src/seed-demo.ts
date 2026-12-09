@@ -293,3 +293,51 @@ export async function seedPartnerDetails(db: Db) {
   }
   return n;
 }
+
+/**
+ * Danh mục hàng hoá cho mọi tenant (0014): cây nhóm hàng, mã vạch, quy đổi đơn vị, nhóm đối tác và bảng giá theo bậc số lượng.
+ * Chạy sau seedPartnerDetails; thứ tự theo mã nên mỗi lần nạp giống nhau. Trả về số hàng đã gắn nhóm.
+ */
+export async function seedProductCatalog(db: Db) {
+  const tenants = (await db.query('SELECT id, currency FROM tenant ORDER BY code')).rows as { id: string; currency: string }[];
+  let n = 0;
+  for (const t of tenants) {
+    const cat = async (code: string, name: string, parent: string | null) =>
+      (await db.query('INSERT INTO product_category (tenant_id, code, name, parent_id) VALUES ($1, $2, $3, $4) RETURNING id', [t.id, code, name, parent])).rows[0].id as string;
+    const goods = await cat('HH', 'Hàng hoá', null);
+    const services = await cat('DV', 'Dịch vụ', null);
+    const groups = [await cat('HH-TB', 'Thiết bị', goods), await cat('HH-VT', 'Vật tư, phụ kiện', goods), await cat('DV-TK', 'Triển khai, tư vấn', services), await cat('DV-BT', 'Bảo trì, hỗ trợ', services)];
+    const products = (await db.query('SELECT id, code, name, unit, unit_price FROM product WHERE tenant_id = $1 ORDER BY code', [t.id])).rows as { id: string; code: string; name: string; unit: string; unit_price: number }[];
+    const decimals = ['VND', 'JPY', 'KRW'].includes(t.currency) ? 0 : 2;
+    const rnd = (x: number) => Number(x.toFixed(decimals));
+    for (const [i, p] of products.entries()) {
+      const service = /dịch vụ|triển khai|tư vấn|bảo trì|hỗ trợ|cài đặt|đào tạo|service|support|implementation|consult|training|maintenance/i.test(p.name) || /^(giờ|gói|tháng|năm|hour|month|year|day|ngày)$/i.test(p.unit);
+      const category = service ? groups[2 + (i % 2)] : groups[i % 2];
+      const barcode = service ? null : `893${String(1000000000 + i * 7919 + t.id.charCodeAt(0) * 13).slice(0, 10)}`;
+      await db.query(`UPDATE product SET kind = $2, category_id = $3, barcode = $4, version = version + 1, updated_at = now(),
+        description = $5 WHERE id = $1`, [p.id, service ? 'service' : 'goods', category, barcode, service ? 'Dịch vụ tính theo gói hoặc giờ công' : `Hàng chính hãng, bảo hành theo nhà sản xuất (${p.unit || 'cái'})`]);
+      if (!service && p.unit) {
+        await db.query('INSERT INTO uom_conversion (tenant_id, product_id, unit, factor) VALUES ($1, $2, $3, $4)', [t.id, p.id, i % 2 ? 'thùng' : 'hộp', i % 2 ? 12 : 6]);
+      }
+      n++;
+    }
+    const mk = async (code: string, name: string, def: boolean) =>
+      (await db.query('INSERT INTO price_list (tenant_id, code, name, currency, valid_from, is_default) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [t.id, code, name, t.currency, '2026-01-01', def])).rows[0].id as string;
+    const retail = await mk('BG-LE', 'Bảng giá bán lẻ', true);
+    const dealer = await mk('BG-DL', 'Bảng giá đại lý', false);
+    for (const p of products) {
+      await db.query('INSERT INTO price_list_item (tenant_id, price_list_id, product_id, min_qty, unit_price) VALUES ($1, $2, $3, 1, $4)', [t.id, retail, p.id, rnd(Number(p.unit_price) * 1.05)]);
+      for (const [minQty, f] of [[1, 0.92], [10, 0.88], [50, 0.82]] as const) {
+        await db.query('INSERT INTO price_list_item (tenant_id, price_list_id, product_id, min_qty, unit_price) VALUES ($1, $2, $3, $4, $5)', [t.id, dealer, p.id, minQty, rnd(Number(p.unit_price) * f)]);
+      }
+    }
+    const gDealer = (await db.query('INSERT INTO partner_group (tenant_id, code, name, price_list_id) VALUES ($1, $2, $3, $4) RETURNING id', [t.id, 'NH-DL', 'Đại lý', dealer])).rows[0].id as string;
+    const gCorp = (await db.query('INSERT INTO partner_group (tenant_id, code, name) VALUES ($1, $2, $3) RETURNING id', [t.id, 'NH-DN', 'Doanh nghiệp'])).rows[0].id as string;
+    const customers = (await db.query(`SELECT id FROM partner WHERE tenant_id = $1 AND 'customer' = ANY(roles) ORDER BY code`, [t.id])).rows as { id: string }[];
+    for (const [i, c] of customers.entries()) {
+      // 1/4 khách thuộc nhóm đại lý (giá bậc thang), còn lại thuộc nhóm doanh nghiệp (giá mặc định)
+      await db.query('UPDATE partner SET group_id = $2, version = version + 1, updated_at = now() WHERE id = $1', [c.id, i % 4 === 0 ? gDealer : gCorp]);
+    }
+  }
+  return n;
+}

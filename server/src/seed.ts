@@ -34,7 +34,7 @@ export const DEMO = {
   ],
 } as const;
 
-const BUSINESS_TABLES = ['invoice_party', 'partner_bank_account', 'partner_address', 'partner_contact', 'reconciliation', 'bank_statement_line', 'bank_statement', 'bank_account', 'import_row_map', 'import_row', 'import_batch', 'einvoice_error_notice_line', 'einvoice_error_notice', 'einvoice_submission', 'einvoice_field_map', 'einvoice_config', 'invoice_credit', 'pos_session', 'journal_line', 'journal_entry', 'fx_revaluation', 'gl_export_batch', 'gl_export_profile', 'analytic_value', 'analytic_dimension', 'gl_account', 'custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_module_role', 'user_department', 'approval_delegation', 'approval_step', 'approval_rule', 'department', 'app_user', 'tenant'];
+const BUSINESS_TABLES = ['price_list_item', 'price_list', 'uom_conversion', 'partner_group', 'product_category', 'invoice_party', 'partner_bank_account', 'partner_address', 'partner_contact', 'reconciliation', 'bank_statement_line', 'bank_statement', 'bank_account', 'import_row_map', 'import_row', 'import_batch', 'einvoice_error_notice_line', 'einvoice_error_notice', 'einvoice_submission', 'einvoice_field_map', 'einvoice_config', 'invoice_credit', 'pos_session', 'journal_line', 'journal_entry', 'fx_revaluation', 'gl_export_batch', 'gl_export_profile', 'analytic_value', 'analytic_dimension', 'gl_account', 'custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_module_role', 'user_department', 'approval_delegation', 'approval_step', 'approval_rule', 'department', 'app_user', 'tenant'];
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {
@@ -74,10 +74,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await migrate(db);
   const ids = await seedDemo(db);
   // dữ liệu nghiệp vụ demo: tenant vvs khớp giao diện (adapter http) + vài tháng mua bán cho anphu/minhlong
-  const { seedPartnerDetails, seedVietnam, seedVvs } = await import('./seed-demo');
+  const { seedPartnerDetails, seedProductCatalog, seedVietnam, seedVvs } = await import('./seed-demo');
   await seedVvs(db);
   const vn = await seedVietnam(db, ids, process.env.ERP_TODAY || '2026-11-23');
   await seedPartnerDetails(db);
+  await seedProductCatalog(db);
   console.log(`Đã nạp tenant demo: ${[...Object.keys(ids), 'vvs'].join(', ')}`, vn);
   await db.end();
 }

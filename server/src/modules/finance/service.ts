@@ -7,6 +7,7 @@ import { add, cmp, money, prorate, sign, sub, sumOf, toNumber } from '../../plat
 import { priceLine, sumLines } from '../../platform/money';
 import { agingBucket } from '../../../../src/modules/finance/logic.js';
 import { snapshotBuyer } from '../master/partner';
+import { priceFor } from '../master/product';
 import { postInvoice, postInvoiceVoid, postReceipt, postReceiptReversal } from './ledger';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -154,13 +155,13 @@ export async function invoiceFromOrder(tx: Tx, ctx: Ctx, orderId: string, opts: 
 }
 
 /** Dòng hoá đơn lập tay: sản phẩm cho tên, đơn vị, giá, thuế suất mặc định */
-async function priceInvoiceLines(tx: Tx, input: z.output<typeof InvoiceLineIn>[], currency: string) {
+async function priceInvoiceLines(tx: Tx, ctx: Ctx, input: z.output<typeof InvoiceLineIn>[], currency: string, partnerId: string, date: string) {
   const lines = [];
   for (const [i, l] of input.entries()) {
     const p = l.productId ? (await tx.query('SELECT * FROM product WHERE id = $1', [l.productId])).rows[0] : null;
     if (l.productId && !p) throw new AppError('invalid', 'Sản phẩm không tồn tại', { field: `lines.${i}.productId` });
     const name = l.name ?? p?.name;
-    const unitPrice = l.unitPrice ?? p?.unit_price;
+    const unitPrice = l.unitPrice ?? (p ? (await priceFor(tx, ctx, { productId: p.id, partnerId, qty: l.qty, currency, date })).unitPrice ?? p.unit_price : undefined);
     if (!name || unitPrice === undefined) throw new AppError('invalid', 'Dòng thiếu tên hoặc đơn giá', { field: `lines.${i}` });
     const base = { lineNo: i + 1, orderLineId: null, productId: l.productId ?? null, name, unit: l.unit ?? p?.unit ?? '', qty: l.qty, unitPrice, discountPct: l.discountPct, vatCode: l.vatCode ?? p?.vat_code ?? '10' };
     lines.push({ ...base, ...priceLine(base, currency) });
@@ -186,7 +187,7 @@ export async function createInvoice(tx: Tx, ctx: Ctx, input: z.input<typeof Invo
   const tenant = (await tx.query('SELECT currency FROM tenant WHERE id = $1', [ctx.tenantId])).rows[0];
   const currency = v.currency || tenant.currency;
   const fx = await resolveFx(tx, ctx, currency, ctx.today, 'receivable');
-  const lines = await priceInvoiceLines(tx, v.lines, currency);
+  const lines = await priceInvoiceLines(tx, ctx, v.lines, currency, v.partnerId, ctx.today);
   const t = sumLines(lines, currency);
   const id = (await tx.query(
     `INSERT INTO invoice (tenant_id, partner_id, payment_term_days, currency, fx_rate, net, vat, total, created_by, updated_by, owner_id, contact_name, deal_ref, external_ref)
@@ -208,7 +209,7 @@ export async function updateInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input
   let t = { net: inv.net, vat: inv.vat, total: inv.total } as Record<string, unknown>;
   if (v.lines) {
     if (inv.order_id) throw new AppError('state', 'Hoá đơn lập từ đơn bán: dòng theo số đã giao, không sửa tay');
-    const lines = await priceInvoiceLines(tx, v.lines, inv.currency);
+    const lines = await priceInvoiceLines(tx, ctx, v.lines, inv.currency, inv.partner_id, ctx.today);
     t = sumLines(lines, inv.currency);
     await tx.query('SELECT draft_invoice_lines_delete($1)', [id]);
     await insertInvoiceLines(tx, ctx, id, lines);
