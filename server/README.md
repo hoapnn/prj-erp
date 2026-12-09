@@ -234,9 +234,3 @@ Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng 
 | GET / POST | `/api/v1/stock/moves?kind=&warehouseId=&productId=&from=&to=` · POST `{ kind, date?, warehouseId, toWarehouseId?, reason?, lines: [{ productId, qty, unitCost? }] }` (cần `Idempotency-Key`) | viewer / member |
 | GET | `/api/v1/stock/moves/:id` | viewer |
 | POST | `/api/v1/stock/moves/:id/reverse` `{ reason }` | manager |
-
-## Hạch toán kho vào sổ cái (0016)
-- Cờ `business_settings.stock_gl` (mặc định tắt). Chỉ đổi được khi chưa có phiếu kho (VV008).
-- Khi bật, mỗi phiếu kho sinh bút toán tự động (`source_type = 'stock_move'`) trong cùng giao dịch: nhập kho Nợ 156 (theo từng mặt hàng) / Có 3388; xuất kho Nợ 632 / Có 156 theo giá bình quân; điều chỉnh thừa Có 3381, thiếu Nợ 1381; chuyển kho không có bút toán. Đảo phiếu sinh bút toán đảo của bút toán gốc.
-- Ràng buộc COMMIT `stock_move_posted`: phiếu có giá trị mà thiếu bút toán hoặc lệch số tiền bị chặn (VV017). Kỳ đã khoá chặn phiếu kho.
-- Quy tắc thuần ở `src/platform/accounting/posting.js` (`stockLines`), ghi sổ ở `server/src/modules/finance/ledger.ts` (`postStockMove`). Tài khoản theo `gl_posting_rule` (inventory, cogs, stock_offset, stock_gain, stock_loss) của từng bộ tài khoản.

@@ -6,7 +6,6 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { audit, checkVersion, lockRow, need, nextNumber } from '../../platform/core';
 import { precision } from '../../platform/decimal.js';
-import { postStockMove } from '../finance/ledger';
 import { averageCost, issueValue, receiptValue } from '../../../../src/platform/stock/cost.js';
 
 const uuid = z.string().uuid();
@@ -162,7 +161,6 @@ async function postMoveInternal(tx: Tx, ctx: Ctx, m: z.output<typeof MoveIn>, re
       if (m.kind === 'transfer') await ledger(tx, ctx, id, no, m.toWarehouseId!, l.productId, abs, value); // chuyển kho giữ nguyên giá trị
     }
   }
-  await postStockMove(tx, ctx, id);
   await audit(tx, ctx, 'inventory', `stock.${m.kind}`, number, { lines: m.lines.length });
   return { id, number };
 }
@@ -185,7 +183,6 @@ export async function reverseMove(tx: Tx, ctx: Ctx, id: string, reason: string) 
   for (const l of lines) await tx.query('INSERT INTO stock_move_line (tenant_id, move_id, line_no, product_id, qty, unit_cost, value) VALUES ($1, $2, $3, $4, $5, $6, $7)', [ctx.tenantId, rid, l.line_no, l.product_id, Math.abs(l.qty), l.unit_cost, l.value]);
   // đảo đúng từng dòng sổ: trả lại đúng số lượng và giá trị đã ghi, nếu hàng đã bán hết thì VV025 chặn
   for (const e of [...entries].reverse()) await ledger(tx, ctx, rid, e.line_no, e.warehouse_id, e.product_id, -Number(e.qty_delta), -Number(e.value_delta));
-  await postStockMove(tx, ctx, rid);
   await audit(tx, ctx, 'inventory', 'stock.reversal', number, { of: o.number });
   return getMove(tx, ctx, rid);
 }
