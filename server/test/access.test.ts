@@ -27,7 +27,7 @@ describe('danh mục và vai trò có sẵn', () => {
     expect(s.perms).toContain('finance.invoices.issue');
     expect(s.perms).not.toContain('finance.periods.reopen');
     expect(s.perms).not.toContain('sales.orders.create');
-    expect(s.scopes).toEqual({ sales: 'all', finance: 'all' });
+    expect(s.scopes).toEqual({ sales: 'all', finance: 'all', procurement: 'all' });
     expect((await sql('anphu', "SELECT role FROM user_access WHERE module = 'finance' AND user_id = $1", [ids.anphu.users['u-acct']])).rows).toEqual([{ role: 'manager' }]);
     expect((await session('anphu', 'u-owner')).perms).toContain('finance.periods.reopen');
   });
