@@ -4,6 +4,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
+import * as assets from './modules/assets/service';
 import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
@@ -189,6 +190,15 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.get<P>('/api/v1/stock/moves', (req) => run(req, (tx, ctx) => stock.listMoves(tx, ctx, { kind: req.query.kind, warehouseId: req.query.warehouseId, productId: req.query.productId, from: req.query.from, to: req.query.to, limit: Number(req.query.limit) || undefined })));
   app.post<P>('/api/v1/stock/moves', (req, reply) => once(req, reply, async (tx, ctx) => stock.getMove(tx, ctx, (await stock.postMove(tx, ctx, req.body as never)).id)));
   app.get<P>('/api/v1/stock/moves/:id', (req) => run(req, (tx, ctx) => stock.getMove(tx, ctx, req.params.id)));
+  // Tài sản cố định và công cụ (0019)
+  app.get<P>('/api/v1/assets/categories', (req) => run(req, (tx, ctx) => assets.listCategories(tx, ctx)));
+  app.post<P>('/api/v1/assets/categories', (req, reply) => once(req, reply, (tx, ctx) => assets.createCategory(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/assets/items', (req) => run(req, (tx, ctx) => assets.listAssets(tx, ctx, { status: req.query.status, kind: req.query.kind })));
+  app.post<P>('/api/v1/assets/items', (req, reply) => once(req, reply, (tx, ctx) => assets.createAsset(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/assets/items/:id', (req) => run(req, (tx, ctx) => assets.getAsset(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/assets/items/:id/dispose', (req, reply) => once(req, reply, (tx, ctx) => assets.dispose(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/assets/runs', (req) => run(req, (tx, ctx) => assets.listRuns(tx, ctx)));
+  app.post<P>('/api/v1/assets/runs', (req, reply) => once(req, reply, (tx, ctx) => assets.runPeriod(tx, ctx, String((req.body as { period?: string } | undefined)?.period ?? ''))));
   // Mua hàng (0018)
   const ver = (req: { body?: unknown }) => (req.body as { version?: number } | undefined)?.version;
   app.get<P>('/api/v1/purchasing/orders', (req) => run(req, (tx, ctx) => purchasing.listOrders(tx, ctx, { status: req.query.status, partnerId: req.query.partnerId, limit: Number(req.query.limit) || undefined })));
