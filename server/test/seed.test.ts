@@ -1,7 +1,7 @@
 // Dữ liệu demo (npm run seed): tenant vvs khớp dữ liệu mẫu của giao diện; anphu/minhlong có mua bán và sổ cái cân
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db';
-import { seedPartnerDetails, seedProductCatalog, seedVietnam, seedVvs } from '../src/seed-demo';
+import { seedPartnerDetails, seedProductCatalog, seedStock, seedVietnam, seedVvs } from '../src/seed-demo';
 import { TODAY, freshDb } from './setup';
 
 let db: Db;
@@ -12,6 +12,7 @@ beforeAll(async () => {
   await seedVietnam(db, ids, TODAY);
   await seedPartnerDetails(db);
   await seedProductCatalog(db);
+  await seedStock(db);
 });
 afterAll(() => db.end());
 
@@ -67,5 +68,17 @@ describe('dữ liệu demo', () => {
     expect(t.lists).toBeGreaterThanOrEqual(2);
     expect(t.items).toBeGreaterThan(r.n * 3);
     expect(t.ungrouped).toBe(0);
+  });
+
+  it('mỗi tenant có hai kho (một mặc định), tồn đầu kỳ cho mọi hàng và số dư khớp sổ biến động', async () => {
+    const w = (await db.query('SELECT count(*)::int AS n, count(*) FILTER (WHERE is_default)::int AS def, count(DISTINCT tenant_id)::int AS tenants FROM warehouse')).rows[0];
+    expect(w.n).toBe(w.tenants * 2);
+    expect(w.def).toBe(w.tenants);
+    const uncovered = (await db.query(`SELECT count(*)::int AS n FROM product p WHERE p.kind = 'goods' AND NOT EXISTS (SELECT 1 FROM stock_balance b WHERE b.product_id = p.id AND b.qty > 0)`)).rows[0].n;
+    expect(uncovered).toBe(0);
+    const drift = (await db.query(`SELECT count(*)::int AS n FROM stock_balance b
+      WHERE b.qty <> (SELECT sum(qty_delta) FROM stock_ledger l WHERE l.warehouse_id = b.warehouse_id AND l.product_id = b.product_id)
+         OR b.value <> (SELECT sum(value_delta) FROM stock_ledger l WHERE l.warehouse_id = b.warehouse_id AND l.product_id = b.product_id)`)).rows[0].n;
+    expect(drift).toBe(0);
   });
 });

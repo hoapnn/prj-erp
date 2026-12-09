@@ -38,6 +38,7 @@ const VV: Record<string, ErrorCode> = {
   VV022: 'state', // đối soát ngân hàng sai quy tắc
   VV023: 'state', // đối tác đã ngừng giao dịch
   VV024: 'state', // hàng đã ngừng hoặc không được bán
+  VV025: 'state', // tồn kho không đủ
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

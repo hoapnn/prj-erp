@@ -90,7 +90,7 @@ export async function seedVvs(db: Db) {
     products[ref] = (await db.query('INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code, external_ref) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
       [tenantId, `SP-${String(i + 1).padStart(4, '0')}`, name, unit, price, vat, ref])).rows[0].id;
   }
-  for (const [key, prefix] of [['order', 'DH-{YYYY}-'], ['delivery', 'GH-{YYYY}-'], ['invoice', 'HD-{YYYY}-'], ['receipt', 'PT-{YYYY}-']]) {
+  for (const [key, prefix] of [['order', 'DH-{YYYY}-'], ['delivery', 'GH-{YYYY}-'], ['stock_move', 'PK-{YYYY}-'], ['invoice', 'HD-{YYYY}-'], ['receipt', 'PT-{YYYY}-']]) {
     await db.query('INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) VALUES ($1, $2, $3, 4)', [tenantId, key, prefix]);
   }
   const w = worker(db, tenantId, users, access);
@@ -308,7 +308,7 @@ export async function seedProductCatalog(db: Db) {
     const services = await cat('DV', 'Dịch vụ', null);
     const groups = [await cat('HH-TB', 'Thiết bị', goods), await cat('HH-VT', 'Vật tư, phụ kiện', goods), await cat('DV-TK', 'Triển khai, tư vấn', services), await cat('DV-BT', 'Bảo trì, hỗ trợ', services)];
     const products = (await db.query('SELECT id, code, name, unit, unit_price FROM product WHERE tenant_id = $1 ORDER BY code', [t.id])).rows as { id: string; code: string; name: string; unit: string; unit_price: number }[];
-    const decimals = ['VND', 'JPY', 'KRW'].includes(t.currency) ? 0 : 2;
+    const decimals = t.currency === 'VND' ? 0 : 2;
     const rnd = (x: number) => Number(x.toFixed(decimals));
     for (const [i, p] of products.entries()) {
       const service = /dịch vụ|triển khai|tư vấn|bảo trì|hỗ trợ|cài đặt|đào tạo|service|support|implementation|consult|training|maintenance/i.test(p.name) || /^(giờ|gói|tháng|năm|hour|month|year|day|ngày)$/i.test(p.unit);
@@ -337,6 +337,59 @@ export async function seedProductCatalog(db: Db) {
     for (const [i, c] of customers.entries()) {
       // 1/4 khách thuộc nhóm đại lý (giá bậc thang), còn lại thuộc nhóm doanh nghiệp (giá mặc định)
       await db.query('UPDATE partner SET group_id = $2, version = version + 1, updated_at = now() WHERE id = $1', [c.id, i % 4 === 0 ? gDealer : gCorp]);
+    }
+  }
+  return n;
+}
+
+/**
+ * Kho và tồn đầu kỳ cho mọi tenant (0015): hai kho, phiếu nhập tồn đầu ngày 02/01, một phiếu chuyển kho giữa hai kho.
+ * Ghi thẳng bằng SQL (chạy với quyền chủ CSDL); trigger vẫn kiểm và cộng số dư. Giá vốn nhập = 70% giá niêm yết.
+ */
+export async function seedStock(db: Db) {
+  const tenants = (await db.query('SELECT id, currency FROM tenant ORDER BY code')).rows as { id: string; currency: string }[];
+  let n = 0;
+  for (const t of tenants) {
+    const prec = t.currency === 'VND' ? 0 : 2;
+    const wh = async (code: string, name: string, address: string, def: boolean) =>
+      (await db.query('INSERT INTO warehouse (tenant_id, code, name, address, is_default) VALUES ($1, $2, $3, $4, $5) RETURNING id', [t.id, code, name, address, def])).rows[0].id as string;
+    const w1 = await wh('KHO-01', 'Kho trung tâm', 'KCN Tân Bình, TP. Hồ Chí Minh', true);
+    const w2 = await wh('KHO-02', 'Kho chi nhánh Hà Nội', 'KCN Thăng Long, Hà Nội', false);
+    const goods = (await db.query("SELECT id, unit_price FROM product WHERE tenant_id = $1 AND kind = 'goods' ORDER BY code", [t.id])).rows as { id: string; unit_price: number }[];
+    const move = async (kind: string, wid: string, to: string | null, reason: string) => {
+      const number = (await db.query("SELECT next_doc_number($1, 'stock_move', 2026, NULL) AS n", [t.id])).rows[0].n as string;
+      return (await db.query('INSERT INTO stock_move (tenant_id, number, kind, move_date, warehouse_id, to_warehouse_id, reason) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id', [t.id, number, kind, '2026-01-02', wid, to, reason])).rows[0].id as string;
+    };
+    const line = (moveId: string, no: number, product: string, qty: number, value: number) =>
+      db.query('INSERT INTO stock_move_line (tenant_id, move_id, line_no, product_id, qty, unit_cost, value) VALUES ($1, $2, $3, $4, $5, $6, $7)', [t.id, moveId, no, product, qty, Math.round((value / qty) * 10000) / 10000, value]);
+    const led = (moveId: string, no: number, w: string, product: string, qty: number, value: number) =>
+      db.query('INSERT INTO stock_ledger (tenant_id, move_id, line_no, warehouse_id, product_id, qty_delta, value_delta) VALUES ($1, $2, $3, $4, $5, $6, $7)', [t.id, moveId, no, w, product, qty, value]);
+    const open1 = await move('receipt', w1, null, 'Tồn đầu kỳ');
+    const open2 = await move('receipt', w2, null, 'Tồn đầu kỳ');
+    let a = 0;
+    let b = 0;
+    const opening: { id: string; qty: number; value: number }[] = [];
+    for (const [i, p] of goods.entries()) {
+      const qty = 20 + ((i * 37) % 80);
+      const value = Number((qty * Number(p.unit_price) * 0.7).toFixed(prec));
+      await line(open1, ++a, p.id, qty, value);
+      await led(open1, a, w1, p.id, qty, value);
+      opening.push({ id: p.id, qty, value });
+      if (i % 2 === 0) {
+        const q2 = 5 + ((i * 11) % 25);
+        const v2 = Number((q2 * Number(p.unit_price) * 0.72).toFixed(prec));
+        await line(open2, ++b, p.id, q2, v2);
+        await led(open2, b, w2, p.id, q2, v2);
+      }
+      n++;
+    }
+    // chuyển 5 đơn vị của ba hàng đầu từ kho trung tâm sang kho chi nhánh, theo giá bình quân của kho đi
+    const tr = await move('transfer', w1, w2, 'Bổ sung hàng cho chi nhánh');
+    for (const [k, o] of opening.slice(0, 3).entries()) {
+      const v = Number(((o.value * 5) / o.qty).toFixed(prec));
+      await line(tr, k + 1, o.id, 5, v);
+      await led(tr, k + 1, w1, o.id, -5, -v);
+      await led(tr, k + 1, w2, o.id, 5, v);
     }
   }
   return n;

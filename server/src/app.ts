@@ -10,6 +10,7 @@ import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
+import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
 
 export interface AppOptions {
@@ -177,6 +178,17 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   }));
 
   // Bán hàng
+  // Kho và tồn kho (0015)
+  app.get<P>('/api/v1/warehouses', (req) => run(req, (tx, ctx) => stock.listWarehouses(tx, ctx)));
+  app.post<P>('/api/v1/warehouses', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), stock.createWarehouse(tx, ctx, req.body as never))));
+  app.patch<P>('/api/v1/warehouses/:id', (req) => run(req, (tx, ctx) => stock.updateWarehouse(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/stock/balances', (req) => run(req, (tx, ctx) => stock.listBalances(tx, ctx, { warehouseId: req.query.warehouseId, productId: req.query.productId })));
+  app.get<P>('/api/v1/stock/card', (req) => run(req, (tx, ctx) => stock.stockCard(tx, ctx, req.query.productId ?? '', req.query.warehouseId)));
+  app.get<P>('/api/v1/stock/moves', (req) => run(req, (tx, ctx) => stock.listMoves(tx, ctx, { kind: req.query.kind, warehouseId: req.query.warehouseId, productId: req.query.productId, from: req.query.from, to: req.query.to, limit: Number(req.query.limit) || undefined })));
+  app.post<P>('/api/v1/stock/moves', (req, reply) => once(req, reply, async (tx, ctx) => stock.getMove(tx, ctx, (await stock.postMove(tx, ctx, req.body as never)).id)));
+  app.get<P>('/api/v1/stock/moves/:id', (req) => run(req, (tx, ctx) => stock.getMove(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/stock/moves/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => stock.reverseMove(tx, ctx, req.params.id, String((req.body as { reason?: string } | undefined)?.reason ?? ''))));
+
   app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor, full: req.query.full === '1' })));
   app.post<P>('/api/v1/sales/orders', (req, reply) => once(req, reply, (tx, ctx) => sales.createOrder(tx, ctx, req.body as never)));
   app.get<P>('/api/v1/sales/orders/:id', (req) => run(req, (tx, ctx) => sales.getOrder(tx, ctx, req.params.id)));
