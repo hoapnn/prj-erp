@@ -7,7 +7,7 @@ import { AppError } from '../../errors';
 import { audit, checkVersion, lockRow, need, nextNumber } from '../../platform/core';
 import { precision } from '../../platform/decimal.js';
 import { postStockMove } from '../finance/ledger';
-import { averageCost, issueValue, periodClose, receiptValue } from '../../../../src/platform/stock/cost.js';
+import { averageCost, issueValue, receiptValue } from '../../../../src/platform/stock/cost.js';
 
 const uuid = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -242,103 +242,4 @@ export async function issueForDelivery(tx: Tx, ctx: Ctx, deliveryId: string) {
   if (!wh) throw new AppError('state', 'Tenant bật xuất kho theo phiếu giao nhưng chưa có kho mặc định');
   const moved = await postMoveInternal(tx, { ...ctx, access: { ...ctx.access, inventory: 'manager' } }, MoveIn.parse({ kind: 'issue', date: d.date, warehouseId: wh.id, reason: `Xuất bán theo phiếu giao ${d.number}`, lines: lines.map((l) => ({ productId: l.product_id, qty: Number(l.qty) })) }), { type: 'delivery', id: deliveryId });
   return moved;
-}
-
-// ── chốt giá vốn bình quân kỳ (0017) ──
-const monthStart = (period: string) => `${period}-01`;
-const monthEnd = (period: string) => {
-  const [y, m] = period.split('-').map(Number);
-  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-};
-const prevMonth = (period: string) => {
-  const [y, m] = period.split('-').map(Number);
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
-};
-
-export async function listPeriodCloses(tx: Tx, ctx: Ctx) {
-  need(ctx, 'inventory', 'viewer');
-  return (await tx.query('SELECT period, closed_at, closed_by, moves, total_delta FROM stock_period_close ORDER BY period DESC')).rows;
-}
-
-/** Chốt giá vốn kỳ: mỗi kho một phiếu 'revalue' (số lượng 0) đưa giá xuất trong kỳ về bình quân kỳ */
-export async function closeCostPeriod(tx: Tx, ctx: Ctx, period: string) {
-  need(ctx, 'inventory', 'manager');
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw bad('Kỳ phải có dạng YYYY-MM', 'period');
-  const set = (await tx.query('SELECT costing_method FROM business_settings')).rows[0];
-  if (set?.costing_method !== 'periodic_avg') throw new AppError('state', 'Chỉ chốt giá vốn kỳ khi tenant dùng phương pháp bình quân cuối kỳ (periodic_avg)');
-  const from = monthStart(period);
-  const to = monthEnd(period);
-  if (to >= ctx.today) throw new AppError('state', `Kỳ ${period} chưa kết thúc`);
-  if ((await tx.query('SELECT 1 FROM stock_period_close WHERE period = $1', [period])).rowCount) throw new AppError('conflict', `Kỳ ${period} đã chốt giá vốn`);
-  const first = (await tx.query("SELECT to_char(min(move_date), 'YYYY-MM') AS p FROM stock_move WHERE kind <> 'revalue'")).rows[0]?.p as string | null;
-  if (first) {
-    for (let p = prevMonth(period); p >= first; p = prevMonth(p)) {
-      if (!(await tx.query('SELECT 1 FROM stock_period_close WHERE period = $1', [p])).rowCount) throw new AppError('state', `Chốt tuần tự: kỳ ${p} chưa chốt giá vốn`);
-    }
-  }
-  const prec = await tenantPrec(tx, ctx);
-  // gom từng dòng sổ trong kỳ, đảo phiếu thừa hưởng nhóm của dòng gốc
-  const rows = (await tx.query(
-    `SELECT l.warehouse_id, l.product_id, l.qty_delta, l.value_delta, m.kind, m.move_date,
-            o.kind AS orig_kind, ol.qty_delta AS orig_qty
-       FROM stock_ledger l JOIN stock_move m ON m.id = l.move_id
-       LEFT JOIN stock_move o ON o.id = m.reversal_of
-       LEFT JOIN stock_ledger ol ON ol.move_id = o.id AND ol.line_no = l.line_no AND ol.warehouse_id = l.warehouse_id AND ol.product_id = l.product_id AND ol.qty_delta = -l.qty_delta
-      WHERE m.move_date <= $1 AND m.kind <> 'revalue'
-     UNION ALL
-     SELECT l.warehouse_id, l.product_id, l.qty_delta, l.value_delta, 'revalue', m.move_date, NULL, NULL
-       FROM stock_ledger l JOIN stock_move m ON m.id = l.move_id WHERE m.move_date <= $1 AND m.kind = 'revalue'`, [to])).rows;
-  type Acc = { open: { qty: number; value: number }; inQty: number; inValue: number; fixedOutQty: number; fixedOutValue: number; issueQty: number; issueProv: number };
-  const acc = new Map<string, Acc & { wh: string; product: string }>();
-  const own = (kind: string, q: number): 'in' | 'issue' | 'fixed' => (kind === 'issue' ? 'issue' : kind === 'adjust' ? (q < 0 ? 'issue' : 'in') : kind === 'transfer' ? (q < 0 ? 'fixed' : 'in') : 'in');
-  for (const r of rows) {
-    const key = `${r.warehouse_id}|${r.product_id}`;
-    const a = acc.get(key) ?? { wh: r.warehouse_id as string, product: r.product_id as string, open: { qty: 0, value: 0 }, inQty: 0, inValue: 0, fixedOutQty: 0, fixedOutValue: 0, issueQty: 0, issueProv: 0 };
-    acc.set(key, a);
-    const q = Number(r.qty_delta);
-    const v = Number(r.value_delta);
-    if ((r.move_date as Date | string) && String(r.move_date instanceof Date ? r.move_date.toISOString().slice(0, 10) : r.move_date).slice(0, 10) < from) {
-      a.open.qty += q;
-      a.open.value += v;
-      continue;
-    }
-    const kind = r.kind === 'reversal' ? (r.orig_kind as string) : (r.kind as string);
-    const cls = own(kind, r.kind === 'reversal' ? Number(r.orig_qty ?? -q) : q);
-    if (cls === 'in') { a.inQty += q; a.inValue += v; }
-    else if (cls === 'fixed') { a.fixedOutQty -= q; a.fixedOutValue -= v; }
-    else { a.issueQty -= q; a.issueProv -= v; }
-  }
-  const byWh = new Map<string, { product: string; delta: number }[]>();
-  for (const a of acc.values()) {
-    if (a.issueQty === 0 && a.issueProv === 0) continue;
-    let r;
-    try {
-      r = periodClose(a, prec) as { delta: number };
-    } catch (e) {
-      const p = (await tx.query('SELECT code FROM product WHERE id = $1', [a.product])).rows[0];
-      throw new AppError('state', `Hàng ${p?.code ?? a.product}: ${(e as Error).message}`);
-    }
-    if (r.delta === 0) continue;
-    byWh.set(a.wh, [...(byWh.get(a.wh) ?? []), { product: a.product, delta: r.delta }]);
-  }
-  let total = 0;
-  const created: Posted[] = [];
-  for (const [wh, items] of [...byWh].sort(([x], [y]) => x.localeCompare(y))) {
-    const number = await nextNumber(tx, ctx, 'stock_move', to);
-    const id = (await tx.query(
-      `INSERT INTO stock_move (tenant_id, number, kind, move_date, warehouse_id, reason, created_by) VALUES ($1, $2, 'revalue', $3, $4, $5, $6) RETURNING id`,
-      [ctx.tenantId, number, to, wh, `Chốt giá vốn bình quân kỳ ${period}`, ctx.userId])).rows[0].id as string;
-    for (const [i, it] of items.entries()) {
-      await balanceOf(tx, wh, it.product);
-      const no = i + 1;
-      await tx.query('INSERT INTO stock_move_line (tenant_id, move_id, line_no, product_id, qty, unit_cost, value, value_sign) VALUES ($1, $2, $3, $4, 0, 0, $5, $6)', [ctx.tenantId, id, no, it.product, Math.abs(it.delta), it.delta > 0 ? -1 : 1]);
-      await ledger(tx, ctx, id, no, wh, it.product, 0, -it.delta);
-      total += it.delta;
-    }
-    await postStockMove(tx, ctx, id);
-    created.push({ id, number });
-  }
-  await tx.query('INSERT INTO stock_period_close (tenant_id, period, closed_by, moves, total_delta) VALUES ($1, $2, $3, $4, $5)', [ctx.tenantId, period, ctx.userId, created.length, total]);
-  await audit(tx, ctx, 'inventory', 'stock.period-close', period, { moves: created.length, totalDelta: total });
-  return { period, moves: created, totalDelta: total };
 }

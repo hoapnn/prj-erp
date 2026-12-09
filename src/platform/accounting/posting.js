@@ -80,14 +80,8 @@ export function stockLines(m, acc) {
     if (v < 0) throw new RangeError('Giá trị dòng phiếu kho phải không âm');
     if (v === 0) continue;
     const item = { ...dims, itemId: l.itemId ?? null };
-    if (m.kind === 'revalue') {
-      // điều chỉnh giá vốn kỳ: sign +1 = tồn tăng giá trị (Nợ 156 / Có 632), -1 = tồn giảm (Có 156 / Nợ 632)
-      if (l.sign === -1) { out.push(line(acc.inventory, 0, v, item)); bump(acc.cogs, 'debit', v); }
-      else { out.push(line(acc.inventory, v, 0, item)); bump(acc.cogs, 'credit', v); }
-      continue;
-    }
     const inbound = m.kind === 'receipt' || (m.kind === 'adjust' && (l.qty ?? 0) > 0);
-    if (m.kind !== 'receipt' && m.kind !== 'issue' && m.kind !== 'adjust' && m.kind !== 'revalue') throw new RangeError(`Phiếu kho loại ${m.kind} không có bút toán`);
+    if (m.kind !== 'receipt' && m.kind !== 'issue' && m.kind !== 'adjust') throw new RangeError(`Phiếu kho loại ${m.kind} không có bút toán`);
     if (inbound) {
       out.push(line(acc.inventory, v, 0, item));
       bump(m.kind === 'receipt' ? acc.stockOffset : acc.stockGain, 'credit', v);
