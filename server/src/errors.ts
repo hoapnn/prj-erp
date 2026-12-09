@@ -36,6 +36,7 @@ const VV: Record<string, ErrorCode> = {
   VV020: 'state', // ca bán lẻ POS (chưa bật, đã đóng, khác chi nhánh)
   VV021: 'invalid', // nhập dữ liệu lịch sử sai quy tắc (kỳ chưa khoá, lô sai trạng thái)
   VV022: 'state', // đối soát ngân hàng sai quy tắc
+  VV023: 'state', // đối tác đã ngừng giao dịch
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

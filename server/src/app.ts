@@ -3,13 +3,12 @@ import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
-import { z } from 'zod';
 import { AppError, fromPg } from './errors';
-import { levelAtLeast } from './platform/core';
 import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
+import * as partner from './modules/master/partner';
 import * as sales from './modules/sales/service';
 
 export interface AppOptions {
@@ -116,7 +115,6 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
 
   /** Đơn theo uuid hoặc theo mã client (external_ref) mà giao diện đang giữ */
   const orderIdOf = async (tx: Tx, ref: string) => (/^[0-9a-f-]{36}$/i.test(ref) ? ref : ((await tx.query('SELECT id FROM sales_order WHERE external_ref = $1', [ref])).rows[0]?.id ?? ref));
-  const PartnerIn = z.object({ code: z.string().trim().min(1).max(64), externalRef: z.string().trim().min(1).max(64).optional(), name: z.string().trim().min(1).max(300), taxCode: z.string().max(20).nullish(), email: z.string().max(200).nullish(), paymentTermDays: z.number().int().min(0).max(365).default(30) });
   type P = { Params: { id: string }; Body: Record<string, unknown>; Querystring: Record<string, string> };
   const version = (b: Record<string, unknown> | undefined) => (typeof b?.version === 'number' ? b.version : undefined);
 
@@ -128,18 +126,22 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
     partners: (await tx.query('SELECT id, code, name, payment_term_days, external_ref FROM partner ORDER BY code')).rows,
     products: (await tx.query('SELECT id, code, name, unit, unit_price, vat_code, external_ref FROM product ORDER BY code')).rows,
   })));
-  // Khách hàng mới tạo ở giao diện (CRM, đơn bán): thêm theo mã, gửi lại cùng mã trả bản đã có
+  // Danh mục đối tác (0013): hồ sơ, người liên hệ, địa chỉ, tài khoản ngân hàng. POST /partners gửi lại cùng mã trả bản đã có (200)
+  app.get<P>('/api/v1/partners', (req) => run(req, (tx, ctx) => partner.listPartners(tx, ctx, { q: req.query.q, role: req.query.role, active: req.query.active === undefined ? undefined : req.query.active === 'true', limit: Number(req.query.limit) || undefined })));
   app.post<P>('/api/v1/partners', (req, reply) => run(req, async (tx, ctx) => {
-    if (!['sales', 'finance'].some((m) => levelAtLeast(ctx.access?.[m], 'member'))) throw new AppError('forbidden', 'Cần quyền thành viên Bán hàng hoặc Tài chính');
-    const b = PartnerIn.parse(req.body);
-    const r = await tx.query(`INSERT INTO partner (tenant_id, code, name, tax_code, email, payment_term_days, external_ref) VALUES ($1, $2, $3, $4, $5, $6, $7)
-      ON CONFLICT (tenant_id, code) DO NOTHING RETURNING id, code, name, payment_term_days, external_ref`, [ctx.tenantId, b.code, b.name, b.taxCode ?? null, b.email ?? null, b.paymentTermDays, b.externalRef ?? null]);
-    if (r.rows[0]) {
-      reply.status(201);
-      return r.rows[0];
-    }
-    return (await tx.query('SELECT id, code, name, payment_term_days, external_ref FROM partner WHERE code = $1', [b.code])).rows[0];
+    const r = await partner.createPartner(tx, ctx, req.body as never);
+    reply.status(r.created ? 201 : 200);
+    return r.partner;
   }));
+  app.get<P>('/api/v1/partners/:id', (req) => run(req, (tx, ctx) => partner.getPartner(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/partners/:id', (req) => run(req, (tx, ctx) => partner.updatePartner(tx, ctx, req.params.id, req.body as never)));
+  type PC = { Params: { id: string; cid: string }; Body: Record<string, unknown> };
+  app.post<PC>('/api/v1/partners/:id/contacts', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), partner.addContact(tx, ctx, req.params.id, req.body as never))));
+  app.patch<PC>('/api/v1/partners/:id/contacts/:cid', (req) => run(req, (tx, ctx) => partner.updateContact(tx, ctx, req.params.id, req.params.cid, req.body as never)));
+  app.post<PC>('/api/v1/partners/:id/addresses', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), partner.addAddress(tx, ctx, req.params.id, req.body as never))));
+  app.patch<PC>('/api/v1/partners/:id/addresses/:cid', (req) => run(req, (tx, ctx) => partner.updateAddress(tx, ctx, req.params.id, req.params.cid, req.body as never)));
+  app.post<PC>('/api/v1/partners/:id/bank-accounts', (req, reply) => run(req, async (tx, ctx) => (reply.status(201), partner.addBankAccount(tx, ctx, req.params.id, req.body as never))));
+  app.patch<PC>('/api/v1/partners/:id/bank-accounts/:cid', (req) => run(req, (tx, ctx) => partner.updateBankAccount(tx, ctx, req.params.id, req.params.cid, req.body as never)));
 
   // Bán hàng
   app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor, full: req.query.full === '1' })));

@@ -6,6 +6,7 @@ import { audit, checkVersion, emit, lockRow, need, needPerm, nextNumber } from '
 import { add, cmp, money, prorate, sign, sub, sumOf, toNumber } from '../../platform/decimal.js';
 import { priceLine, sumLines } from '../../platform/money';
 import { agingBucket } from '../../../../src/modules/finance/logic.js';
+import { snapshotBuyer } from '../master/partner';
 import { postInvoice, postInvoiceVoid, postReceipt, postReceiptReversal } from './ledger';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -268,6 +269,7 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   const rate = await resolveFx(tx, ctx, inv.currency, issueDate, 'receivable').catch(() => ({ fxRate: inv.fx_rate as number, fxRateId: null }));
   await tx.query("UPDATE invoice SET status = 'issued', number = $2, issue_date = $3, due_date = $4, fx_rate = $6, fx_rate_id = $7, version = version + 1, updated_at = now(), updated_by = $5 WHERE id = $1", [id, number, issueDate, due, ctx.userId, rate.fxRate, rate.fxRateId]);
   await postInvoice(tx, ctx, id);
+  await snapshotBuyer(tx, ctx, id, inv.partner_id, (inv.contact_name as string) || '');
   if (inv.kind === 'replace') await replaceOriginal(tx, ctx, inv.original_invoice_id as string, number);
   if (inv.kind === 'adjust_down') await creditOriginal(tx, ctx, id, inv.original_invoice_id as string);
   await emit(tx, ctx, 'finance.invoice.issued', { invoiceId: id, number, orderId: inv.order_id, total: inv.total, currency: inv.currency });
