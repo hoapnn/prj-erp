@@ -79,12 +79,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await migrate(db);
   const ids = await seedDemo(db);
   // dữ liệu nghiệp vụ demo: tenant vvs khớp giao diện (adapter http) + vài tháng mua bán cho anphu/minhlong
-  const { seedPartnerDetails, seedProductCatalog, seedStock, seedVietnam, seedVvs } = await import('./seed-demo');
+  const { seedPartnerDetails, seedProductCatalog, seedPurchasingAssets, seedStock, seedVietnam, seedVvs } = await import('./seed-demo');
   await seedVvs(db);
   const vn = await seedVietnam(db, ids, process.env.ERP_TODAY || '2026-11-23');
   await seedPartnerDetails(db);
   await seedProductCatalog(db);
   await seedStock(db);
+  await seedPurchasingAssets(db);
   console.log(`Đã nạp tenant demo: ${[...Object.keys(ids), 'vvs'].join(', ')}`, vn);
   await db.end();
 }

@@ -2,13 +2,14 @@
 // subscriptions (monthly or yearly, with seats), handed to people with handover records; requests, maintenance,
 // stock counts, disposals through the platform approvals, the period close for Finance and reports.
 // Other modules' records (vendor bills, contracts that end, documents) arrive through events.
-import { BarChart3, Calculator, ClipboardCheck, Cloud, Inbox, LayoutGrid, Laptop, Settings2, Users, Wrench } from 'lucide-react';
+import { Landmark, BarChart3, Calculator, ClipboardCheck, Cloud, Inbox, LayoutGrid, Laptop, Settings2, Users, Wrench } from 'lucide-react';
 import { defineModule } from '../../platform/registry';
 import { useAccess, useApprovals } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import { renewsSoon } from './logic';
 import messages from './messages';
+import AssetsServer from '../../platform/master/AssetsServer';
 import Asset from './pages/Asset';
 import Counts from './pages/Counts';
 import Dashboard from './pages/Dashboard';
@@ -57,6 +58,8 @@ export default defineModule({
     'assets-depreciation': { path: 'depreciation', component: Depreciation, perm: ['depreciation'] },
     'assets-reports': { path: 'reports', component: Reports, perm: ['reports'] },
     'assets-settings': { path: 'settings', component: Settings, perm: ['settings'] },
+    // server-backed register and depreciation (only for organizations connected to the ERP server)
+    'assets-server': { path: 'server', component: AssetsServer, perm: ['assets'] },
   },
   nav: [
     { id: 'assets', label: 'assets.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -69,6 +72,7 @@ export default defineModule({
     { id: 'assets-depreciation', label: 'assets.nav.depreciation', icon: Calculator, perm: ['depreciation'] },
     { id: 'assets-reports', label: 'assets.nav.reports', icon: BarChart3, perm: ['reports'] },
     { id: 'assets-settings', label: 'assets.nav.settings', icon: Settings2, perm: ['settings'] },
+    { id: 'assets-server', label: 'assetsrv.title', icon: Landmark, perm: ['assets'], server: true },
   ],
   Provider: AssetsProvider,
   services: [AssetsService],
