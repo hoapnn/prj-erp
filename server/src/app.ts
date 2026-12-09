@@ -187,6 +187,8 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.get<P>('/api/v1/stock/moves', (req) => run(req, (tx, ctx) => stock.listMoves(tx, ctx, { kind: req.query.kind, warehouseId: req.query.warehouseId, productId: req.query.productId, from: req.query.from, to: req.query.to, limit: Number(req.query.limit) || undefined })));
   app.post<P>('/api/v1/stock/moves', (req, reply) => once(req, reply, async (tx, ctx) => stock.getMove(tx, ctx, (await stock.postMove(tx, ctx, req.body as never)).id)));
   app.get<P>('/api/v1/stock/moves/:id', (req) => run(req, (tx, ctx) => stock.getMove(tx, ctx, req.params.id)));
+  app.get<P>('/api/v1/stock/period-close', (req) => run(req, (tx, ctx) => stock.listPeriodCloses(tx, ctx)));
+  app.post<P>('/api/v1/stock/period-close', (req, reply) => once(req, reply, (tx, ctx) => stock.closeCostPeriod(tx, ctx, String((req.body as { period?: string } | undefined)?.period ?? ''))));
   app.post<P>('/api/v1/stock/moves/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => stock.reverseMove(tx, ctx, req.params.id, String((req.body as { reason?: string } | undefined)?.reason ?? ''))));
 
   app.get<P>('/api/v1/sales/orders', (req) => run(req, (tx, ctx) => sales.listOrders(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined, cursor: req.query.cursor, full: req.query.full === '1' })));
