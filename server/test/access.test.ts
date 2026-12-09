@@ -23,7 +23,7 @@ describe('danh mục và vai trò có sẵn', () => {
   });
   it('đăng nhập trả cấp, quyền chi tiết và phạm vi; vai trò cũ giữ nguyên (user_access là view)', async () => {
     const s = await session('anphu', 'u-acct');
-    expect(s.access).toEqual({ sales: 'viewer', finance: 'manager' });
+    expect(s.access).toEqual({ sales: 'viewer', finance: 'manager', procurement: 'manager' });
     expect(s.perms).toContain('finance.invoices.issue');
     expect(s.perms).not.toContain('finance.periods.reopen');
     expect(s.perms).not.toContain('sales.orders.create');
