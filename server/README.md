@@ -240,3 +240,9 @@ Mọi sửa đều gửi `version`; sửa trực tiếp bằng SQL không tăng 
 - Khi bật, mỗi phiếu kho sinh bút toán tự động (`source_type = 'stock_move'`) trong cùng giao dịch: nhập kho Nợ 156 (theo từng mặt hàng) / Có 3388; xuất kho Nợ 632 / Có 156 theo giá bình quân; điều chỉnh thừa Có 3381, thiếu Nợ 1381; chuyển kho không có bút toán. Đảo phiếu sinh bút toán đảo của bút toán gốc.
 - Ràng buộc COMMIT `stock_move_posted`: phiếu có giá trị mà thiếu bút toán hoặc lệch số tiền bị chặn (VV017). Kỳ đã khoá chặn phiếu kho.
 - Quy tắc thuần ở `src/platform/accounting/posting.js` (`stockLines`), ghi sổ ở `server/src/modules/finance/ledger.ts` (`postStockMove`). Tài khoản theo `gl_posting_rule` (inventory, cogs, stock_offset, stock_gain, stock_loss) của từng bộ tài khoản.
+
+## Giá vốn bình quân theo kỳ (0017)
+- Áp dụng khi `business_settings.costing_method = 'periodic_avg'` (chọn lúc tạo tenant, không đổi sau khi có chứng từ). Trong tháng phiếu xuất vẫn ghi giá tạm (bình quân di động) để tồn và sổ cái luôn khớp.
+- `POST /api/v1/stock/period-close {period: 'YYYY-MM'}` (quyền inventory manager, có Idempotency-Key) chốt giá vốn tháng: với từng (kho, hàng) tính bình quân tháng = (đầu kỳ + nhập − chuyển đi) / số lượng; mỗi kho lập một phiếu `revalue` (số lượng 0, `value_sign` ±1) đưa giá xuất về bình quân. Bật `stock_gl` thì phiếu sinh bút toán Nợ 156 / Có 632 (hoặc ngược lại). `GET` cùng đường dẫn liệt kê các kỳ đã chốt.
+- Quy tắc: chỉ chốt kỳ đã kết thúc, chốt tuần tự từ kỳ đầu tiên có phiếu, một kỳ chốt một lần. Kỳ đã chốt không nhận phiếu kho mới và phiếu `revalue` không đảo được (VV026). Hàm thuần `periodClose` ở `src/platform/stock/cost.js`.
+- Nhóm dòng sổ khi chốt: nhập (nhập kho, điều chỉnh tăng, chuyển đến), giữ giá (chuyển đi), xuất theo bình quân kỳ (xuất bán/giao hàng, hao hụt); phiếu đảo thừa hưởng nhóm của dòng gốc.

@@ -53,3 +53,20 @@ export function replay(moves, prec) {
     return { qty: m.qty, value: v, balance: bal };
   });
 }
+
+/**
+ * Chốt giá vốn bình quân kỳ cho MỘT (kho, hàng).
+ * open: số dư đầu kỳ { qty, value }; inQty/inValue: nhập trong kỳ (nhập kho, điều chỉnh tăng, chuyển đến);
+ * fixedOutQty/fixedOutValue: xuất giữ nguyên giá (chuyển đi, đảo phiếu nhập); issueQty/issueProv: xuất tính theo giá bình quân kỳ
+ * (xuất bán, hao hụt; đã trừ phần đảo) và giá trị tạm đã ghi.
+ * Trả { avg, issueValue, delta } với delta = giá đúng − giá tạm (dương: giá vốn tăng, tồn giảm giá trị đúng bằng delta).
+ */
+export function periodClose({ open, inQty = 0, inValue = 0, fixedOutQty = 0, fixedOutValue = 0, issueQty = 0, issueProv = 0 }, prec) {
+  const poolQty = r3((Number(open?.qty) || 0) + inQty - fixedOutQty);
+  const poolValue = roundTo((Number(open?.value) || 0) + inValue - fixedOutValue, prec);
+  const q = r3(issueQty);
+  if (q === 0) return { avg: poolQty > 0 ? roundTo(poolValue / poolQty, 4) : 0, issueValue: roundTo(issueProv, prec), delta: 0 };
+  if (!(poolQty > 0) || q > poolQty) throw Object.assign(new Error('Xuất vượt tồn trong kỳ: không chốt được giá bình quân'), { code: 'insufficient' });
+  const issue = q === poolQty ? poolValue : roundTo((poolValue * q) / poolQty, prec);
+  return { avg: roundTo(poolValue / poolQty, 4), issueValue: issue, delta: roundTo(issue - issueProv, prec) };
+}
