@@ -25,9 +25,9 @@ const vi = {
       setDefault: 'Đặt làm mặc định', unsetDefault: 'Bỏ mặc định', validFrom: 'Hiệu lực từ', validTo: 'Hiệu lực đến', addTier: 'Thêm dòng giá', product: 'Hàng hoá', minQty: 'Từ số lượng',
     },
     stock: {
-      title: 'Kho và tồn kho', subtitle: 'Tồn theo kho, phiếu kho và danh sách kho. Phiếu không sửa, sai thì lập phiếu đảo.', tab: { balances: 'Tồn kho', moves: 'Phiếu kho', warehouses: 'Kho' },
+      title: 'Kho và tồn kho', subtitle: 'Tồn theo kho, phiếu kho và danh sách kho. Phiếu không sửa, sai thì lập phiếu đảo.', tab: { balances: 'Tồn kho', moves: 'Phiếu kho', warehouses: 'Kho', periods: 'Chốt giá vốn' },
       warehouse: 'Kho', allWarehouses: 'Mọi kho', totalValue: 'Giá trị tồn', avg: 'Bình quân', noStock: 'Chưa có tồn kho', noStockText: 'Lập phiếu nhập để bắt đầu.',
-      kind: { receipt: 'Nhập', issue: 'Xuất', transfer: 'Chuyển kho', adjust: 'Điều chỉnh', reversal: 'Đảo' }, kindLabel: 'Loại phiếu', newMove: 'Lập phiếu kho', noMoves: 'Chưa có phiếu kho',
+      kind: { receipt: 'Nhập', issue: 'Xuất', transfer: 'Chuyển kho', adjust: 'Điều chỉnh', reversal: 'Đảo', revalue: 'Giá vốn kỳ' }, period: { hint: 'Với phương pháp bình quân cuối kỳ, chốt tháng để đưa giá xuất về bình quân của tháng. Chốt tuần tự, mỗi tháng một lần; sau khi chốt không lập thêm phiếu trong tháng đó.', close: 'Chốt giá vốn kỳ', month: 'Tháng (YYYY-MM)', none: 'Chưa chốt kỳ nào', moves: '{count} phiếu điều chỉnh', delta: 'Chênh giá vốn', done: 'Đã chốt kỳ' }, kindLabel: 'Loại phiếu', newMove: 'Lập phiếu kho', noMoves: 'Chưa có phiếu kho',
       lineCount: '{count} dòng', reversedBy: 'Đã đảo bằng {number}', fromDelivery: 'Từ phiếu giao', reverse: 'Đảo phiếu', reverseHint: 'Trả lại đúng số lượng và giá trị đã ghi. Không đảo được nếu hàng đã xuất hết.',
       reason: 'Lý do', adjustHint: 'Điều chỉnh cần lý do ít nhất 3 ký tự', adjustSign: 'Số lượng âm là hao hụt, dương là thừa. Điều chỉnh cần quyền quản lý.', from: 'Từ kho', to: 'Đến kho', date: 'Ngày (mặc định hôm nay)',
       lines: 'Dòng hàng', qty: 'Số lượng', unitCost: 'Đơn giá vốn', addLine: 'Thêm dòng', newWarehouse: 'Kho mới', noWarehouse: 'Chưa có kho', noWarehouseText: 'Tạo kho đầu tiên, kho này tự là kho mặc định.',
@@ -59,9 +59,9 @@ const en = {
       setDefault: 'Make default', unsetDefault: 'Remove default', validFrom: 'Valid from', validTo: 'Valid to', addTier: 'Add price', product: 'Product', minQty: 'From quantity',
     },
     stock: {
-      title: 'Warehouses and stock', subtitle: 'Stock by warehouse, stock documents and the warehouse list. Documents are never edited; a mistake is reversed.', tab: { balances: 'Stock', moves: 'Documents', warehouses: 'Warehouses' },
+      title: 'Warehouses and stock', subtitle: 'Stock by warehouse, stock documents and the warehouse list. Documents are never edited; a mistake is reversed.', tab: { balances: 'Stock', moves: 'Documents', warehouses: 'Warehouses', periods: 'Cost close' },
       warehouse: 'Warehouse', allWarehouses: 'All warehouses', totalValue: 'Stock value', avg: 'Avg', noStock: 'No stock yet', noStockText: 'Record a receipt to start.',
-      kind: { receipt: 'Receipt', issue: 'Issue', transfer: 'Transfer', adjust: 'Adjustment', reversal: 'Reversal' }, kindLabel: 'Document type', newMove: 'New stock document', noMoves: 'No stock documents',
+      kind: { receipt: 'Receipt', issue: 'Issue', transfer: 'Transfer', adjust: 'Adjustment', reversal: 'Reversal', revalue: 'Period cost' }, period: { hint: 'With the period-average costing method, close a month to bring issue cost to that month average. Close in order, once per month; no more documents can be posted to a closed month.', close: 'Close cost period', month: 'Month (YYYY-MM)', none: 'No period closed yet', moves: '{count} adjustment documents', delta: 'Cost difference', done: 'Period closed' }, kindLabel: 'Document type', newMove: 'New stock document', noMoves: 'No stock documents',
       lineCount: '{count} lines', reversedBy: 'Reversed by {number}', fromDelivery: 'From delivery note', reverse: 'Reverse', reverseHint: 'Gives back exactly the quantity and value recorded. Not possible once the goods have been issued.',
       reason: 'Reason', adjustHint: 'An adjustment needs a reason of at least 3 characters', adjustSign: 'Negative quantity is a loss, positive a surplus. Adjustments need manager access.', from: 'From warehouse', to: 'To warehouse', date: 'Date (default today)',
       lines: 'Lines', qty: 'Quantity', unitCost: 'Unit cost', addLine: 'Add line', newWarehouse: 'New warehouse', noWarehouse: 'No warehouses', noWarehouseText: 'Create the first warehouse; it becomes the default.',
