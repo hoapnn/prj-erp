@@ -10,12 +10,12 @@ import * as sales from './modules/sales/service';
 import { drainOutbox } from './platform/outbox';
 
 type Level = 'viewer' | 'member' | 'manager' | 'admin';
-type Access = Partial<Record<'sales' | 'finance', Level>>;
+type Access = Partial<Record<'sales' | 'finance' | 'inventory', Level>>;
 
 /** Danh bạ tenant vvs như giao diện (src/platform/data/erp.js USERS), cấp quyền Bán hàng/Tài chính theo vai trò ở đó */
 const VVS_USERS: [string, string, Access][] = [
-  ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer' }],
-  ['ava', 'Ava Patel', { sales: 'admin', finance: 'viewer' }],
+  ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer', inventory: 'viewer' }],
+  ['ava', 'Ava Patel', { sales: 'admin', finance: 'viewer', inventory: 'admin' }],
   ['marcus', 'Marcus Chen', { sales: 'manager' }],
   ['lena', 'Lena Okafor', { sales: 'member' }],
   ['diego', 'Diego Ruiz', { sales: 'member' }],
@@ -35,8 +35,8 @@ const VVS_USERS: [string, string, Access][] = [
   ['u-son', 'Mai Hồng Sơn', { finance: 'viewer' }],
   ['u-han', 'Bùi Ngọc Hân', {}],
   ['u-thu', 'Võ Hoài Thu', {}],
-  ['u-thinh', 'Phan Đức Thịnh', { sales: 'manager' }],
-  ['u-quan', 'Đinh Văn Quân', {}],
+  ['u-thinh', 'Phan Đức Thịnh', { sales: 'manager', inventory: 'admin' }],
+  ['u-quan', 'Đinh Văn Quân', { inventory: 'member' }],
 ];
 // [mã client của giao diện, tên, đơn vị, giá USD, thuế]
 const VVS_PRODUCTS: [string, string, string, number, string][] = [
@@ -304,6 +304,12 @@ export async function seedProductCatalog(db: Db) {
   for (const t of tenants) {
     const cat = async (code: string, name: string, parent: string | null) =>
       (await db.query('INSERT INTO product_category (tenant_id, code, name, parent_id) VALUES ($1, $2, $3, $4) RETURNING id', [t.id, code, name, parent])).rows[0].id as string;
+    // tenant chưa có hàng vật lý nào (vvs bán licence và dịch vụ): thêm vài mặt hàng thiết bị cho phần kho
+    if (!(await db.query("SELECT 1 FROM product WHERE tenant_id = $1 AND unit !~* '(month|package|project|setup|day|year|tháng|gói|dự án|ngày|năm|giờ)'", [t.id])).rowCount) {
+      for (const [code, name, unit, price] of [['TB-0001', 'Industrial IoT gateway', 'unit', 320], ['TB-0002', 'Wireless sensor kit', 'kit', 145], ['TB-0003', 'Edge router', 'unit', 210]] as const) {
+        await db.query("INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code) VALUES ($1, $2, $3, $4, $5, '10') ON CONFLICT DO NOTHING", [t.id, code, name, unit, price]);
+      }
+    }
     const goods = await cat('HH', 'Hàng hoá', null);
     const services = await cat('DV', 'Dịch vụ', null);
     const groups = [await cat('HH-TB', 'Thiết bị', goods), await cat('HH-VT', 'Vật tư, phụ kiện', goods), await cat('DV-TK', 'Triển khai, tư vấn', services), await cat('DV-BT', 'Bảo trì, hỗ trợ', services)];
@@ -311,7 +317,7 @@ export async function seedProductCatalog(db: Db) {
     const decimals = t.currency === 'VND' ? 0 : 2;
     const rnd = (x: number) => Number(x.toFixed(decimals));
     for (const [i, p] of products.entries()) {
-      const service = /dịch vụ|triển khai|tư vấn|bảo trì|hỗ trợ|cài đặt|đào tạo|service|support|implementation|consult|training|maintenance/i.test(p.name) || /^(giờ|gói|tháng|năm|hour|month|year|day|ngày)$/i.test(p.unit);
+      const service = /dịch vụ|triển khai|tư vấn|bảo trì|hỗ trợ|cài đặt|đào tạo|service|support|implementation|consult|training|maintenance|licen[cs]e|integration|migration/i.test(p.name) || /(month|package|project|setup|day|year|tháng|gói|dự án|ngày|năm|giờ)/i.test(p.unit);
       const category = service ? groups[2 + (i % 2)] : groups[i % 2];
       const barcode = service ? null : `893${String(1000000000 + i * 7919 + t.id.charCodeAt(0) * 13).slice(0, 10)}`;
       await db.query(`UPDATE product SET kind = $2, category_id = $3, barcode = $4, version = version + 1, updated_at = now(),

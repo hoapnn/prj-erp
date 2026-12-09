@@ -1,8 +1,10 @@
 // Sales module manifest: orders from won deals / accepted quotes, deliveries, price list, customers.
-import { LayoutGrid, ShoppingBag, SquareStack, Tags, Truck, Users } from 'lucide-react';
+import { BookUser, LayoutGrid, PackageSearch, ShoppingBag, SquareStack, Tags, Truck, Users } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
+import Partners from '../../platform/master/Partners';
+import Products from '../../platform/master/Products';
 import { useAccess } from '../../platform/store';
 import { DealActions, PartnerOrders } from './components/Contributions';
 import Topbar from './components/Topbar';
@@ -34,6 +36,9 @@ export default defineModule({
     'sales-deliveries': { path: 'deliveries', component: Deliveries, perm: ['deliveries'] },
     'sales-products': { path: 'price-list', component: PriceList, perm: ['products'] },
     'sales-customers': { path: 'customers', component: Customers, perm: ['customers'] },
+    // server-backed master data (only for organizations connected to the ERP server)
+    'sales-partners': { path: 'partners', component: Partners, perm: ['customers'] },
+    'sales-catalog': { path: 'catalog', component: Products, perm: ['products'] },
   },
   nav: [
     { id: 'sales', label: 'sales.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -41,6 +46,8 @@ export default defineModule({
     { id: 'sales-deliveries', label: 'sales.nav.deliveries', icon: Truck, perm: ['deliveries'], badge: 'ship' },
     { id: 'sales-products', label: 'sales.nav.products', icon: Tags, perm: ['products'] },
     { id: 'sales-customers', label: 'sales.nav.customers', icon: Users, perm: ['customers'] },
+    { id: 'sales-partners', label: 'master.partners.title', icon: BookUser, perm: ['customers'], server: true },
+    { id: 'sales-catalog', label: 'master.products.title', icon: PackageSearch, perm: ['products'], server: true },
   ],
   Provider: SalesProvider,
   services: [SalesService],

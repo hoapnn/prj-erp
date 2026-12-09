@@ -26,7 +26,7 @@ scripts were dropped). `tests/legacy/legacy_env.py` sets where they look:
 
 `bash tests/legacy/run_http.sh [suite ...]` (or `npm run test:legacy:http`) runs suites against the real backend: it builds with
 `VITE_ERP_API`, starts `server/` on PostgreSQL (`DATABASE_URL`) and reseeds before every run. Last run 08/12/2026:
-erp_sales 17/17 (1512), erp_finance 23/23 (1512 and 390); the e2e smoke (every page at 1512 and 390) also passes on that build.
+erp_sales 17/17 (1512), erp_finance 23/23 (1512 and 390), erp_master 12/12 (1512 and 390: partners, products and price lists, warehouses and stock, only visible to server-backed tenants); the e2e smoke (every page at 1512 and 390) also passes on that build.
 
 `bash tests/legacy/run_all.sh [suite ...]` runs each suite at 1512×822 and 390×844 and prints one line per run.
 `pip install playwright && python -m playwright install chromium` first.
