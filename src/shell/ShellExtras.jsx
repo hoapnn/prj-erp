@@ -82,9 +82,10 @@ export function SuspendedBanner({ onNavigate }) {
 /** Shown instead of a page the current role can't open */
 export function NoAccess({ page, module, onNavigate }) {
   const { t } = useI18n();
+  const { state } = useStore();
   const access = useAccess();
   const mod = getModule(module);
-  const first = navItems(mod, access, t)[0];
+  const first = navItems(mod, access, t, state.session.tenantId)[0];
   const item = mod?.nav.find((n) => n.id === page);
   const pageLabel = item ? t(item.label) : mod?.name || page;
   return (

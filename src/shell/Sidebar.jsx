@@ -3,15 +3,16 @@ import { Boxes, CalendarDays, ChartPie, ChevronDown, ChevronLeft, CircleHelp, In
 import { useEffect, useRef, useState } from 'react';
 import logoUrl from '../assets/brand/logo-128.webp';
 import { useI18n } from '../platform/i18n';
+import { apiEnabled } from '../platform/api';
 import { useAccess, useStore } from '../platform/store';
 import { AppSwitcherPanel } from './AppSwitcher';
 import { Avatar, Popover, cx } from '../ui/ui';
 
 /** Nav items of a module that the current access allows, with translated labels. perm = [resource, action?] of that module. */
-export function navItems(module, access, t) {
+export function navItems(module, access, t, tenantId) {
   if (!module) return [];
   const label = (n) => (n.label?.includes('.') ? t(n.label) : n.label);
-  return (module.nav || []).filter((n) => !n.perm || access.can(n.perm.module || module.id, n.perm[0], n.perm[1] || 'view')).map((n) => ({ ...n, label: label(n) }));
+  return (module.nav || []).filter((n) => (!n.server || apiEnabled(tenantId)) && (!n.perm || access.can(n.perm.module || module.id, n.perm[0], n.perm[1] || 'view'))).map((n) => ({ ...n, label: label(n) }));
 }
 export const bottomItems = (module, t) => (module?.navBottom || []).map((n) => ({ ...n, label: n.label?.includes('.') ? t(n.label) : n.label }));
 
@@ -100,10 +101,10 @@ function NavPill({ item, expanded, tone, active, counts = {}, onClick, plain, di
 
 // Keyed by module id in the shell: each module's useBadges hook runs in its own Sidebar instance.
 export default function Sidebar({ module, page, onNavigate, expanded, setExpanded, mobile = false, onClose }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   const { t } = useI18n();
   const access = useAccess();
-  const NAV = navItems(module, access, t);
+  const NAV = navItems(module, access, t, state.session.tenantId);
   const bottomNav = bottomItems(module, t);
   const badgeCounts = module.useBadges ? module.useBadges() : {}; // eslint-disable-line react-hooks/rules-of-hooks
   const Card = module.SidebarCard;
