@@ -17,6 +17,7 @@ async def main():
         errs = []
         pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('response', lambda r: r.status >= 400 and errs.append(f'{r.status} {r.url}'))
         await pg.goto(U + '#/sales/partners'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(1600)
         go = lambda h: pg.evaluate(f"location.hash = '{h}'")
         main = lambda: pg.inner_text('main')
@@ -68,6 +69,8 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         await tab('Warehouses').click(); await pg.wait_for_timeout(600)
         ok('warehouse list', 'KHO-02' in await main())
+        await tab('Cost close').click(); await pg.wait_for_timeout(600)
+        ok('cost close tab', 'No period closed yet' in await main() and 'Close cost period' in await main(), (await main())[:120])
         # vietnamese
         await pg.evaluate("localStorage.setItem('vvs-locale','vi')"); 
         ok('no console errors', not errs, errs[:3])

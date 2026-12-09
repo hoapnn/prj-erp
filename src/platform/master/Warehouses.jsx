@@ -11,7 +11,7 @@ import { FormModal, LoadError, NeedsServer, Row, useAct, useLoad, useMasterApi }
 import './messages';
 
 const KINDS = ['receipt', 'issue', 'transfer', 'adjust'];
-const KIND_TONE = { receipt: 'green', issue: 'amber', transfer: 'blue', adjust: 'grey', reversal: 'red' };
+const KIND_TONE = { receipt: 'green', issue: 'amber', transfer: 'blue', adjust: 'grey', reversal: 'red', revalue: 'grey' };
 
 export default function Warehouses() {
   const api = useMasterApi();
@@ -25,11 +25,12 @@ function WarehousesPage({ api }) {
     <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('master.eyebrow')} title={t('master.stock.title')} subtitle={t('master.stock.subtitle')} />
       <Reveal className="mt-5">
-        <Segmented value={tab} onChange={setTab} options={['balances', 'moves', 'warehouses'].map((k) => ({ value: k, label: t(`master.stock.tab.${k}`) }))} />
+        <Segmented value={tab} onChange={setTab} options={['balances', 'moves', 'warehouses', 'periods'].map((k) => ({ value: k, label: t(`master.stock.tab.${k}`) }))} />
       </Reveal>
       {tab === 'balances' && <Balances api={api} />}
       {tab === 'moves' && <Moves api={api} />}
       {tab === 'warehouses' && <WarehouseList api={api} />}
+      {tab === 'periods' && <Periods api={api} />}
     </div>
   );
 }
@@ -87,7 +88,7 @@ function Moves({ api }) {
   return (
     <>
       <Reveal i={1} className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <Segmented value={kind} onChange={setKind} options={[{ value: '', label: t('master.all') }, ...[...KINDS, 'reversal'].map((k) => ({ value: k, label: t(`master.stock.kind.${k}`) }))]} />
+        <Segmented value={kind} onChange={setKind} options={[{ value: '', label: t('master.all') }, ...[...KINDS, 'reversal', 'revalue'].map((k) => ({ value: k, label: t(`master.stock.kind.${k}`) }))]} />
         <Btn icon={Plus} onClick={() => setForm(true)}>{t('master.stock.newMove')}</Btn>
       </Reveal>
       <LoadError error={list.error} onRetry={list.reload} />
@@ -310,6 +311,44 @@ function WarehouseList({ api }) {
         subtitle={t('master.stock.stopHint')}
         fields={[{ key: 'reason', label: t('master.partners.stopReason'), type: 'textarea', required: true }]}
         onSubmit={(v) => act(() => api.patch(`/warehouses/${stopping.id}`, { version: stopping.version, active: false, stoppedReason: v.reason }).then(() => (list.reload(), true)), t('master.saved'))}
+      />
+    </>
+  );
+}
+
+function Periods({ api }) {
+  const { t } = useI18n();
+  const act = useAct();
+  const money = useMoney();
+  const list = useLoad(() => api.get('/stock/period-close'), [api]);
+  const [form, setForm] = useState(false);
+  const rows = list.data || [];
+  return (
+    <>
+      <Reveal i={1} className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[560px] text-[12.5px] text-ink-3">{t('master.stock.period.hint')}</p>
+        <Btn icon={Plus} onClick={() => setForm(true)}>{t('master.stock.period.close')}</Btn>
+      </Reveal>
+      <LoadError error={list.error} onRetry={list.reload} />
+      <Reveal i={2} className="mt-4 space-y-2">
+        {!list.loading && !list.error && rows.length === 0 && <Empty title={t('master.stock.period.none')} text="" />}
+        {rows.map((r) => (
+          <Card key={r.period} className="flex flex-wrap items-center gap-x-5 gap-y-2 p-3.5">
+            <div className="min-w-[160px] flex-1">
+              <p className="text-[13px] font-bold text-ink">{r.period}</p>
+              <p className="text-[11.5px] text-ink-4">{t('master.stock.period.moves', { count: r.moves })}</p>
+            </div>
+            <p className="text-right text-[12.5px] font-semibold tabular-nums text-ink">{t('master.stock.period.delta')}: {money(r.total_delta)}</p>
+          </Card>
+        ))}
+      </Reveal>
+      <FormModal
+        open={form}
+        onClose={() => setForm(false)}
+        title={t('master.stock.period.close')}
+        subtitle={t('master.stock.period.hint')}
+        fields={[{ key: 'period', label: t('master.stock.period.month'), required: true }]}
+        onSubmit={(v) => act(() => api.post('/stock/period-close', { period: String(v.period).trim() }, crypto.randomUUID()).then(() => (list.reload(), true)), t('master.stock.period.done'))}
       />
     </>
   );
