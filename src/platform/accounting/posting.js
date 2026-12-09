@@ -103,6 +103,38 @@ export function stockLines(m, acc) {
   return out;
 }
 
+/**
+ * Hoá đơn mua (bill của người bán): Nợ hàng hoá / chi phí (từng dòng) / Nợ 1331 / Có 331 phải trả người bán.
+ * Dòng hàng (kind 'goods'): nếu hạch toán kho bật (stockGl) thì Nợ 3388 để xoá khoản "hàng đã nhận chưa có hoá đơn" mà phiếu nhập kho
+ * đã ghi, ngược lại Nợ 156 trực tiếp. Dòng dịch vụ Nợ tài khoản chi phí mua ngoài.
+ * @param {{ totalBase: number, netBase: number, vatBase: number, partnerId?: string, branchId?: string,
+ *           lines: { netBase: number, kind: 'goods' | 'service', itemId?: string }[] }} b
+ * @param {{ payable: string, vatIn: string, inventory: string, stockOffset: string, expense: string, stockGl: boolean }} acc
+ */
+export function billLines(b, acc) {
+  if (int(b.totalBase, 'totalBase') !== int(b.netBase, 'netBase') + int(b.vatBase, 'vatBase')) throw new RangeError('Tổng hoá đơn mua phải bằng tiền hàng + thuế');
+  const dims = { partnerId: b.partnerId ?? null, branchId: b.branchId ?? null };
+  const nets = fitTo(b.lines.map((l) => l.netBase), b.netBase);
+  const out = [];
+  b.lines.forEach((l, i) => {
+    if (nets[i] === 0) return;
+    const account = l.kind === 'goods' ? (acc.stockGl ? acc.stockOffset : acc.inventory) : acc.expense;
+    const x = { ...dims, itemId: l.kind === 'goods' ? l.itemId ?? null : null };
+    out.push(nets[i] > 0 ? line(account, nets[i], 0, x) : line(account, 0, -nets[i], x));
+  });
+  if (b.vatBase > 0) out.push(line(acc.vatIn, b.vatBase, 0, dims));
+  out.push(line(acc.payable, 0, b.totalBase, dims));
+  return out.filter((l) => l.debit !== 0 || l.credit !== 0);
+}
+
+/** Trả tiền người bán: Nợ 331 / Có 111 (tiền mặt) hoặc 112 (chuyển khoản) */
+export function vendorPaymentLines(p, acc) {
+  int(p.amountBase, 'amountBase');
+  if (p.amountBase <= 0) throw new RangeError('Số tiền trả phải lớn hơn 0');
+  const dims = { partnerId: p.partnerId ?? null, branchId: p.branchId ?? null };
+  return [line(acc.payable, p.amountBase, 0, dims), line(p.method === 'cash' ? acc.cash : acc.bank, 0, p.amountBase, dims)];
+}
+
 /** Bút toán đảo: đổi bên Nợ/Có từng dòng, giữ nguyên chiều phân tích */
 export const reverseLines = (lines) => lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
 

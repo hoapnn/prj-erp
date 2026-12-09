@@ -6,7 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { nextNumber } from '../../platform/core';
 import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
-import { invoiceLines, receiptLines, reverseLines, stockLines, totals } from '../../../../src/platform/accounting/posting.js';
+import { billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
 
 interface PostLine {
   account: string;
@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -170,5 +170,38 @@ export async function postStockMove(tx: Tx, ctx: Ctx, moveId: string) {
   return insertEntry(tx, ctx, {
     date: m.move_date, kind: 'auto', sourceType: 'stock_move', sourceId: moveId, legalEntityId: null, branchId: m.branch_id ?? null,
     memo: `${what} ${m.number}${m.reason ? `: ${m.reason}` : ''}`, lines: posted,
+  });
+}
+
+/**
+ * Hoá đơn người bán (0018): Nợ hàng hoá (hoặc 3388 khi hạch toán kho bật) / chi phí mua ngoài / 1331, Có 331.
+ * Mua hàng chỉ dùng tiền hạch toán của tenant nên số tiền không cần quy đổi.
+ */
+export async function postVendorBill(tx: Tx, ctx: Ctx, billId: string) {
+  const b = await base(tx);
+  const bill = (await tx.query('SELECT * FROM vendor_bill WHERE id = $1', [billId])).rows[0];
+  const stockGl = (await tx.query('SELECT stock_gl FROM business_settings')).rows[0].stock_gl as boolean;
+  const lines = (await tx.query(
+    `SELECT l.net, p.id AS product_id, p.kind FROM vendor_bill_line l
+       JOIN purchase_order_line o ON o.order_id = $2 AND o.line_no = l.order_line_no JOIN product p ON p.id = o.product_id
+      WHERE l.bill_id = $1 ORDER BY l.line_no`, [billId, bill.order_id])).rows;
+  const posted = billLines({
+    totalBase: minor(bill.total, b.prec), netBase: minor(bill.net, b.prec), vatBase: minor(bill.vat, b.prec), partnerId: bill.partner_id,
+    lines: lines.map((l) => ({ netBase: minor(l.net, b.prec), kind: l.kind === 'goods' ? 'goods' : 'service', itemId: l.product_id })),
+  }, { payable: b.acc.payable, vatIn: b.acc.vat_in, inventory: b.acc.inventory, stockOffset: b.acc.stock_offset, expense: b.acc.purchase_expense, stockGl }) as PostLine[];
+  return insertEntry(tx, ctx, {
+    date: bill.date, kind: 'auto', sourceType: 'vendor_bill', sourceId: billId, legalEntityId: null, branchId: null,
+    memo: `Hoá đơn mua ${bill.number} (${bill.vendor_invoice})`, lines: posted,
+  });
+}
+
+/** Trả tiền người bán: Nợ 331 / Có 111 hoặc 112 */
+export async function postVendorPayment(tx: Tx, ctx: Ctx, paymentId: string) {
+  const b = await base(tx);
+  const p = (await tx.query('SELECT * FROM vendor_payment WHERE id = $1', [paymentId])).rows[0];
+  const posted = vendorPaymentLines({ amountBase: minor(p.amount, b.prec), method: p.method, partnerId: p.partner_id }, { payable: b.acc.payable, cash: b.acc.cash, bank: b.acc.bank }) as PostLine[];
+  return insertEntry(tx, ctx, {
+    date: p.date, kind: 'auto', sourceType: 'vendor_payment', sourceId: paymentId, legalEntityId: null, branchId: null,
+    memo: `Trả tiền người bán ${p.number}`, lines: posted,
   });
 }

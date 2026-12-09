@@ -10,11 +10,11 @@ export const DEMO = {
   ],
   // mã người dùng → vai trò theo module
   users: [
-    { code: 'u-owner', name: 'Nguyễn Văn An', access: { sales: 'admin', finance: 'admin', inventory: 'admin' } },
-    { code: 'u-sales', name: 'Trần Thị Bình', access: { sales: 'member', finance: 'viewer', inventory: 'member' } },
-    { code: 'u-acct', name: 'Lê Văn Cường', access: { sales: 'viewer', finance: 'manager' } },
+    { code: 'u-owner', name: 'Nguyễn Văn An', access: { sales: 'admin', finance: 'admin', inventory: 'admin', procurement: 'admin' } },
+    { code: 'u-sales', name: 'Trần Thị Bình', access: { sales: 'member', finance: 'viewer', inventory: 'member', procurement: 'member' } },
+    { code: 'u-acct', name: 'Lê Văn Cường', access: { sales: 'viewer', finance: 'manager', procurement: 'manager' } },
     { code: 'u-cashier', name: 'Phạm Thị Dung', access: { finance: 'member' } },
-    { code: 'u-view', name: 'Hoàng Minh Đức', access: { sales: 'viewer', finance: 'viewer', inventory: 'viewer' } },
+    { code: 'u-view', name: 'Hoàng Minh Đức', access: { sales: 'viewer', finance: 'viewer', inventory: 'viewer', procurement: 'viewer' } },
   ],
   partners: [
     { code: 'KH-0001', name: 'Công ty TNHH Thương mại Hưng Thịnh', taxCode: '0312345678', province: 'TP. Hồ Chí Minh', term: 30, email: 'ketoan@hungthinh.vn' },
@@ -30,12 +30,16 @@ export const DEMO = {
     ['order', 'DH-{YYYY}-'],
     ['delivery', 'GH-{YYYY}-'],
     ['stock_move', 'PK-{YYYY}-'],
+    ['purchase_order', 'DM-{YYYY}-'],
+    ['goods_receipt', 'NH-{YYYY}-'],
+    ['vendor_bill', 'HM-{YYYY}-'],
+    ['vendor_payment', 'PC-{YYYY}-'],
     ['invoice', 'HD-{YYYY}-'],
     ['receipt', 'PT-{YYYY}-'],
   ],
 } as const;
 
-const BUSINESS_TABLES = ['stock_period_close', 'stock_balance', 'stock_ledger', 'stock_move_line', 'stock_move', 'warehouse', 'price_list_item', 'price_list', 'uom_conversion', 'partner_group', 'product_category', 'invoice_party', 'partner_bank_account', 'partner_address', 'partner_contact', 'reconciliation', 'bank_statement_line', 'bank_statement', 'bank_account', 'import_row_map', 'import_row', 'import_batch', 'einvoice_error_notice_line', 'einvoice_error_notice', 'einvoice_submission', 'einvoice_field_map', 'einvoice_config', 'invoice_credit', 'pos_session', 'journal_line', 'journal_entry', 'fx_revaluation', 'gl_export_batch', 'gl_export_profile', 'analytic_value', 'analytic_dimension', 'gl_account', 'custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_module_role', 'user_department', 'approval_delegation', 'approval_step', 'approval_rule', 'department', 'app_user', 'tenant'];
+const BUSINESS_TABLES = ['vendor_payment', 'vendor_bill_line', 'vendor_bill', 'goods_receipt_line', 'goods_receipt', 'purchase_order_line', 'purchase_order', 'stock_period_close', 'stock_balance', 'stock_ledger', 'stock_move_line', 'stock_move', 'warehouse', 'price_list_item', 'price_list', 'uom_conversion', 'partner_group', 'product_category', 'invoice_party', 'partner_bank_account', 'partner_address', 'partner_contact', 'reconciliation', 'bank_statement_line', 'bank_statement', 'bank_account', 'import_row_map', 'import_row', 'import_batch', 'einvoice_error_notice_line', 'einvoice_error_notice', 'einvoice_submission', 'einvoice_field_map', 'einvoice_config', 'invoice_credit', 'pos_session', 'journal_line', 'journal_entry', 'fx_revaluation', 'gl_export_batch', 'gl_export_profile', 'analytic_value', 'analytic_dimension', 'gl_account', 'custom_field_def', 'business_settings', 'branch', 'legal_entity', 'fiscal_period', 'fiscal_year', 'receipt', 'invoice_queue', 'invoice_line', 'invoice', 'delivery_line', 'delivery', 'sales_order_line', 'sales_order', 'processed_event', 'event_outbox', 'idempotency', 'audit_log', 'doc_sequence', 'doc_sequence_setting', 'product', 'partner', 'user_module_role', 'user_department', 'approval_delegation', 'approval_step', 'approval_rule', 'department', 'app_user', 'tenant'];
 
 /** Xoá rồi nạp lại dữ liệu mẫu (chạy với quyền chủ CSDL, ngoài RLS). Trả về id theo mã. */
 export async function seedDemo(db: Db) {

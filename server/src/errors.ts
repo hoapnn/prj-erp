@@ -40,6 +40,7 @@ const VV: Record<string, ErrorCode> = {
   VV024: 'state', // hàng đã ngừng hoặc không được bán
   VV025: 'state', // tồn kho không đủ
   VV026: 'state', // kỳ kho đã chốt giá vốn
+  VV027: 'state', // mua hàng: sai trạng thái đơn, nhận/hoá đơn vượt đối chiếu ba bên, đối tác không phải nhà cung cấp
   VV010: 'unauthorized', // đăng nhập dev bị tắt
 };
 

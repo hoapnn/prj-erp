@@ -23,11 +23,11 @@ describe('danh mục và vai trò có sẵn', () => {
   });
   it('đăng nhập trả cấp, quyền chi tiết và phạm vi; vai trò cũ giữ nguyên (user_access là view)', async () => {
     const s = await session('anphu', 'u-acct');
-    expect(s.access).toEqual({ sales: 'viewer', finance: 'manager' });
+    expect(s.access).toEqual({ sales: 'viewer', finance: 'manager', procurement: 'manager' });
     expect(s.perms).toContain('finance.invoices.issue');
     expect(s.perms).not.toContain('finance.periods.reopen');
     expect(s.perms).not.toContain('sales.orders.create');
-    expect(s.scopes).toEqual({ sales: 'all', finance: 'all' });
+    expect(s.scopes).toEqual({ sales: 'all', finance: 'all', procurement: 'all' });
     expect((await sql('anphu', "SELECT role FROM user_access WHERE module = 'finance' AND user_id = $1", [ids.anphu.users['u-acct']])).rows).toEqual([{ role: 'manager' }]);
     expect((await session('anphu', 'u-owner')).perms).toContain('finance.periods.reopen');
   });

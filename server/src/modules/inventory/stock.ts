@@ -342,3 +342,6 @@ export async function closeCostPeriod(tx: Tx, ctx: Ctx, period: string) {
   await audit(tx, ctx, 'inventory', 'stock.period-close', period, { moves: created.length, totalDelta: total });
   return { period, moves: created, totalDelta: total };
 }
+
+/** Phiếu kho do chứng từ khác sinh ra (nhận hàng mua): quyền kiểm ở chứng từ gốc, không cần vai trò kho */
+export const postMoveSystem = (tx: Tx, ctx: Ctx, input: z.input<typeof MoveIn>, ref: { type: string; id: string }): Promise<Posted> => postMoveInternal(tx, ctx, MoveIn.parse(input), ref);

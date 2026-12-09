@@ -10,6 +10,7 @@ import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
+import * as purchasing from './modules/purchasing/service';
 import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
 
@@ -75,6 +76,7 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
     if (e) return reply.status(e.status).send({ code: e.code, message: e.message, details: e.details ?? null });
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status < 500) return reply.status(status).send({ code: 'invalid', message: err.message, details: null });
+    if (process.env.ERP_DEBUG) console.error(err);
     reply.status(500).send({ code: 'internal', message: 'Lỗi máy chủ', details: null });
   });
 
@@ -187,6 +189,24 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.get<P>('/api/v1/stock/moves', (req) => run(req, (tx, ctx) => stock.listMoves(tx, ctx, { kind: req.query.kind, warehouseId: req.query.warehouseId, productId: req.query.productId, from: req.query.from, to: req.query.to, limit: Number(req.query.limit) || undefined })));
   app.post<P>('/api/v1/stock/moves', (req, reply) => once(req, reply, async (tx, ctx) => stock.getMove(tx, ctx, (await stock.postMove(tx, ctx, req.body as never)).id)));
   app.get<P>('/api/v1/stock/moves/:id', (req) => run(req, (tx, ctx) => stock.getMove(tx, ctx, req.params.id)));
+  // Mua hàng (0018)
+  const ver = (req: { body?: unknown }) => (req.body as { version?: number } | undefined)?.version;
+  app.get<P>('/api/v1/purchasing/orders', (req) => run(req, (tx, ctx) => purchasing.listOrders(tx, ctx, { status: req.query.status, partnerId: req.query.partnerId, limit: Number(req.query.limit) || undefined })));
+  app.post<P>('/api/v1/purchasing/orders', (req, reply) => once(req, reply, (tx, ctx) => purchasing.createOrder(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/purchasing/orders/:id', (req) => run(req, (tx, ctx) => purchasing.getOrder(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/purchasing/orders/:id', (req) => run(req, (tx, ctx) => purchasing.updateOrder(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/purchasing/orders/:id/submit', (req, reply) => once(req, reply, (tx, ctx) => purchasing.submitOrder(tx, ctx, req.params.id, ver(req))));
+  app.post<P>('/api/v1/purchasing/orders/:id/decide', (req, reply) => once(req, reply, (tx, ctx) => purchasing.decideOrder(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/purchasing/orders/:id/reopen', (req, reply) => once(req, reply, (tx, ctx) => purchasing.reopenOrder(tx, ctx, req.params.id, ver(req))));
+  app.post<P>('/api/v1/purchasing/orders/:id/send', (req, reply) => once(req, reply, (tx, ctx) => purchasing.sendOrder(tx, ctx, req.params.id, ver(req))));
+  app.post<P>('/api/v1/purchasing/orders/:id/cancel', (req, reply) => once(req, reply, (tx, ctx) => purchasing.cancelOrder(tx, ctx, req.params.id, ver(req))));
+  app.post<P>('/api/v1/purchasing/orders/:id/receipts', (req, reply) => once(req, reply, (tx, ctx) => purchasing.receive(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/purchasing/orders/:id/bills', (req, reply) => once(req, reply, (tx, ctx) => purchasing.recordBill(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/purchasing/bills', (req) => run(req, (tx, ctx) => purchasing.listBills(tx, ctx, { status: req.query.status, overdue: req.query.overdue === 'true' })));
+  app.get<P>('/api/v1/purchasing/bills/:id', (req) => run(req, (tx, ctx) => purchasing.getBill(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/purchasing/bills/:id/payments', (req, reply) => once(req, reply, (tx, ctx) => purchasing.pay(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/purchasing/payables', (req) => run(req, (tx, ctx) => purchasing.payables(tx, ctx)));
+  app.put<P>('/api/v1/purchasing/settings', (req) => run(req, (tx, ctx) => purchasing.setApprovalLimit(tx, ctx, Number((req.body as { approvalLimit?: number } | undefined)?.approvalLimit))));
   app.get<P>('/api/v1/stock/period-close', (req) => run(req, (tx, ctx) => stock.listPeriodCloses(tx, ctx)));
   app.post<P>('/api/v1/stock/period-close', (req, reply) => once(req, reply, (tx, ctx) => stock.closeCostPeriod(tx, ctx, String((req.body as { period?: string } | undefined)?.period ?? ''))));
   app.post<P>('/api/v1/stock/moves/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => stock.reverseMove(tx, ctx, req.params.id, String((req.body as { reason?: string } | undefined)?.reason ?? ''))));
