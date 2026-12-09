@@ -63,6 +63,40 @@ export function receiptLines(r, acc) {
   return out.filter((l) => l.debit !== 0 || l.credit !== 0);
 }
 
+/**
+ * Phiếu kho: nhập Nợ hàng hoá / Có phải trả khác chờ hoá đơn; xuất Nợ giá vốn / Có hàng hoá; điều chỉnh thừa Nợ hàng hoá / Có tài sản thừa,
+ * thiếu Nợ tài sản thiếu / Có hàng hoá. Chuyển kho không có bút toán (cùng tài khoản hàng hoá). Dòng hàng hoá mang chiều mặt hàng.
+ * @param {{ kind: 'receipt' | 'issue' | 'adjust', branchId?: string, lines: { valueBase: number, qty?: number, itemId?: string }[] }} m
+ *   valueBase: giá trị dòng (số nguyên đơn vị nhỏ nhất, luôn dương); qty có dấu chỉ để phân biệt thừa/thiếu của phiếu điều chỉnh
+ * @param {{ inventory: string, cogs: string, stockOffset: string, stockGain: string, stockLoss: string }} acc
+ */
+export function stockLines(m, acc) {
+  const dims = { partnerId: null, branchId: m.branchId ?? null };
+  const out = [];
+  const counter = new Map(); // tài khoản đối ứng → [bên, số tiền]
+  const bump = (account, side, amount) => counter.set(`${account}|${side}`, (counter.get(`${account}|${side}`) || 0) + amount);
+  for (const l of m.lines) {
+    const v = int(l.valueBase, 'valueBase');
+    if (v < 0) throw new RangeError('Giá trị dòng phiếu kho phải không âm');
+    if (v === 0) continue;
+    const item = { ...dims, itemId: l.itemId ?? null };
+    const inbound = m.kind === 'receipt' || (m.kind === 'adjust' && (l.qty ?? 0) > 0);
+    if (m.kind !== 'receipt' && m.kind !== 'issue' && m.kind !== 'adjust') throw new RangeError(`Phiếu kho loại ${m.kind} không có bút toán`);
+    if (inbound) {
+      out.push(line(acc.inventory, v, 0, item));
+      bump(m.kind === 'receipt' ? acc.stockOffset : acc.stockGain, 'credit', v);
+    } else {
+      out.push(line(acc.inventory, 0, v, item));
+      bump(m.kind === 'issue' ? acc.cogs : acc.stockLoss, 'debit', v);
+    }
+  }
+  for (const [key, amount] of counter) {
+    const [account, side] = key.split('|');
+    out.push(side === 'debit' ? line(account, amount, 0, dims) : line(account, 0, amount, dims));
+  }
+  return out;
+}
+
 /** Bút toán đảo: đổi bên Nợ/Có từng dòng, giữ nguyên chiều phân tích */
 export const reverseLines = (lines) => lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
 
