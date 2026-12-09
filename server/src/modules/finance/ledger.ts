@@ -6,7 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { nextNumber } from '../../platform/core';
 import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
-import { invoiceLines, receiptLines, reverseLines, totals } from '../../../../src/platform/accounting/posting.js';
+import { invoiceLines, receiptLines, reverseLines, stockLines, totals } from '../../../../src/platform/accounting/posting.js';
 
 interface PostLine {
   account: string;
@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -140,4 +140,35 @@ export async function entriesFor(tx: Tx, sourceType: string, sourceId: string) {
   const es = (await tx.query('SELECT * FROM journal_entry WHERE source_type = $1 AND source_id = $2 ORDER BY created_at, number', [sourceType, sourceId])).rows;
   for (const e of es) e.lines = (await tx.query('SELECT * FROM journal_line WHERE entry_id = $1 ORDER BY line_no', [e.id])).rows;
   return es;
+}
+
+/**
+ * Phiếu kho → bút toán tự động (0016), chỉ khi tenant bật stock_gl. Nhập, xuất, điều chỉnh có bút toán theo stockLines;
+ * chuyển kho không có; phiếu đảo đảo bút toán gốc vào ngày đảo.
+ */
+export async function postStockMove(tx: Tx, ctx: Ctx, moveId: string) {
+  if (!(await tx.query('SELECT 1 FROM business_settings WHERE tenant_id = $1 AND stock_gl', [ctx.tenantId])).rowCount) return null;
+  const m = (await tx.query('SELECT m.*, w.branch_id FROM stock_move m JOIN warehouse w ON w.id = m.warehouse_id WHERE m.id = $1', [moveId])).rows[0];
+  if (m.kind === 'transfer') return null;
+  if (m.kind === 'reversal') {
+    const orig = (await tx.query('SELECT kind FROM stock_move WHERE id = $1', [m.reversal_of])).rows[0];
+    if (orig.kind === 'transfer') return null;
+    const { entry, lines } = await sourceEntry(tx, 'stock_move', m.reversal_of);
+    return insertEntry(tx, ctx, {
+      date: m.move_date, kind: 'reversal', sourceType: 'stock_move', sourceId: moveId, legalEntityId: entry.legal_entity_id, branchId: entry.branch_id,
+      reversalOf: entry.id, memo: `${m.reason || 'Đảo phiếu kho'}`, lines: reverseLines(lines),
+    });
+  }
+  const b = await base(tx);
+  const lines = (await tx.query('SELECT product_id, qty, value FROM stock_move_line WHERE move_id = $1 ORDER BY line_no', [moveId])).rows;
+  const posted = stockLines({
+    kind: m.kind, branchId: m.branch_id,
+    lines: lines.map((l) => ({ valueBase: minor(l.value, b.prec), qty: Number(l.qty), itemId: l.product_id })),
+  }, { inventory: b.acc.inventory, cogs: b.acc.cogs, stockOffset: b.acc.stock_offset, stockGain: b.acc.stock_gain, stockLoss: b.acc.stock_loss }) as PostLine[];
+  if (!posted.length) return null;
+  const what = ({ receipt: 'Nhập kho', issue: 'Xuất kho', adjust: 'Điều chỉnh tồn kho' } as Record<string, string>)[m.kind];
+  return insertEntry(tx, ctx, {
+    date: m.move_date, kind: 'auto', sourceType: 'stock_move', sourceId: moveId, legalEntityId: null, branchId: m.branch_id ?? null,
+    memo: `${what} ${m.number}${m.reason ? `: ${m.reason}` : ''}`, lines: posted,
+  });
 }
