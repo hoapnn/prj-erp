@@ -297,3 +297,6 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       Pure `assetAcquisitionLines` / `assetOpeningLines`. Server tests in `assetledger.test.ts`.
       Not in this PR: screens (the Assets screen on the API is in #35, still open), link to a purchase order or vendor bill,
       maintenance and subscriptions on the server, expense account by department (627/641/642).
+- [x] PR G, Assets screen: ledger actions (P1): "Record purchase" on an asset (source: on credit / bank / cash, supplier, input VAT,
+      date) and opening balance fields on "Register asset" (accumulated depreciation, cut-off date, opening equity account, next
+      depreciation month, months left); the drawer shows whether the asset is on the ledger. `erp_purchasing.py` 15/15 at both widths.
