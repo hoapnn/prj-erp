@@ -97,7 +97,7 @@ export async function seedVvs(db: Db) {
     products[ref] = (await db.query('INSERT INTO product (tenant_id, code, name, unit, unit_price, vat_code, external_ref) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
       [tenantId, `SP-${String(i + 1).padStart(4, '0')}`, name, unit, price, vat, ref])).rows[0].id;
   }
-  for (const [key, prefix] of [['order', 'DH-{YYYY}-'], ['delivery', 'GH-{YYYY}-'], ['stock_move', 'PK-{YYYY}-'], ['purchase_order', 'DM-{YYYY}-'], ['goods_receipt', 'NH-{YYYY}-'], ['vendor_bill', 'HM-{YYYY}-'], ['vendor_payment', 'PC-{YYYY}-'], ['invoice', 'HD-{YYYY}-'], ['receipt', 'PT-{YYYY}-']]) {
+  for (const [key, prefix] of [['order', 'DH-{YYYY}-'], ['delivery', 'GH-{YYYY}-'], ['stock_move', 'PK-{YYYY}-'], ['purchase_order', 'DM-{YYYY}-'], ['goods_receipt', 'NH-{YYYY}-'], ['vendor_bill', 'HM-{YYYY}-'], ['vendor_payment', 'PC-{YYYY}-'], ['sales_return', 'TH-{YYYY}-'], ['invoice', 'HD-{YYYY}-'], ['receipt', 'PT-{YYYY}-']]) {
     await db.query('INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) VALUES ($1, $2, $3, 4)', [tenantId, key, prefix]);
   }
   const w = worker(db, tenantId, users, access);

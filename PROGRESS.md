@@ -297,3 +297,9 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       Pure `assetAcquisitionLines` / `assetOpeningLines`. Server tests in `assetledger.test.ts`.
       Not in this PR: screens (the Assets screen on the API is in #35, still open), link to a purchase order or vendor bill,
       maintenance and subscriptions on the server, expense account by department (627/641/642).
+- [x] PR H, sales return / credit note (P1, migration 0025): `sales_return` (draft → received → credited, or cancelled) against an
+      issued invoice; quantity capped at sold minus already returned. "Receive" puts goods back into stock at the latest issue
+      cost and posts Dr 156 / Cr 632 (stock_gl); "Credit" raises an adjust-down draft through the invoice successor flow (only for
+      invoices already sent to CQT, otherwise cancel and re-issue). Screen Sales → Returns, resource `returns`. Server 240 tests,
+      `tests/legacy/erp_returns.py` 7/7 at both widths.
+      Not in this PR: purchase return (own PR, must tie into vendor-bill balances), refund payment, return of non-stock services.
