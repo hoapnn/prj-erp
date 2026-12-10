@@ -303,3 +303,6 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       invoices already sent to CQT, otherwise cancel and re-issue). Screen Sales → Returns, resource `returns`. Server 240 tests,
       `tests/legacy/erp_returns.py` 7/7 at both widths.
       Not in this PR: purchase return (own PR, must tie into vendor-bill balances), refund payment, return of non-stock services.
+- [x] PR G, Assets screen: ledger actions (P1): "Record purchase" on an asset (source: on credit / bank / cash, supplier, input VAT,
+      date) and opening balance fields on "Register asset" (accumulated depreciation, cut-off date, opening equity account, next
+      depreciation month, months left); the drawer shows whether the asset is on the ledger. `erp_purchasing.py` 15/15 at both widths.
