@@ -83,6 +83,12 @@ export async function seedDemo(db: Db) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const db = createPool();
   await migrate(db);
+  // seedDemo TRUNCATE toàn bộ dữ liệu nghiệp vụ: không chạy trên CSDL đã có tenant thật
+  const real = (await db.query("SELECT code FROM tenant WHERE code NOT IN ('anphu', 'minhlong', 'vvs')")).rows.map((r) => r.code);
+  if (real.length && process.env.ERP_SEED_FORCE !== '1') {
+    console.error(`Từ chối nạp dữ liệu mẫu: CSDL có tenant ngoài bộ demo (${real.join(', ')}); seed sẽ xoá sạch. Đặt ERP_SEED_FORCE=1 nếu cố ý.`);
+    process.exit(1);
+  }
   const ids = await seedDemo(db);
   // dữ liệu nghiệp vụ demo: tenant vvs khớp giao diện (adapter http) + vài tháng mua bán cho anphu/minhlong
   const { seedPartnerDetails, seedProductCatalog, seedPurchasingAssets, seedStock, seedVietnam, seedVvs } = await import('./seed-demo');
@@ -92,6 +98,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await seedProductCatalog(db);
   await seedStock(db);
   await seedPurchasingAssets(db);
+  const { seedFull } = await import('./seed-full');
+  console.log('Dữ liệu đầy đủ (anphu):', await seedFull(db));
+  // Đăng nhập thật cho mọi người dùng demo (app mobile, giao diện): chung một mật khẩu demo, đổi ngay khi dùng thật
+  const { hashPassword } = await import('./modules/auth/service');
+  const { DEMO_PASSWORD } = await import('./seed-demo');
+  await db.query('UPDATE app_user SET password_hash = $1, password_changed_at = now() WHERE password_hash IS NULL', [await hashPassword(DEMO_PASSWORD)]);
   console.log(`Đã nạp tenant demo: ${[...Object.keys(ids), 'vvs'].join(', ')}`, vn);
   await db.end();
 }
