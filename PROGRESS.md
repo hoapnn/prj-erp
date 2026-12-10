@@ -260,3 +260,13 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       `tests/legacy/erp_einvoice.py` 17/17 at both widths.
       Not in this PR: only the `mock` provider has an adapter; `tax_rate` is not yet read by `priceLine`; the successor route is
       `einvoice/successor` (params), not the sitemap path.
+- [x] PR C, real sign-in and roles on the server (P0, migration 0021): scrypt passwords, session tokens (only SHA-256 stored;
+      12 h absolute, 2 h idle, revoked on logout/password change/disable), lockout after 5 wrong tries for 15 min, invite and
+      forgot/reset links (single use; sent through the outbox event `auth.token.issued`, shown only with ERP_AUTH_DEV_TOKENS=1),
+      TOTP two-step verification, SSO bridge (HMAC-signed assertion with ERP_SSO_SECRET), user admin API (invite, role per module,
+      disable, reset MFA; role changes apply on the next request). Pure policy `src/platform/auth/policy.js`.
+      Frontend (build with VITE_ERP_AUTH=session): real sign-in form with code step, forgot/reset/activation by link, Account →
+      Security panel (MFA, change password, sessions), Admin → "Users and roles (server)", expired session returns to sign-in.
+      Server 223 tests, vitest 202, `tests/legacy/erp_auth.py` 18/18 at both widths.
+      Not in this PR: no mail service (links go to the outbox), no real OIDC code exchange (bridge only), users invited on the
+      server are not yet created in the browser workspace store (sign-in says so), dev header sign-in stays for demos.

@@ -2,6 +2,8 @@
 // (one place for every module, like a Google Account).
 import { KeyRound, LayoutGrid, Settings2, ShieldCheck, UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { realSignIn } from '../platform/api';
+import ServerSecurity from '../platform/auth/ServerSecurity';
 import { MODULES } from '../platform/data/erp';
 import { deptPath } from '../platform/access';
 import { LOCALES, isSelectable } from '../platform/i18n/config';
@@ -150,6 +152,7 @@ export default function Account({ params }) {
               </Row>
             </Card>
           )}
+          {tab === 'security' && realSignIn(state.session.tenantId) && <ServerSecurity />}
 
           {tab === 'access' && (
             <Card className="p-5">

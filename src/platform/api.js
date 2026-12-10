@@ -8,6 +8,25 @@ const TENANTS = (import.meta.env?.VITE_ERP_API_TENANTS || 'vvs')
   .map((s) => s.trim())
   .filter(Boolean);
 
+/** Real sign-in (VITE_ERP_AUTH=session): requests carry the session token instead of the dev headers */
+export const SESSION_MODE = import.meta.env?.VITE_ERP_AUTH === 'session';
+const tokenKey = (tenantId) => `vvs.token.${tenantId}`;
+export const getToken = (tenantId) => {
+  try {
+    return sessionStorage.getItem(tokenKey(tenantId));
+  } catch {
+    return null;
+  }
+};
+export const setToken = (tenantId, token) => {
+  try {
+    if (token) sessionStorage.setItem(tokenKey(tenantId), token);
+    else sessionStorage.removeItem(tokenKey(tenantId));
+  } catch {
+    /* sandboxed frame: the session lives until reload */
+  }
+};
+
 /** Does this organization keep its Sales/Finance data on the server? */
 export const apiEnabled = (tenantId) => !!BASE && TENANTS.includes(tenantId);
 
@@ -42,8 +61,7 @@ export function apiClient(tenantId, who) {
       res = await fetch(`${BASE}/api/v1${path}`, {
         method,
         headers: {
-          'x-tenant': tenantId,
-          'x-user': c.who(),
+          ...(SESSION_MODE ? { authorization: `Bearer ${getToken(tenantId) || ''}` } : { 'x-tenant': tenantId, 'x-user': c.who() }),
           ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
           ...(key ? { 'idempotency-key': key } : {}),
         },
@@ -57,7 +75,13 @@ export function apiClient(tenantId, who) {
     }
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
-    if (!res.ok) throw new ApiError(res.status, data);
+    if (!res.ok) {
+      if (res.status === 401 && data?.details?.reason === 'session') {
+        setToken(tenantId, null);
+        window.dispatchEvent(new CustomEvent('erp:session-expired', { detail: { tenantId } }));
+      }
+      throw new ApiError(res.status, data);
+    }
     return data;
   };
   const api = (c.api = {
@@ -109,3 +133,30 @@ export function apiClient(tenantId, who) {
 export const num = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));
 /** 'YYYY-MM-DD' of a date the server sends (date or timestamp) */
 export const day = (v) => (v ? String(v).slice(0, 10) : null);
+
+/** Calls that need no session: sign in, forgot / reset password, SSO. Returns the parsed body or throws ApiError. */
+export async function authPost(path, body) {
+  let res;
+  try {
+    res = await fetch(`${BASE}/api/v1/auth/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+  } catch (e) {
+    throw new ApiError(0, { code: 'network', message: `Không kết nối được máy chủ (${e.message})` });
+  }
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+/** Does the build ask for a real sign-in for this organization? */
+export const realSignIn = (tenantId) => SESSION_MODE && apiEnabled(tenantId);
+/** End the server session of a tenant (fire and forget) and forget the token */
+export async function serverLogout(tenantId) {
+  const token = getToken(tenantId);
+  if (!SESSION_MODE || !token) return;
+  setToken(tenantId, null);
+  try {
+    await fetch(`${BASE}/api/v1/auth/logout`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: '{}' });
+  } catch {
+    /* the session expires on its own */
+  }
+}

@@ -3,11 +3,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { House, ServerCog, UserRound } from 'lucide-react';
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { serverLogout } from '../platform/api';
+import '../platform/auth/messages';
 import { useI18n } from '../platform/i18n';
 import { findPage, getModules } from '../platform/registry';
 import { SHELL_PAGES, hrefFor, parseHash } from '../platform/router';
 import BillingJobs from '../platform/BillingJobs';
-import { useAccess, useStore } from '../platform/store';
+import { useAccess, useStore, useUi } from '../platform/store';
 import { applyTheme } from '../platform/themes';
 import Toasts from '../ui/Toasts';
 import { PageSkeleton } from '../ui/ui';
@@ -116,7 +118,24 @@ function ModuleProviders({ children }) {
 }
 
 export default function App() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const { toast } = useUi();
+  const { t } = useI18n();
+  // real sign-in: a session the server no longer accepts (expired, revoked) sends the person back to the sign-in screen
+  useEffect(() => {
+    const on = () => {
+      dispatch({ type: 'session/logout' });
+      toast(t('auth.expired'), { tone: 'error' });
+    };
+    window.addEventListener('erp:session-expired', on);
+    return () => window.removeEventListener('erp:session-expired', on);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // signing out also ends the server session
+  const lastTenant = useRef(state.session.tenantId);
+  useEffect(() => {
+    if (state.session.signedIn) lastTenant.current = state.session.tenantId;
+    else serverLogout(lastTenant.current);
+  }, [state.session.signedIn, state.session.tenantId]);
   // billing jobs run whoever is signed in (or nobody), like the server's scheduler
   if (!state.session.signedIn)
     return (
