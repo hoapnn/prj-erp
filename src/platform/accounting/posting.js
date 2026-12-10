@@ -191,3 +191,37 @@ export function totals(lines) {
   const credit = lines.reduce((s, l) => s + l.credit, 0);
   return { debit, credit, balanced: lines.length >= 2 && debit === credit && debit > 0 };
 }
+
+/**
+ * Mua tài sản: Nợ nguyên giá (TSCĐ 211x/213x hoặc 242 cho công cụ) + Nợ 1331 / Có 331 (kèm đối tác), 112 hoặc 111.
+ * @param {{ cost: number, vat?: number, assetAccount: string, source: 'payable' | 'bank' | 'cash', partnerId?: string }} d
+ * @param {{ payable: string, vatIn: string, bank: string, cash: string }} acc
+ */
+export function assetAcquisitionLines(d, acc) {
+  const cost = int(d.cost, 'cost');
+  const vat = int(d.vat || 0, 'vat');
+  if (cost <= 0 || vat < 0) throw new RangeError('Nguyên giá phải dương, thuế không âm');
+  const credit = d.source === 'payable' ? acc.payable : d.source === 'cash' ? acc.cash : acc.bank;
+  const out = [line(d.assetAccount, cost, 0)];
+  if (vat) out.push(line(acc.vatIn, vat, 0));
+  out.push(line(credit, 0, cost + vat, d.source === 'payable' && d.partnerId ? { partnerId: d.partnerId } : {}));
+  return out;
+}
+
+/**
+ * Số dư đầu kỳ của tài sản đang dùng: TSCĐ Nợ nguyên giá / Có hao mòn luỹ kế / Có vốn đầu kỳ (phần còn lại);
+ * công cụ Nợ 242 (phần chưa phân bổ) / Có vốn đầu kỳ.
+ * @param {{ kind: 'fixed' | 'tool', cost: number, accumulated: number, assetAccount: string, offsetAccount: string }} d
+ * @param {{ accumDep: string, accumDepIntangible: string }} acc
+ */
+export function assetOpeningLines(d, acc) {
+  const cost = int(d.cost, 'cost');
+  const accumulated = int(d.accumulated, 'accumulated');
+  if (accumulated < 0 || accumulated >= cost) throw new RangeError('Hao mòn đầu kỳ phải từ 0 đến dưới nguyên giá');
+  const nbv = cost - accumulated;
+  if (d.kind === 'tool') return [line(d.assetAccount, nbv, 0), line(d.offsetAccount, 0, nbv)];
+  const out = [line(d.assetAccount, cost, 0)];
+  if (accumulated) out.push(line(String(d.assetAccount).startsWith('213') ? acc.accumDepIntangible : acc.accumDep, 0, accumulated));
+  out.push(line(d.offsetAccount, 0, nbv));
+  return out;
+}
