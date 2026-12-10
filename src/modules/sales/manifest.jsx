@@ -1,5 +1,5 @@
 // Sales module manifest: orders from won deals / accepted quotes, deliveries, price list, customers.
-import { BookUser, FileSignature, LayoutGrid, Undo2, PackageSearch, ShoppingBag, SquareStack, Tags, Truck, Users } from 'lucide-react';
+import { BookUser, FileSignature, LayoutGrid, LifeBuoy, Undo2, PackageSearch, ShoppingBag, SquareStack, Tags, Truck, Users } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
@@ -7,6 +7,7 @@ import Partners from '../../platform/master/Partners';
 import Products from '../../platform/master/Products';
 import Contracts from '../../platform/master/Contracts';
 import Returns from '../../platform/master/Returns';
+import Tickets from '../../platform/master/Tickets';
 import { useAccess } from '../../platform/store';
 import { DealActions, PartnerOrders } from './components/Contributions';
 import Topbar from './components/Topbar';
@@ -43,6 +44,7 @@ export default defineModule({
     'sales-catalog': { path: 'catalog', component: Products, perm: ['products'] },
     'sales-returns': { path: 'returns', component: Returns, perm: ['returns'] },
     'sales-contracts': { path: 'contracts', component: Contracts, perm: ['contracts'] },
+    'sales-tickets': { path: 'tickets', component: Tickets, perm: ['tickets'] },
   },
   nav: [
     { id: 'sales', label: 'sales.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -54,6 +56,7 @@ export default defineModule({
     { id: 'sales-catalog', label: 'master.products.title', icon: PackageSearch, perm: ['products'], server: true },
     { id: 'sales-returns', label: 'returns.title', icon: Undo2, perm: ['returns'], server: true },
     { id: 'sales-contracts', label: 'contracts.title', icon: FileSignature, perm: ['contracts'], server: true },
+    { id: 'sales-tickets', label: 'tickets.title', icon: LifeBuoy, perm: ['tickets'], server: true },
   ],
   Provider: SalesProvider,
   services: [SalesService],

@@ -330,3 +330,9 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       terminate with a reason, auto-renew for a year, expire when the periods run out. Screen Sales → Contracts.
       Server +4 tests, vitest 225, `erp_contracts` 7/7 at both widths.
       Not in this PR: from a won deal or accepted quote, price changes mid-contract, proration of a first partial period, scheduled auto-run (the run is a button).
+- [x] PR M, service tickets (P2, migration 0029): `service_ticket` + append-only comments; priority sets the due time (urgent 4 h, high 8 h,
+      normal 24 h, low 72 h; pure `platform/service/sla.js`: ok / at risk / breached / met / missed); assign, public reply (first
+      reply stamps the first response) or internal note, start, resolve (needs a note), reopen, close (final). Optional customer
+      contract link and Inbox reference. Screen Sales → Service tickets with a conversation drawer.
+      Server +4 tests, vitest unit +5, `erp_tickets` 8/8 at both widths.
+      Not in this PR: SLA in business hours, email in/out, the CRM module's own screens (CRM stays local), auto-assign rules.
