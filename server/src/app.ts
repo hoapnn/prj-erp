@@ -20,6 +20,7 @@ import { createMockAdapter } from '../../src/platform/einvoice/index.js';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
 import * as purchasing from './modules/purchasing/service';
+import * as maintenance from './modules/assets/maintenance';
 import * as purchaseReturns from './modules/purchasing/returns';
 import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
@@ -216,6 +217,11 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.get<P>('/api/v1/assets/items/:id', (req) => run(req, (tx, ctx) => assets.getAsset(tx, ctx, req.params.id)));
   app.post<P>('/api/v1/assets/items/:id/dispose', (req, reply) => once(req, reply, (tx, ctx) => assets.dispose(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/assets/items/:id/acquire', (req, reply) => once(req, reply, (tx, ctx) => assets.acquire(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/assets/maintenance', (req) => run(req, (tx, ctx) => maintenance.listMaintenance(tx, ctx, { status: req.query.status, assetId: req.query.assetId, dueDays: req.query.dueDays === undefined ? undefined : Number(req.query.dueDays) })));
+  app.post<P>('/api/v1/assets/maintenance', (req, reply) => once(req, reply, (tx, ctx) => maintenance.scheduleMaintenance(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/assets/maintenance/:id/start', (req, reply) => once(req, reply, (tx, ctx) => maintenance.startMaintenance(tx, ctx, req.params.id, ver(req))));
+  app.post<P>('/api/v1/assets/maintenance/:id/complete', (req, reply) => once(req, reply, (tx, ctx) => maintenance.completeMaintenance(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/assets/maintenance/:id/cancel', (req, reply) => once(req, reply, (tx, ctx) => maintenance.cancelMaintenance(tx, ctx, req.params.id, ver(req))));
   app.get<P>('/api/v1/assets/runs', (req) => run(req, (tx, ctx) => assets.listRuns(tx, ctx)));
   app.post<P>('/api/v1/assets/runs', (req, reply) => once(req, reply, (tx, ctx) => assets.runPeriod(tx, ctx, String((req.body as { period?: string } | undefined)?.period ?? ''))));
   // Mua hàng (0018)

@@ -318,3 +318,8 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       (`GET /finance/vat-data?period=`): sales invoices with adjustments, supplier bills less purchase returns, VAT payable; CSV export.
       CSV only, no XML for the tax office (decision D2). Server 245 tests, vitest 217, `erp_hr` 38/38 and `erp_returns` 10/10 at both widths.
       Not in this PR: HR on the server, quarterly VAT split, sales/purchase ledger forms in the official layout.
+- [x] PR K, asset maintenance on the server (P1, migration 0027): `asset_maintenance` (scheduled → in progress → done / cancelled,
+      append-only history, DB guard on transitions). Completing with a cost posts Dr 6427 (+ 1331) / Cr 331, 112 or 111; the
+      next visit is planned in one step (repair/warranty → inspection, preventive stays). `?dueDays=N` lists what is due or overdue
+      (reminders). Tab "Maintenance" in Assets on the API. Server +4 tests, `erp_purchasing` 20/20 at both widths.
+      Not in this PR: subscriptions on the server, expense by department (627/641/642), changing the asset status to "in repair".
