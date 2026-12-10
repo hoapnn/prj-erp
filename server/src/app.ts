@@ -23,6 +23,7 @@ import * as purchasing from './modules/purchasing/service';
 import * as tickets from './modules/sales/tickets';
 import * as contracts from './modules/sales/contracts';
 import * as maintenance from './modules/assets/maintenance';
+import * as subscription from './modules/assets/subscription';
 import * as purchaseReturns from './modules/purchasing/returns';
 import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
@@ -224,6 +225,12 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.post<P>('/api/v1/assets/maintenance/:id/start', (req, reply) => once(req, reply, (tx, ctx) => maintenance.startMaintenance(tx, ctx, req.params.id, ver(req))));
   app.post<P>('/api/v1/assets/maintenance/:id/complete', (req, reply) => once(req, reply, (tx, ctx) => maintenance.completeMaintenance(tx, ctx, req.params.id, req.body as never)));
   app.post<P>('/api/v1/assets/maintenance/:id/cancel', (req, reply) => once(req, reply, (tx, ctx) => maintenance.cancelMaintenance(tx, ctx, req.params.id, ver(req))));
+  app.get<P>('/api/v1/assets/subscriptions', (req) => run(req, (tx, ctx) => subscription.listSubscriptions(tx, ctx, { status: req.query.status, dueDays: req.query.dueDays === undefined ? undefined : Number(req.query.dueDays) })));
+  app.post<P>('/api/v1/assets/subscriptions', (req, reply) => once(req, reply, (tx, ctx) => subscription.createSubscription(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/assets/subscriptions/renew-due', (req, reply) => once(req, reply, (tx, ctx) => subscription.renewDue(tx, ctx)));
+  app.get<P>('/api/v1/assets/subscriptions/:id', (req) => run(req, (tx, ctx) => subscription.getSubscription(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/assets/subscriptions/:id/renew', (req, reply) => once(req, reply, (tx, ctx) => subscription.renewSubscription(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/assets/subscriptions/:id/cancel', (req, reply) => once(req, reply, (tx, ctx) => subscription.cancelSubscription(tx, ctx, req.params.id, req.body as never)));
   app.get<P>('/api/v1/assets/runs', (req) => run(req, (tx, ctx) => assets.listRuns(tx, ctx)));
   app.post<P>('/api/v1/assets/runs', (req, reply) => once(req, reply, (tx, ctx) => assets.runPeriod(tx, ctx, String((req.body as { period?: string } | undefined)?.period ?? ''))));
   // Mua hàng (0018)

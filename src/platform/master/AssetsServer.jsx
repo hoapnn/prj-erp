@@ -8,6 +8,7 @@ import { useMasterData } from '../store';
 import Drawer from '../../ui/Drawer';
 import { Btn, Card, Empty, PageHeader, Pill, Reveal, Segmented } from '../../ui/ui';
 import AssetMaintenance from './AssetMaintenance';
+import AssetSubscriptions from './AssetSubscriptions';
 import { FormModal, LoadError, NeedsServer, Row, useAct, useLoad, useMasterApi } from './kit';
 import './messages.assets';
 
@@ -30,11 +31,12 @@ function AssetsPage({ api }) {
     <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('master.eyebrow')} title={t('assetsrv.title')} subtitle={t('assetsrv.subtitle')} />
       <Reveal className="mt-5">
-        <Segmented value={tab} onChange={setTab} options={['register', 'runs', 'maintenance', 'categories'].map((k) => ({ value: k, label: t(`assetsrv.tab.${k}`) }))} />
+        <Segmented value={tab} onChange={setTab} options={['register', 'runs', 'maintenance', 'subscriptions', 'categories'].map((k) => ({ value: k, label: t(`assetsrv.tab.${k}`) }))} />
       </Reveal>
       {tab === 'register' && <Register api={api} />}
       {tab === 'runs' && <Runs api={api} />}
       {tab === 'maintenance' && <AssetMaintenance api={api} />}
+      {tab === 'subscriptions' && <AssetSubscriptions api={api} />}
       {tab === 'categories' && <Categories api={api} />}
     </div>
   );

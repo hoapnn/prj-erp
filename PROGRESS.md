@@ -346,3 +346,9 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       legal entity (name, tax code) and first branch. Rules are pure in `platform/tenant/setup.js`; the choice is stored on the tenant
       record (`tenant.setup`). `erp_wizard` 9/9 at both widths, vitest unit +5.
       Not in this PR: creating the tenant on the server (no endpoint; tenants are still created by `create_tenant` SQL), sending the invitation email.
+- [x] PR P, asset subscriptions (migration 0030, option A decided by Hòa): a subscription is a chain of paid terms. Each term becomes a
+      "tool" asset in category SUB and is acquired Dr 242 (+ 1331) / Cr 331, 112 or 111, then amortised monthly to 6423 by the existing
+      amortisation run. Renew (new term, price can change), auto-renew expired subscriptions (button / `renew-due`), stop renewing
+      (what was paid keeps amortising, no refund on the books), reminders with `?dueDays=N`. Pure date rules in `platform/assets/subscription.js`.
+      Screen Assets → Subscriptions. Server +6 tests (264), vitest unit +4, `erp_purchasing` 24/24 at both widths.
+      Not in this PR: refund on early cancellation, proration of a partial first month, scheduled auto-run (button).
