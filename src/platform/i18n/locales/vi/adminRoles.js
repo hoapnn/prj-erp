@@ -82,7 +82,7 @@ export default {
     crm: { dashboard: 'Tổng quan', contacts: 'Liên hệ', deals: 'Deal', tasks: 'Công việc', inbox: 'Hộp thư', calendar: 'Lịch', reports: 'Báo cáo', channels: 'Kênh liên lạc', settings: 'Cài đặt CRM', companies: 'Công ty', quotes: 'Báo giá' },
     admin: { users: 'Người dùng', org: 'Tổ chức', roles: 'Vai trò & quyền', modules: 'Phân hệ & licence', security: 'Bảo mật & đăng nhập', audit: 'Nhật ký kiểm toán' },
     hr: { employees: 'Nhân viên', leave: 'Nghỉ phép', payroll: 'Bảng lương', recruiting: 'Tuyển dụng' },
-    finance: { invoices: 'Hoá đơn', payments: 'Thu tiền', receivables: 'Công nợ phải thu', payables: 'Công nợ phải trả', ledger: 'Sổ cái', budgets: 'Ngân sách' },
+    finance: { invoices: 'Hoá đơn', payments: 'Thu tiền', receivables: 'Công nợ phải thu', payables: 'Công nợ phải trả', ledger: 'Sổ cái', accounts: 'Hệ thống tài khoản', periods: 'Năm và kỳ kế toán', budgets: 'Ngân sách' },
     inventory: { items: 'Hàng hoá', stock: 'Chứng từ kho', warehouses: 'Kho' },
     procurement: { dashboard: 'Tổng quan', requests: 'Yêu cầu mua', orders: 'Đơn mua', receipts: 'Nhận hàng', bills: 'Hoá đơn mua', vendors: 'Nhà cung cấp', settings: 'Cài đặt mua hàng' },
     projects: { dashboard: 'Tổng quan', projects: 'Dự án', tasks: 'Nhiệm vụ', timesheets: 'Bảng giờ', budget: 'Ngân sách & chi phí', settings: 'Cài đặt dự án' },

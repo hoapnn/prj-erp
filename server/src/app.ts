@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
 import * as assets from './modules/assets/service';
+import * as accounting from './modules/finance/accounting';
 import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
@@ -272,6 +273,24 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.post<P>('/api/v1/finance/fiscal-years', (req, reply) => once(req, reply, (tx, ctx) => finance.createFiscalYear(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/periods/:id/close', (req) => run(req, (tx, ctx) => finance.closePeriod(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/finance/periods/:id/reopen', (req) => run(req, (tx, ctx) => finance.reopenPeriod(tx, ctx, req.params.id, req.body as never)));
+
+
+  // Kế toán sổ cái: tài khoản, bút toán thủ công, sổ cái, bảng cân đối phát sinh, năm tài chính
+  app.get<P>('/api/v1/finance/accounts', (req) => run(req, (tx, ctx) => accounting.listAccounts(tx, ctx, { active: req.query.active === undefined ? undefined : req.query.active === 'true', q: req.query.q })));
+  app.post<P>('/api/v1/finance/accounts', (req, reply) => once(req, reply, (tx, ctx) => accounting.createAccount(tx, ctx, req.body as never)));
+  app.patch<{ Params: { code: string }; Body: Record<string, unknown> }>('/api/v1/finance/accounts/:code', (req) => run(req, (tx, ctx) => accounting.updateAccount(tx, ctx, req.params.code, req.body as never)));
+  app.get<P>('/api/v1/finance/journal', (req) => run(req, (tx, ctx) => accounting.listEntries(tx, ctx, { from: req.query.from, to: req.query.to, kind: req.query.kind, q: req.query.q, limit: Number(req.query.limit) || undefined })));
+  app.get<P>('/api/v1/finance/journal/:id', (req) => run(req, (tx, ctx) => accounting.getEntry(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/finance/journal/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => accounting.reverseEntry(tx, ctx, req.params.id, req.body as never, ctx.today)));
+  app.get<P>('/api/v1/finance/journal-drafts', (req) => run(req, (tx, ctx) => accounting.listDrafts(tx, ctx, req.query.status)));
+  app.post<P>('/api/v1/finance/journal-drafts', (req, reply) => once(req, reply, (tx, ctx) => accounting.createDraft(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/finance/journal-drafts/:id', (req) => run(req, (tx, ctx) => accounting.getDraft(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/finance/journal-drafts/:id', (req) => run(req, (tx, ctx) => accounting.updateDraft(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/journal-drafts/:id/post', (req) => run(req, (tx, ctx) => accounting.postDraft(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/journal-drafts/:id/discard', (req) => run(req, (tx, ctx) => accounting.discardDraft(tx, ctx, req.params.id, version(req.body))));
+  app.get<P>('/api/v1/finance/ledger', (req) => run(req, (tx, ctx) => accounting.ledger(tx, ctx, req.query)));
+  app.get<P>('/api/v1/finance/trial-balance', (req) => run(req, (tx, ctx) => accounting.trialBalance(tx, ctx, req.query)));
+  app.get('/api/v1/finance/fiscal-years', (req) => run(req, (tx, ctx) => accounting.listFiscalYears(tx, ctx)));
 
   return app;
 }
