@@ -475,6 +475,8 @@ export async function closePeriod(tx: Tx, ctx: Ctx, id: string, version: number 
   const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
   checkVersion(p, version);
   if (p.status !== 'open') throw new AppError('state', 'Kỳ đã khoá');
+  const pending = (await tx.query("SELECT count(*)::int AS n FROM journal_draft WHERE status = 'draft' AND date BETWEEN $1 AND $2", [p.start_date, p.end_date])).rows[0].n;
+  if (pending) throw new AppError('state', `Còn ${pending} bút toán nháp trong kỳ: ghi sổ hoặc bỏ trước khi khoá kỳ`);
   await tx.query("UPDATE fiscal_period SET status = 'closed', closed_at = now(), closed_by = $2, reopen_reason = NULL, version = version + 1 WHERE id = $1", [id, ctx.userId]);
   await audit(tx, ctx, 'finance', 'period.closed', `${p.start_date}..${p.end_date}`);
   return (await tx.query('SELECT * FROM fiscal_period WHERE id = $1', [id])).rows[0];

@@ -243,3 +243,11 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       invoices, receipts, receivables; server-side numbering, idempotency keys, optimistic locking, outbox + consumer.
       16 tests on a real PostgreSQL (flow, tenant isolation, concurrent numbering, API); CI job with a postgres service.
 - [ ] Frontend `http` adapter for Sales and Finance; legacy suites against the API
+
+## Sitemap v3 missing features (2026-12-10, stacked PRs into vanvatso-erp, P0 → P1 → P2)
+- [x] PR A, accounting screens (P0, tenant on the API): chart of accounts (add detail account, stop/resume), manual journal
+      (draft → post → reverse, migration 0020 `journal_draft`), ledger with running balance, trial balance by level + CSV,
+      financial statements (balance sheet, income statement, indirect cash flow; pure `platform/accounting/statements.js`),
+      fiscal years and periods (create, close in order, reopen with reason; close refuses while manual drafts remain).
+      New finance resources `ledger`, `accounts`, `periods`. Server 206 tests, `tests/legacy/erp_books.py` 18/18 at both widths.
+      Not in this PR: statement labels are Vietnamese in every locale; cash flow is the indirect short form.
