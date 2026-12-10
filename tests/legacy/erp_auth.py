@@ -67,8 +67,9 @@ async def main():
         await pg.screenshot(path=O + 'a_users.png')
         link = link_text.split(': ', 1)[1].strip()
         hashpart = link[link.index('#'):]
-        await pg.evaluate("window.__vvsDispatch({ type: 'session/logout' })"); await pg.wait_for_timeout(1500)
-        await pg.evaluate(f"location.hash = '{hashpart}'"); await pg.reload(); await pg.wait_for_timeout(1500)
+        # set the link first, then sign out: the sign-in screen mounts with the link in the address (no reload, so no race with saving)
+        await pg.evaluate(f"location.hash = '{hashpart}'"); await pg.wait_for_timeout(300)
+        await pg.evaluate("window.__vvsDispatch({ type: 'session/logout' })"); await pg.wait_for_timeout(1200)
         ok('invite link opens the activation form', await pg.locator('form[data-auth=reset]').count() == 1, (await body())[:160])
         pws = pg.locator('form[data-auth=reset] input[type=password]')
         await pws.nth(0).fill('abc'); await pws.nth(1).fill('abc'); await pg.get_by_role('button', name='Save password').click(); await pg.wait_for_timeout(700)
