@@ -4,10 +4,12 @@ import { Armchair, Building, Building2, ExternalLink, PauseCircle, Plus, Wallet 
 import { portfolio } from '../platform/billing';
 import { TODAY_ISO, addDays } from '../platform/format';
 import { getModule } from '../platform/registry';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MODULES } from '../platform/data/erp';
 import { PLANS, newTenantData } from '../platform/data/tenants';
 import { useI18n } from '../platform/i18n';
+import { CHARTS, STEPS, buildSetup, defaultSetup, fiscalYearRange, stepErrors } from '../platform/tenant/setup';
+import { parseHash } from '../platform/router';
 import { useAccess, useStore, useUi } from '../platform/store';
 import Kpi from '../ui/Kpi';
 import { Btn, Card, CardTitle, Field, Modal, PageHeader, Pill, Toggle, cx, inputCls } from '../ui/ui';
@@ -19,86 +21,154 @@ const vnd = (n) => `${Math.round(n / 1e6).toLocaleString('en-US')}M ₫`;
 /** People in a tenant who hold a role in a module (active or invited) = seats in use */
 const seatsUsed = (erp, moduleId) => erp.users.filter((u) => u.status !== 'suspended' && u.access?.[moduleId]).length;
 
+const CHART_NAMES = { tt99: 'TT99/2025/TT-BTC', tt200: 'TT200/2014/TT-BTC', tt133: 'TT133/2016/TT-BTC' };
+
+/** Four-step wizard: organization + first admin → plan and modules → books (chart, fiscal year) → legal entity and branch */
 function NewTenant({ open, onClose }) {
   const { t } = useI18n();
   const { state, dispatch } = useStore();
   const { toast } = useUi();
-  const blank = { name: '', domain: '', adminName: '', adminEmail: '', plan: 'starter', modules: { crm: 5, admin: 1 } };
+  const blank = { name: '', domain: '', adminName: '', adminEmail: '', plan: 'starter', modules: { crm: 5, admin: 1 }, ...defaultSetup(TODAY_ISO) };
   const [f, setF] = useState(blank);
+  const [n, setN] = useState(0);
+  const step = STEPS[n];
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const setNum = (k) => (e) => setF((s) => ({ ...s, [k]: Number(e.target.value) }));
   const id = f.domain.split('.')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
   const taken = state.tenants.some((x) => x.id === id || x.domain === f.domain.trim());
-  const valid = f.name.trim() && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(f.domain.trim()) && f.adminName.trim() && /^\S+@\S+\.\S+$/.test(f.adminEmail.trim()) && !taken;
-  const submit = (e) => {
-    e.preventDefault();
-    if (!valid) return;
-    const tenant = { id, name: f.name.trim(), domain: f.domain.trim(), plan: f.plan, status: 'trial', trialEnds: addDays(TODAY_ISO, 30), region: 'VN-South', createdAt: TODAY_ISO, industry: '', contact: f.adminEmail.trim() };
+  const errs = stepErrors(step, f, { taken });
+  const err = (k) => (errs[k] ? t(`console.new.err.${errs[k]}`) : null);
+  const close = (tid) => {
+    setF(blank);
+    setN(0);
+    onClose(tid);
+  };
+  const create = () => {
+    if (STEPS.some((s) => Object.keys(stepErrors(s, f, { taken })).length)) return;
+    const tenant = { id, name: f.name.trim(), domain: f.domain.trim(), plan: f.plan, status: 'trial', trialEnds: addDays(TODAY_ISO, 30), region: 'VN-South', createdAt: TODAY_ISO, industry: '', contact: f.adminEmail.trim(), setup: buildSetup(f) };
     dispatch({ type: 'platform/tenant.add', tenant, data: newTenantData({ name: tenant.name, domain: tenant.domain, adminName: f.adminName.trim(), adminEmail: f.adminEmail.trim(), modules: f.modules }) });
     toast(t('console.created', { name: tenant.name }));
-    setF(blank);
-    onClose(tenant.id);
+    close(tenant.id);
   };
+  const last = n === STEPS.length - 1;
+  const next = () => (last ? create() : setN(n + 1));
+  const days = fiscalYearRange(Number(f.fyYear), Number(f.fyStartMonth));
   return (
     <Modal
       open={open}
-      onClose={() => onClose()}
+      onClose={() => close()}
       title={t('console.new.title')}
-      subtitle={t('console.new.subtitle')}
+      subtitle={t('console.new.stepOf', { n: n + 1, total: STEPS.length, name: t(`console.new.steps.${step}`) })}
       footer={
         <>
-          <Btn variant="soft" onClick={() => onClose()}>
-            {t('common.actions.cancel')}
+          <Btn variant="soft" onClick={() => (n ? setN(n - 1) : close())}>
+            {n ? t('console.new.back') : t('common.actions.cancel')}
           </Btn>
-          <Btn onClick={submit} disabled={!valid}>
-            {t('console.new.create')}
+          <Btn onClick={next} disabled={Object.keys(errs).length > 0}>
+            {last ? t('console.new.create') : t('console.new.next')}
           </Btn>
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-3">
-        <Field label={t('console.new.name')}>
-          <input value={f.name} onChange={set('name')} className={inputCls} placeholder="Công ty TNHH ABC" autoFocus />
-        </Field>
-        <Field label={t('console.new.domain')} hint={taken ? t('console.new.taken') : null}>
-          <input value={f.domain} onChange={set('domain')} className={inputCls} placeholder="abc.vn" />
-        </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t('console.new.adminName')}>
-            <input value={f.adminName} onChange={set('adminName')} className={inputCls} />
-          </Field>
-          <Field label={t('console.new.adminEmail')}>
-            <input value={f.adminEmail} onChange={set('adminEmail')} className={inputCls} placeholder="admin@abc.vn" />
-          </Field>
-        </div>
-        <Field label={t('console.plan')}>
-          <select value={f.plan} onChange={set('plan')} className={inputCls}>
-            {Object.entries(PLANS).map(([k, p]) => (
-              <option key={k} value={k}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t('console.new.modules')}>
-          <div className="grid gap-1.5 sm:grid-cols-2">
-            {MODULES.map((m) => (
-              <label key={m.id} className="flex items-center gap-2 rounded-xl bg-soft px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-2">
-                <input
-                  type="checkbox"
-                  checked={m.id in f.modules}
-                  disabled={m.id === 'admin'}
-                  onChange={(e) => setF((s) => {
-                    const modules = { ...s.modules };
-                    if (e.target.checked) modules[m.id] = 5;
-                    else delete modules[m.id];
-                    return { ...s, modules };
-                  })}
-                />
-                {m.name}
-              </label>
-            ))}
-          </div>
-        </Field>
+      <form onSubmit={(e) => { e.preventDefault(); if (!Object.keys(errs).length) next(); }} className="space-y-3">
+        {step === 'org' && (
+          <>
+            <Field label={t('console.new.name')} hint={f.name && err('name')}>
+              <input value={f.name} onChange={set('name')} className={inputCls} placeholder="Công ty TNHH ABC" autoFocus />
+            </Field>
+            <Field label={t('console.new.domain')} hint={taken ? t('console.new.taken') : null}>
+              <input value={f.domain} onChange={set('domain')} className={inputCls} placeholder="abc.vn" />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('console.new.adminName')}>
+                <input value={f.adminName} onChange={set('adminName')} className={inputCls} />
+              </Field>
+              <Field label={t('console.new.adminEmail')}>
+                <input value={f.adminEmail} onChange={set('adminEmail')} className={inputCls} placeholder="admin@abc.vn" />
+              </Field>
+            </div>
+          </>
+        )}
+        {step === 'plan' && (
+          <>
+            <Field label={t('console.plan')}>
+              <select value={f.plan} onChange={set('plan')} className={inputCls}>
+                {Object.entries(PLANS).map(([k, p]) => (
+                  <option key={k} value={k}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('console.new.modules')}>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {MODULES.map((m) => (
+                  <label key={m.id} className="flex items-center gap-2 rounded-xl bg-soft px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-2">
+                    <input
+                      type="checkbox"
+                      checked={m.id in f.modules}
+                      disabled={m.id === 'admin'}
+                      onChange={(e) => setF((s) => {
+                        const modules = { ...s.modules };
+                        if (e.target.checked) modules[m.id] = 5;
+                        else delete modules[m.id];
+                        return { ...s, modules };
+                      })}
+                    />
+                    {m.name}
+                  </label>
+                ))}
+              </div>
+            </Field>
+          </>
+        )}
+        {step === 'books' && (
+          <>
+            <Field label={t('console.new.chart')} hint={t('console.new.chartHint')}>
+              <select value={f.chart} onChange={set('chart')} className={inputCls}>
+                {CHARTS.map((c) => (
+                  <option key={c} value={c}>
+                    {CHART_NAMES[c]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('console.new.fyYear')}>
+                <input type="number" value={f.fyYear} onChange={setNum('fyYear')} className={inputCls} />
+              </Field>
+              <Field label={t('console.new.fyMonth')}>
+                <select value={f.fyStartMonth} onChange={setNum('fyStartMonth')} className={inputCls}>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      {t('console.new.month', { n: i + 1 })}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <p className="text-[12px] text-ink-3">{t('console.new.fyRange', { start: days.start, end: days.end })}</p>
+          </>
+        )}
+        {step === 'entity' && (
+          <>
+            <Field label={t('console.new.legalName')}>
+              <input value={f.legalName} onChange={set('legalName')} className={inputCls} placeholder={f.name || 'Công ty TNHH ABC'} autoFocus />
+            </Field>
+            <Field label={t('console.new.taxCode')} hint={f.taxCode && err('taxCode')}>
+              <input value={f.taxCode} onChange={set('taxCode')} className={inputCls} placeholder="0312345678" />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('console.new.branchName')}>
+                <input value={f.branchName} onChange={set('branchName')} className={inputCls} />
+              </Field>
+              <Field label={t('console.new.branchCode')}>
+                <input value={f.branchCode} onChange={set('branchCode')} className={inputCls} />
+              </Field>
+            </div>
+            <p className="text-[12px] text-ink-3">{t('console.new.inviteNote', { email: f.adminEmail })}</p>
+          </>
+        )}
       </form>
     </Modal>
   );
@@ -217,7 +287,13 @@ export default function Console({ onNavigate }) {
   const { state } = useStore();
   const access = useAccess();
   const [sel, setSel] = useState(state.tenants.find((x) => x.id !== 'vvs')?.id || state.tenants[0].id);
-  const [adding, setAdding] = useState(false);
+  // #/console/new opens the wizard directly
+  const [adding, setAdding] = useState(() => parseHash().id === 'new');
+  useEffect(() => {
+    const on = () => setAdding((a) => a || parseHash().id === 'new');
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
   const tenant = state.tenants.find((x) => x.id === sel) || state.tenants[0];
 
   const stats = useMemo(() => {
