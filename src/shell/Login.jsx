@@ -2,6 +2,7 @@
 import { ArrowRight, Building2, Lock, ServerCog } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import logoUrl from '../assets/brand/logo-128.webp';
+import { realSignIn } from '../platform/api';
 import { MODULES } from '../platform/data/erp';
 import { PLANS } from '../platform/data/tenants';
 import { useI18n } from '../platform/i18n';
@@ -9,19 +10,28 @@ import { getModule } from '../platform/registry';
 import { useStore } from '../platform/store';
 import { applyTheme } from '../platform/themes';
 import { Avatar, Pill, cx } from '../ui/ui';
+import AuthForms, { resetParams } from './AuthForms';
 
 const MOD = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 
 export default function Login() {
   const { t } = useI18n();
   const { state, dispatch } = useStore();
-  const [tenantId, setTenantId] = useState(state.session.tenantId);
+  const link = resetParams();
+  const [tenantId, setTenantId] = useState(link?.tenant && state.tenants.some((x) => x.id === link.tenant) ? link.tenant : state.session.tenantId);
   useEffect(() => applyTheme('indigo'), []);
   const tenant = state.tenants.find((x) => x.id === tenantId) || state.tenants[0];
   const erp = state.data[tenant.id];
   const suspended = tenant.status === 'suspended';
   const people = erp.users.filter((u) => u.status !== 'suspended').sort((a, b) => (a.status === 'invited') - (b.status === 'invited'));
   const roleName = (id) => erp.roles.find((r) => r.id === id)?.name;
+  const real = realSignIn(tenant.id);
+  // real sign-in: the server vouches for the person; the workspace (browser store) is matched by login code
+  const signedInReal = (user) => {
+    if (!erp.users.some((u) => u.id === user.code)) return false;
+    signIn({ id: user.code });
+    return true;
+  };
   const signIn = (u) => {
     dispatch({ type: 'session/login', tenantId: tenant.id, userId: u.id });
     try {
@@ -84,7 +94,8 @@ export default function Login() {
                 <p className="mt-1 text-[12.5px]">{t('login.suspendedText', { reason: tenant.suspendedReason || '' })}</p>
               </div>
             )}
-            {(
+            {real && !suspended && <AuthForms tenant={tenant.id} onSignedIn={signedInReal} showDemoHint={tenant.id === 'vvs'} />}
+            {!real && (
               <div className="max-h-[min(440px,56vh)] space-y-1 overflow-y-auto pr-1">
                 {people.map((u) => {
                   const op = tenant.id === 'vvs' && state.vvs.operators.find((o) => o.userId === u.id);
