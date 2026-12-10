@@ -86,8 +86,18 @@ function Register({ api }) {
           { key: 'residual', label: t('assetsrv.residual'), type: 'number' },
           { key: 'acquiredOn', label: t('assetsrv.acquiredOn'), type: 'date', required: true },
           { key: 'serial', label: t('assetsrv.serial') },
+          { key: 'openAccumulated', label: t('assetsrv.openAccumulated'), type: 'number', hint: t('assetsrv.openHint') },
+          { key: 'openDate', label: t('assetsrv.openDate'), type: 'date' },
+          { key: 'offsetAccount', label: t('assetsrv.offsetAccount') },
+          { key: 'startPeriod', label: t('assetsrv.startPeriod') },
+          { key: 'monthsLeft', label: t('assetsrv.monthsLeft'), type: 'number' },
         ]}
-        onSubmit={(v) => act(() => api.post('/assets/items', { code: v.code, name: v.name, categoryId: v.categoryId, cost: n(v.cost), residual: n(v.residual), acquiredOn: v.acquiredOn, serial: v.serial || '' }, crypto.randomUUID()).then((r) => (list.reload(), setOpenId(r.id), true)), t('master.saved'))}
+        onSubmit={(v) => act(() => api.post('/assets/items', {
+          code: v.code, name: v.name, categoryId: v.categoryId, cost: n(v.cost), residual: n(v.residual), acquiredOn: v.acquiredOn, serial: v.serial || '',
+          ...(v.startPeriod ? { startPeriod: String(v.startPeriod).trim() } : {}),
+          ...(n(v.monthsLeft) > 0 ? { months: n(v.monthsLeft) } : {}),
+          ...(n(v.openAccumulated) > 0 ? { opening: { accumulated: n(v.openAccumulated), date: v.openDate, offsetAccount: String(v.offsetAccount || '').trim() } } : {}),
+        }, crypto.randomUUID()).then((r) => (list.reload(), setOpenId(r.id), true)), t('master.saved'))}
       />
     </>
   );
@@ -99,6 +109,8 @@ function AssetDrawer({ api, id, onClose, onChanged, money }) {
   const d = useLoad(() => (id ? api.get(`/assets/items/${id}`) : null), [api, id]);
   const a = id ? d.data : null;
   const [dispose, setDispose] = useState(false);
+  const [buy, setBuy] = useState(false);
+  const suppliers = useLoad(() => (buy ? api.get('/partners?role=supplier&limit=200') : Promise.resolve([])), [api, buy]);
   return (
     <Drawer open={!!id} onClose={onClose} width={520} label={a?.code}>
       {a && (
@@ -113,6 +125,7 @@ function AssetDrawer({ api, id, onClose, onChanged, money }) {
             <Row label={t('assetsrv.accumulated')}>{money(a.accumulated)}</Row>
             <Row label={t('assetsrv.nbv')}>{money(a.nbv)}</Row>
             <Row label={t('assetsrv.acquiredOn')}>{day(a.acquired_on)}</Row>
+            <Row label={t('assetsrv.postingLabel')}>{t(`assetsrv.posting.${a.posting}`)}</Row>
           </section>
           {a.disposal && (
             <section className="mt-5">
@@ -123,7 +136,26 @@ function AssetDrawer({ api, id, onClose, onChanged, money }) {
             </section>
           )}
           {a.history.length > 0 && <section className="mt-5 text-[12px] text-ink-3">{a.history.map((h) => <p key={h.period}>{h.period} · {money(h.amount)}</p>)}</section>}
-          {a.status === 'active' && <div className="mt-6"><Btn variant="soft" onClick={() => setDispose(true)}>{t('assetsrv.dispose')}</Btn></div>}
+          {a.status === 'active' && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {a.posting === 'none' && <Btn variant="soft" onClick={() => setBuy(true)}>{t('assetsrv.acquire')}</Btn>}
+              <Btn variant="soft" onClick={() => setDispose(true)}>{t('assetsrv.dispose')}</Btn>
+            </div>
+          )}
+          <FormModal
+            open={buy}
+            onClose={() => setBuy(false)}
+            title={t('assetsrv.acquire')}
+            subtitle={t('assetsrv.acquireHint')}
+            initial={{ source: 'bank' }}
+            fields={[
+              { key: 'source', label: t('assetsrv.source'), type: 'select', options: ['payable', 'bank', 'cash'].map((k) => ({ value: k, label: t(`assetsrv.sources.${k}`) })) },
+              { key: 'partnerId', label: t('assetsrv.supplier'), type: 'select', optional: true, options: (suppliers.data || []).map((p) => ({ value: p.id, label: `${p.code} · ${p.name}` })) },
+              { key: 'vat', label: t('assetsrv.vatIn'), type: 'number' },
+              { key: 'date', label: t('assetsrv.date'), type: 'date' },
+            ]}
+            onSubmit={(v) => act(() => api.post(`/assets/items/${id}/acquire`, { source: v.source, ...(v.source === 'payable' && v.partnerId ? { partnerId: v.partnerId } : {}), vat: n(v.vat), ...(v.date ? { date: v.date } : {}), version: a.version }, crypto.randomUUID()).then(() => (d.reload(), onChanged(), true)), t('assetsrv.acquired'))}
+          />
           <FormModal
             open={dispose}
             onClose={() => setDispose(false)}
