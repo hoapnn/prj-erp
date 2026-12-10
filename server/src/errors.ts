@@ -1,7 +1,7 @@
 // Lỗi nghiệp vụ trả về client dạng { code, message, details } (DB Plan v2, mục 3.3)
-export type ErrorCode = 'invalid' | 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'state' | 'idempotency_required';
+export type ErrorCode = 'invalid' | 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'state' | 'idempotency_required' | 'locked' | 'mfa_required';
 
-const STATUS: Record<ErrorCode, number> = { invalid: 400, idempotency_required: 400, unauthorized: 401, forbidden: 403, not_found: 404, conflict: 409, state: 409 };
+const STATUS: Record<ErrorCode, number> = { invalid: 400, idempotency_required: 400, unauthorized: 401, forbidden: 403, not_found: 404, conflict: 409, state: 409, locked: 423, mfa_required: 401 };
 
 export class AppError extends Error {
   constructor(public code: ErrorCode, message: string, public details?: unknown) {
