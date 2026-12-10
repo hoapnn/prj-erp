@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 export async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening' | 'purchase_return'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening' | 'purchase_return' | 'asset_maintenance'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -268,6 +268,16 @@ export async function postAssetAcquisition(tx: Tx, ctx: Ctx, acquisitionId: stri
     cost: minor(q.cost, b.prec), vat: minor(q.vat, b.prec), assetAccount: q.asset_account, source: q.source, partnerId: q.partner_id,
   }, { payable: b.acc.payable, vatIn: b.acc.vat_in, bank: b.acc.bank, cash: b.acc.cash }) as PostLine[];
   return insertEntry(tx, ctx, { date: q.date, kind: 'auto', sourceType: 'asset_acquisition', sourceId: acquisitionId, legalEntityId: null, branchId: null, memo: `Mua tài sản ${q.code}`, lines: posted });
+}
+
+/** Chi phí bảo trì (0027): Nợ 6427 (+ 1331) / Có 331 (nhà cung cấp), 112 hoặc 111 */
+export async function postAssetMaintenance(tx: Tx, ctx: Ctx, maintenanceId: string) {
+  const b = await base(tx);
+  const m = (await tx.query('SELECT m.*, a.code AS asset_code FROM asset_maintenance m JOIN fixed_asset a ON a.id = m.asset_id WHERE m.id = $1', [maintenanceId])).rows[0];
+  const posted = assetAcquisitionLines({
+    cost: minor(m.cost, b.prec), vat: minor(m.vat, b.prec), assetAccount: b.acc.purchase_expense, source: m.source, partnerId: m.partner_id,
+  }, { payable: b.acc.payable, vatIn: b.acc.vat_in, bank: b.acc.bank, cash: b.acc.cash }) as PostLine[];
+  return insertEntry(tx, ctx, { date: m.done_on, kind: 'auto', sourceType: 'asset_maintenance', sourceId: maintenanceId, legalEntityId: null, branchId: null, memo: `Bảo trì ${m.number} · ${m.asset_code}`, lines: posted });
 }
 
 /** Số dư đầu kỳ của tài sản: nguyên giá, hao mòn luỹ kế, phần còn lại vào tài khoản vốn đầu kỳ do người nhập chọn */
