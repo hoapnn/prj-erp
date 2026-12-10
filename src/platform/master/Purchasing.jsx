@@ -1,7 +1,7 @@
 // Purchasing on the server: purchase orders (draft → approval by limit → sent → received), vendor bills matched to what
 // was received (three-way match), payments, and what is still owed to suppliers. The server decides numbers, totals,
 // status and the ledger entries; this screen only asks and shows.
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { fmtMoney } from '../format';
 import { useI18n } from '../i18n';
@@ -282,7 +282,8 @@ function BillDrawer({ api, id, onClose, onChanged, money }) {
   const d = useLoad(() => (id ? api.get(`/purchasing/bills/${id}`) : null), [api, id]);
   const b = id ? d.data : null;
   const [pay, setPay] = useState(false);
-  const balance = b ? n(b.total) - n(b.paid) : 0;
+  const [ret, setRet] = useState(false);
+  const balance = b ? n(b.total) - n(b.paid) - n(b.returned) : 0;
   return (
     <Drawer open={!!id} onClose={onClose} width={520} label={b?.number}>
       {b && (
@@ -295,10 +296,18 @@ function BillDrawer({ api, id, onClose, onChanged, money }) {
             <Row label={t('purch.vendorInvoice')}>{b.vendor_invoice} · {b.order_number}</Row>
             <Row label={t('purch.total')}>{money(b.total)}</Row>
             <Row label={t('purch.paid')}>{money(b.paid)}</Row>
+            {n(b.returned) > 0 && <Row label={t('purch.returned')}>{money(b.returned)}</Row>}
             <Row label={t('purch.due')}>{String(b.due_date).slice(0, 10)}</Row>
           </section>
           {b.payments.length > 0 && <section className="mt-5 text-[12px] text-ink-3">{b.payments.map((p) => <p key={p.id}>{p.number} · {String(p.date).slice(0, 10)} · {money(p.amount)} · {t(`purch.method.${p.method}`)}</p>)}</section>}
-          {balance > 0 && <div className="mt-6"><Btn onClick={() => setPay(true)}>{t('purch.pay')}</Btn></div>}
+          {(b.returns || []).length > 0 && <section className="mt-3 text-[12px] text-ink-3">{b.returns.map((r) => <p key={r.id}>{r.number} · {String(r.return_date).slice(0, 10)} · {money(r.total)} · {r.reason}</p>)}</section>}
+          {balance > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Btn onClick={() => setPay(true)}>{t('purch.pay')}</Btn>
+              <Btn variant="soft" onClick={() => setRet(true)}><Undo2 size={14} /> {t('purch.returnGoods')}</Btn>
+            </div>
+          )}
+          <ReturnModal open={ret} onClose={() => setRet(false)} bill={b} onSubmit={(lines, reason) => act(() => api.post('/purchasing/returns', { billId: id, reason, lines }, crypto.randomUUID()).then(() => (d.reload(), onChanged(), true)), t('purch.returnedOk'))} />
           <FormModal
             open={pay}
             onClose={() => setPay(false)}
@@ -314,6 +323,37 @@ function BillDrawer({ api, id, onClose, onChanged, money }) {
         </div>
       )}
     </Drawer>
+  );
+}
+
+function ReturnModal({ open, onClose, bill, onSubmit }) {
+  const { t } = useI18n();
+  const [qty, setQty] = useState({});
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const rows = (bill?.lines || []).map((l) => ({ ...l, left: n(l.qty) - n(l.returned_qty) })).filter((l) => l.left > 0);
+  const picked = rows.filter((l) => n(qty[l.line_no]) > 0);
+  const submit = async () => {
+    setBusy(true);
+    const ok = await onSubmit(picked.map((l) => ({ billLineNo: l.line_no, qty: n(qty[l.line_no]) })), reason.trim());
+    setBusy(false);
+    if (ok) { setQty({}); setReason(''); onClose(); }
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={t('purch.returnGoods')} subtitle={t('purch.returnHint')} footer={<><Btn variant="ghost" onClick={onClose}>{t('master.cancel')}</Btn><Btn onClick={submit} disabled={busy || picked.length === 0 || reason.trim().length < 3}>{t('master.save')}</Btn></>}>
+      <div className="space-y-3.5">
+        {rows.map((l) => (
+          <div key={l.line_no} className="grid grid-cols-[1fr_96px] items-center gap-3">
+            <div>
+              <p className="text-[13px] font-semibold text-ink">{l.name}</p>
+              <p className="text-[11.5px] text-ink-4">{t('purch.open')}: {l.left} {l.unit}</p>
+            </div>
+            <input type="number" inputMode="decimal" step="any" min="0" max={l.left} value={qty[l.line_no] ?? ''} onChange={(e) => setQty((q) => ({ ...q, [l.line_no]: e.target.value }))} aria-label={l.name} className={inputCls} />
+          </div>
+        ))}
+        <Field label={t('purch.returnReason')}><input value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls} /></Field>
+      </div>
+    </Modal>
   );
 }
 

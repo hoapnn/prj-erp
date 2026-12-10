@@ -127,6 +127,14 @@ export function billLines(b, acc) {
   return out.filter((l) => l.debit !== 0 || l.credit !== 0);
 }
 
+/**
+ * Trả hàng mua (0026): đảo đúng các dòng của hoá đơn mua cho phần trả lại: Nợ 331 / Có hàng (hoặc 3388 khi hạch toán kho bật) hoặc chi phí / Có 1331.
+ * Cùng tham số với billLines; lines là phần hàng trả lại.
+ */
+export function purchaseReturnLines(b, acc) {
+  return billLines(b, acc).map((l) => ({ ...l, debit: l.credit, credit: l.debit })).sort((x, y) => (y.debit > 0) - (x.debit > 0));
+}
+
 /** Trả tiền người bán: Nợ 331 / Có 111 (tiền mặt) hoặc 112 (chuyển khoản) */
 export function vendorPaymentLines(p, acc) {
   int(p.amountBase, 'amountBase');

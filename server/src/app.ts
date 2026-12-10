@@ -19,6 +19,7 @@ import { createMockAdapter } from '../../src/platform/einvoice/index.js';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
 import * as purchasing from './modules/purchasing/service';
+import * as purchaseReturns from './modules/purchasing/returns';
 import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
 
@@ -232,6 +233,9 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.get<P>('/api/v1/purchasing/bills', (req) => run(req, (tx, ctx) => purchasing.listBills(tx, ctx, { status: req.query.status, overdue: req.query.overdue === 'true' })));
   app.get<P>('/api/v1/purchasing/bills/:id', (req) => run(req, (tx, ctx) => purchasing.getBill(tx, ctx, req.params.id)));
   app.post<P>('/api/v1/purchasing/bills/:id/payments', (req, reply) => once(req, reply, (tx, ctx) => purchasing.pay(tx, ctx, req.params.id, req.body as never)));
+  app.get<P>('/api/v1/purchasing/returns', (req) => run(req, (tx, ctx) => purchaseReturns.listPurchaseReturns(tx, ctx, { billId: req.query.billId })));
+  app.post<P>('/api/v1/purchasing/returns', (req, reply) => once(req, reply, (tx, ctx) => purchaseReturns.createPurchaseReturn(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/purchasing/returns/:id', (req) => run(req, (tx, ctx) => purchaseReturns.getPurchaseReturn(tx, ctx, req.params.id)));
   app.get<P>('/api/v1/purchasing/payables', (req) => run(req, (tx, ctx) => purchasing.payables(tx, ctx)));
   app.put<P>('/api/v1/purchasing/settings', (req) => run(req, (tx, ctx) => purchasing.setApprovalLimit(tx, ctx, Number((req.body as { approvalLimit?: number } | undefined)?.approvalLimit))));
   app.get<P>('/api/v1/stock/period-close', (req) => run(req, (tx, ctx) => stock.listPeriodCloses(tx, ctx)));
