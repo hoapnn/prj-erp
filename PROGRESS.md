@@ -278,3 +278,15 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       New finance resources `bank`, `fx`, `org`. Server 227 tests, vitest 204, `tests/legacy/erp_treasury.py` 23/23 at both widths.
       Not in this PR: money-out lines match only through journal entries (no UI yet), no bank-feed API (CSV only), analytic
       dimensions screen, branch pick on documents.
+- [x] PR E, shell error screens, approvals, printed documents (P1, migration 0023): unknown address → "Page not found" screen,
+      a module that is off / not licensed / without a role → module-off screen, API unreachable → api-down card with Retry.
+      Approvals engine on the server: rules (`approval_rule` + steps: person, role, line manager, department head, quorum) now
+      enforced at four gates (issue invoice, void issued invoice, post a manual entry, reopen a period). A gated action
+      saves a request and returns `{ approvalRequired }` (HTTP 200, nothing changes); once approved, the sender repeats the
+      action and the request is marked used. The sender cannot approve; reject needs a reason; decisions are append-only.
+      Only signed-in people are gated (system consumers and seeds pass). Screen "Approvals" (waiting for me / sent by me / all /
+      rules) in Finance, new resource `approvals`. Printed A4 documents (invoice, receipt per payment, journal entry) with amount
+      in words and signature boxes, pure `platform/books/printDocs.js`. Server 232 tests, vitest 207,
+      `tests/legacy/erp_shell.py` 18/18 at both widths.
+      Not in this PR: gates on sales orders / purchase orders / credit limit, delegation of approvals, notification when a
+      request is waiting, printing of server invoices from the E-invoice screen.

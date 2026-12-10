@@ -4,7 +4,9 @@
 import { findPage, getModule } from './registry';
 
 /** Pages owned by the shell itself rather than by a module */
-export const SHELL_PAGES = ['home', 'account', 'console', 'login'];
+export const SHELL_PAGES = ['home', 'account', 'console', 'login', 'notfound'];
+// addresses that belong to the sign-in screen, not to a page
+const AUTH_HASHES = ['login', 'reset', 'invite'];
 
 /** { page, id } for a hash, or { page: null } when it points nowhere we know */
 export function parseHash(hash = typeof window !== 'undefined' ? window.location.hash : '') {
@@ -14,7 +16,7 @@ export function parseHash(hash = typeof window !== 'undefined' ? window.location
   const [first, ...rest] = h.slice(1).split('/').filter(Boolean);
   if (SHELL_PAGES.includes(first)) return { page: first, id: rest.join('/') || null };
   const m = getModule(first);
-  if (!m) return { page: null };
+  if (!m) return AUTH_HASHES.includes(first) ? { page: null } : { page: 'notfound', id: h.slice(1) };
   // longest page path that prefixes the rest; what follows is the record id
   const tail = rest.join('/');
   let best = null;

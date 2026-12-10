@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Eye, Lock, ServerCog, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, Eye, Lock, PowerOff, ServerCog, X } from 'lucide-react';
+import '../platform/shellMessages';
 import { useI18n } from '../platform/i18n';
 import { getModule } from '../platform/registry';
 import { useAccess, useStore, useUi } from '../platform/store';
@@ -100,6 +101,49 @@ export function NoAccess({ page, module, onNavigate }) {
           {first ? t('shell.noAccess.go', { page: first.label }) : t('shell.noAccess.home')}
         </Btn>
       </div>
+    </div>
+  );
+}
+
+const Centered = ({ icon: Icon, title, text, children }) => (
+  <div className="grid min-h-full place-items-center px-6 py-16 text-center">
+    <div className="max-w-[400px]">
+      <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-soft text-ink-3">
+        <Icon size={20} />
+      </span>
+      <h2 className="text-[20px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
+      <p className="mt-1.5 break-words text-[13.5px] text-ink-3">{text}</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">{children}</div>
+    </div>
+  </div>
+);
+
+/** 404: the address names no page (typed by hand, an old link, a module that is gone) */
+export function NotFound({ recordId, onNavigate }) {
+  const { t } = useI18n();
+  return (
+    <div data-screen="notfound">
+      <Centered icon={Compass} title={t('shell.notFound.title')} text={t('shell.notFound.text', { path: `#/${recordId || ''}` })}>
+        <Btn variant="soft" onClick={() => window.history.back()}>{t('shell.notFound.back')}</Btn>
+        <Btn onClick={() => onNavigate('home')}>{t('shell.notFound.home')}</Btn>
+      </Centered>
+    </div>
+  );
+}
+
+/** A module the person cannot open at all: not in the plan, switched off, or no role in it */
+export function ModuleOff({ module, page, onNavigate }) {
+  const { t } = useI18n();
+  const { state } = useStore();
+  const mod = getModule(module);
+  const row = state.erp.modules.find((m) => m.id === module);
+  const kind = row && !row.licensed ? 'notLicensed' : row && !row.enabled ? 'disabled' : 'noRole';
+  if (kind === 'noRole') return <NoAccess page={page} module={module} onNavigate={onNavigate} />; // switched on, but this person has no role in it
+  return (
+    <div data-screen="module-off" data-kind={kind}>
+      <Centered icon={PowerOff} title={t(`shell.moduleOff.${kind}Title`)} text={t(`shell.moduleOff.${kind}Text`, { module: mod?.name || module })}>
+        <Btn onClick={() => onNavigate('home')}>{t('shell.moduleOff.home')}</Btn>
+      </Centered>
     </div>
   );
 }

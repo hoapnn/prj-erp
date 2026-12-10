@@ -7,19 +7,29 @@ import { personById } from '../../../platform/people';
 import { useAccess, useMasterData, useStore as usePlatform } from '../../../platform/store';
 import Drawer from '../../../ui/Drawer';
 import { LinesEditor, TotalsBox } from '../../../ui/LinesEditor';
-import { esc, printHtml } from '../../../ui/print';
+import '../../../platform/books/messages4';
+import { invoicePrintHtml, receiptPrintHtml } from '../../../platform/books/printDocs';
+import { printHtml } from '../../../ui/print';
 import { Btn, Field, Pill, inputCls } from '../../../ui/ui';
 import { INVOICE_STATUS, useFinanceActions } from '../store';
 
-function invoiceHtml(i, org, partner, t) {
-  const x = i.totals;
-  const rows = i.lines.map((l, n) => `<tr><td>${n + 1}</td><td>${esc(l.name)}<br><small>per ${esc(l.unit)}</small></td><td class=r>${l.qty}</td><td class=r>${fmtMoney(l.price, i.currency)}</td><td class=r>${l.discount ? `${l.discount}%` : ''}</td><td class=r>${l.vat === 'exempt' ? 'Exempt' : `${l.vat}%`}</td><td class=r>${fmtMoney(l.qty * l.price * (1 - (l.discount || 0) / 100), i.currency)}</td></tr>`).join('');
-  return `<!doctype html><html><head><meta charset=utf-8><title>${esc(i.number || 'Draft invoice')}</title><style>@page{size:A4;margin:16mm}body{font:12px/1.5 system-ui,sans-serif;color:#121614}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:16px}th{text-align:left;font-size:10px;text-transform:uppercase;color:#6f7572;border-bottom:1px solid #ccc;padding:6px 4px}td{padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top}.r{text-align:right}.t{margin-left:auto;width:280px;margin-top:10px}.t div{display:flex;justify-content:space-between}.g{font-weight:700;font-size:14px;border-top:2px solid #121614;margin-top:4px;padding-top:4px}.d{color:#b3261e;font-weight:700}${i.status === 'draft' ? 'body:before{content:"DRAFT";position:fixed;top:40%;left:25%;font-size:110px;color:rgba(0,0,0,.06);transform:rotate(-20deg)}' : ''}</style></head><body>
-  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #121614;padding-bottom:10px"><div><h1>Invoice</h1>${esc(i.number || 'Draft')} · ${fmtDay(i.issueDate)}${i.orderNumber ? ` · order ${esc(i.orderNumber)}` : ''}</div><div style="text-align:right"><b>${esc(org.name)}</b><br>${esc(org.domain || '')}</div></div>
-  <p><b>Bill to: ${esc(i.company)}</b>${partner ? ` (${esc(partner.code)}${partner.taxCode ? ` · MST ${esc(partner.taxCode)}` : ''})` : ''}${partner?.address?.province ? `<br>${esc([partner.address.street, partner.address.ward, partner.address.province].filter(Boolean).join(', '))}` : ''}${i.contactName ? `<br>Attn: ${esc(i.contactName)}` : ''}</p>
-  <table><thead><tr><th>#</th><th>Item</th><th class=r>Qty</th><th class=r>Unit price</th><th class=r>Disc.</th><th class=r>VAT</th><th class=r>Amount</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class=t><div><span>Subtotal</span><span>${fmtMoney(x.net, i.currency)}</span></div><div><span>VAT</span><span>${fmtMoney(x.vat, i.currency)}</span></div><div class=g><span>Total</span><span>${fmtMoney(i.total, i.currency)}</span></div>${i.paid ? `<div><span>Paid</span><span>${fmtMoney(i.paid, i.currency)}</span></div><div class=d><span>${esc(t('finance.invoice.balance'))}</span><span>${fmtMoney(i.balance, i.currency)}</span></div>` : ''}</div>
-  <p>Payment due by <b>${fmtDay(i.dueDate)}</b>.${i.notes ? `<br>${esc(i.notes)}` : ''}</p></body></html>`;
+/** Print model of an invoice held in the browser (the same layout the server-side documents use) */
+function invoiceDoc(i, org, partner) {
+  const a = partner?.address;
+  return {
+    number: i.number,
+    date: i.issueDate,
+    dueDate: i.dueDate,
+    currency: i.currency,
+    draft: i.status === 'draft',
+    seller: { name: org.name, taxCode: org.taxCode, address: org.address },
+    buyer: { name: i.company, taxCode: partner?.taxCode, address: a ? [a.street, a.ward, a.province].filter(Boolean).join(', ') : '', contact: i.contactName },
+    lines: i.lines.map((l) => ({ name: l.name, unit: l.unit, qty: l.qty, price: l.price, vat: l.vat === 'exempt' ? '—' : `${l.vat}%`, amount: l.qty * l.price * (1 - (l.discount || 0) / 100) })),
+    net: i.totals.net,
+    vat: i.totals.vat,
+    total: i.total,
+    notes: i.notes,
+  };
 }
 
 export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNavigate }) {
@@ -63,7 +73,7 @@ export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNa
               {t('finance.recordPayment')}
             </Btn>
           )}
-          <Btn variant="soft" icon={Printer} onClick={() => printHtml(invoiceHtml(i, state.erp.org, partner, t))}>
+          <Btn variant="soft" icon={Printer} onClick={() => printHtml(invoicePrintHtml(invoiceDoc(i, state.erp.org, partner), t, (n) => fmtMoney(n, i.currency)))}>
             {t('finance.invoice.print')}
           </Btn>
           {i.order && access.can('sales', 'orders') && (
@@ -144,6 +154,14 @@ export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNa
                     </span>
                   </span>
                   <span className="text-[12.5px] font-bold tabular-nums">{fmtMoney(p.amount, p.currency)}</span>
+                  <button
+                    type="button"
+                    onClick={() => printHtml(receiptPrintHtml({ number: p.number, date: p.date, currency: p.currency, seller: { name: state.erp.org.name, taxCode: state.erp.org.taxCode, address: state.erp.org.address }, payer: i.company, amount: p.amount, method: t(`finance.method.${p.method}`), ref: p.ref, invoiceNumber: i.number }, t, (n) => fmtMoney(n, p.currency)))}
+                    className="grid h-7 w-7 place-items-center rounded-full text-ink-4 hover:bg-soft hover:text-ink"
+                    aria-label={`${t('books.print.button')} ${p.number}`}
+                  >
+                    <Printer size={14} />
+                  </button>
                   {can('payments', 'delete') && (
                     <button type="button" onClick={() => act.removePayment(p.id)} className="grid h-7 w-7 place-items-center rounded-full text-ink-4 hover:bg-soft hover:text-[#d64545]" aria-label={`Delete ${p.number}`}>
                       <Trash2 size={14} />

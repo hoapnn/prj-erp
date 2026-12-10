@@ -66,6 +66,7 @@ export const PERMISSIONS = {
     { id: 'accounts', label: 'Chart of accounts', actions: ['view', 'edit'] },
     { id: 'periods', label: 'Fiscal years and periods', actions: ['view', 'manage'] },
     { id: 'einvoice', label: 'E-invoices', actions: ['view', 'edit'] },
+    { id: 'approvals', label: 'Approvals', actions: ['view', 'approve'] },
     { id: 'bank', label: 'Bank reconciliation', actions: ['view', 'edit'] },
     { id: 'fx', label: 'Exchange rates', actions: ['view', 'edit'] },
     { id: 'org', label: 'Entities and branches', actions: ['view', 'manage'] },

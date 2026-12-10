@@ -6,6 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { audit, checkVersion, lockRow, need } from '../../platform/core';
 import { reverseLines, totals } from '../../../../src/platform/accounting/posting.js';
+import { gate } from './approvals';
 import { insertEntry } from './ledger';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -111,6 +112,8 @@ export async function postDraft(tx: Tx, ctx: Ctx, id: string, version: number | 
   if (d.status !== 'draft') throw new AppError('state', 'Nháp đã ghi sổ hoặc đã bỏ');
   const t = totals(d.lines);
   if (!t.balanced) throw new AppError('invalid', `Bút toán không cân hoặc thiếu dòng: Nợ ${t.debit} ≠ Có ${t.credit}`);
+  const pend = await gate(tx, ctx, 'journal_post', id, t.debit, null);
+  if (pend) return pend as never;
   const entry = await insertEntry(tx, ctx, {
     date: d.date, kind: 'manual', sourceType: 'manual', sourceId: d.id, memo: d.memo || 'Bút toán thủ công',
     lines: d.lines.map((l) => ({ account: l.account, debit: l.debit, credit: l.credit, partnerId: l.partnerId ?? null })),
