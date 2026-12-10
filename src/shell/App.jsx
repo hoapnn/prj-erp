@@ -1,7 +1,7 @@
 // ERP shell: sign-in, routing between modules, the layout every module shares (sidebar, top bar, page area),
 // module providers and overlays, banners, toasts. Modules are known only through their manifests.
 import { AnimatePresence, motion } from 'framer-motion';
-import { House, ServerCog, UserRound } from 'lucide-react';
+import { Bell, House, ServerCog, UserRound } from 'lucide-react';
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { serverLogout } from '../platform/api';
 import '../platform/auth/messages';
@@ -14,6 +14,7 @@ import { applyTheme } from '../platform/themes';
 import Toasts from '../ui/Toasts';
 import { PageSkeleton } from '../ui/ui';
 import Account from './Account';
+import Notifications from './Notifications';
 import { Waffle } from './AppSwitcher';
 import Console from './Console';
 import DefaultTopbar, { AccountMenu } from './DefaultTopbar';
@@ -23,7 +24,7 @@ import NotificationBell from './NotificationBell';
 import { ModuleOff, NoAccess, NotFound, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
 import Sidebar from './Sidebar';
 
-const SHELL_COMPONENTS = { home: Home, account: Account, console: Console, notfound: NotFound };
+const SHELL_COMPONENTS = { home: Home, account: Account, notifications: Notifications, console: Console, notfound: NotFound };
 
 /** The shell's own "module": Home, Account and (for Vạn Vật Số operators) Console */
 const shellModule = (operator) => ({
@@ -32,6 +33,7 @@ const shellModule = (operator) => ({
   theme: 'indigo',
   nav: [
     { id: 'home', label: 'shell.page.home', icon: House },
+    { id: 'notifications', label: 'shell.page.notifications', icon: Bell },
     { id: 'account', label: 'shell.page.account', icon: UserRound },
     ...(operator ? [{ id: 'console', label: 'shell.appNames.console', icon: ServerCog }] : []),
   ],
