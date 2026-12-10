@@ -82,7 +82,7 @@ export default {
     crm: { dashboard: 'Dashboard', contacts: 'Contacts', deals: 'Deals', tasks: 'Tasks', inbox: 'Inbox', calendar: 'Calendar', reports: 'Reports', channels: 'Channels', settings: 'CRM settings', companies: 'Companies', quotes: 'Quotes' },
     admin: { users: 'Users', org: 'Organization', roles: 'Roles & permissions', modules: 'Modules & licenses', security: 'Security & sign-in', audit: 'Audit log' },
     hr: { employees: 'Employees', leave: 'Leave', payroll: 'Payroll', recruiting: 'Recruiting' },
-    finance: { invoices: 'Invoices', payments: 'Payments', receivables: 'Receivables', payables: 'Payables', ledger: 'General ledger', accounts: 'Chart of accounts', periods: 'Fiscal years and periods', budgets: 'Budgets' },
+    finance: { invoices: 'Invoices', payments: 'Payments', receivables: 'Receivables', payables: 'Payables', ledger: 'General ledger', accounts: 'Chart of accounts', periods: 'Fiscal years and periods', einvoice: 'E-invoices', taxes: 'Tax rates', imports: 'Import Center', budgets: 'Budgets' },
     inventory: { items: 'Items', stock: 'Stock moves', warehouses: 'Warehouses' },
     procurement: { dashboard: 'Overview', requests: 'Purchase requests', orders: 'Purchase orders', receipts: 'Goods receipts', bills: 'Vendor bills', vendors: 'Vendors', settings: 'Purchasing settings' },
     projects: { dashboard: 'Overview', projects: 'Projects', tasks: 'Tasks', timesheets: 'Timesheets', budget: 'Budget & costs', settings: 'Projects settings' },

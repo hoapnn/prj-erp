@@ -251,3 +251,12 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       fiscal years and periods (create, close in order, reopen with reason; close refuses while manual drafts remain).
       New finance resources `ledger`, `accounts`, `periods`. Server 206 tests, `tests/legacy/erp_books.py` 18/18 at both widths.
       Not in this PR: statement labels are Vietnamese in every locale; cash flow is the indirect short form.
+- [x] PR B, e-invoice inbox, tax rates, Import Center (P0): inbox of every submission (all/queued/issued/failed/replaced), retry
+      creates a new submission (`:rN` key, failed ones stay immutable), provider configs (several providers, default per purpose),
+      error notices 04/SS-HĐĐT, replacement and adjustment invoices (replace / adjust up / down / info) as drafts then issue;
+      tax rates by effective date (shared legal list read-only, own rows closed never edited); Import Center 5-step wizard
+      (partner, product, opening balance from CSV: template, per-row check, dry run, commit, re-import skips duplicates, file
+      sha256 blocks the same file twice). New finance resources `einvoice`, `taxes`, `imports`. Server 211 tests, vitest 197,
+      `tests/legacy/erp_einvoice.py` 17/17 at both widths.
+      Not in this PR: only the `mock` provider has an adapter; `tax_rate` is not yet read by `priceLine`; the successor route is
+      `einvoice/successor` (params), not the sitemap path.

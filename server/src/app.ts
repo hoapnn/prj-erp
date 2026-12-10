@@ -10,6 +10,8 @@ import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
+import * as tax from './modules/finance/tax';
+import { createMockAdapter } from '../../src/platform/einvoice/index.js';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
 import * as purchasing from './modules/purchasing/service';
@@ -291,6 +293,19 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.get<P>('/api/v1/finance/ledger', (req) => run(req, (tx, ctx) => accounting.ledger(tx, ctx, req.query)));
   app.get<P>('/api/v1/finance/trial-balance', (req) => run(req, (tx, ctx) => accounting.trialBalance(tx, ctx, req.query)));
   app.get('/api/v1/finance/fiscal-years', (req) => run(req, (tx, ctx) => accounting.listFiscalYears(tx, ctx)));
+
+  // Hộp thông báo HĐĐT, cấu hình nhà cung cấp, thuế suất, danh sách lô nhập
+  app.get<P>('/api/v1/finance/einvoice', (req) => run(req, (tx, ctx) => einvoice.listSubmissions(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined })));
+  app.get('/api/v1/finance/einvoice/counts', (req) => run(req, (tx, ctx) => einvoice.submissionCounts(tx, ctx)));
+  app.post<P>('/api/v1/finance/einvoice/:id/retry', (req) => run(req, (tx, ctx) => einvoice.retrySubmission(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/einvoice/:id/process', (req) => run(req, (tx, ctx) => einvoice.processNow(tx, ctx, req.params.id, () => createMockAdapter() as never)));
+  app.get('/api/v1/finance/einvoice-configs', (req) => run(req, (tx, ctx) => einvoice.listConfigs(tx, ctx)));
+  app.post<P>('/api/v1/finance/einvoice-configs', (req, reply) => once(req, reply, (tx, ctx) => einvoice.createConfig(tx, ctx, req.body as never)));
+  app.get('/api/v1/finance/einvoice-notices', (req) => run(req, (tx, ctx) => einvoice.listNotices(tx, ctx)));
+  app.get<P>('/api/v1/finance/tax-rates', (req) => run(req, (tx, ctx) => tax.listTaxRates(tx, ctx, { kind: req.query.kind, at: req.query.at })));
+  app.post<P>('/api/v1/finance/tax-rates', (req, reply) => once(req, reply, (tx, ctx) => tax.createTaxRate(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/tax-rates/:id/close', (req) => run(req, (tx, ctx) => tax.closeTaxRate(tx, ctx, req.params.id, String((req.body as { validTo?: string } | undefined)?.validTo ?? ''))));
+  app.get('/api/v1/imports', (req) => run(req, (tx, ctx) => importer.listBatches(tx, ctx)));
 
   return app;
 }

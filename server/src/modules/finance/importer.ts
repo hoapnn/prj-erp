@@ -12,7 +12,7 @@ import { isTaxCode } from '../../../../src/platform/einvoice/index.js';
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const BatchIn = z.object({
   source: z.enum(['misa', 'fast', 'kiotviet', 'excel', 'other']),
-  kind: z.enum(['partner', 'invoice', 'receipt', 'journal']),
+  kind: z.enum(['partner', 'product', 'invoice', 'receipt', 'journal']),
   fileName: z.string().trim().min(1),
   fileSha256: z.string().regex(/^[0-9a-f]{64}$/),
   rows: z.array(z.object({ sourceKey: z.string().trim().min(1), data: z.record(z.unknown()) })).min(1).max(5000),
@@ -22,6 +22,10 @@ const PartnerRow = z.object({
   code: z.string().trim().min(1), name: z.string().trim().min(1), taxCode: z.string().optional(), email: z.string().email().optional(),
   province: z.string().optional(), paymentTermDays: z.number().int().min(0).max(365).default(0), roles: z.array(z.enum(['customer', 'supplier'])).default(['customer']),
 }).refine((p) => !p.taxCode || isTaxCode(p.taxCode), { message: 'Mã số thuế không hợp lệ', path: ['taxCode'] });
+const ProductRow = z.object({
+  code: z.string().trim().min(1), name: z.string().trim().min(1), unit: z.string().trim().min(1).default('cái'), unitPrice: z.number().min(0).default(0),
+  vatCode: z.enum(['exempt', '0', '5', '8', '10']).default('10'), kind: z.enum(['goods', 'service']).default('goods'),
+});
 const InvoiceRow = z.object({
   number: z.string().trim().min(1), issueDate: date, dueDate: date.optional(), partnerCode: z.string().trim().min(1), currency: z.string().length(3).optional(),
   einvoiceRef: z.string().optional(),
@@ -35,9 +39,9 @@ const JournalRow = z.object({
   number: z.string().trim().min(1), date, kind: z.enum(['opening', 'manual']).default('opening'), memo: z.string().default(''),
   lines: z.array(z.object({ account: z.string().regex(/^\d{3,10}$/), debit: z.number().min(0).default(0), credit: z.number().min(0).default(0), partnerCode: z.string().optional() })).min(2),
 });
-const SCHEMA = { partner: PartnerRow, invoice: InvoiceRow, receipt: ReceiptRow, journal: JournalRow } as const;
+const SCHEMA = { partner: PartnerRow, product: ProductRow, invoice: InvoiceRow, receipt: ReceiptRow, journal: JournalRow } as const;
 type Kind = keyof typeof SCHEMA;
-const TARGET: Record<Kind, string> = { partner: 'partner', invoice: 'invoice', receipt: 'receipt', journal: 'journal_entry' };
+const TARGET: Record<Kind, string> = { partner: 'partner', product: 'product', invoice: 'invoice', receipt: 'receipt', journal: 'journal_entry' };
 
 interface Batch { id: string; kind: Kind; status: string; version: number; [k: string]: unknown }
 
@@ -63,6 +67,12 @@ export async function getBatch(tx: Tx, ctx: Ctx, id: string) {
   if (!b) throw new AppError('not_found', 'Lô nhập không tồn tại');
   const rows = (await tx.query('SELECT row_no, source_key, status, errors, target_id FROM import_row WHERE batch_id = $1 ORDER BY row_no', [id])).rows;
   return { ...b, rows };
+}
+
+/** Các lô nhập gần đây (đầu Trung tâm Import) */
+export async function listBatches(tx: Tx, ctx: Ctx) {
+  need(ctx, 'finance', 'viewer');
+  return (await tx.query('SELECT id, source, kind, file_name, status, counts, created_at, committed_at, version FROM import_batch ORDER BY created_at DESC LIMIT 50')).rows;
 }
 
 const partnerByCode = async (tx: Tx, code: string) => (await tx.query('SELECT id FROM partner WHERE code = $1 OR external_ref = $1 ORDER BY (code = $1) DESC LIMIT 1', [code])).rows[0]?.id as string | undefined;
@@ -117,6 +127,15 @@ async function importRow(tx: Tx, ctx: Ctx, b: Batch, sourceKey: string, data: Re
       [ctx.tenantId, p.code, p.name, p.taxCode ?? null, p.email ?? null, JSON.stringify(p.province ? { province: p.province } : {}), p.paymentTermDays, p.roles, sourceKey],
     )).rows[0].id;
     await tx.query("INSERT INTO import_row_map (tenant_id, batch_id, source_key, target_table, target_id) VALUES ($1, $2, $3, 'partner', $4)", [ctx.tenantId, b.id, sourceKey, id]);
+    return id;
+  }
+  if (b.kind === 'product') {
+    const p = d as z.output<typeof ProductRow>;
+    const id = (await tx.query(
+      'INSERT INTO product (tenant_id, code, name, kind, unit, unit_price, vat_code, external_ref, created_by, updated_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9) RETURNING id',
+      [ctx.tenantId, p.code, p.name, p.kind, p.unit, p.unitPrice, p.vatCode, sourceKey, ctx.userId],
+    )).rows[0].id;
+    await tx.query("INSERT INTO import_row_map (tenant_id, batch_id, source_key, target_table, target_id) VALUES ($1, $2, $3, 'product', $4)", [ctx.tenantId, b.id, sourceKey, id]);
     return id;
   }
   if (b.kind === 'invoice') {
