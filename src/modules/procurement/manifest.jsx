@@ -1,6 +1,6 @@
 // Purchasing module manifest: purchase requests, purchase orders with an approval limit, vendors, goods receipts
 // (booked in Inventory through events) and vendor bills (paid by Finance through events).
-import { Building2, ClipboardList, FileText, LayoutGrid, ShoppingCart } from 'lucide-react';
+import { Building2, ClipboardList, FileText, LayoutGrid, PackageCheck, ShoppingCart } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
@@ -8,6 +8,7 @@ import { useAccess } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import Purchasing from '../../platform/master/Purchasing';
 import Bills from './pages/Bills';
 import Dashboard from './pages/Dashboard';
 import Orders from './pages/Orders';
@@ -35,6 +36,8 @@ export default defineModule({
     'procurement-orders': { path: 'orders', component: Orders, perm: ['orders'] },
     'procurement-vendors': { path: 'vendors', component: Vendors, perm: ['vendors'] },
     'procurement-bills': { path: 'bills', component: Bills, perm: ['bills'] },
+    // server-backed purchasing (only for organizations connected to the ERP server)
+    'procurement-server': { path: 'server', component: Purchasing, perm: ['orders'] },
   },
   nav: [
     { id: 'procurement', label: 'procurement.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -42,6 +45,7 @@ export default defineModule({
     { id: 'procurement-orders', label: 'procurement.nav.orders', icon: ShoppingCart, perm: ['orders'], badge: 'orders' },
     { id: 'procurement-vendors', label: 'procurement.nav.vendors', icon: Building2, perm: ['vendors'] },
     { id: 'procurement-bills', label: 'procurement.nav.bills', icon: FileText, perm: ['bills'], badge: 'bills' },
+    { id: 'procurement-server', label: 'purch.title', icon: PackageCheck, perm: ['orders'], server: true },
   ],
   Provider: ProcurementProvider,
   services: [ProcurementService],
