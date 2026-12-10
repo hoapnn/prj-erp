@@ -20,6 +20,13 @@ npm run typecheck
 Người dùng mẫu: `u-owner` (admin cả hai), `u-sales` (Bán hàng member, Tài chính viewer), `u-acct` (Tài chính manager),
 `u-cashier` (Tài chính member, không có Bán hàng), `u-view` (chỉ xem).
 
+## Triển khai Ubuntu và API cho app mobile
+
+- Runbook từng bước (PostgreSQL 16, vai trò, migrate, seed, systemd, nginx, HTTPS, backup): [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md). Script và mẫu cấu hình ở `deploy/` (`db-setup.sh`, `erp-api.env.example`, `erp-api.service`, `nginx-erp.conf`, `smoke.sh`).
+- `NODE_ENV=production` mặc định đăng nhập **session** (chỉ Bearer token từ `/auth/login`); header `x-user` bị từ chối. `ERP_AUTH=dev|session` chọn rõ; production + dev phải đặt thêm `ERP_DEV_AUTH=1`.
+- `npm run seed` nạp 3 tenant + dữ liệu đầy đủ cho `anphu` (`src/seed-full.ts`: mua hàng, trả hàng, hợp đồng, ticket, ngân hàng, HĐĐT, tài sản, bút toán tay). Mọi người dùng demo dùng chung mật khẩu `ERP_DEMO_PASSWORD` (mặc định `Demo-VVS-2026`, **đặt riêng trên máy có Internet**). Seed từ chối chạy nếu CSDL có tenant ngoài bộ demo (`ERP_SEED_FORCE=1` để ghi đè).
+- OpenAPI 3.0: [`openapi.json`](openapi.json), sinh từ `src/app.ts` bằng `npm run openapi`; `test/openapi.test.ts` kiểm file khớp route.
+
 ## Cấu trúc
 | Đường dẫn | Nội dung |
 |---|---|

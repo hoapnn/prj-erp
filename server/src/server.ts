@@ -6,9 +6,12 @@ import { fetchVcbRates } from './platform/fx/job';
 import { dailyMaintenance } from './platform/maintenance';
 import { drainOutbox } from './platform/outbox';
 
-// Đăng nhập dev tin header x-tenant/x-user: không chạy như vậy ở production nếu không cố ý bật
-if (process.env.NODE_ENV === 'production' && process.env.ERP_DEV_AUTH !== '1') {
-  console.error('Chưa có đăng nhập thật (Keycloak). Đặt ERP_DEV_AUTH=1 nếu cố ý chạy chế độ dev ở môi trường này.');
+// Chế độ đăng nhập: 'session' = chỉ Bearer token từ /auth/login (production, app mobile); 'dev' = thêm header x-tenant/x-user (chỉ dev/demo nội bộ).
+// ERP_AUTH=session|dev chọn rõ; không đặt thì production là 'session', còn lại là 'dev'. Production + 'dev' phải cố ý bật bằng ERP_DEV_AUTH=1.
+const production = process.env.NODE_ENV === 'production';
+const authMode: 'dev' | 'session' = process.env.ERP_AUTH === 'dev' || process.env.ERP_AUTH === 'session' ? process.env.ERP_AUTH : production ? 'session' : 'dev';
+if (production && authMode === 'dev' && process.env.ERP_DEV_AUTH !== '1') {
+  console.error('Chế độ đăng nhập dev tin header x-user, không dùng ở production. Dùng ERP_AUTH=session, hoặc đặt ERP_DEV_AUTH=1 nếu cố ý.');
   process.exit(1);
 }
 const db = createPool();
@@ -21,7 +24,7 @@ if (process.env.NODE_ENV === 'production') {
   }
 }
 // ERP_CORS: nguồn giao diện được gọi API (vd. http://localhost:5173,null); bỏ trống = cùng nguồn
-const app = buildApp({ db, auth: 'dev', today: process.env.ERP_TODAY, corsOrigins: (process.env.ERP_CORS || '').split(',').map((s) => s.trim()).filter(Boolean) });
+const app = buildApp({ db, auth: authMode, today: process.env.ERP_TODAY, corsOrigins: (process.env.ERP_CORS || '').split(',').map((s) => s.trim()).filter(Boolean) });
 const timer = setInterval(() => drainOutbox(db, CONSUMERS, { today: process.env.ERP_TODAY }).catch((e) => console.error('outbox', e)), 1000);
 // Tỷ giá VCB (Q4): mỗi giờ kiểm, sau 8 giờ sáng (giờ Việt Nam) mà hôm nay chưa lấy được thì lấy. Bật bằng ERP_FX_FETCH=1.
 let fxTimer: NodeJS.Timeout | undefined;
@@ -42,5 +45,5 @@ maintain();
 const maintTimer = setInterval(maintain, 24 * 3600e3);
 const port = Number(process.env.PORT || 3000);
 await app.listen({ port, host: '0.0.0.0' });
-console.log(`API http://localhost:${port}/api/v1`);
+console.log(`API http://localhost:${port}/api/v1 (đăng nhập: ${authMode})`);
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { clearInterval(timer); clearInterval(fxTimer); clearInterval(maintTimer); await app.close(); await db.end(); process.exit(0); });

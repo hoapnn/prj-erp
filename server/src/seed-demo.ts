@@ -13,8 +13,9 @@ import { drainOutbox } from './platform/outbox';
 type Level = 'viewer' | 'member' | 'manager' | 'admin';
 type Access = Partial<Record<'sales' | 'finance' | 'inventory' | 'procurement' | 'assets' | 'admin', Level>>;
 
+// Mật khẩu chung của mọi người dùng demo. Mặc định công khai trong repo: máy chủ có mạng ngoài phải đặt ERP_DEMO_PASSWORD khi seed (≥ 10 ký tự, có chữ và số).
+export const DEMO_PASSWORD = process.env.ERP_DEMO_PASSWORD || 'Demo-VVS-2026';
 /** Danh bạ tenant vvs như giao diện (src/platform/data/erp.js USERS), cấp quyền Bán hàng/Tài chính theo vai trò ở đó */
-export const DEMO_PASSWORD = 'Demo-VVS-2026';
 const VVS_USERS: [string, string, Access][] = [
   ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer', inventory: 'viewer', procurement: 'viewer', assets: 'viewer' }],
   ['ava', 'Ava Patel', { admin: 'admin', sales: 'admin', finance: 'viewer', inventory: 'admin', procurement: 'admin', assets: 'admin' }],
@@ -60,7 +61,7 @@ const VVS_PARTNERS: [string, number][] = [
 type L = [string, number, number?];
 
 /** Một ngữ cảnh làm việc trong tenant: chạy dịch vụ với người dùng và ngày nghiệp vụ cho trước */
-function worker(db: Db, tenantId: string, users: Record<string, string>, access: Record<string, Access>) {
+export function worker(db: Db, tenantId: string, users: Record<string, string>, access: Record<string, Access>) {
   const ctx = (user: string, today: string): Ctx => ({ tenantId, userId: users[user], access: access[user] as Ctx['access'], today });
   return {
     ctx,
