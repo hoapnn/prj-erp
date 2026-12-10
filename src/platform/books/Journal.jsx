@@ -1,13 +1,15 @@
 // Journal entries on the server: posted entries (never edited; fixed by a reversing entry) and manual drafts
 // (draft → post → reversed). Debit must equal credit before an entry can be posted; the database checks it again.
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { TODAY_ISO } from '../clock';
 import { useI18n } from '../i18n';
 import Drawer from '../../ui/Drawer';
+import { printHtml } from '../../ui/print';
 import { Btn, Card, Empty, Field, Modal, PageHeader, Pill, Reveal, Segmented, inputCls } from '../../ui/ui';
 import { FormModal, LoadError, NeedsServer, Row, useAct, useDebounced, useLoad, useMasterApi } from '../master/kit';
 import { useBookMoney } from './kit';
+import { entryPrintHtml } from './printDocs';
 import './messages';
 
 const KIND_TONE = { auto: 'grey', manual: 'blue', reversal: 'red', closing: 'amber', fx_reval: 'amber', opening: 'green' };
@@ -85,6 +87,16 @@ function EntryDrawer({ api, id, onClose, onChanged, onNavigate }) {
   const d = useLoad(() => (id ? api.get(`/finance/journal/${id}`) : null), [api, id]);
   const e = id ? d.data : null;
   const [rev, setRev] = useState(false);
+  const print = async () => {
+    const org = await api.get('/finance/org').catch(() => null);
+    const le = org?.legalEntities?.find((x) => x.is_default) || org?.legalEntities?.[0];
+    const a = le?.address || {};
+    printHtml(entryPrintHtml({
+      number: e.number, date: e.date, memo: e.memo,
+      seller: le ? { name: le.name, taxCode: le.tax_code, address: [a.line, a.district, a.province].filter(Boolean).join(', ') } : null,
+      lines: e.lines.map((l) => ({ account: l.account_code, name: l.account_name, partner: l.partner_name, debit: money.fromMinor(l.debit), credit: money.fromMinor(l.credit) })),
+    }, t, (n) => money(money.toMinor(n))));
+  };
   const canReverse = e && (e.kind === 'manual' || e.kind === 'opening') && !e.reversed_by;
   return (
     <Drawer open={!!id} onClose={onClose} width={560} label={e?.number}>
@@ -123,7 +135,10 @@ function EntryDrawer({ api, id, onClose, onChanged, onNavigate }) {
             </table>
           </section>
           {e.kind === 'auto' && <p className="mt-4 text-[12px] text-ink-4">{t('books.journal.autoHint')}</p>}
-          {canReverse && <div className="mt-5"><Btn variant="soft" onClick={() => setRev(true)}>{t('books.journal.reverse')}</Btn></div>}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Btn variant="soft" icon={Printer} onClick={print}>{t('books.print.button')}</Btn>
+            {canReverse && <Btn variant="soft" onClick={() => setRev(true)}>{t('books.journal.reverse')}</Btn>}
+          </div>
           <FormModal
             open={rev}
             onClose={() => setRev(false)}
@@ -180,7 +195,8 @@ function Editor({ api, state, onClose, onSaved, onPosted }) {
       if (!d) return;
       if (andPost) {
         const e = await act(() => api.post(`/finance/journal-drafts/${d.id}/post`, { version: d.version }));
-        if (e) onPosted(e);
+        if (e?.approvalPending) onSaved(d);
+        else if (e) onPosted(e);
       } else onSaved(d);
     } finally {
       setBusy(false);

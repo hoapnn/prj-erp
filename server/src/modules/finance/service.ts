@@ -8,6 +8,7 @@ import { priceLine, sumLines } from '../../platform/money';
 import { agingBucket } from '../../../../src/modules/finance/logic.js';
 import { snapshotBuyer } from '../master/partner';
 import { priceFor } from '../master/product';
+import { gate } from './approvals';
 import { postInvoice, postInvoiceVoid, postReceipt, postReceiptReversal } from './ledger';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -263,6 +264,8 @@ export async function issueInvoice(tx: Tx, ctx: Ctx, id: string, version: number
   if (inv.status !== 'draft') throw new AppError('state', 'Chỉ phát hành được hoá đơn nháp');
   const issueDate = ctx.today;
   if (inv.kind !== 'original') needPerm(ctx, 'finance.invoices.void', 'manager'); // điều chỉnh/thay thế: quyền như huỷ
+  const pend = await gate(tx, ctx, 'invoice_issue', id, Number(inv.total_base ?? inv.total), (inv.number as string | null) ?? null, { branchId: inv.branch_id as string | null });
+  if (pend) return pend as never; // chờ duyệt: trả dấu hiệu, không ném lỗi (ném lỗi sẽ huỷ yêu cầu vừa tạo)
   const number = await nextNumber(tx, ctx, 'invoice', issueDate, inv.branch_id as string | null);
   const due = addDays(issueDate, inv.payment_term_days);
   // ngoại tệ: tỷ giá ngày phát hành (Q4: phải thu dùng loại mặc định của tenant); CSDL tính *_base
@@ -295,6 +298,8 @@ export async function voidInvoice(tx: Tx, ctx: Ctx, id: string, input: z.input<t
     return getInvoice(tx, ctx, id);
   }
   if (inv.einvoice_ref) throw new AppError('state', 'Hoá đơn đã gửi CQT: lập hoá đơn điều chỉnh hoặc thay thế, không huỷ');
+  const pend = await gate(tx, ctx, 'invoice_void', id, Number(inv.total_base ?? inv.total), inv.number as string | null, { branchId: inv.branch_id as string | null });
+  if (pend) return pend as never;
   await tx.query("UPDATE invoice SET status = 'void', void_reason = $2, version = version + 1, updated_at = now(), updated_by = $3 WHERE id = $1", [id, v.reason, ctx.userId]);
   await postInvoiceVoid(tx, ctx, id, ctx.today);
   if (inv.order_id) await tx.query('UPDATE invoice_queue SET invoice_id = NULL WHERE order_id = $1', [inv.order_id]);
@@ -489,6 +494,8 @@ export async function reopenPeriod(tx: Tx, ctx: Ctx, id: string, input: z.input<
   const p = await lockRow<{ version: number; status: string; start_date: string; end_date: string }>(tx, 'fiscal_period', id, 'Kỳ kế toán');
   checkVersion(p, r.version);
   if (p.status !== 'closed') throw new AppError('state', 'Kỳ đang mở');
+  const pend = await gate(tx, ctx, 'period_reopen', id, 0, `${p.start_date}..${p.end_date}`);
+  if (pend) return pend as never;
   await tx.query("UPDATE fiscal_period SET status = 'open', closed_at = NULL, closed_by = NULL, reopen_reason = $2, version = version + 1 WHERE id = $1", [id, r.reason]);
   await audit(tx, ctx, 'finance', 'period.reopened', `${p.start_date}..${p.end_date}`, { reason: r.reason });
   return (await tx.query('SELECT * FROM fiscal_period WHERE id = $1', [id])).rows[0];

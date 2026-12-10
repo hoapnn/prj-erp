@@ -20,10 +20,10 @@ import DefaultTopbar, { AccountMenu } from './DefaultTopbar';
 import Home from './Home';
 import Login from './Login';
 import NotificationBell from './NotificationBell';
-import { NoAccess, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
+import { ModuleOff, NoAccess, NotFound, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
 import Sidebar from './Sidebar';
 
-const SHELL_COMPONENTS = { home: Home, account: Account, console: Console };
+const SHELL_COMPONENTS = { home: Home, account: Account, console: Console, notfound: NotFound };
 
 /** The shell's own "module": Home, Account and (for Vạn Vật Số operators) Console */
 const shellModule = (operator) => ({
@@ -288,7 +288,7 @@ function Shell() {
               <PageSkeleton key="sk" />
             ) : (
               <div key={page} className={fullHeight ? 'h-full' : 'min-h-full'}>
-                <PageBoundary>{Page ? <Page onNavigate={navigate} params={params} recordId={route.id} /> : <NoAccess page={page} module={module.id} onNavigate={navigate} />}</PageBoundary>
+                <PageBoundary>{Page ? <Page onNavigate={navigate} params={params} recordId={route.id} /> : (moduleOk ? <NoAccess page={page} module={module.id} onNavigate={navigate} /> : <ModuleOff module={module.id} page={page} onNavigate={navigate} />)}</PageBoundary>
               </div>
             )}
           </div>

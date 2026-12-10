@@ -158,7 +158,7 @@ export function httpFinanceActions({ useF, api, audit, toast, publish, tenantId,
     return inv;
   };
   const fail = (e) => {
-    toast(e.message, { tone: 'error' });
+    toast(e.message, e.code === 'approval_pending' ? {} : { tone: 'error' });
     syncFinance(useF, api).catch(() => {});
   };
   const later = (fn) => api.queue(fn).catch(fail);

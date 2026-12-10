@@ -40,6 +40,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Was this the server holding the action for approval (not a failure)? */
+export const isPending = (e) => e?.code === 'approval_pending';
+
 const clients = {};
 /**
  * The client of one organization. `who()` returns the user code to act as (read at each call, so a sign-in or a
@@ -81,6 +84,10 @@ export function apiClient(tenantId, who) {
         window.dispatchEvent(new CustomEvent('erp:session-expired', { detail: { tenantId } }));
       }
       throw new ApiError(res.status, data);
+    }
+    // a document under an approval rule: the server saved a request and did nothing else
+    if (data?.approvalRequired) {
+      throw new ApiError(202, { code: 'approval_pending', message: 'Đã gửi yêu cầu duyệt. Chứng từ chưa thay đổi cho đến khi được duyệt.', details: data });
     }
     return data;
   };

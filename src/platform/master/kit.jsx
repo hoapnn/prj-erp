@@ -1,9 +1,10 @@
 // Shared pieces of the server-backed master-data screens (partners, products, price lists, warehouses, stock).
 // They talk to the backend (server/) directly: no browser copy, so what's on screen is what the server holds.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, apiClient, apiEnabled } from '../api';
+import { ApiError, apiClient, apiEnabled, isPending } from '../api';
 import { useStore, useUi } from '../store';
 import { useI18n } from '../i18n';
+import '../shellMessages';
 import { Btn, Card, Empty, Field, Modal, Toggle, inputCls } from '../../ui/ui';
 
 /** The API client of the signed-in organization, or null when it keeps its data in the browser */
@@ -27,6 +28,10 @@ export function useAct() {
         if (ok) toast(ok);
         return r ?? true;
       } catch (e) {
+        if (isPending(e)) {
+          toast(errText(e));
+          return { approvalPending: true };
+        }
         toast(errText(e), { tone: 'error' });
         return undefined;
       }
@@ -68,6 +73,18 @@ export function NeedsServer() {
 export function LoadError({ error, onRetry }) {
   const { t } = useI18n();
   if (!error) return null;
+  // the server cannot be reached at all: a clear screen block, not a raw message
+  if (error.code === 'network' || error.status === 0) {
+    return (
+      <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 p-5 text-[13px] text-ink-2" data-screen="api-down">
+        <span>
+          <b className="block text-[14px] text-ink">{t('master.apiDown.title')}</b>
+          {t('master.apiDown.text')}
+        </span>
+        <Btn variant="soft" onClick={onRetry}>{t('master.apiDown.retry')}</Btn>
+      </Card>
+    );
+  }
   return (
     <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 p-4 text-[13px] text-ink-2">
       <span>{errText(error)}</span>
