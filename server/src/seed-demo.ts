@@ -11,13 +11,13 @@ import * as sales from './modules/sales/service';
 import { drainOutbox } from './platform/outbox';
 
 type Level = 'viewer' | 'member' | 'manager' | 'admin';
-type Access = Partial<Record<'sales' | 'finance' | 'inventory' | 'admin', Level>>;
+type Access = Partial<Record<'sales' | 'finance' | 'inventory' | 'procurement' | 'assets' | 'admin', Level>>;
 
 /** Danh bạ tenant vvs như giao diện (src/platform/data/erp.js USERS), cấp quyền Bán hàng/Tài chính theo vai trò ở đó */
 export const DEMO_PASSWORD = 'Demo-VVS-2026';
 const VVS_USERS: [string, string, Access][] = [
-  ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer', inventory: 'viewer' }],
-  ['ava', 'Ava Patel', { admin: 'admin', sales: 'admin', finance: 'viewer', inventory: 'admin' }],
+  ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer', inventory: 'viewer', procurement: 'viewer', assets: 'viewer' }],
+  ['ava', 'Ava Patel', { admin: 'admin', sales: 'admin', finance: 'viewer', inventory: 'admin', procurement: 'admin', assets: 'admin' }],
   ['marcus', 'Marcus Chen', { sales: 'manager' }],
   ['lena', 'Lena Okafor', { sales: 'member' }],
   ['diego', 'Diego Ruiz', { sales: 'member' }],
@@ -32,13 +32,13 @@ const VVS_USERS: [string, string, Access][] = [
   ['u-long', 'Vũ Hải Long', {}],
   ['u-nam', 'Hoàng Phúc Nam', {}],
   ['u-mai', 'Lý Tuyết Mai', {}],
-  ['u-trang', 'Hoàng Thu Trang', { sales: 'viewer', finance: 'admin' }],
+  ['u-trang', 'Hoàng Thu Trang', { sales: 'viewer', finance: 'admin', procurement: 'manager', assets: 'manager' }],
   ['u-hieu', 'Phạm Minh Hiếu', { finance: 'member' }],
   ['u-son', 'Mai Hồng Sơn', { finance: 'viewer' }],
   ['u-han', 'Bùi Ngọc Hân', {}],
   ['u-thu', 'Võ Hoài Thu', {}],
-  ['u-thinh', 'Phan Đức Thịnh', { sales: 'manager', inventory: 'admin' }],
-  ['u-quan', 'Đinh Văn Quân', { inventory: 'member' }],
+  ['u-thinh', 'Phan Đức Thịnh', { sales: 'manager', inventory: 'admin', procurement: 'admin', assets: 'admin' }],
+  ['u-quan', 'Đinh Văn Quân', { inventory: 'member', procurement: 'member' }],
 ];
 // [mã client của giao diện, tên, đơn vị, giá USD, thuế]
 const VVS_PRODUCTS: [string, string, string, number, string][] = [
@@ -406,4 +406,26 @@ export async function seedStock(db: Db) {
     }
   }
   return n;
+}
+
+/** Mua hàng và tài sản mẫu (0018, 0019): một nhà cung cấp, hạn mức duyệt, nhóm tài sản và vài tài sản đang khấu hao */
+export async function seedPurchasingAssets(db: Db) {
+  const tenants = (await db.query('SELECT id, currency FROM tenant ORDER BY code')).rows as { id: string; currency: string }[];
+  for (const t of tenants) {
+    const vnd = t.currency === 'VND';
+    await db.query('UPDATE business_settings SET po_approval_limit = $2, version = version + 1 WHERE tenant_id = $1', [t.id, vnd ? 20000000 : 1000]);
+    await db.query(
+      "INSERT INTO partner (tenant_id, code, name, tax_code, roles, payment_term_days) VALUES ($1, 'NCC-01', 'Công ty TNHH Linh kiện Việt', '0301234567', ARRAY['supplier'], 30)", [t.id]);
+    const cat = async (code: string, name: string, kind: string, account: string, months: number) =>
+      (await db.query('INSERT INTO asset_category (tenant_id, code, name, kind, asset_account, default_months) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [t.id, code, name, kind, account, months])).rows[0].id as string;
+    const fixed = await cat('TB', 'Thiết bị văn phòng', 'fixed', '211', 36);
+    const tool = await cat('CC', 'Công cụ dụng cụ', 'tool', '242', 12);
+    const asset = (code: string, name: string, c: string, kind: string, account: string, cost: number, months: number) =>
+      db.query(
+        `INSERT INTO fixed_asset (tenant_id, code, name, category_id, kind, asset_account, cost, acquired_on, start_period, months) VALUES ($1, $2, $3, $4, $5, $6, $7, '2026-10-12', '2026-11', $8)`,
+        [t.id, code, name, c, kind, account, cost, months]);
+    await asset('TS-0001', 'Máy chủ Dell PowerEdge', fixed, 'fixed', '211', vnd ? 72000000 : 3000, 36);
+    await asset('TS-0002', 'Laptop lập trình', fixed, 'fixed', '211', vnd ? 36000000 : 1500, 36);
+    await asset('CC-0001', 'Bộ dụng cụ lắp đặt', tool, 'tool', '242', vnd ? 12000000 : 500, 12);
+  }
 }
