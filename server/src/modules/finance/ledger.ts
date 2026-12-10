@@ -6,7 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { nextNumber } from '../../platform/core';
 import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
-import { assetDisposalLines, assetRunLines, billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
+import { assetAcquisitionLines, assetDisposalLines, assetOpeningLines, assetRunLines, billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
 
 interface PostLine {
   account: string;
@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 export async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -232,4 +232,25 @@ export async function postAssetDisposal(tx: Tx, ctx: Ctx, disposalId: string) {
   }, assetAcc(b)) as PostLine[];
   if (!posted.length) return null;
   return insertEntry(tx, ctx, { date: d.date, kind: 'auto', sourceType: 'asset_disposal', sourceId: disposalId, legalEntityId: null, branchId: null, memo: `Thanh lý tài sản ${d.code}`, lines: posted });
+}
+
+/** Mua tài sản (0024): Nợ nguyên giá + thuế / Có 331 (đối tác), 112 hoặc 111 */
+export async function postAssetAcquisition(tx: Tx, ctx: Ctx, acquisitionId: string) {
+  const b = await base(tx);
+  const q = (await tx.query(
+    `SELECT q.*, a.asset_account, a.code, a.cost FROM asset_acquisition q JOIN fixed_asset a ON a.id = q.asset_id WHERE q.id = $1`, [acquisitionId])).rows[0];
+  const posted = assetAcquisitionLines({
+    cost: minor(q.cost, b.prec), vat: minor(q.vat, b.prec), assetAccount: q.asset_account, source: q.source, partnerId: q.partner_id,
+  }, { payable: b.acc.payable, vatIn: b.acc.vat_in, bank: b.acc.bank, cash: b.acc.cash }) as PostLine[];
+  return insertEntry(tx, ctx, { date: q.date, kind: 'auto', sourceType: 'asset_acquisition', sourceId: acquisitionId, legalEntityId: null, branchId: null, memo: `Mua tài sản ${q.code}`, lines: posted });
+}
+
+/** Số dư đầu kỳ của tài sản: nguyên giá, hao mòn luỹ kế, phần còn lại vào tài khoản vốn đầu kỳ do người nhập chọn */
+export async function postAssetOpening(tx: Tx, ctx: Ctx, assetId: string, date: string, offsetAccount: string) {
+  const b = await base(tx);
+  const a = (await tx.query('SELECT * FROM fixed_asset WHERE id = $1', [assetId])).rows[0];
+  const posted = assetOpeningLines({
+    kind: a.kind, cost: minor(a.cost, b.prec), accumulated: minor(a.opening_accumulated, b.prec), assetAccount: a.asset_account, offsetAccount,
+  }, { accumDep: b.acc.accum_dep, accumDepIntangible: b.acc.accum_dep_intangible }) as PostLine[];
+  return insertEntry(tx, ctx, { date, kind: 'auto', sourceType: 'asset_opening', sourceId: assetId, legalEntityId: null, branchId: null, memo: `Số dư đầu kỳ tài sản ${a.code}`, lines: posted });
 }

@@ -78,3 +78,25 @@ describe('stockLines (phiếu kho)', () => {
     expect(() => stockLines({ kind: 'transfer', lines: [{ valueBase: 10 }] }, acc)).toThrow(/không có bút toán/);
   });
 });
+
+describe('tài sản: mua và số dư đầu kỳ', () => {
+  const acc = { payable: '331', vatIn: '1331', bank: '112', cash: '111', accumDep: '2141', accumDepIntangible: '2143' };
+  it('mua chịu: Nợ nguyên giá + thuế / Có 331 kèm đối tác', async () => {
+    const { assetAcquisitionLines, totals } = await import('../../src/platform/accounting/posting.js');
+    const l = assetAcquisitionLines({ cost: 1000, vat: 100, assetAccount: '211', source: 'payable', partnerId: 'p1' }, acc);
+    expect(l.map((x) => [x.account, x.debit, x.credit])).toEqual([['211', 1000, 0], ['1331', 100, 0], ['331', 0, 1100]]);
+    expect(l[2].partnerId).toBe('p1');
+    expect(totals(l).balanced).toBe(true);
+    expect(assetAcquisitionLines({ cost: 500, assetAccount: '242', source: 'cash' }, acc).map((x) => x.account)).toEqual(['242', '111']);
+    expect(() => assetAcquisitionLines({ cost: 0, assetAccount: '211', source: 'bank' }, acc)).toThrow();
+  });
+  it('đầu kỳ: TSCĐ có hao mòn luỹ kế, vô hình dùng 2143, công cụ chỉ ghi phần còn lại', async () => {
+    const { assetOpeningLines, totals } = await import('../../src/platform/accounting/posting.js');
+    const fixed = assetOpeningLines({ kind: 'fixed', cost: 1000, accumulated: 400, assetAccount: '211', offsetAccount: '41111' }, acc);
+    expect(fixed.map((x) => [x.account, x.debit, x.credit])).toEqual([['211', 1000, 0], ['2141', 0, 400], ['41111', 0, 600]]);
+    expect(totals(fixed).balanced).toBe(true);
+    expect(assetOpeningLines({ kind: 'fixed', cost: 1000, accumulated: 100, assetAccount: '2131', offsetAccount: 'X' }, acc)[1].account).toBe('2143');
+    expect(assetOpeningLines({ kind: 'tool', cost: 1000, accumulated: 400, assetAccount: '242', offsetAccount: 'X' }, acc).map((x) => [x.account, x.debit, x.credit])).toEqual([['242', 600, 0], ['X', 0, 600]]);
+    expect(() => assetOpeningLines({ kind: 'fixed', cost: 1000, accumulated: 1000, assetAccount: '211', offsetAccount: 'X' }, acc)).toThrow();
+  });
+});

@@ -290,3 +290,10 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       `tests/legacy/erp_shell.py` 18/18 at both widths.
       Not in this PR: gates on sales orders / purchase orders / credit limit, delegation of approvals, notification when a
       request is waiting, printing of server invoices from the E-invoice screen.
+- [x] PR F, assets on the ledger (P1, migration 0024, server only): buying an asset posts Dr 211x/213x (or 242) + Dr 1331 /
+      Cr 331 (with the supplier), 112 or 111 (`POST /assets/items/:id/acquire`, once per asset); registering an asset already in
+      use takes opening accumulated depreciation and posts Dr cost / Cr 2141 (2143) / Cr the opening-equity account the user
+      picks; the depreciation run then spreads only the remaining value, and disposal uses opening + posted depreciation.
+      Pure `assetAcquisitionLines` / `assetOpeningLines`. Server tests in `assetledger.test.ts`.
+      Not in this PR: screens (the Assets screen on the API is in #35, still open), link to a purchase order or vendor bill,
+      maintenance and subscriptions on the server, expense account by department (627/641/642).
