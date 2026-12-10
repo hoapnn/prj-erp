@@ -323,3 +323,10 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       next visit is planned in one step (repair/warranty → inspection, preventive stays). `?dueDays=N` lists what is due or overdue
       (reminders). Tab "Maintenance" in Assets on the API. Server +4 tests, `erp_purchasing` 20/20 at both widths.
       Not in this PR: subscriptions on the server, expense by department (627/641/642), changing the asset status to "in repair".
+- [x] PR L, sales contracts (P2, migration 0028): `sales_contract` (draft → active → terminated / expired), lines, one billing row per
+      period (unique, so a period is never invoiced twice). Pure schedule `platform/contracts/schedule.js` (month, quarter, year;
+      month-end clamping; periods counted from the start date so they do not drift). "Invoice due periods" and "run all due"
+      create DRAFT invoices (sales manager allowed without finance rights; issuing stays with finance and its approval). Renew,
+      terminate with a reason, auto-renew for a year, expire when the periods run out. Screen Sales → Contracts.
+      Server +4 tests, vitest 225, `erp_contracts` 7/7 at both widths.
+      Not in this PR: from a won deal or accepted quote, price changes mid-contract, proration of a first partial period, scheduled auto-run (the run is a button).
