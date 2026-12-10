@@ -7,6 +7,7 @@ import { useAccess, useApprovals } from '../../../platform/store';
 import { Btn, Card, CardTitle, Empty, Field, PageHeader, Pill, Reveal, cx, inputCls } from '../../../ui/ui';
 import PayslipDrawer from '../components/PayslipDrawer';
 import { monthRange } from '../data/calc';
+import { insuranceRows, pitRows, toCsv } from '../data/declare';
 import { runTotals, useHr, useHrActions, useStaff } from '../store';
 
 const vnd = (n) => `${Math.round(n).toLocaleString('vi-VN')} ₫`;
@@ -59,6 +60,8 @@ export default function Payroll({ params }) {
     const csv = rows.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv' })), download: `payroll-${run.month}.csv` }).click();
   };
+  const download = (name, rows) => Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv' })), download: name }).click();
+  const people = Object.fromEntries(staff.rows.map((r) => [r.id, { name: r.name, code: r.code, profile: r.profile }]));
   return (
     <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader
@@ -124,6 +127,12 @@ export default function Payroll({ params }) {
                 )}
                 <Btn variant="soft" icon={Download} onClick={exportCsv}>
                   {t('hr.payroll.export')}
+                </Btn>
+                <Btn variant="soft" icon={Download} onClick={() => download(`insurance-${run.month}.csv`, insuranceRows(run, people))}>
+                  {t('hr.payroll.exportInsurance')}
+                </Btn>
+                <Btn variant="soft" icon={Download} onClick={() => download(`pit-${run.month}.csv`, pitRows(run, people))}>
+                  {t('hr.payroll.exportPit')}
                 </Btn>
               </span>
             </div>

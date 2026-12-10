@@ -38,7 +38,7 @@ export function hrStore(tenantId) {
   return stores[tenantId];
 }
 
-export const NEW_PROFILE = { salary: 0, allowance: 0, contract: 'indefinite', contractEnd: '', dependents: 0, bank: '', taxCode: '' };
+export const NEW_PROFILE = { salary: 0, allowance: 0, contract: 'indefinite', contractEnd: '', dependents: 0, bank: '', taxCode: '', siBookNo: '', siSalary: 0, siRegisteredAt: '', hiCardNo: '', siPlace: '' };
 export const employeeCode = (users, id) => `NV-${String([...users].sort((a, b) => a.joined.localeCompare(b.joined) || a.id.localeCompare(b.id)).findIndex((u) => u.id === id) + 1).padStart(4, '0')}`;
 
 /** Working days a leave request takes inside a date range */
@@ -183,7 +183,7 @@ export function useHrActions() {
     const name = (id) => personById(id)?.name || id;
     return {
       saveProfile(id, p) {
-        S().setProfile(id, { ...p, salary: num(p.salary), allowance: num(p.allowance || 0), dependents: Math.max(0, num(p.dependents || 0)) });
+        S().setProfile(id, { ...p, salary: num(p.salary), allowance: num(p.allowance || 0), dependents: Math.max(0, num(p.dependents || 0)), siSalary: Math.max(0, num(p.siSalary || 0)) });
         audit('employee.updated', name(id), 'hr');
         toast(`${name(id)} saved`);
       },

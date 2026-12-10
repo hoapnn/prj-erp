@@ -312,3 +312,9 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       Limits: a return cannot exceed the amount still owed (refund from a supplier of an already paid bill is not supported);
       quantity capped per bill line. Bill drawer has "Return goods". Server 244 tests, `erp_purchasing` 16/16 at both widths.
       Not in this PR: supplier refund, debit-note document for the supplier, return against a bill-less receipt.
+- [x] PR J, BHXH profile + declaration data (P1): employee profile gets social-insurance book no., insured salary (empty = base salary;
+      payslip insurance base, capped as before), registration date, health card no., clinic. Payroll run exports insurance
+      (per person, employee + employer parts) and personal income tax CSV; pure `hr/data/declare.js`. Finance → "VAT declaration data"
+      (`GET /finance/vat-data?period=`): sales invoices with adjustments, supplier bills less purchase returns, VAT payable; CSV export.
+      CSV only, no XML for the tax office (decision D2). Server 245 tests, vitest 217, `erp_hr` 38/38 and `erp_returns` 10/10 at both widths.
+      Not in this PR: HR on the server, quarterly VAT split, sales/purchase ledger forms in the official layout.

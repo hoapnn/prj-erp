@@ -100,6 +100,16 @@ export default function EmployeeDrawer({ id, onClose }) {
             {row(t('hr.emp.taxCode'), p.taxCode)}
           </div>
         )}
+        {showPay && !edit && (
+          <div className="rounded-xl bg-white px-3.5 py-1.5 ring-1 ring-black/[.04]" data-insurance>
+            <p className="pt-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-4">{t('hr.emp.insurance')}</p>
+            {row(t('hr.emp.siBookNo'), p.siBookNo)}
+            {row(t('hr.emp.siSalary'), p.siSalary > 0 ? vnd(p.siSalary) : t('hr.emp.siSameAsBase'))}
+            {row(t('hr.emp.siRegisteredAt'), p.siRegisteredAt ? fmtDay(p.siRegisteredAt) : '')}
+            {row(t('hr.emp.hiCardNo'), p.hiCardNo)}
+            {row(t('hr.emp.siPlace'), p.siPlace)}
+          </div>
+        )}
         {edit && (
           <div className="space-y-3 rounded-xl bg-white p-3.5 ring-1 ring-black/[.04]">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -129,6 +139,21 @@ export default function EmployeeDrawer({ id, onClose }) {
               </Field>
               <Field label={t('hr.emp.taxCode')}>
                 <input value={edit.taxCode} onChange={set('taxCode')} className={inputCls} />
+              </Field>
+              <Field label={t('hr.emp.siBookNo')}>
+                <input value={edit.siBookNo || ''} onChange={set('siBookNo')} className={inputCls} />
+              </Field>
+              <Field label={t('hr.emp.siSalary')}>
+                <input type="number" min="0" value={edit.siSalary || 0} onChange={set('siSalary')} className={inputCls} aria-label={t('hr.emp.siSalary')} />
+              </Field>
+              <Field label={t('hr.emp.siRegisteredAt')}>
+                <input type="date" value={edit.siRegisteredAt || ''} onChange={set('siRegisteredAt')} className={inputCls} />
+              </Field>
+              <Field label={t('hr.emp.hiCardNo')}>
+                <input value={edit.hiCardNo || ''} onChange={set('hiCardNo')} className={inputCls} />
+              </Field>
+              <Field label={t('hr.emp.siPlace')}>
+                <input value={edit.siPlace || ''} onChange={set('siPlace')} className={inputCls} />
               </Field>
             </div>
             <div className="flex gap-2">
