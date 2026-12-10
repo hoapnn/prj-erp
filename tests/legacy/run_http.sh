@@ -18,7 +18,7 @@ API=$!
 trap 'kill $API 2>/dev/null' EXIT
 for i in $(seq 30); do curl -sf "http://127.0.0.1:$PORT/api/v1/health" >/dev/null && break; sleep 1; done
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(erp_sales erp_finance erp_master erp_books erp_einvoice erp_auth)
+[ ${#suites[@]} -eq 0 ] && suites=(erp_sales erp_finance erp_master erp_purchasing erp_books erp_einvoice erp_auth)
 fail=0
 for s in "${suites[@]}"; do
   sizes=("1512 822" "390 844")

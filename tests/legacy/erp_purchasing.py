@@ -1,0 +1,81 @@
+# Server-backed Purchasing and fixed assets screens against the real API.
+# Run through tests/legacy/run_http.sh erp_purchasing (needs the backend; the screens are hidden for browser-only tenants).
+import asyncio, sys
+from playwright.async_api import async_playwright
+from legacy_env import ERP_URL, LAUNCH, OUT
+from legacy_shim import SHIM
+U = ERP_URL
+W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (1512, 822)
+O = OUT
+res = []
+def ok(name, cond, extra=''):
+    res.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(**LAUNCH, args=['--no-sandbox'])
+        pg = await b.new_page(viewport={'width': W, 'height': H}); await pg.add_init_script(SHIM)
+        errs = []
+        pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('response', lambda r: r.status >= 400 and errs.append(f'{r.status} {r.url}'))
+        await pg.goto(U + '#/procurement/server'); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(1600)
+        await pg.evaluate("window.__vvsDispatch({ type: 'session/login', tenantId: 'vvs', userId: 'u-thinh' })"); await pg.wait_for_timeout(500)
+        await pg.evaluate("location.hash = '#/procurement/server'"); await pg.wait_for_timeout(1200)
+        go = lambda h: pg.evaluate(f"location.hash = '{h}'")
+        main = lambda: pg.inner_text('main')
+        dlg = lambda: pg.locator('[role=dialog]')
+        drawer = lambda: pg.locator('aside:has(h2)')
+        tab = lambda n: pg.locator('main').get_by_role('button', name=n, exact=True).first
+        txt = await main()
+        ok('purchasing screen from the server', 'Purchasing' in txt and 'No purchase orders' in txt, txt[:140])
+        await pg.screenshot(path=O + 'p_orders.png')
+        await pg.locator('main').get_by_role('button', name='New purchase order').last.click(); await pg.wait_for_timeout(600)
+        sel = dlg().locator('select')
+        await sel.nth(0).select_option(index=1)
+        await sel.nth(1).select_option(index=1)
+        await dlg().locator('input[type=number]').nth(0).fill('4'); await dlg().locator('input[type=number]').nth(1).fill('50')
+        await pg.screenshot(path=O + 'p_order_form.png')
+        await dlg().get_by_role('button', name='Save').click(); await pg.wait_for_timeout(1400)
+        aside = await drawer().inner_text()
+        ok('order created as draft with a server number', 'DM-2026-' in aside and 'Draft' in aside, aside[:160])
+        await drawer().get_by_role('button', name='Submit for approval').click(); await pg.wait_for_timeout(1200)
+        aside = await drawer().inner_text()
+        ok('under the limit: approved at once', 'Approved' in aside, aside[:160])
+        await drawer().get_by_role('button', name='Receive goods').click(); await pg.wait_for_timeout(500)
+        await dlg().locator('input[type=number]').nth(0).fill('4'); await dlg().get_by_role('button', name='Save').click(); await pg.wait_for_timeout(1400)
+        aside = await drawer().inner_text()
+        ok('goods received in full', 'Received' in aside and 'NH-2026-' in aside, aside[:260])
+        await drawer().get_by_role('button', name='Record supplier bill').click(); await pg.wait_for_timeout(500)
+        await dlg().locator('input').nth(0).fill('E2E-HD-1'); await dlg().locator('input[type=number]').nth(0).fill('4')
+        await dlg().get_by_role('button', name='Save').click(); await pg.wait_for_timeout(1400)
+        ok('bill recorded', 'HM-2026-' in await drawer().inner_text(), (await drawer().inner_text())[-200:])
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await tab('Bills').click(); await pg.wait_for_timeout(800)
+        ok('bill listed as open', 'E2E-HD-1' in await main())
+        await pg.locator('main button:has-text("E2E-HD-1")').first.click(); await pg.wait_for_timeout(700)
+        await drawer().get_by_role('button', name='Pay').click(); await pg.wait_for_timeout(500)
+        await dlg().get_by_role('button', name='Save').click(); await pg.wait_for_timeout(1400)
+        ok('bill paid in full', 'Paid' in await drawer().inner_text(), (await drawer().inner_text())[:200])
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await tab('Payables').click(); await pg.wait_for_timeout(800)
+        ok('payables tab loads', 'Total payable' in await main())
+        await pg.screenshot(path=O + 'p_payables.png')
+        # fixed assets
+        await go('#/assets/server'); await pg.wait_for_timeout(1400)
+        txt = await main()
+        ok('asset register from the server', 'Fixed assets and tools' in txt and 'TS-0001' in txt and 'Máy chủ Dell PowerEdge' in txt, txt[:160])
+        await pg.screenshot(path=O + 'p_assets.png')
+        await pg.locator('main button:has-text("TS-0001")').first.click(); await pg.wait_for_timeout(700)
+        ok('asset detail', 'Net book value' in await drawer().inner_text())
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await tab('Depreciation runs').click(); await pg.wait_for_timeout(600)
+        await pg.get_by_role('button', name='Run depreciation').first.click(); await pg.wait_for_timeout(400)
+        await dlg().locator('input').nth(0).fill('2026-11'); await dlg().get_by_role('button', name='Save').click(); await pg.wait_for_timeout(1000)
+        ok('month not finished: refused with the reason', '2026-11' not in (await main()).split('Depreciation runs')[-1][:80] or 'No period run yet' in await main(), (await main())[:200])
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await tab('Categories').click(); await pg.wait_for_timeout(600)
+        ok('categories listed', 'Thiết bị văn phòng' in await main())
+        ok('no console errors', not [e for e in errs if '409' not in e and 'Failed to load resource' not in e], errs[:3])
+        await b.close()
+    n = sum(res); print(f'{n}/{len(res)} passed')
+asyncio.run(main())
