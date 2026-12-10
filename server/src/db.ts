@@ -56,6 +56,8 @@ export interface Ctx {
   perms?: string[];
   /** Phạm vi dữ liệu theo module: own/team/department/all (0008, Q21) */
   scopes?: Record<string, string>;
+  /** Phiên đăng nhập (đăng nhập thật); bỏ trống ở chế độ dev */
+  sessionId?: string;
   today: string;
 }
 

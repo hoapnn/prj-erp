@@ -243,3 +243,30 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       invoices, receipts, receivables; server-side numbering, idempotency keys, optimistic locking, outbox + consumer.
       16 tests on a real PostgreSQL (flow, tenant isolation, concurrent numbering, API); CI job with a postgres service.
 - [ ] Frontend `http` adapter for Sales and Finance; legacy suites against the API
+
+## Sitemap v3 missing features (2026-12-10, stacked PRs into vanvatso-erp, P0 → P1 → P2)
+- [x] PR A, accounting screens (P0, tenant on the API): chart of accounts (add detail account, stop/resume), manual journal
+      (draft → post → reverse, migration 0020 `journal_draft`), ledger with running balance, trial balance by level + CSV,
+      financial statements (balance sheet, income statement, indirect cash flow; pure `platform/accounting/statements.js`),
+      fiscal years and periods (create, close in order, reopen with reason; close refuses while manual drafts remain).
+      New finance resources `ledger`, `accounts`, `periods`. Server 206 tests, `tests/legacy/erp_books.py` 18/18 at both widths.
+      Not in this PR: statement labels are Vietnamese in every locale; cash flow is the indirect short form.
+- [x] PR B, e-invoice inbox, tax rates, Import Center (P0): inbox of every submission (all/queued/issued/failed/replaced), retry
+      creates a new submission (`:rN` key, failed ones stay immutable), provider configs (several providers, default per purpose),
+      error notices 04/SS-HĐĐT, replacement and adjustment invoices (replace / adjust up / down / info) as drafts then issue;
+      tax rates by effective date (shared legal list read-only, own rows closed never edited); Import Center 5-step wizard
+      (partner, product, opening balance from CSV: template, per-row check, dry run, commit, re-import skips duplicates, file
+      sha256 blocks the same file twice). New finance resources `einvoice`, `taxes`, `imports`. Server 211 tests, vitest 197,
+      `tests/legacy/erp_einvoice.py` 17/17 at both widths.
+      Not in this PR: only the `mock` provider has an adapter; `tax_rate` is not yet read by `priceLine`; the successor route is
+      `einvoice/successor` (params), not the sitemap path.
+- [x] PR C, real sign-in and roles on the server (P0, migration 0021): scrypt passwords, session tokens (only SHA-256 stored;
+      12 h absolute, 2 h idle, revoked on logout/password change/disable), lockout after 5 wrong tries for 15 min, invite and
+      forgot/reset links (single use; sent through the outbox event `auth.token.issued`, shown only with ERP_AUTH_DEV_TOKENS=1),
+      TOTP two-step verification, SSO bridge (HMAC-signed assertion with ERP_SSO_SECRET), user admin API (invite, role per module,
+      disable, reset MFA; role changes apply on the next request). Pure policy `src/platform/auth/policy.js`.
+      Frontend (build with VITE_ERP_AUTH=session): real sign-in form with code step, forgot/reset/activation by link, Account →
+      Security panel (MFA, change password, sessions), Admin → "Users and roles (server)", expired session returns to sign-in.
+      Server 223 tests, vitest 202, `tests/legacy/erp_auth.py` 18/18 at both widths.
+      Not in this PR: no mail service (links go to the outbox), no real OIDC code exchange (bridge only), users invited on the
+      server are not yet created in the browser workspace store (sign-in says so), dev header sign-in stays for demos.

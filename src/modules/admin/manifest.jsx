@@ -1,5 +1,6 @@
 // Administration module: the tenant's users, organization, roles, module licences, security and audit log.
-import { Boxes, Briefcase, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import { Boxes, Briefcase, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
+import UsersServer from '../../platform/auth/UsersServer';
 import { defineModule } from '../../platform/registry';
 import Audit from './pages/Audit';
 import Billing from './pages/Billing';
@@ -23,6 +24,7 @@ export default defineModule({
   pages: {
     admin: { path: '', component: Overview, perm: ['users'] },
     'admin-users': { path: 'users', component: UsersPage, perm: ['users'] },
+    'admin-users-server': { path: 'users-server', component: UsersServer, perm: ['users'] },
     'admin-org': { path: 'organization', component: Org, perm: ['org'] },
     'admin-roles': { path: 'roles', component: Roles, perm: ['roles'] },
     'admin-modules': { path: 'modules', component: Modules, perm: ['modules'] },
@@ -35,6 +37,7 @@ export default defineModule({
   nav: [
     { id: 'admin', label: 'shell.nav.adminOverview', icon: LayoutDashboard, perm: ['users'] },
     { id: 'admin-users', label: 'shell.nav.adminUsers', icon: Users, perm: ['users'] },
+    { id: 'admin-users-server', label: 'auth.users.title', icon: UserCog, perm: ['users'], server: true },
     { id: 'admin-org', label: 'shell.nav.adminOrg', icon: Network, perm: ['org'] },
     { id: 'admin-roles', label: 'shell.nav.adminRoles', icon: KeyRound, perm: ['roles'] },
     { id: 'admin-modules', label: 'shell.nav.adminModules', icon: Boxes, perm: ['modules'] },

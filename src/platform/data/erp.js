@@ -62,6 +62,12 @@ export const PERMISSIONS = {
     { id: 'payments', label: 'Payments', actions: ['view', 'create', 'delete'] },
     { id: 'receivables', label: 'Receivables', actions: ['view', 'export'] },
     { id: 'payables', label: 'Payables', actions: ['view', 'create', 'export'] },
+    { id: 'ledger', label: 'General ledger', actions: ['view', 'create', 'approve', 'export'] },
+    { id: 'accounts', label: 'Chart of accounts', actions: ['view', 'edit'] },
+    { id: 'periods', label: 'Fiscal years and periods', actions: ['view', 'manage'] },
+    { id: 'einvoice', label: 'E-invoices', actions: ['view', 'edit'] },
+    { id: 'taxes', label: 'Tax rates', actions: ['view', 'manage'] },
+    { id: 'imports', label: 'Import Center', actions: ['view', 'manage'] },
   ],
   inventory: [
     { id: 'dashboard', label: 'Overview', actions: ['view'] },

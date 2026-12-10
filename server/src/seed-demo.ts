@@ -5,17 +5,19 @@
 //   - tenant 'anphu', 'minhlong' (đã có từ seedDemo): thêm vài tháng mua bán, giao hàng, hoá đơn, thu tiền tiếng Việt
 import { CONSUMERS } from './consumers';
 import { type Ctx, type Db, inTenant } from './db';
+import { hashPassword } from './modules/auth/service';
 import * as finance from './modules/finance/service';
 import * as sales from './modules/sales/service';
 import { drainOutbox } from './platform/outbox';
 
 type Level = 'viewer' | 'member' | 'manager' | 'admin';
-type Access = Partial<Record<'sales' | 'finance' | 'inventory' | 'procurement' | 'assets', Level>>;
+type Access = Partial<Record<'sales' | 'finance' | 'inventory' | 'procurement' | 'assets' | 'admin', Level>>;
 
 /** Danh bạ tenant vvs như giao diện (src/platform/data/erp.js USERS), cấp quyền Bán hàng/Tài chính theo vai trò ở đó */
+export const DEMO_PASSWORD = 'Demo-VVS-2026';
 const VVS_USERS: [string, string, Access][] = [
   ['u-minh', 'Nguyễn Hoàng Minh', { sales: 'viewer', finance: 'viewer', inventory: 'viewer', procurement: 'viewer', assets: 'viewer' }],
-  ['ava', 'Ava Patel', { sales: 'admin', finance: 'viewer', inventory: 'admin', procurement: 'admin', assets: 'admin' }],
+  ['ava', 'Ava Patel', { admin: 'admin', sales: 'admin', finance: 'viewer', inventory: 'admin', procurement: 'admin', assets: 'admin' }],
   ['marcus', 'Marcus Chen', { sales: 'manager' }],
   ['lena', 'Lena Okafor', { sales: 'member' }],
   ['diego', 'Diego Ruiz', { sales: 'member' }],
@@ -80,6 +82,11 @@ export async function seedVvs(db: Db) {
     access[code] = acc;
     for (const [m, role] of Object.entries(acc)) await db.query('SELECT grant_module_level($1, $2, $3, $4)', [tenantId, users[code], m, role]);
   }
+  // Đăng nhập thật cho bản demo: mọi người dùng vvs dùng chung một mật khẩu demo (đổi ngay khi dùng thật)
+  await db.query('UPDATE app_user SET password_hash = $2, password_changed_at = now() WHERE tenant_id = $1', [tenantId, await hashPassword(DEMO_PASSWORD)]);
+  // Hoá đơn điện tử: pháp nhân có địa chỉ và một cấu hình sandbox (mock) để hộp thông báo HĐĐT có dữ liệu
+  await db.query('UPDATE legal_entity SET address = $2 WHERE tenant_id = $1', [tenantId, JSON.stringify({ line: '12 Nguyễn Huệ', district: 'Quận 1', province: 'TP. Hồ Chí Minh' })]);
+  await db.query("INSERT INTO einvoice_config (tenant_id, provider_id, template_code, series, purpose, is_default) VALUES ($1, 'mock', '1', 'C26TAA', 'sale', true)", [tenantId]);
   const partners: Record<string, string> = {};
   for (const [i, [name, term]] of VVS_PARTNERS.entries()) {
     partners[name] = (await db.query('INSERT INTO partner (tenant_id, code, name, payment_term_days, address) VALUES ($1, $2, $3, $4, $5) RETURNING id',

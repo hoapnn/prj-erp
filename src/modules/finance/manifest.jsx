@@ -1,9 +1,18 @@
 // Finance module manifest: invoices from delivered orders, payments, receivables.
-import { Banknote, FileText, HandCoins, LayoutGrid, Landmark, Wallet } from 'lucide-react';
+import { Banknote, BookOpen, CalendarRange, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
 import { useAccess } from '../../platform/store';
+import Accounts from '../../platform/books/Accounts';
+import EInvoice from '../../platform/books/EInvoice';
+import ImportCenter from '../../platform/books/ImportCenter';
+import Journal from '../../platform/books/Journal';
+import Ledger from '../../platform/books/Ledger';
+import Periods from '../../platform/books/Periods';
+import Successor from '../../platform/books/Successor';
+import TaxRates from '../../platform/books/TaxRates';
+import { Statements, TrialBalance } from '../../platform/books/Reports';
 import { OrderInvoice, PartnerFinance } from './components/Contributions';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
@@ -35,6 +44,16 @@ export default defineModule({
     'finance-payments': { path: 'payments', component: Payments, perm: ['payments'] },
     'finance-receivables': { path: 'receivables', component: Receivables, perm: ['receivables'] },
     'finance-payables': { path: 'payables', component: Payables, perm: ['payables'] },
+    'finance-accounts': { path: 'accounts', component: Accounts, perm: ['accounts'] },
+    'finance-journal': { path: 'journal', component: Journal, perm: ['ledger'] },
+    'finance-ledger': { path: 'ledger', component: Ledger, perm: ['ledger'] },
+    'finance-trial-balance': { path: 'trial-balance', component: TrialBalance, perm: ['ledger'] },
+    'finance-statements': { path: 'statements', component: Statements, perm: ['ledger'] },
+    'finance-periods': { path: 'periods', component: Periods, perm: ['periods'] },
+    'finance-einvoice': { path: 'einvoice', component: EInvoice, perm: ['einvoice'] },
+    'finance-einvoice-successor': { path: 'einvoice/successor', component: Successor, perm: ['einvoice'] },
+    'finance-tax-rates': { path: 'tax-rates', component: TaxRates, perm: ['taxes'] },
+    'finance-imports': { path: 'imports', component: ImportCenter, perm: ['imports'] },
   },
   nav: [
     { id: 'finance', label: 'finance.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'], badge: 'ready' },
@@ -42,6 +61,15 @@ export default defineModule({
     { id: 'finance-payments', label: 'finance.nav.payments', icon: Banknote, perm: ['payments'] },
     { id: 'finance-receivables', label: 'finance.nav.receivables', icon: Wallet, perm: ['receivables'], badge: 'overdue' },
     { id: 'finance-payables', label: 'finance.nav.payables', icon: HandCoins, perm: ['payables'], badge: 'payDue' },
+    { id: 'finance-accounts', label: 'books.nav.accounts', icon: ListTree, perm: ['accounts'], server: true },
+    { id: 'finance-journal', label: 'books.nav.journal', icon: BookOpen, perm: ['ledger'], server: true },
+    { id: 'finance-ledger', label: 'books.nav.ledger', icon: Table2, perm: ['ledger'], server: true },
+    { id: 'finance-trial-balance', label: 'books.nav.trialBalance', icon: Scale, perm: ['ledger'], server: true },
+    { id: 'finance-statements', label: 'books.nav.statements', icon: FileText, perm: ['ledger'], server: true },
+    { id: 'finance-periods', label: 'books.nav.periods', icon: CalendarRange, perm: ['periods'], server: true },
+    { id: 'finance-einvoice', label: 'books.nav.einvoice', icon: FilePenLine, perm: ['einvoice'], server: true },
+    { id: 'finance-tax-rates', label: 'books.nav.taxRates', icon: Percent, perm: ['taxes'], server: true },
+    { id: 'finance-imports', label: 'books.nav.imports', icon: FileInput, perm: ['imports'], server: true },
   ],
   Provider: FinanceProvider,
   services: [FinanceService],

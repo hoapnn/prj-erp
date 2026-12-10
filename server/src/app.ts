@@ -4,11 +4,15 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import { type Ctx, type Db, type Tx, inTenant, todayVN } from './db';
 import { AppError, fromPg } from './errors';
+import * as auth from './modules/auth/service';
 import * as assets from './modules/assets/service';
+import * as accounting from './modules/finance/accounting';
 import * as bank from './modules/finance/bank';
 import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
+import * as tax from './modules/finance/tax';
+import { createMockAdapter } from '../../src/platform/einvoice/index.js';
 import * as partner from './modules/master/partner';
 import * as product from './modules/master/product';
 import * as purchasing from './modules/purchasing/service';
@@ -17,8 +21,8 @@ import * as sales from './modules/sales/service';
 
 export interface AppOptions {
   db: Db;
-  /** 'dev': đăng nhập bằng header x-tenant, x-user (mã). Chế độ khác chưa có (Keycloak, DB Plan v2 mục 1.7). */
-  auth?: 'dev';
+  /** 'dev': header x-tenant, x-user (mã) hoặc Bearer. 'session': chỉ Bearer (đăng nhập thật, migration 0021). */
+  auth?: 'dev' | 'session';
   /** Ngày nghiệp vụ cố định (demo, test); bỏ trống là hôm nay theo giờ Việt Nam */
   today?: string;
   /** Nguồn giao diện được gọi API từ trình duyệt (CORS, chỉ dev/demo): danh sách, '*' hoặc 'null' cho file:// */
@@ -31,7 +35,9 @@ declare module 'fastify' {
   }
 }
 
-export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptions) {
+const PUBLIC_AUTH = new Set(['/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso']);
+
+export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: AppOptions) {
   const app = Fastify({ logger: false });
 
   // CORS cho giao diện chạy ở nguồn khác (vite dev, bản dựng mở bằng file://). Production đặt giao diện cùng nguồn.
@@ -40,7 +46,7 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
       const origin = req.headers.origin;
       if (!origin || !(corsOrigins.includes('*') || corsOrigins.includes(origin))) return;
       reply.header('access-control-allow-origin', origin).header('vary', 'origin')
-        .header('access-control-allow-headers', 'content-type, idempotency-key, x-tenant, x-user')
+        .header('access-control-allow-headers', 'content-type, idempotency-key, x-tenant, x-user, authorization')
         .header('access-control-allow-methods', 'GET, POST, PATCH, DELETE, OPTIONS')
         .header('access-control-expose-headers', 'idempotent-replay');
       if (req.method === 'OPTIONS') return reply.status(204).send();
@@ -50,8 +56,15 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.decorateRequest('ctx', null as unknown as Ctx);
   app.addHook('onRequest', async (req) => {
     const path = req.url.split('?')[0];
-    if (req.method === 'OPTIONS' || !path.startsWith('/api/v1/') || path === '/api/v1/health') return;
-    if (auth !== 'dev') throw new AppError('unauthorized', 'Chưa cấu hình đăng nhập');
+    if (req.method === 'OPTIONS' || !path.startsWith('/api/v1/') || path === '/api/v1/health' || PUBLIC_AUTH.has(path)) return;
+    const bearer = /^Bearer (.+)$/i.exec(String(req.headers.authorization ?? ''))?.[1];
+    if (bearer) {
+      const s = await auth.resolveBearer(db, bearer);
+      if (!s) throw new AppError('unauthorized', 'Phiên đăng nhập đã hết hạn hoặc bị thu hồi', { reason: 'session' });
+      req.ctx = { tenantId: s.tenant_id, userId: s.user_id, sessionId: s.session_id, access: s.access, perms: s.perms, scopes: s.scopes, today: today || todayVN() };
+      return;
+    }
+    if (auth_ !== 'dev') throw new AppError('unauthorized', 'Cần đăng nhập', { reason: 'session' });
     const t = req.headers['x-tenant'];
     const u = req.headers['x-user'];
     if (typeof t !== 'string' || typeof u !== 'string') throw new AppError('unauthorized', 'Thiếu x-tenant hoặc x-user');
@@ -272,6 +285,59 @@ export function buildApp({ db, auth = 'dev', today, corsOrigins = [] }: AppOptio
   app.post<P>('/api/v1/finance/fiscal-years', (req, reply) => once(req, reply, (tx, ctx) => finance.createFiscalYear(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/periods/:id/close', (req) => run(req, (tx, ctx) => finance.closePeriod(tx, ctx, req.params.id, version(req.body))));
   app.post<P>('/api/v1/finance/periods/:id/reopen', (req) => run(req, (tx, ctx) => finance.reopenPeriod(tx, ctx, req.params.id, req.body as never)));
+
+
+  // Kế toán sổ cái: tài khoản, bút toán thủ công, sổ cái, bảng cân đối phát sinh, năm tài chính
+  app.get<P>('/api/v1/finance/accounts', (req) => run(req, (tx, ctx) => accounting.listAccounts(tx, ctx, { active: req.query.active === undefined ? undefined : req.query.active === 'true', q: req.query.q })));
+  app.post<P>('/api/v1/finance/accounts', (req, reply) => once(req, reply, (tx, ctx) => accounting.createAccount(tx, ctx, req.body as never)));
+  app.patch<{ Params: { code: string }; Body: Record<string, unknown> }>('/api/v1/finance/accounts/:code', (req) => run(req, (tx, ctx) => accounting.updateAccount(tx, ctx, req.params.code, req.body as never)));
+  app.get<P>('/api/v1/finance/journal', (req) => run(req, (tx, ctx) => accounting.listEntries(tx, ctx, { from: req.query.from, to: req.query.to, kind: req.query.kind, q: req.query.q, limit: Number(req.query.limit) || undefined })));
+  app.get<P>('/api/v1/finance/journal/:id', (req) => run(req, (tx, ctx) => accounting.getEntry(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/finance/journal/:id/reverse', (req, reply) => once(req, reply, (tx, ctx) => accounting.reverseEntry(tx, ctx, req.params.id, req.body as never, ctx.today)));
+  app.get<P>('/api/v1/finance/journal-drafts', (req) => run(req, (tx, ctx) => accounting.listDrafts(tx, ctx, req.query.status)));
+  app.post<P>('/api/v1/finance/journal-drafts', (req, reply) => once(req, reply, (tx, ctx) => accounting.createDraft(tx, ctx, req.body as never)));
+  app.get<P>('/api/v1/finance/journal-drafts/:id', (req) => run(req, (tx, ctx) => accounting.getDraft(tx, ctx, req.params.id)));
+  app.patch<P>('/api/v1/finance/journal-drafts/:id', (req) => run(req, (tx, ctx) => accounting.updateDraft(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/finance/journal-drafts/:id/post', (req) => run(req, (tx, ctx) => accounting.postDraft(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/journal-drafts/:id/discard', (req) => run(req, (tx, ctx) => accounting.discardDraft(tx, ctx, req.params.id, version(req.body))));
+  app.get<P>('/api/v1/finance/ledger', (req) => run(req, (tx, ctx) => accounting.ledger(tx, ctx, req.query)));
+  app.get<P>('/api/v1/finance/trial-balance', (req) => run(req, (tx, ctx) => accounting.trialBalance(tx, ctx, req.query)));
+  app.get('/api/v1/finance/fiscal-years', (req) => run(req, (tx, ctx) => accounting.listFiscalYears(tx, ctx)));
+
+  // Hộp thông báo HĐĐT, cấu hình nhà cung cấp, thuế suất, danh sách lô nhập
+  app.get<P>('/api/v1/finance/einvoice', (req) => run(req, (tx, ctx) => einvoice.listSubmissions(tx, ctx, { status: req.query.status, limit: Number(req.query.limit) || undefined })));
+  app.get('/api/v1/finance/einvoice/counts', (req) => run(req, (tx, ctx) => einvoice.submissionCounts(tx, ctx)));
+  app.post<P>('/api/v1/finance/einvoice/:id/retry', (req) => run(req, (tx, ctx) => einvoice.retrySubmission(tx, ctx, req.params.id, version(req.body))));
+  app.post<P>('/api/v1/finance/einvoice/:id/process', (req) => run(req, (tx, ctx) => einvoice.processNow(tx, ctx, req.params.id, () => createMockAdapter() as never)));
+  app.get('/api/v1/finance/einvoice-configs', (req) => run(req, (tx, ctx) => einvoice.listConfigs(tx, ctx)));
+  app.post<P>('/api/v1/finance/einvoice-configs', (req, reply) => once(req, reply, (tx, ctx) => einvoice.createConfig(tx, ctx, req.body as never)));
+  app.get('/api/v1/finance/einvoice-notices', (req) => run(req, (tx, ctx) => einvoice.listNotices(tx, ctx)));
+  app.get<P>('/api/v1/finance/tax-rates', (req) => run(req, (tx, ctx) => tax.listTaxRates(tx, ctx, { kind: req.query.kind, at: req.query.at })));
+  app.post<P>('/api/v1/finance/tax-rates', (req, reply) => once(req, reply, (tx, ctx) => tax.createTaxRate(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/finance/tax-rates/:id/close', (req) => run(req, (tx, ctx) => tax.closeTaxRate(tx, ctx, req.params.id, String((req.body as { validTo?: string } | undefined)?.validTo ?? ''))));
+  app.get('/api/v1/imports', (req) => run(req, (tx, ctx) => importer.listBatches(tx, ctx)));
+
+  // ───────── Đăng nhập thật (0021) ─────────
+  const ua = (req: FastifyRequest) => String(req.headers['user-agent'] ?? '');
+  app.post('/api/v1/auth/login', (req) => auth.login(db, req.body as never, ua(req)));
+  app.post('/api/v1/auth/forgot', (req) => auth.forgotPassword(db, req.body as never));
+  app.post('/api/v1/auth/reset', (req) => auth.resetPassword(db, req.body as never));
+  app.post<P>('/api/v1/auth/sso', (req) => auth.ssoCallback(db, String((req.body as { assertion?: string } | undefined)?.assertion ?? ''), ua(req)));
+  app.post('/api/v1/auth/logout', (req) => auth.logout(db, req.ctx));
+  app.get('/api/v1/auth/me', (req) => run(req, (tx, ctx) => auth.me(tx, ctx)));
+  app.get('/api/v1/auth/sessions', (req) => run(req, (tx, ctx) => auth.listSessions(tx, ctx)));
+  app.delete<P>('/api/v1/auth/sessions/:id', (req) => run(req, (tx, ctx) => auth.revokeSession(tx, ctx, req.params.id)));
+  app.post('/api/v1/auth/password', (req) => run(req, (tx, ctx) => auth.changePassword(tx, ctx, req.body as never)));
+  app.post('/api/v1/auth/mfa/setup', (req) => run(req, (tx, ctx) => auth.mfaSetup(tx, ctx)));
+  app.post('/api/v1/auth/mfa/enable', (req) => run(req, (tx, ctx) => auth.mfaEnable(tx, ctx, String((req.body as { code?: string })?.code ?? ''))));
+  app.post('/api/v1/auth/mfa/disable', (req) => run(req, (tx, ctx) => auth.mfaDisable(tx, ctx, String((req.body as { password?: string })?.password ?? ''), String((req.body as { code?: string })?.code ?? ''))));
+  app.get('/api/v1/admin/users', (req) => run(req, (tx, ctx) => auth.listUsers(tx, ctx)));
+  app.get('/api/v1/admin/roles', (req) => run(req, (tx, ctx) => auth.listRoles(tx, ctx)));
+  app.post<P>('/api/v1/admin/users', (req, reply) => once(req, reply, (tx, ctx) => auth.inviteUser(tx, ctx, req.body as never)));
+  app.post<P>('/api/v1/admin/users/:id/invite', (req) => run(req, (tx, ctx) => auth.resendInvite(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/admin/users/:id/role', (req) => run(req, (tx, ctx) => auth.setUserRole(tx, ctx, req.params.id, req.body as never)));
+  app.post<P>('/api/v1/admin/users/:id/status', (req) => run(req, (tx, ctx) => auth.setUserStatus(tx, ctx, req.params.id, (req.body as { status: 'active' | 'disabled' }).status)));
+  app.post<P>('/api/v1/admin/users/:id/mfa-reset', (req) => run(req, (tx, ctx) => auth.mfaReset(tx, ctx, req.params.id)));
 
   return app;
 }

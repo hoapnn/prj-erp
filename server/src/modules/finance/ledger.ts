@@ -35,8 +35,8 @@ const ACC = (b: Base, foreign: boolean) => ({
   fxGain: b.acc.fx_gain, fxLoss: b.acc.fx_loss,
 });
 
-async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal'; sourceType: 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal'; sourceId: string;
+export async function insertEntry(tx: Tx, ctx: Ctx, e: {
+  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
