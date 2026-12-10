@@ -336,3 +336,8 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       contract link and Inbox reference. Screen Sales → Service tickets with a conversation drawer.
       Server +4 tests, vitest unit +5, `erp_tickets` 8/8 at both widths.
       Not in this PR: SLA in business hours, email in/out, the CRM module's own screens (CRM stays local), auto-assign rules.
+- [x] PR N, notification center (P2, front end only): page `#/notifications` (shell) with the full history, unread filter, module filter,
+      open / mark read, and Preferences: per kind of event (deals, tasks, approvals, billing, renewals, maintenance …) an in-app and an
+      email switch, saved in the person's preferences. Switching a kind off in-app hides it from the bell, its unread count and the
+      page. The bell has a "See all" link. `erp_shell` 22/22 at both widths; erp_smoke, erp_crm3, erp_hr re-run green.
+      Not in this PR: sending email (the choice is saved, real sending needs an email service), push, per-module rules for who is told.

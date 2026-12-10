@@ -4,6 +4,7 @@ import { MODULES } from '../platform/data/erp';
 import { useI18n } from '../platform/i18n';
 import { useNotifications } from '../platform/store';
 import { Popover, cx } from '../ui/ui';
+import './messages.notifications';
 
 const KIND_ICON = { deal: SquareKanban, won: Trophy, lead: UserPlus, task: SquareCheck, message: MessageCircle };
 const MOD = Object.fromEntries(MODULES.map((m) => [m.id, m]));
@@ -41,6 +42,7 @@ export default function NotificationBell({ module, onNavigate }) {
       <Popover open={open} onClose={() => setOpen(false)} className="w-[340px] max-w-[calc(100vw-24px)] max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[64px] max-sm:w-auto">
         <div className="flex items-center justify-between px-2.5 pb-1 pt-1.5">
           <span className="text-[13px] font-bold text-ink">{t('shell.notifications.title')}</span>
+          <button onClick={() => { setOpen(false); onNavigate('notifications'); }} className="rounded-full px-2 py-1 text-[11.5px] font-semibold text-ink-3 hover:bg-soft">{t('shell.notif.seeAll')}</button>
           <button onClick={readAll} className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-brand-700 hover:bg-brand-50">
             <CheckCheck size={13} /> {t('shell.notifications.markAll')}
           </button>

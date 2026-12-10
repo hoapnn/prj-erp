@@ -661,10 +661,25 @@ export const useUi = () => useContext(UiCtx);
 /** Current actor, their roles, can(module, resource, action) and scopeFor(module). See access.js. */
 export const useAccess = () => useContext(StoreCtx).access;
 export const usePrefs = () => useContext(StoreCtx).state.prefs;
-/** Shared notification center: optionally only one module's notifications. */
+/** Kinds of event a person can choose channels for; anything else counts as 'other' */
+export const NOTIFY_KINDS = ['deal', 'won', 'lead', 'task', 'message', 'approval', 'billing', 'renewal', 'subscription', 'maintenance', 'other'];
+export const notifyKind = (n) => (NOTIFY_KINDS.includes(n.kind) ? n.kind : 'other');
+const DEFAULT_CHANNELS = { app: true, email: false };
+/** Per-kind channels of the signed-in person: { get(kind) → {app, email}, set(kind, patch) }; stored in their preferences */
+export function useNotificationPrefs() {
+  const { state, dispatch } = useContext(StoreCtx);
+  const map = state.prefs.notify || {};
+  return useMemo(() => ({
+    get: (kind) => ({ ...DEFAULT_CHANNELS, ...(map[kind] || {}) }),
+    set: (kind, patch) => dispatch({ type: 'prefs/set', patch: { notify: { ...map, [kind]: { ...DEFAULT_CHANNELS, ...(map[kind] || {}), ...patch } } } }),
+  }), [map, dispatch]);
+}
+/** Shared notification center: optionally only one module's notifications. Kinds the person switched off in-app are left out. */
 export function useNotifications(module) {
   const { state, dispatch } = useContext(StoreCtx);
-  const list = module ? state.notifications.filter((n) => n.module === module) : state.notifications;
+  const muted = state.prefs.notify || {};
+  const shown = state.notifications.filter((n) => muted[notifyKind(n)]?.app !== false);
+  const list = module ? shown.filter((n) => n.module === module) : shown;
   return { list, unread: list.filter((n) => !n.read).length, add: (n) => dispatch({ type: 'notif/add', n: { module, ...n } }), readAll: () => dispatch({ type: 'notif/readAll', module }), read: (id) => dispatch({ type: 'notif/read', id }) };
 }
 /** Shared tasks and calendar events, optionally only one module's */

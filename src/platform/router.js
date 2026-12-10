@@ -4,7 +4,7 @@
 import { findPage, getModule } from './registry';
 
 /** Pages owned by the shell itself rather than by a module */
-export const SHELL_PAGES = ['home', 'account', 'console', 'login', 'notfound'];
+export const SHELL_PAGES = ['home', 'account', 'notifications', 'console', 'login', 'notfound'];
 // addresses that belong to the sign-in screen, not to a page
 const AUTH_HASHES = ['login', 'reset', 'invite'];
 
