@@ -306,3 +306,9 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
 - [x] PR G, Assets screen: ledger actions (P1): "Record purchase" on an asset (source: on credit / bank / cash, supplier, input VAT,
       date) and opening balance fields on "Register asset" (accumulated depreciation, cut-off date, opening equity account, next
       depreciation month, months left); the drawer shows whether the asset is on the ledger. `erp_purchasing.py` 15/15 at both widths.
+- [x] PR I, purchase return (P1, migration 0026): `purchase_return` against a vendor bill; goods go out of stock (issue move, counter
+      account 3388) and the entry is Dr 331 / Cr 3388 (156 when stock_gl is off) or expense / Cr 1331, pure `purchaseReturnLines`
+      (the bill entry reversed). `vendor_bill.returned`; amount owed = total − paid − returned, payables and pay() follow.
+      Limits: a return cannot exceed the amount still owed (refund from a supplier of an already paid bill is not supported);
+      quantity capped per bill line. Bill drawer has "Return goods". Server 244 tests, `erp_purchasing` 16/16 at both widths.
+      Not in this PR: supplier refund, debit-note document for the supplier, return against a bill-less receipt.

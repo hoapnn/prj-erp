@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { billLines, totals, vendorPaymentLines } from '../../src/platform/accounting/posting.js';
+import { billLines, purchaseReturnLines, totals, vendorPaymentLines } from '../../src/platform/accounting/posting.js';
 import { checkMatch, dueDate, needsApproval, openToBill, openToReceive, orderStatusAfterReceive } from '../../src/platform/purchasing/match.js';
 
 const lines = [
@@ -54,5 +54,13 @@ describe('định khoản hoá đơn mua và trả tiền', () => {
     expect(vendorPaymentLines({ amountBase: 500, method: 'cash' }, c).map((x) => [x.account, x.debit, x.credit])).toEqual([['331', 500, 0], ['111', 0, 500]]);
     expect(vendorPaymentLines({ amountBase: 500, method: 'bank' }, c)[1].account).toBe('112');
     expect(() => vendorPaymentLines({ amountBase: 0, method: 'cash' }, c)).toThrow(RangeError);
+  });
+  it('trả hàng mua: đảo hoá đơn, Nợ 331 trước; kho bật thì Có 3388, tắt thì Có 156; dịch vụ Có chi phí', () => {
+    const r = purchaseReturnLines(bill, acc);
+    expect(totals(r).balanced).toBe(true);
+    expect(r[0]).toMatchObject({ account: '331', debit: bill.totalBase, credit: 0 });
+    expect(r.every((x, i) => i === 0 || x.debit === 0)).toBe(true);
+    expect(r.filter((x) => x.credit > 0).map((x) => x.account)).toContain('1331');
+    expect(purchaseReturnLines(bill, { ...acc, stockGl: false }).some((x) => x.account === '156' && x.credit > 0)).toBe(true);
   });
 });

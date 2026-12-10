@@ -11,7 +11,7 @@ const vi = {
     submit: 'Gửi duyệt', approve: 'Duyệt', reject: 'Từ chối', reopen: 'Trả về nháp', send: 'Gửi nhà cung cấp', receive: 'Nhận hàng', recordBill: 'Ghi hoá đơn người bán', cancel: 'Huỷ đơn',
     receiveHint: 'Hàng hoá vào kho theo giá đơn mua; dịch vụ chỉ ghi nhận đã nhận.', billHint: 'Chỉ lập hoá đơn cho phần đã nhận mà chưa có hoá đơn (đối chiếu ba bên).',
     nothingOpen: 'Không còn dòng nào để chọn.', open: 'Còn', vendorInvoice: 'Số hoá đơn của người bán', billRecorded: 'Đã ghi hoá đơn',
-    noBills: 'Chưa có hoá đơn mua', due: 'Hạn', balance: 'Còn nợ', paid: 'Đã trả', pay: 'Trả tiền', amount: 'Số tiền', methodLabel: 'Hình thức', method: { bank: 'Chuyển khoản', cash: 'Tiền mặt' }, paidOk: 'Đã ghi trả tiền',
+    noBills: 'Chưa có hoá đơn mua', due: 'Hạn', balance: 'Còn nợ', paid: 'Đã trả', pay: 'Trả tiền', amount: 'Số tiền', methodLabel: 'Hình thức', method: { bank: 'Chuyển khoản', cash: 'Tiền mặt' }, paidOk: 'Đã ghi trả tiền', returned: 'Đã trả hàng', returnGoods: 'Trả hàng mua', returnHint: 'Trả hàng đã ghi hoá đơn: xuất kho và giảm công nợ phải trả.', returnReason: 'Lý do trả', returnedOk: 'Đã lập phiếu trả hàng mua',
     totalOwed: 'Tổng còn phải trả', noPayables: 'Không còn công nợ phải trả', billCount: '{count} hoá đơn', overdue: 'Quá hạn',
   },
 };
@@ -25,7 +25,7 @@ const en = {
     submit: 'Submit for approval', approve: 'Approve', reject: 'Reject', reopen: 'Back to draft', send: 'Send to supplier', receive: 'Receive goods', recordBill: 'Record supplier bill', cancel: 'Cancel order',
     receiveHint: 'Goods go into stock at the order price; services are only marked received.', billHint: 'Bill only what was received and not billed yet (three-way match).',
     nothingOpen: 'No lines left to pick.', open: 'Open', vendorInvoice: 'Supplier invoice number', billRecorded: 'Bill recorded',
-    noBills: 'No supplier bills', due: 'Due', balance: 'Balance', paid: 'Paid', pay: 'Pay', amount: 'Amount', methodLabel: 'Method', method: { bank: 'Bank transfer', cash: 'Cash' }, paidOk: 'Payment recorded',
+    noBills: 'No supplier bills', due: 'Due', balance: 'Balance', paid: 'Paid', pay: 'Pay', amount: 'Amount', methodLabel: 'Method', method: { bank: 'Bank transfer', cash: 'Cash' }, paidOk: 'Payment recorded', returned: 'Returned', returnGoods: 'Return goods', returnHint: 'Send back goods already billed: stock goes out and the amount owed drops.', returnReason: 'Reason', returnedOk: 'Purchase return recorded',
     totalOwed: 'Total payable', noPayables: 'Nothing payable', billCount: '{count} bills', overdue: 'Overdue',
   },
 };

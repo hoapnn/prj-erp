@@ -284,9 +284,13 @@ export async function getBill(tx: Tx, ctx: Ctx, id: string) {
   const b = (await tx.query(
     `SELECT b.*, p.name AS partner_name, o.number AS order_number FROM vendor_bill b JOIN partner p ON p.id = b.partner_id JOIN purchase_order o ON o.id = b.order_id WHERE b.id = $1`, [id])).rows[0];
   if (!b) throw new AppError('not_found', 'Hoá đơn mua không tồn tại');
-  const lines = (await tx.query('SELECT * FROM vendor_bill_line WHERE bill_id = $1 ORDER BY line_no', [id])).rows;
+  const lines = (await tx.query(
+    `SELECT l.*, o.name, o.unit, coalesce((SELECT sum(r.qty) FROM purchase_return_line r JOIN purchase_return pr ON pr.id = r.return_id WHERE pr.bill_id = l.bill_id AND r.bill_line_no = l.line_no), 0) AS returned_qty
+       FROM vendor_bill_line l JOIN vendor_bill b ON b.id = l.bill_id JOIN purchase_order_line o ON o.order_id = b.order_id AND o.line_no = l.order_line_no
+      WHERE l.bill_id = $1 ORDER BY l.line_no`, [id])).rows;
   const payments = (await tx.query('SELECT id, number, date, amount, method FROM vendor_payment WHERE bill_id = $1 ORDER BY date, number', [id])).rows;
-  return { ...b, lines, payments };
+  const returns = (await tx.query('SELECT id, number, return_date, total, reason FROM purchase_return WHERE bill_id = $1 ORDER BY return_date, number', [id])).rows;
+  return { ...b, lines, payments, returns };
 }
 
 export async function listBills(tx: Tx, ctx: Ctx, q: { status?: string; overdue?: boolean }) {
@@ -296,7 +300,7 @@ export async function listBills(tx: Tx, ctx: Ctx, q: { status?: string; overdue?
   if (q.status) where.push(`b.status = $${params.push(q.status)}`);
   if (q.overdue) where.push(`b.status = 'open' AND b.due_date < $${params.push(ctx.today)}`);
   return (await tx.query(
-    `SELECT b.id, b.number, b.vendor_invoice, b.date, b.due_date, b.total, b.paid, b.total - b.paid AS balance, b.status, p.name AS partner_name
+    `SELECT b.id, b.number, b.vendor_invoice, b.date, b.due_date, b.total, b.paid, b.returned, b.total - b.paid - b.returned AS balance, b.status, p.name AS partner_name
        FROM vendor_bill b JOIN partner p ON p.id = b.partner_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY b.due_date, b.number LIMIT 500`, params)).rows;
 }
 
@@ -304,8 +308,8 @@ export async function listBills(tx: Tx, ctx: Ctx, q: { status?: string; overdue?
 export async function pay(tx: Tx, ctx: Ctx, billId: string, input: z.input<typeof PaymentIn>) {
   need(ctx, 'procurement', 'manager');
   const p = PaymentIn.parse(input);
-  const b = await lockRow<{ version: number; number: string; total: string; paid: string; partner_id: string }>(tx, 'vendor_bill', billId, 'Hoá đơn mua');
-  const balance = Number(b.total) - Number(b.paid);
+  const b = await lockRow<{ version: number; number: string; total: string; paid: string; returned: string; partner_id: string }>(tx, 'vendor_bill', billId, 'Hoá đơn mua');
+  const balance = Number(b.total) - Number(b.paid) - Number(b.returned);
   if (cmp(p.amount, balance) > 0) throw new AppError('state', `Số trả vượt số còn nợ (${balance})`);
   const day = p.date || ctx.today;
   const number = await nextNumber(tx, ctx, 'vendor_payment', day);
@@ -313,7 +317,7 @@ export async function pay(tx: Tx, ctx: Ctx, billId: string, input: z.input<typeo
     'INSERT INTO vendor_payment (tenant_id, number, bill_id, partner_id, date, amount, method, note, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id',
     [ctx.tenantId, number, billId, b.partner_id, day, p.amount, p.method, p.note, ctx.userId])).rows[0].id as string;
   const paid = toNumber(add(b.paid, p.amount));
-  await tx.query('UPDATE vendor_bill SET paid = $2, status = $3, version = version + 1, updated_at = now(), updated_by = $4 WHERE id = $1', [billId, paid, cmp(paid, b.total) === 0 ? 'paid' : 'open', ctx.userId]);
+  await tx.query('UPDATE vendor_bill SET paid = $2, status = $3, version = version + 1, updated_at = now(), updated_by = $4 WHERE id = $1', [billId, paid, cmp(toNumber(add(paid, b.returned)), b.total) === 0 ? 'paid' : 'open', ctx.userId]);
   await postVendorPayment(tx, ctx, pid);
   await audit(tx, ctx, 'procurement', 'bill.paid', b.number, { amount: p.amount });
   return getBill(tx, ctx, billId);
@@ -323,8 +327,8 @@ export async function pay(tx: Tx, ctx: Ctx, billId: string, input: z.input<typeo
 export async function payables(tx: Tx, ctx: Ctx) {
   need(ctx, 'procurement', 'viewer');
   return (await tx.query(
-    `SELECT p.id AS partner_id, p.code, p.name, count(*)::int AS bills, sum(b.total - b.paid) AS balance,
-            coalesce(sum(b.total - b.paid) FILTER (WHERE b.due_date < $1), 0) AS overdue
+    `SELECT p.id AS partner_id, p.code, p.name, count(*)::int AS bills, sum(b.total - b.paid - b.returned) AS balance,
+            coalesce(sum(b.total - b.paid - b.returned) FILTER (WHERE b.due_date < $1), 0) AS overdue
        FROM vendor_bill b JOIN partner p ON p.id = b.partner_id WHERE b.status = 'open' GROUP BY p.id, p.code, p.name ORDER BY balance DESC`, [ctx.today])).rows;
 }
 

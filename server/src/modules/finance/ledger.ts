@@ -6,7 +6,7 @@ import type { Ctx, Tx } from '../../db';
 import { AppError } from '../../errors';
 import { nextNumber } from '../../platform/core';
 import { mul, precision, round, toBase, toNumber } from '../../platform/decimal.js';
-import { assetAcquisitionLines, assetDisposalLines, assetOpeningLines, assetRunLines, billLines, invoiceLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
+import { assetAcquisitionLines, assetDisposalLines, assetOpeningLines, assetRunLines, billLines, invoiceLines, purchaseReturnLines, receiptLines, reverseLines, stockLines, totals, vendorPaymentLines } from '../../../../src/platform/accounting/posting.js';
 
 interface PostLine {
   account: string;
@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 export async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening' | 'purchase_return'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);
@@ -163,10 +163,12 @@ export async function postStockMove(tx: Tx, ctx: Ctx, moveId: string) {
   const lines = (await tx.query('SELECT product_id, qty, value, value_sign FROM stock_move_line WHERE move_id = $1 ORDER BY line_no', [moveId])).rows;
   // hàng khách trả lại nhập kho: đối ứng là giá vốn hàng bán (Nợ 156 / Có 632), không phải 3388 chờ hoá đơn
   const customerReturn = m.kind === 'receipt' && m.ref_type === 'sales_return';
+  // hàng trả lại người bán: xuất kho đối ứng 3388 (bù với Nợ 3388 của hoá đơn mua), không phải giá vốn
+  const vendorReturn = m.kind === 'issue' && m.ref_type === 'purchase_return';
   const posted = stockLines({
     kind: m.kind, branchId: m.branch_id,
     lines: lines.map((l) => ({ valueBase: minor(l.value, b.prec), qty: Number(l.qty), sign: Number(l.value_sign), itemId: l.product_id })),
-  }, { inventory: b.acc.inventory, cogs: b.acc.cogs, stockOffset: customerReturn ? b.acc.cogs : b.acc.stock_offset, stockGain: b.acc.stock_gain, stockLoss: b.acc.stock_loss }) as PostLine[];
+  }, { inventory: b.acc.inventory, cogs: vendorReturn ? b.acc.stock_offset : b.acc.cogs, stockOffset: customerReturn ? b.acc.cogs : b.acc.stock_offset, stockGain: b.acc.stock_gain, stockLoss: b.acc.stock_loss }) as PostLine[];
   if (!posted.length) return null;
   const what = ({ receipt: 'Nhập kho', issue: 'Xuất kho', adjust: 'Điều chỉnh tồn kho', revalue: 'Điều chỉnh giá vốn kỳ' } as Record<string, string>)[m.kind];
   return insertEntry(tx, ctx, {
@@ -194,6 +196,27 @@ export async function postVendorBill(tx: Tx, ctx: Ctx, billId: string) {
   return insertEntry(tx, ctx, {
     date: bill.date, kind: 'auto', sourceType: 'vendor_bill', sourceId: billId, legalEntityId: null, branchId: null,
     memo: `Hoá đơn mua ${bill.number} (${bill.vendor_invoice})`, lines: posted,
+  });
+}
+
+/** Trả hàng mua (0026): Nợ 331 / Có 156 (3388) hoặc chi phí / Có 1331 */
+export async function postPurchaseReturn(tx: Tx, ctx: Ctx, returnId: string) {
+  const b = await base(tx);
+  const r = (await tx.query('SELECT * FROM purchase_return WHERE id = $1', [returnId])).rows[0];
+  const bill = (await tx.query('SELECT order_id FROM vendor_bill WHERE id = $1', [r.bill_id])).rows[0];
+  const stockGl = (await tx.query('SELECT stock_gl FROM business_settings')).rows[0].stock_gl as boolean;
+  const lines = (await tx.query(
+    `SELECT l.net, p.id AS product_id, p.kind FROM purchase_return_line l
+       JOIN vendor_bill_line bl ON bl.bill_id = $2 AND bl.line_no = l.bill_line_no
+       JOIN purchase_order_line o ON o.order_id = $3 AND o.line_no = bl.order_line_no JOIN product p ON p.id = o.product_id
+      WHERE l.return_id = $1 ORDER BY l.line_no`, [returnId, r.bill_id, bill.order_id])).rows;
+  const posted = purchaseReturnLines({
+    totalBase: minor(r.total, b.prec), netBase: minor(r.net, b.prec), vatBase: minor(r.vat, b.prec), partnerId: r.partner_id,
+    lines: lines.map((l) => ({ netBase: minor(l.net, b.prec), kind: l.kind === 'goods' ? 'goods' : 'service', itemId: l.product_id })),
+  }, { payable: b.acc.payable, vatIn: b.acc.vat_in, inventory: b.acc.inventory, stockOffset: b.acc.stock_offset, expense: b.acc.purchase_expense, stockGl }) as PostLine[];
+  return insertEntry(tx, ctx, {
+    date: r.return_date, kind: 'auto', sourceType: 'purchase_return', sourceId: returnId, legalEntityId: null, branchId: null,
+    memo: `Trả hàng mua ${r.number}`, lines: posted,
   });
 }
 
