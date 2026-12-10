@@ -71,8 +71,9 @@ export function payslip(profile, unpaidDays, rules = RULES) {
   const salary = Math.round((profile.salary * paidDays) / std);
   const gross = salary + (profile.allowance || 0);
   const insured = profile.contract !== 'probation'; // probation isn't a labour contract: no SI/HI/UI
-  const si = Math.min(profile.salary, rules.capSi);
-  const ui = Math.min(profile.salary, rules.capUi);
+  const insuredBase = profile.siSalary > 0 ? profile.siSalary : profile.salary; // mức lương đóng BHXH ghi trong hồ sơ; trống thì lấy lương cơ bản
+  const si = Math.min(insuredBase, rules.capSi);
+  const ui = Math.min(insuredBase, rules.capUi);
   const e = rules.employee;
   const r = rules.employer;
   const emp = insured ? { bhxh: Math.round((si * e.bhxh) / 100), bhyt: Math.round((si * e.bhyt) / 100), bhtn: Math.round((ui * e.bhtn) / 100) } : { bhxh: 0, bhyt: 0, bhtn: 0 };
@@ -82,5 +83,5 @@ export function payslip(profile, unpaidDays, rules = RULES) {
   const deduction = rules.selfDeduction + (profile.dependents || 0) * rules.dependentDeduction;
   const taxable = Math.max(0, gross - insEmp - deduction);
   const tax = pit(taxable, rules.brackets);
-  return { base: profile.salary, allowance: profile.allowance || 0, std, paidDays, unpaidDays, salary, gross, emp, er, insEmp, insEr, deduction, taxable, tax, net: gross - insEmp - tax, cost: gross + insEr };
+  return { base: profile.salary, insuredBase: insured ? Math.min(insuredBase, rules.capSi) : 0, allowance: profile.allowance || 0, std, paidDays, unpaidDays, salary, gross, emp, er, insEmp, insEr, deduction, taxable, tax, net: gross - insEmp - tax, cost: gross + insEr };
 }

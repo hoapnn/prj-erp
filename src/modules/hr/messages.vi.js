@@ -25,6 +25,7 @@ export default {
       department: 'Phòng ban', manager: 'Quản lý', email: 'Email công việc', location: 'Nơi làm việc', joined: 'Ngày vào', years: '{n} năm', contractEnd: 'Hợp đồng hết hạn',
       annualLeft: 'Phép năm còn lại', annualUsed: 'Phép năm đã dùng', sickUsed: 'Ngày nghỉ ốm',
       salary: 'Lương cơ bản (VND / tháng)', allowance: 'Phụ cấp (VND / tháng)', dependents: 'Người phụ thuộc đã đăng ký', bank: 'Ngân hàng', taxCode: 'Mã số thuế cá nhân', contract: 'Loại hợp đồng',
+      insurance: 'Bảo hiểm xã hội', siBookNo: 'Số sổ BHXH', siSalary: 'Mức lương đóng BHXH (VND / tháng)', siSameAsBase: 'Bằng lương cơ bản', siRegisteredAt: 'Ngày đăng ký', hiCardNo: 'Số thẻ BHYT', siPlace: 'Nơi khám chữa bệnh ban đầu',
     },
     leave: {
       eyebrow: 'Nhân sự', title: 'Nghỉ phép', subtitle: '{count} đơn đang chờ',
@@ -42,7 +43,7 @@ export default {
     payroll: {
       eyebrow: 'Nhân sự', title: 'Bảng lương', subtitle: 'Bảng lương hằng tháng có bảo hiểm xã hội và thuế thu nhập cá nhân.', mine: 'Phiếu lương của tôi', mineSub: 'Có sau khi bảng lương được duyệt.', noSlips: 'Chưa có phiếu lương',
       empty: 'Chưa có bảng lương', newRun: 'Lập lương {month}', people: '{count} người', allRuns: 'Mọi bảng lương',
-      recalc: 'Tính lại', submit: 'Gửi duyệt', markPaid: 'Đánh dấu đã chi trả', export: 'Xuất CSV', waiting: 'Chờ ban giám đốc duyệt.', paidOn: 'Đã chi trả ngày {date}.',
+      recalc: 'Tính lại', submit: 'Gửi duyệt', markPaid: 'Đánh dấu đã chi trả', export: 'Xuất CSV', exportInsurance: 'Kê khai BHXH (CSV)', exportPit: 'Kê khai thuế TNCN (CSV)', waiting: 'Chờ ban giám đốc duyệt.', paidOn: 'Đã chi trả ngày {date}.',
       gross: 'Tổng thu nhập', deductions: 'Bảo hiểm và thuế', net: 'Thực lĩnh', cost: 'Chi phí doanh nghiệp', days: 'Ngày công hưởng lương', insurance: 'Bảo hiểm', tax: 'Thuế TNCN',
     },
     slip: {

@@ -82,4 +82,13 @@ describe('trả hàng mua', () => {
     expect(r.statusCode).toBe(409);
     expect(await gl('331')).toBe(0);
   });
+
+  it('dữ liệu kê khai VAT: hoá đơn mua trừ phần trả hàng; chỉ kế toán trưởng trở lên xem', async () => {
+    const period = TODAY.slice(0, 7);
+    expect((await call('GET', `/api/v1/finance/vat-data?period=${period}`, { user: 'u-sales' })).statusCode).toBe(403);
+    expect((await call('GET', '/api/v1/finance/vat-data?period=2026-13', { user: 'u-acct' })).statusCode).toBe(400);
+    const r = (await call('GET', `/api/v1/finance/vat-data?period=${period}`, { user: 'u-acct' })).json();
+    expect(r.input.map((x: { vat: string }) => Number(x.vat))).toEqual([500000, -120000]);
+    expect(r.summary).toMatchObject({ inputNet: 3800000, inputVat: 380000, outputVat: 0, payable: -380000 });
+  });
 });

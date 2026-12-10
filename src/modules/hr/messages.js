@@ -27,6 +27,7 @@ export default {
         department: 'Department', manager: 'Manager', email: 'Work email', location: 'Location', joined: 'Joined', years: { one: '{n} year', other: '{n} years' }, contractEnd: 'Contract ends',
         annualLeft: 'Annual leave left', annualUsed: 'Annual used', sickUsed: 'Sick days',
         salary: 'Base salary (VND / month)', allowance: 'Allowances (VND / month)', dependents: 'Registered dependants', bank: 'Bank', taxCode: 'Personal tax code', contract: 'Contract type',
+        insurance: 'Social insurance', siBookNo: 'Social insurance book no.', siSalary: 'Insured salary (VND / month)', siSameAsBase: 'Same as base salary', siRegisteredAt: 'Registered on', hiCardNo: 'Health insurance card no.', siPlace: 'Registered clinic',
       },
       leave: {
         eyebrow: 'People & HR', title: 'Leave', subtitle: { one: '{count} request waiting', other: '{count} requests waiting' },
@@ -44,7 +45,7 @@ export default {
       payroll: {
         eyebrow: 'People & HR', title: 'Payroll', subtitle: 'Monthly runs with social insurance and personal income tax.', mine: 'My payslips', mineSub: 'Available once a payroll run is approved.', noSlips: 'No payslips yet',
         empty: 'No payroll runs yet', newRun: 'Start {month}', people: { one: '{count} person', other: '{count} people' }, allRuns: 'All payroll runs',
-        recalc: 'Recalculate', submit: 'Send for approval', markPaid: 'Mark as paid', export: 'Export CSV', waiting: 'Waiting for an executive to approve.', paidOn: 'Paid on {date}.',
+        recalc: 'Recalculate', submit: 'Send for approval', markPaid: 'Mark as paid', export: 'Export CSV', exportInsurance: 'Insurance declaration (CSV)', exportPit: 'Income tax declaration (CSV)', waiting: 'Waiting for an executive to approve.', paidOn: 'Paid on {date}.',
         gross: 'Gross pay', deductions: 'Insurance and tax', net: 'Net pay', cost: 'Cost to company', days: 'Paid days', insurance: 'Insurance', tax: 'Income tax',
       },
       slip: {

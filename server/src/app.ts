@@ -12,6 +12,7 @@ import * as einvoice from './modules/finance/einvoice';
 import * as importer from './modules/finance/importer';
 import * as finance from './modules/finance/service';
 import * as tax from './modules/finance/tax';
+import * as vatdata from './modules/finance/vatdata';
 import * as treasury from './modules/finance/treasury';
 import * as salesReturns from './modules/sales/returns';
 import * as approvals from './modules/finance/approvals';
@@ -344,6 +345,7 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.get('/api/v1/finance/einvoice-configs', (req) => run(req, (tx, ctx) => einvoice.listConfigs(tx, ctx)));
   app.post<P>('/api/v1/finance/einvoice-configs', (req, reply) => once(req, reply, (tx, ctx) => einvoice.createConfig(tx, ctx, req.body as never)));
   app.get('/api/v1/finance/einvoice-notices', (req) => run(req, (tx, ctx) => einvoice.listNotices(tx, ctx)));
+  app.get<P>('/api/v1/finance/vat-data', (req) => run(req, (tx, ctx) => vatdata.vatData(tx, ctx, { period: req.query.period })));
   app.get<P>('/api/v1/finance/tax-rates', (req) => run(req, (tx, ctx) => tax.listTaxRates(tx, ctx, { kind: req.query.kind, at: req.query.at })));
   app.post<P>('/api/v1/finance/tax-rates', (req, reply) => once(req, reply, (tx, ctx) => tax.createTaxRate(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/tax-rates/:id/close', (req) => run(req, (tx, ctx) => tax.closeTaxRate(tx, ctx, req.params.id, String((req.body as { validTo?: string } | undefined)?.validTo ?? ''))));

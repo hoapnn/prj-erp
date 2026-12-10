@@ -1,5 +1,5 @@
 // Finance module manifest: invoices from delivered orders, payments, receivables.
-import { Banknote, ClipboardCheck, BookOpen, Building2, CalendarRange, Coins, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
+import { Banknote, Calculator, ClipboardCheck, BookOpen, Building2, CalendarRange, Coins, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
@@ -16,6 +16,7 @@ import Ledger from '../../platform/books/Ledger';
 import Periods from '../../platform/books/Periods';
 import Successor from '../../platform/books/Successor';
 import TaxRates from '../../platform/books/TaxRates';
+import VatData from '../../platform/books/VatData';
 import { Statements, TrialBalance } from '../../platform/books/Reports';
 import { OrderInvoice, PartnerFinance } from './components/Contributions';
 import Topbar from './components/Topbar';
@@ -61,6 +62,7 @@ export default defineModule({
     'finance-einvoice': { path: 'einvoice', component: EInvoice, perm: ['einvoice'] },
     'finance-einvoice-successor': { path: 'einvoice/successor', component: Successor, perm: ['einvoice'] },
     'finance-tax-rates': { path: 'tax-rates', component: TaxRates, perm: ['taxes'] },
+    'finance-vat': { path: 'vat-data', component: VatData, perm: ['taxes'] },
     'finance-imports': { path: 'imports', component: ImportCenter, perm: ['imports'] },
   },
   nav: [
@@ -81,6 +83,7 @@ export default defineModule({
     { id: 'finance-org', label: 'books.nav.org', icon: Building2, perm: ['org'], server: true },
     { id: 'finance-einvoice', label: 'books.nav.einvoice', icon: FilePenLine, perm: ['einvoice'], server: true },
     { id: 'finance-tax-rates', label: 'books.nav.taxRates', icon: Percent, perm: ['taxes'], server: true },
+    { id: 'finance-vat', label: 'vat.nav', icon: Calculator, perm: ['taxes'], server: true },
     { id: 'finance-imports', label: 'books.nav.imports', icon: FileInput, perm: ['imports'], server: true },
   ],
   Provider: FinanceProvider,
