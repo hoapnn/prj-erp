@@ -341,3 +341,8 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       email switch, saved in the person's preferences. Switching a kind off in-app hides it from the bell, its unread count and the
       page. The bell has a "See all" link. `erp_shell` 22/22 at both widths; erp_smoke, erp_crm3, erp_hr re-run green.
       Not in this PR: sending email (the choice is saved, real sending needs an email service), push, per-module rules for who is told.
+- [x] PR O, new-organization wizard (P2, front end): `#/console/new` (and the Console "New" button) opens a 4-step wizard: organization + first
+      admin → plan and modules → books (chart TT99/TT200/TT133, default TT99 per E1; fiscal year mandatory per E5, start month) →
+      legal entity (name, tax code) and first branch. Rules are pure in `platform/tenant/setup.js`; the choice is stored on the tenant
+      record (`tenant.setup`). `erp_wizard` 9/9 at both widths, vitest unit +5.
+      Not in this PR: creating the tenant on the server (no endpoint; tenants are still created by `create_tenant` SQL), sending the invitation email.
