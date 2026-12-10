@@ -117,7 +117,7 @@ async function buildDraft(tx: Tx, inv: Row, config: Row) {
  * Xếp hoá đơn đã phát hành vào hàng gửi HĐĐT (consumer finance.einvoice nghe finance.invoice.issued).
  * Tenant chưa cấu hình nhà cung cấp thì bỏ qua (trả null). Gọi lại nhiều lần vẫn một lần gửi (khoá idempotency).
  */
-export async function queueEinvoice(tx: Tx, ctx: Ctx, invoiceId: string) {
+export async function queueEinvoice(tx: Tx, ctx: Ctx, invoiceId: string, keySuffix = '') {
   const inv = (await tx.query('SELECT * FROM invoice WHERE id = $1', [invoiceId])).rows[0] as Row | undefined;
   if (!inv || !['issued', 'partial', 'paid'].includes(inv.status as string)) return null;
   const config = await configFor(tx, inv);
@@ -128,7 +128,7 @@ export async function queueEinvoice(tx: Tx, ctx: Ctx, invoiceId: string) {
     related = (await tx.query("SELECT * FROM einvoice_submission WHERE invoice_id = $1 AND status = 'issued'", [inv.original_invoice_id])).rows[0];
     if (!related) throw new AppError('state', 'Hoá đơn gốc chưa có hoá đơn điện tử đã cấp số');
   }
-  const key = idempotencyKey({ tenantId: ctx.tenantId, invoiceId, kind, related: (related?.provider_ref as string) ?? '' });
+  const key = idempotencyKey({ tenantId: ctx.tenantId, invoiceId, kind, related: (related?.provider_ref as string) ?? '' }) + keySuffix;
   const draft = await buildDraft(tx, inv, config);
   const row = (await tx.query(
     `INSERT INTO einvoice_submission (tenant_id, invoice_id, config_id, kind, related_submission_id, idempotency_key, template_code, series, request, created_by)
@@ -253,3 +253,101 @@ export async function posSale(tx: Tx, ctx: Ctx, sessionId: string, input: z.inpu
   return r.invoice;
 }
 
+
+// ───────── Hộp thông báo HĐĐT (màn Kế toán): danh sách lần gửi, gửi lại, cấu hình nhà cung cấp, thông báo sai sót ─────────
+const STATUSES = ['queued', 'sent', 'issued', 'rejected', 'failed', 'cancelled'];
+
+export async function listSubmissions(tx: Tx, ctx: Ctx, q: { status?: string; limit?: number }) {
+  need(ctx, 'finance', 'viewer');
+  const args: unknown[] = [];
+  let where = '';
+  if (q.status) {
+    if (!STATUSES.includes(q.status) && q.status !== 'replaced') throw new AppError('invalid', 'Trạng thái không hợp lệ', { field: 'status' });
+    args.push(q.status);
+    where = q.status === 'replaced' ? "WHERE i.status = 'replaced'" : `WHERE s.status = $${args.length}`;
+  }
+  args.push(Math.min(q.limit ?? 200, 500));
+  return (await tx.query(
+    `SELECT s.id, s.invoice_id, s.kind, s.status, s.attempts, s.next_attempt_at, s.number, s.series, s.template_code, s.lookup_code, s.tax_authority_code, s.issued_at,
+            s.last_error, s.created_at, s.version, s.related_submission_id, c.provider_id, c.environment, i.number AS invoice_number, i.kind AS invoice_kind, i.status AS invoice_status,
+            i.total, i.currency, p.name AS partner_name, o.number AS original_number
+       FROM einvoice_submission s JOIN einvoice_config c ON c.id = s.config_id JOIN invoice i ON i.id = s.invoice_id JOIN partner p ON p.id = i.partner_id
+       LEFT JOIN invoice o ON o.id = i.original_invoice_id ${where} ORDER BY s.created_at DESC LIMIT $${args.length}`, args)).rows;
+}
+
+/** Số lần gửi theo trạng thái (đầu hộp thông báo); 'replaced' = hoá đơn gốc đã bị thay thế */
+export async function submissionCounts(tx: Tx, ctx: Ctx) {
+  need(ctx, 'finance', 'viewer');
+  const r = (await tx.query('SELECT status, count(*)::int AS n FROM einvoice_submission GROUP BY status')).rows;
+  const out: Record<string, number> = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  for (const x of r) out[x.status] = x.n;
+  out.replaced = (await tx.query("SELECT count(*)::int AS n FROM invoice WHERE status = 'replaced'")).rows[0].n;
+  return out;
+}
+
+/**
+ * Gửi lại một lần gửi lỗi/bị từ chối: lần gửi cũ đã kết thúc và không sửa được (nội dung đã chụp), nên lập lần gửi MỚI
+ * từ dữ liệu hiện tại của hoá đơn, người bán, người mua và cấu hình (đã sửa thì lần mới đúng). Lần cũ giữ nguyên để tra cứu.
+ */
+export async function retrySubmission(tx: Tx, ctx: Ctx, id: string, version: number | undefined) {
+  need(ctx, 'finance', 'member');
+  const s = await lockRow<Row & { version: number }>(tx, 'einvoice_submission', id, 'Lần gửi hoá đơn điện tử');
+  checkVersion(s, version);
+  if (!['failed', 'rejected'].includes(s.status as string)) throw new AppError('state', 'Chỉ gửi lại được lần gửi lỗi hoặc bị từ chối; lần đang chờ thì chạy ngay');
+  const n = (await tx.query('SELECT count(*)::int AS n FROM einvoice_submission WHERE invoice_id = $1', [s.invoice_id])).rows[0].n;
+  const fresh = await queueEinvoice(tx, ctx, s.invoice_id as string, `:r${n}`);
+  if (!fresh) throw new AppError('state', 'Chưa có cấu hình nhà cung cấp hoá đơn điện tử đang dùng cho hoá đơn này');
+  await audit(tx, ctx, 'finance', 'einvoice.retry', (await tx.query('SELECT number FROM invoice WHERE id = $1', [s.invoice_id])).rows[0].number);
+  return fresh;
+}
+
+/**
+ * Chạy ngay một lần gửi đang chờ. Chỉ nhà cung cấp 'mock' (sandbox) có adapter trong mã nguồn; các nhà cung cấp thật
+ * do worker nền gọi khi adapter của họ được nối (DB Plan v2, mục 3.5).
+ */
+export async function processNow(tx: Tx, ctx: Ctx, id: string, createAdapter: () => Adapter) {
+  need(ctx, 'finance', 'manager');
+  const s = (await tx.query('SELECT s.id, c.provider_id FROM einvoice_submission s JOIN einvoice_config c ON c.id = s.config_id WHERE s.id = $1', [id])).rows[0];
+  if (!s) throw new AppError('not_found', 'Lần gửi hoá đơn điện tử không tồn tại');
+  if (s.provider_id !== 'mock') throw new AppError('state', `Nhà cung cấp ${s.provider_id} chưa có adapter kết nối thật; lần gửi do worker nền xử lý khi được nối`);
+  return processSubmission(tx, ctx, id, createAdapter());
+}
+
+export async function listConfigs(tx: Tx, ctx: Ctx) {
+  need(ctx, 'finance', 'viewer');
+  return {
+    providers: (await tx.query('SELECT id, name, capabilities, real FROM einvoice_provider ORDER BY real, name')).rows,
+    configs: (await tx.query('SELECT id, provider_id, legal_entity_id, branch_id, template_code, series, purpose, environment, is_default, active, version FROM einvoice_config ORDER BY created_at')).rows,
+  };
+}
+export const ConfigIn = z.object({
+  providerId: z.string().regex(/^[a-z0-9_]+$/),
+  templateCode: z.string().regex(/^[1-9]$/),
+  series: z.string().regex(/^[CK]\d{2}[TDLMNBGH][A-Z]{2}$/, 'Ký hiệu hoá đơn dạng C26TAA'),
+  purpose: z.enum(['sale', 'pos', 'other']).default('sale'),
+  environment: z.enum(['sandbox', 'production']).default('sandbox'),
+  secretRef: z.string().trim().min(1).optional(),
+  isDefault: z.boolean().default(false),
+});
+export async function createConfig(tx: Tx, ctx: Ctx, input: z.input<typeof ConfigIn>) {
+  need(ctx, 'finance', 'admin');
+  const v = ConfigIn.parse(input);
+  if (v.isDefault) await tx.query('UPDATE einvoice_config SET is_default = false, version = version + 1 WHERE purpose = $1 AND is_default', [v.purpose]);
+  const id = (await tx.query(
+    `INSERT INTO einvoice_config (tenant_id, provider_id, template_code, series, purpose, environment, secret_ref, is_default) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [ctx.tenantId, v.providerId, v.templateCode, v.series, v.purpose, v.environment, v.secretRef ?? null, v.isDefault],
+  )).rows[0].id;
+  await audit(tx, ctx, 'finance', 'einvoice_config.created', `${v.providerId}:${v.series}`);
+  return (await tx.query('SELECT id, provider_id, template_code, series, purpose, environment, is_default, active, version FROM einvoice_config WHERE id = $1', [id])).rows[0];
+}
+
+export async function listNotices(tx: Tx, ctx: Ctx) {
+  need(ctx, 'finance', 'viewer');
+  const ns = (await tx.query('SELECT * FROM einvoice_error_notice ORDER BY created_at DESC LIMIT 100')).rows;
+  for (const n of ns) {
+    n.lines = (await tx.query(
+      `SELECT l.line_no, l.action, l.reason, s.number AS einvoice_number, i.number AS invoice_number FROM einvoice_error_notice_line l
+         JOIN einvoice_submission s ON s.id = l.submission_id JOIN invoice i ON i.id = s.invoice_id WHERE l.notice_id = $1 ORDER BY l.line_no`, [n.id])).rows;
+  }
+  return ns;
+}

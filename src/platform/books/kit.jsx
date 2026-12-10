@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { fmtMoney } from '../format';
 import { useMasterData } from '../store';
 import { useI18n } from '../i18n';
+import './messages';
+import './messages2';
 
 /** Digits after the decimal point of an accounting currency */
 export const precisionOf = (cur) => (['VND', 'JPY', 'KRW'].includes(cur) ? 0 : 2);
