@@ -161,10 +161,12 @@ export async function postStockMove(tx: Tx, ctx: Ctx, moveId: string) {
   }
   const b = await base(tx);
   const lines = (await tx.query('SELECT product_id, qty, value, value_sign FROM stock_move_line WHERE move_id = $1 ORDER BY line_no', [moveId])).rows;
+  // hàng khách trả lại nhập kho: đối ứng là giá vốn hàng bán (Nợ 156 / Có 632), không phải 3388 chờ hoá đơn
+  const customerReturn = m.kind === 'receipt' && m.ref_type === 'sales_return';
   const posted = stockLines({
     kind: m.kind, branchId: m.branch_id,
     lines: lines.map((l) => ({ valueBase: minor(l.value, b.prec), qty: Number(l.qty), sign: Number(l.value_sign), itemId: l.product_id })),
-  }, { inventory: b.acc.inventory, cogs: b.acc.cogs, stockOffset: b.acc.stock_offset, stockGain: b.acc.stock_gain, stockLoss: b.acc.stock_loss }) as PostLine[];
+  }, { inventory: b.acc.inventory, cogs: b.acc.cogs, stockOffset: customerReturn ? b.acc.cogs : b.acc.stock_offset, stockGain: b.acc.stock_gain, stockLoss: b.acc.stock_loss }) as PostLine[];
   if (!posted.length) return null;
   const what = ({ receipt: 'Nhập kho', issue: 'Xuất kho', adjust: 'Điều chỉnh tồn kho', revalue: 'Điều chỉnh giá vốn kỳ' } as Record<string, string>)[m.kind];
   return insertEntry(tx, ctx, {
