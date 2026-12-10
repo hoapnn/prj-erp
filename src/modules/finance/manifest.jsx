@@ -1,9 +1,12 @@
 // Finance module manifest: invoices from delivered orders, payments, receivables.
-import { Banknote, BookOpen, CalendarRange, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
+import { Banknote, BookOpen, Building2, CalendarRange, Coins, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
 import { useAccess } from '../../platform/store';
+import BankRecon from '../../platform/books/BankRecon';
+import FxRates from '../../platform/books/FxRates';
+import Org from '../../platform/books/Org';
 import Accounts from '../../platform/books/Accounts';
 import EInvoice from '../../platform/books/EInvoice';
 import ImportCenter from '../../platform/books/ImportCenter';
@@ -50,6 +53,9 @@ export default defineModule({
     'finance-trial-balance': { path: 'trial-balance', component: TrialBalance, perm: ['ledger'] },
     'finance-statements': { path: 'statements', component: Statements, perm: ['ledger'] },
     'finance-periods': { path: 'periods', component: Periods, perm: ['periods'] },
+    'finance-bank': { path: 'bank', component: BankRecon, perm: ['bank'] },
+    'finance-fx': { path: 'fx-rates', component: FxRates, perm: ['fx'] },
+    'finance-org': { path: 'organization', component: Org, perm: ['org'] },
     'finance-einvoice': { path: 'einvoice', component: EInvoice, perm: ['einvoice'] },
     'finance-einvoice-successor': { path: 'einvoice/successor', component: Successor, perm: ['einvoice'] },
     'finance-tax-rates': { path: 'tax-rates', component: TaxRates, perm: ['taxes'] },
@@ -67,6 +73,9 @@ export default defineModule({
     { id: 'finance-trial-balance', label: 'books.nav.trialBalance', icon: Scale, perm: ['ledger'], server: true },
     { id: 'finance-statements', label: 'books.nav.statements', icon: FileText, perm: ['ledger'], server: true },
     { id: 'finance-periods', label: 'books.nav.periods', icon: CalendarRange, perm: ['periods'], server: true },
+    { id: 'finance-bank', label: 'books.nav.bank', icon: Landmark, perm: ['bank'], server: true },
+    { id: 'finance-fx', label: 'books.nav.fx', icon: Coins, perm: ['fx'], server: true },
+    { id: 'finance-org', label: 'books.nav.org', icon: Building2, perm: ['org'], server: true },
     { id: 'finance-einvoice', label: 'books.nav.einvoice', icon: FilePenLine, perm: ['einvoice'], server: true },
     { id: 'finance-tax-rates', label: 'books.nav.taxRates', icon: Percent, perm: ['taxes'], server: true },
     { id: 'finance-imports', label: 'books.nav.imports', icon: FileInput, perm: ['imports'], server: true },

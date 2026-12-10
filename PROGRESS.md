@@ -270,3 +270,11 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       Server 223 tests, vitest 202, `tests/legacy/erp_auth.py` 18/18 at both widths.
       Not in this PR: no mail service (links go to the outbox), no real OIDC code exchange (bridge only), users invited on the
       server are not yet created in the browser workspace store (sign-in says so), dev header sign-in stays for demos.
+- [x] PR D, bank reconciliation, exchange rates, entities and branches (P1, migration 0022): bank accounts (add, stop, default),
+      CSV statement import (columns detected from Vietnamese or English headers by `platform/bank/csvMap.js`, closing balance
+      suggested, same file refused), per-line matching with scored suggestions (receipt by number/amount/date, invoice → create
+      receipt), undo with a reason (reversing row); exchange rates list, manual rate with reason (manager), fetch log; legal
+      entities and branches (add, stop/resume; default entity and head office stay; branch tax code must extend the entity's).
+      New finance resources `bank`, `fx`, `org`. Server 227 tests, vitest 204, `tests/legacy/erp_treasury.py` 23/23 at both widths.
+      Not in this PR: money-out lines match only through journal entries (no UI yet), no bank-feed API (CSV only), analytic
+      dimensions screen, branch pick on documents.
