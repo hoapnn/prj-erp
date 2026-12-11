@@ -7,9 +7,11 @@ import { fmtDay } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useVvs } from '../../../platform/store';
 import Kpi from '../../../ui/Kpi';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Card, PageHeader, Reveal, cx } from '../../../ui/ui';
 import InvoiceDrawer from '../components/InvoiceDrawer';
 import { InvoiceModal } from '../components/Modals';
+import '../messages.more';
 import { InvStatus, Tabs, tdCls, thCls, useNames, vnd, vndShort } from '../components/parts';
 
 const TABS = ['all', 'draft', 'issued', 'overdue', 'paid', 'void'];
@@ -36,7 +38,12 @@ export default function Invoices({ onNavigate, params }) {
         eyebrow={t('portal.eyebrow')}
         title={t('portal.inv.title')}
         subtitle={t('portal.inv.subtitle', { days: vvs.settings.netDays })}
-        actions={access.can('portal', 'invoices', 'create') && <Btn icon={FilePlus2} onClick={() => setAdding(true)}>{t('portal.inv.new')}</Btn>}
+        actions={
+          <>
+            {access.can('portal', 'reports', 'export') && <ExportBtn filename="invoices.csv" rows={shown} columns={[{ label: '#', get: (r) => r.i.number }, { label: t('portal.reports.organization'), get: (r) => names.tenantName(r.i.tenantId) }, { label: t('portal.reports.issued'), get: (r) => r.i.issueDate }, { label: t('portal.reports.due'), get: (r) => r.i.due }, { label: t('rk.col.status'), get: (r) => t(`portal.invStatus.${r.st}`) }, { label: t('rk.col.total'), get: (r) => r.i.total }, { label: t('portal.reports.owed'), get: (r) => balanceOf(vvs, r.i) }]} />}
+            {access.can('portal', 'invoices', 'create') && <Btn icon={FilePlus2} onClick={() => setAdding(true)}>{t('portal.inv.new')}</Btn>}
+          </>
+        }
       />
       <Reveal className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Kpi icon={Wallet} label={t('portal.inv.kOutstanding')} value={vndShort(sum((r) => r.i.status === 'issued'))} unit={t('portal.inv.kOpen', { count: list.filter((r) => r.i.status === 'issued').length })} />

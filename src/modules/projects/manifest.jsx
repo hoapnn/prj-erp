@@ -8,6 +8,7 @@ import { useAccess, useApprovals } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import './messages.more';
 import Dashboard from './pages/Dashboard';
 import Project from './pages/Project';
@@ -46,6 +47,7 @@ export default defineModule({
   services: [ProjectsService],
   Topbar,
   taskPage: 'projects-tasks',
+  useGlance,
   useBadges() {
     const access = useAccess();
     const tasks = useProj((s) => s.tasks);

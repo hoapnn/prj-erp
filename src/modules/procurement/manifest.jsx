@@ -8,6 +8,7 @@ import { useAccess } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import './messages.more';
 import Purchasing from '../../platform/master/Purchasing';
 import Bills from './pages/Bills';
@@ -55,6 +56,7 @@ export default defineModule({
   services: [ProcurementService],
   Topbar,
   taskPage: 'procurement-orders',
+  useGlance,
   useBadges() {
     const orders = useProc((s) => s.orders);
     const requests = useRequests();

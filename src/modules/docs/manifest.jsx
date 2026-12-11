@@ -7,6 +7,7 @@ import { useAccess, useApprovals } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import './messages.more';
 import Dashboard from './pages/Dashboard';
 import Document from './pages/Document';
@@ -42,6 +43,7 @@ export default defineModule({
   Provider: DocsProvider,
   services: [DocsService],
   Topbar,
+  useGlance,
   useBadges() {
     const approvals = useApprovals();
     return { reviews: approvals.waiting.filter((a) => a.module === 'docs').length };

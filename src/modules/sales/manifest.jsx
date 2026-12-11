@@ -13,6 +13,7 @@ import { DealActions, PartnerOrders } from './components/Contributions';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import Customers from './pages/Customers';
 import Dashboard from './pages/Dashboard';
 import Deliveries from './pages/Deliveries';
@@ -69,6 +70,7 @@ export default defineModule({
     'crm.deal.actions': [{ id: 'create-order', component: DealActions }],
     'partner.detail.tabs': [{ id: 'orders', label: 'Sales orders', component: PartnerOrders, perm: ['orders'] }],
   },
+  useGlance,
   useBadges() {
     const orders = useOrders();
     return { draft: orders.filter((o) => o.status === 'draft').length, ship: orders.filter((o) => ['confirmed', 'delivering'].includes(o.status) && o.lines.some((l) => remaining(l) > 0)).length };

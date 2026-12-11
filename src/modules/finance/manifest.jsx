@@ -22,6 +22,7 @@ import { OrderInvoice, PartnerFinance } from './components/Contributions';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import Dashboard from './pages/Dashboard';
 import Invoices from './pages/Invoices';
 import Payments from './pages/Payments';
@@ -97,6 +98,7 @@ export default defineModule({
     'partner.detail.tabs': [{ id: 'finance', label: 'Finance', component: PartnerFinance, perm: ['invoices'] }],
     'sales.order.actions': [{ id: 'invoice', component: OrderInvoice }],
   },
+  useGlance,
   useBadges() {
     const invoices = useInvoices();
     const queue = useFinance((s) => s.queue);

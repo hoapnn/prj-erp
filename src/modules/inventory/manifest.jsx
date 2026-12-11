@@ -6,6 +6,7 @@ import { defineModule } from '../../platform/registry';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import { useGlance } from './glance';
 import './messages.more';
 import Counts from './pages/Counts';
 import Dashboard from './pages/Dashboard';
@@ -53,6 +54,7 @@ export default defineModule({
   services: [InventoryService],
   Topbar,
   taskPage: 'inventory-moves',
+  useGlance,
   useBadges() {
     const moves = useInv((s) => s.moves);
     return { counts: moves.filter((m) => m.status === 'pending').length };
