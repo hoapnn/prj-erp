@@ -109,6 +109,12 @@ describe('CRM: báo giá', () => {
     expect(q).toMatchObject({ status: 'draft', currency: 'VND', net: 74900000, vat: 520000, total: 75420000 });
     expect((await call('POST', '/api/v1/crm/quotes', { body: { lines } })).json().number).toBe('BG-2026-0002');
   });
+  it('nhập lại báo giá có số sẵn: giữ số, bộ đếm đi tiếp từ số đó, số trùng bị từ chối', async () => {
+    const r = await call('POST', '/api/v1/crm/quotes', { body: { number: 'BG-2026-0050', lines } });
+    expect(r.json().number).toBe('BG-2026-0050');
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { number: 'BG-2026-0050', lines } })).statusCode).toBe(409);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines } })).json().number).toBe('BG-2026-0051');
+  });
   it('dòng sai bị từ chối; số báo giá không đổi được', async () => {
     expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [] } })).statusCode).toBe(400);
     expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [{ qty: 0, price: 1 }] } })).statusCode).toBe(400);

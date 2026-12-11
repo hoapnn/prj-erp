@@ -1,5 +1,15 @@
 -- 0033: Nhân sự, Dự án, Tài liệu cho mobile, trên khung bản ghi của 0032 (create_record_table).
 
+/** Nâng bộ đếm lên ít nhất p_min (nhập lại bản ghi có số sẵn, ví dụ dữ liệu từ trình duyệt): số cấp sau không trùng */
+CREATE FUNCTION bump_sequence(p_tenant uuid, p_key text, p_year int, p_min int) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  INSERT INTO doc_sequence (tenant_id, key, branch_id, year, next_value) VALUES (p_tenant, p_key, NULL, p_year, p_min)
+  ON CONFLICT (tenant_id, key, branch_id, year) DO UPDATE SET next_value = GREATEST(doc_sequence.next_value, EXCLUDED.next_value);
+END $$;
+REVOKE ALL ON FUNCTION bump_sequence(uuid, text, int, int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION bump_sequence(uuid, text, int, int) TO erp_app;
+
 -- ───────── Nhân sự ─────────
 SELECT create_record_table('hr_profile',  -- id = mã nhân viên (người dùng)
   $c$salary numeric(18, 2) NOT NULL DEFAULT 0 CHECK (salary >= 0), allowance numeric(18, 2) NOT NULL DEFAULT 0 CHECK (allowance >= 0),

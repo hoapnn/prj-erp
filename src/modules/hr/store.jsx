@@ -3,6 +3,9 @@
 // knows (pay, contract, dependants), leave, attendance and payroll runs. Leave and payroll approvals go through
 // the platform approvals, so they show up on Home for whoever may decide.
 import { createContext, useContext, useEffect, useMemo } from 'react';
+import { useServerSync } from '../../platform/sync/useServerSync';
+import { errText } from '../../platform/master/kit';
+import { hrCollections } from './serverSync';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { publish, useEvent } from '../../platform/events';
@@ -75,6 +78,11 @@ export function HrService() {
   const approvals = state.erp.approvals;
   const leave = useH((s) => s.leave);
   const seeded = useH((s) => s.seeded);
+  // adapter http: leave, payroll, attendance and the pay rules live on the server when the build and organization say so
+  const hr = { profiles: useH((s) => s.profiles), attendance: useH((s) => s.attendance), runs: useH((s) => s.runs), rules: useH((s) => s.rules), holidays: useH((s) => s.holidays) };
+  const { toast } = useUi();
+  const collections = useMemo(() => hrCollections(useH, { ...hr, leave }), [hr.profiles, hr.attendance, hr.runs, hr.rules, hr.holidays, leave]); // eslint-disable-line react-hooks/exhaustive-deps
+  useServerSync({ tenantId, who: state.session.viewAs || state.session.userId, collections, onError: (e) => toast(errText(e), { tone: 'error' }) });
   useEffect(() => {
     if (seeded) return;
     const h = useH.getState();

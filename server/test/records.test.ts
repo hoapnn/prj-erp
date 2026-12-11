@@ -90,6 +90,9 @@ describe('Dự án', () => {
     t = await post('/api/v1/projects/tasks', { project: p.id, title: 'Workshop khởi động', assignee: 'u-mai', estimate: 6, milestone: m.id, key: 'tự đặt' });
     expect(t).toMatchObject({ key: 'NWS-1', status: 'todo', priority: 'medium' });
     expect((await post('/api/v1/projects/tasks', { project: p.id, title: 'Cấu hình SSO' })).key).toBe('NWS-2');
+    expect((await post('/api/v1/projects/tasks', { project: p.id, title: 'Nhập lại', key: 'NWS-9' })).key).toBe('NWS-9');
+    expect((await post('/api/v1/projects/tasks', { project: p.id, title: 'Sau đó' })).key).toBe('NWS-10');
+    expect((await post('/api/v1/projects/tasks', { project: p.id, title: 'Trùng khoá', key: 'NWS-9' })).key).toBe('NWS-11');
     expect((await call('POST', '/api/v1/projects/tasks', { body: { project: 'khong-co', title: 'x' } })).statusCode).toBe(400);
     const other = await post('/api/v1/projects/projects', { code: 'ATL', name: 'Atlas' });
     const m2 = await post('/api/v1/projects/milestones', { project: other.id, name: 'm' });

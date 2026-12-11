@@ -143,8 +143,12 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
   const id = rec.id === undefined ? undefined : String(rec.id);
   if (id !== undefined && !/^[\w.:-]{1,80}$/.test(id)) throw bad('id chỉ gồm chữ, số, . : _ -', 'id');
   if (c.number) {
-    if (!rec[c.number.json]) {
-      await tx.query('SELECT ensure_sequence($1, $2, $3, 4)', [ctx.tenantId, c.number.key, c.number.prefix]);
+    await tx.query('SELECT ensure_sequence($1, $2, $3, 4)', [ctx.tenantId, c.number.key, c.number.prefix]);
+    const given = rec[c.number.json] ? String(rec[c.number.json]) : '';
+    // số do client gửi (nhập lại dữ liệu có sẵn) thì giữ nguyên và nâng bộ đếm qua số đó; không thì cấp số mới
+    const m = given ? /(\d{4})-(\d+)$/.exec(given) : null;
+    if (given && m) await tx.query('SELECT bump_sequence($1, $2, $3, $4)', [ctx.tenantId, c.number.key, Number(m[1]), Number(m[2]) + 1]);
+    else {
       const date = String(rec[c.number.dateJson] ?? ctx.today).slice(0, 10);
       rec[c.number.json] = await nextNumber(tx, ctx, c.number.key, /^\d{4}-/.test(date) ? date : ctx.today);
     }

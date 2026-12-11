@@ -59,10 +59,13 @@ export const tasks: Coll = {
     rec.priority ||= 'medium';
     rec.estimate = Number(rec.estimate) || 0;
     if (!prev) {
-      // khoá công việc = mã dự án + số thứ tự; bộ đếm riêng từng dự án (không đụng version của dự án)
+      // khoá công việc = mã dự án + số thứ tự; bộ đếm riêng từng dự án (không đụng version của dự án).
+      // Khoá do client gửi (nhập lại công việc có sẵn) được giữ nếu đúng dạng và chưa dùng; bộ đếm nâng qua nó.
       const key = `task-${p.id}`;
-      await tx.query('SELECT ensure_sequence($1, $2, $3, 1)', [ctx.tenantId, key, `${p.code}-`]);
-      rec.key = await nextNumber(tx, ctx, key, '2000-01-01');
+      await tx.query("SELECT ensure_sequence($1, $2, '', 8)", [ctx.tenantId, key]); // chỉ lấy số; ghép mã dự án ở đây vì lpad cắt số dài hơn độ rộng
+      const m = new RegExp(`^${p.code}-(\\d+)$`).exec(String(rec.key ?? ''));
+      if (m && !(await tx.query('SELECT 1 FROM prj_task WHERE key = $1', [rec.key])).rowCount) await tx.query('SELECT bump_sequence($1, $2, 2000, $3)', [ctx.tenantId, key, Number(m[1]) + 1]);
+      else rec.key = `${p.code}-${parseInt(await nextNumber(tx, ctx, key, '2000-01-01'), 10)}`;
       rec.createdAt ||= ctx.today;
     } else rec.key = prev.key;
     if (rec.milestone && !(await tx.query('SELECT 1 FROM prj_milestone WHERE id = $1 AND project = $2', [rec.milestone, rec.project])).rowCount) throw new AppError('invalid', 'Mốc không thuộc dự án này', { field: 'milestone' });
