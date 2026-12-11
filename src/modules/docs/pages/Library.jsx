@@ -6,9 +6,11 @@ import { fmtDay } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Card, Empty, PageHeader, Reveal, Segmented, cx } from '../../../ui/ui';
 import { FolderModal, UploadModal } from '../components/Modals';
 import { FileBadge, StatusPill } from '../components/parts';
+import '../messages.more';
 import { searchDocs } from '../search';
 import { CATEGORIES, DOC_STATUS, current, fmtSize, folderPath, folderTree, useDocActions, useDocs, useFolders } from '../store';
 
@@ -120,6 +122,7 @@ export default function Library({ onNavigate, params }) {
         }
         actions={
           <>
+            {access.can('docs', 'reports', 'export') && <ExportBtn filename="documents.csv" rows={shown} columns={[{ label: t('docs.reports.number'), get: (d) => d.number }, { label: t('docs.reports.document'), get: (d) => d.name }, { label: t('docs.reports.category'), get: (d) => t(`docs.category.${d.category || 'other'}`) }, { label: t('docs.reports.folder'), get: (d) => fname(d.folder) }, { label: t('docs.reports.status'), get: (d) => t(`docs.status.${d.status}`) }, { label: t('docs.reports.version'), get: (d) => d.version }, { label: t('docs.reports.size'), get: (d) => current(d)?.size || 0 }, { label: t('docs.reports.owner'), get: (d) => personById(d.owner)?.name || '' }, { label: t('docs.reports.expires'), get: (d) => d.expires || '' }]} />}
             {cur?.rights.manage && <Btn variant="soft" icon={Pencil} onClick={() => setFolderModal({ folder: cur })}>{t('docs.lib.editFolder')}</Btn>}
             {cur?.rights.manage && <Btn variant="ghost" icon={Trash2} onClick={removeFolder}>{t('docs.lib.deleteFolder')}</Btn>}
             {canFolder && <Btn variant="soft" icon={FolderPlus} onClick={() => setFolderModal({})}>{t('docs.newFolder')}</Btn>}

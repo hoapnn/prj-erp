@@ -110,6 +110,7 @@ export const PERMISSIONS = {
     { id: 'documents', label: 'Documents', actions: ['view', 'create', 'edit', 'delete', 'share'] },
     { id: 'folders', label: 'Folders', actions: ['view', 'manage'] },
     { id: 'approvals', label: 'Reviews', actions: ['view', 'create', 'approve'] },
+    { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
   ],
   assets: [
     { id: 'dashboard', label: 'Overview', actions: ['view'] },
