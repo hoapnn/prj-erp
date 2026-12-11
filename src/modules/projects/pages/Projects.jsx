@@ -6,9 +6,11 @@ import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Avatar, Btn, Card, Empty, Field, Modal, PageHeader, Pill, Reveal, Segmented, inputCls } from '../../../ui/ui';
 import { Bar, HealthPill, pct } from '../components/parts';
 import ProjectModal from '../components/ProjectModal';
+import '../messages.more';
 import { PROJECT_STATUS, useProj, useProjectActions, useProjectStats } from '../store';
 
 function SettingsModal({ open, onClose }) {
@@ -67,6 +69,7 @@ export default function Projects({ onNavigate, params }) {
         <div className="max-w-full overflow-x-auto">
           <Segmented size="sm" value={status} onChange={setStatus} className="w-max bg-[#f1f3f2]" options={[{ value: 'all', label: t('projects.all') }, { value: 'mine', label: t('projects.list.mine') }, ...Object.entries(PROJECT_STATUS).filter(([k]) => counts[k]).map(([k, [label]]) => ({ value: k, label: `${t(label)} ${counts[k]}` }))]} />
         </div>
+        {access.can('projects', 'reports', 'export') && <ExportBtn filename="projects.csv" rows={shown} columns={[{ label: t('projects.reports.project'), get: (p) => `${p.number} ${p.name}` }, { label: t('projects.reports.client'), get: (p) => p.clientName || '' }, { label: t('rk.col.status'), get: (p) => t(PROJECT_STATUS[p.status][0]) }, { label: t('projects.reports.start'), get: (p) => p.start || '' }, { label: t('projects.reports.end'), get: (p) => p.end || '' }, { label: t('projects.reports.progress'), get: (p) => Math.round(p.stats.progress * 100) }, ...(seeBudget ? [{ label: t('projects.reports.budget'), get: (p) => p.budget || 0 }, { label: t('projects.reports.cost'), get: (p) => p.stats.cost }, { label: t('projects.reports.revenue'), get: (p) => p.stats.revenue }] : [])]} />}
         <div className="relative ml-auto w-full sm:w-[280px]">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-4" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('projects.search')} aria-label={t('projects.search')} className="h-10 w-full rounded-full bg-[#f1f3f2] pl-9 pr-3 text-[13px] outline-none ring-1 ring-black/[.03] focus:ring-2 focus:ring-brand-300" />

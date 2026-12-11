@@ -102,6 +102,7 @@ export const PERMISSIONS = {
     { id: 'tasks', label: 'Tasks', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'timesheets', label: 'Timesheets', actions: ['view', 'create', 'approve'] },
     { id: 'budget', label: 'Budget & costs', actions: ['view', 'edit'] },
+    { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
     { id: 'settings', label: 'Projects settings', actions: ['view', 'manage'] },
   ],
   docs: [
