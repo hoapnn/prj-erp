@@ -10,7 +10,8 @@ Hiện là **frontend với dữ liệu mẫu**, chạy hoàn toàn trong trình
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173, chọn một người demo để đăng nhập
+npm run dev            # http://localhost:5173, chọn một người demo để đăng nhập (chỉ phần chạy trong trình duyệt)
+npm run dev:full       # đầy đủ: PostgreSQL nhúng + API + web (Ctrl+C dừng hết); hiện thêm ~40 màn cần server: sổ cái, trả hàng, hợp đồng, ngân hàng, HĐĐT…
 npm run build:single   # một file HTML → dist-single/index.html (bản demo)
 npm run build:all      # micro-frontend: thư viện chung, host và từng module
 

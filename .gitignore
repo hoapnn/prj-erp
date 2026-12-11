@@ -7,3 +7,4 @@ test-results
 playwright-report
 tests/legacy/out
 __pycache__
+.devdb
