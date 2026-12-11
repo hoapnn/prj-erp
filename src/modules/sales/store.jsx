@@ -49,10 +49,11 @@ export function SalesService() {
   const useS = salesStore(tenantId);
   const notes = useNotifications('sales');
   const api = useApi();
+  const canRead = useAccess().can('sales', 'orders'); // a person without Sales would only get a 403
   // adapter http: read the orders from the server on start and after a demo reset
   useEffect(() => {
-    if (api) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
-  }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (api && canRead) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
+  }, [tenantId, canRead]); // eslint-disable-line react-hooks/exhaustive-deps
   // a won deal or an accepted quote is a hand-over from the CRM: keep it, and tell Sales there's an order to make
   useEvent('crm.quote.accepted', (e) => e.payload.tenantId === tenantId && useS.getState().handoff(e.payload.quote.deal, { quote: e.payload.quote }));
   useEvent('crm.deal.won', (e) => {
@@ -63,7 +64,7 @@ export function SalesService() {
   });
   useEvent('platform.reset', () => {
     useS.getState().reset();
-    if (api) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
+    if (api && canRead) syncSales(useS, api).catch((e) => console.warn('sales sync', e.message));
   });
   // what other modules link to (Projects): the order list, sent on start, on request and on change
   const orders = useS((s) => s.orders);

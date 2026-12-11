@@ -60,9 +60,9 @@ cd /opt/erp/prj-erp/server
 # pha 1: erp_owner + CSDL "erp" (UTF8)
 sudo -u postgres env ERP_OWNER_PW="$ERP_OWNER_PW" bash deploy/db-setup.sh pre
 
-# migrate 30 file (0001 → 0030), mỗi file một giao dịch
+# migrate 33 file (0001 → 0033), mỗi file một giao dịch
 sudo -u erp env DATABASE_URL="postgres://erp_owner:$ERP_OWNER_PW@127.0.0.1:5432/erp" npm run migrate
-# kỳ vọng: "Đã chạy: 0001_platform.sql, … 0030_asset_subscription.sql"
+# kỳ vọng: "Đã chạy: 0001_platform.sql, … 0033_records_hr_projects_docs.sql"
 
 # pha 2: vai trò erp_api + quyền cho seed (phải SAU migrate vì migration tạo erp_app/erp_relay/erp_fx)
 sudo -u postgres env ERP_API_PW="$ERP_API_PW" bash deploy/db-setup.sh post
@@ -97,6 +97,8 @@ Người dùng (mật khẩu chung = `ERP_DEMO_PASSWORD`, đăng nhập bằng `
 | `u-acct` | tài chính/mua/tài sản = manager, bán hàng = viewer | kế toán trưởng: duyệt đơn mua, phát hành hoá đơn |
 | `u-cashier` | tài chính = member | thu ngân |
 | `u-view` | chỉ xem | kiểm tra phân quyền (ghi sẽ 403) |
+| `u-team` (anphu) | member CRM/Nhân sự/Dự án/Tài liệu | nhân viên thường trên 4 module mới |
+| `u-guest` (anphu) | viewer 4 module mới | kiểm tra quyền chỉ xem |
 | vvs: `ava` (admin), `u-trang` (tài chính admin), `marcus`, `lena`, `diego`, `u-thinh`… | theo danh bạ web | demo web |
 
 Phủ nghiệp vụ của **anphu** (qua dịch vụ thật nên số chứng từ, bút toán TT99 đều đúng):
@@ -111,11 +113,15 @@ Phủ nghiệp vụ của **anphu** (qua dịch vụ thật nên số chứng t�
 | Tài chính | sổ cái TT99 (184 tài khoản mở cho tenant), bút toán tự động từ mọi chứng từ, 1 bút toán tay đã ghi + 1 nháp, tỷ giá USD nhập tay, năm tài chính 2026 (12 kỳ tháng) |
 | Ngân hàng | tài khoản VCB, sao kê tháng 11 (5 dòng) đã đối soát 1 dòng, còn lại để demo gợi ý khớp |
 | HĐĐT | cấu hình sandbox mock, các hoá đơn đã “gửi CQT” (có số, mã tra cứu) |
+| CRM | anphu: 6 liên hệ, 6 cơ hội, 2 báo giá, 4 việc (tiếng Việt, VND). vvs: 24 liên hệ, 21 cơ hội, 2 báo giá (khớp dữ liệu web) |
+| Nhân sự | anphu: 6 hồ sơ, 3 đơn nghỉ, chấm công 15 ngày, 1 kỳ lương. vvs: 23 hồ sơ, 7 đơn nghỉ, 296 dòng chấm công, kỳ lương T10 đã trả |
+| Dự án | anphu: 2 dự án (có TẾT 2027), 6 việc, 4 dòng giờ công, 1 chi phí. vvs: 4 dự án, 24 việc, 7 mốc, 20 dòng giờ công, 5 bảng chấm giờ |
+| Tài liệu | anphu: 3 thư mục, 4 tài liệu (hợp đồng Co.opmart chờ duyệt). vvs: 7 thư mục, 14 tài liệu (chính sách, hợp đồng, có hạn sắp hết) |
 | Tài sản | 3 tài sản/công cụ, chạy khấu hao T11, 1 bảo trì đã xong + 1 đã lên lịch, 1 thuê bao trả trước (Dr 242) |
 
 ### Chưa có trong database (nói thẳng để khỏi bất ngờ)
 
-**CRM, Nhân sự (HR), Dự án, Tài liệu, Cổng thuê bao/billing** hiện **chỉ chạy trong trình duyệt** (dữ liệu mẫu nằm trong code giao diện, `src/modules/*/data/seed.js`); backend `server/` chưa có bảng/API cho các module này. Vì vậy “dữ liệu mẫu đầy đủ cho mọi module” chỉ đúng với các module đã có trên server (bảng trên). Muốn app mobile dùng CRM/HR/Dự án thì phải làm thêm module server (migration + API); đây là việc lớn, tôi đề xuất làm theo thứ tự CRM → HR → Dự án sau khi demo này chạy.
+**Từ v2, CRM, Nhân sự, Dự án, Tài liệu đã có bảng + API** (migration 0032–0033, `/api/v1/crm|hr|projects|docs/*`, xem `ERP-VVS-API_Report_v2.md` mục 5A) và `npm run seed` nạp dữ liệu cho cả hai tenant (mục bảng trên). Chưa có trên server: **upload tệp nhị phân của Tài liệu** (chỉ lưu siêu dữ liệu), Cổng thuê bao/billing, CRM task nối với work store chung của giao diện (chỉ web đồng bộ contacts/deals/quotes).
 
 Cũng chưa có: POS (cờ `invoice_order_mode` một chiều, đặt lúc tạo tenant), đa tiền tệ cho mua hàng, đăng nhập SSO thật (chỉ có cầu nối HMAC), dịch vụ gửi email (thư mời/quên mật khẩu chỉ ghi vào outbox).
 
@@ -232,7 +238,7 @@ Tự động: `deploy/smoke.sh` (27 phép thử: health, header giả bị 401, 
 | Rủi ro | Mức | Cách xử lý |
 |---|---|---|
 | Mật khẩu demo mặc định (`Demo-VVS-2026`) công khai trong repo | Cao nếu máy có Internet | Luôn đặt `ERP_DEMO_PASSWORD` khi seed (mục 1) |
-| **Không có refresh token**: token sống tối đa 12 giờ, hết hạn nhàn rỗi 120 phút; sau đó app phải đăng nhập lại | Trung bình | Mobile lưu mật khẩu không nên; đề xuất thêm `/auth/refresh` + biometric (việc server, ~1 ngày) |
+| Token truy cập sống 12 giờ (nhàn rỗi 120 phút); **đã có `/auth/refresh`** (refresh token xoay vòng, sống 30 ngày, dùng lại token cũ thì thu hồi cả phiên) | Thấp | App lưu hai token trong Keychain/Keystore, không lưu mật khẩu; biometric làm phía app (xem API v2 mục 2.3) |
 | Một tiến trình chạy cả API lẫn relay outbox/cron | Thấp (demo) | Khi tải thật, tách worker (kế hoạch DB Plan v2 mục 1.3) |
 | Adapter HĐĐT `mock` đếm số trong bộ nhớ: khởi động lại server rồi bấm “gửi” có thể trùng số | Thấp, chỉ demo | Dùng nhà cung cấp thật khi có |
 | Định dạng phản hồi chưa đồng nhất (danh sách đơn trả `snake_case`, công nợ trả `camelCase`, phân trang chỉ có ở đơn bán) | Trung bình cho mobile | Ghi rõ ở API Report mục 4; nên chuẩn hoá trước khi app lớn |

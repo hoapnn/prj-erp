@@ -1,0 +1,16 @@
+export default {
+  title: 'Vạn Vật Số ERP',
+  subtitle: '登录您的组织',
+  organization: '组织',
+  choose: '选择 {org} 的账号',
+  operator: '运营人员',
+  invited: '已邀请,尚未登录',
+  trialEnds: '试用至 {date}',
+  suspendedTitle: '该组织已被停用',
+  suspendedText: '{reason}。用户仍可登录查看和导出数据;付清发票前无法创建新内容。',
+  status: { active: '启用', trial: '试用', suspended: '已停用' },
+  sso: { google: '使用 Google 继续', microsoft: '使用 Microsoft 继续' },
+  soon: '即将推出',
+  ssoSoon: 'Google 和 Microsoft 登录将在后续版本提供',
+  note: '演示登录:选择任一示例人员,即可以其角色查看 ERP。数据仅保存在此浏览器中。',
+};

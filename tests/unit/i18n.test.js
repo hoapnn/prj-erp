@@ -61,6 +61,18 @@ describe('Vietnamese translation', async () => {
 describe('selectable languages', async () => {
   const { isSelectable } = await import('../../src/platform/i18n/config');
   it('English and finished translations only', () => {
-    expect(['en', 'vi', 'zh', 'fr', null].map(isSelectable)).toEqual([true, true, false, false, false]);
+    expect(['en', 'vi', 'zh', 'fr', null].map(isSelectable)).toEqual([true, true, true, false, false]);
+  });
+});
+
+describe('Chinese translation (partial)', async () => {
+  const { en } = await dictionaries();
+  const { readdirSync } = await import('node:fs');
+  const dir = join(SRC, 'platform/i18n/locales/zh');
+  const zh = {};
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) flatten((await import(join(dir, f))).default, f.replace(/\.js$/, ''), zh);
+  it('has only keys English has, with the same placeholders', () => {
+    expect(Object.keys(zh).filter((k) => en[k] === undefined)).toEqual([]);
+    expect(Object.keys(zh).filter((k) => JSON.stringify(vars(en[k])) !== JSON.stringify(vars(zh[k])))).toEqual([]);
   });
 });

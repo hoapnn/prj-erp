@@ -22,8 +22,25 @@ export interface Coll {
   after?: (tx: Tx, ctx: Ctx, rec: Rec, prev?: Rec) => Promise<void> | void;
   /** Quyền theo hành động khi khác `${module}.${resource}.${action}` */
   perm?: Partial<Record<'view' | 'create' | 'edit' | 'delete', string>>;
+  /** Người chỉ có quyền duyệt (không có quyền sửa) vẫn đổi được các trường quyết định này khi PATCH */
+  decide?: { perm: string; fields: string[]; /** chỉ áp dụng khi điều kiện đúng (ví dụ: bản ghi của chính mình) */ when?: (tx: Tx, ctx: Ctx, prev: Rec) => Promise<boolean> | boolean };
 }
 export type Rec = Record<string, unknown> & { id?: string; version?: number };
+
+const strip = (r: Rec) => { const { id: _i, version: _v, archivedAt: _a, updatedAt: _u, ...rest } = r; return rest; };
+
+/** So sánh giá trị JSON không phụ thuộc thứ tự khoá (jsonb sắp lại khoá khi lưu) */
+export const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+export const same = (a: unknown, b: unknown) => canon(a ?? null) === canon(b ?? null);
+
+/** Mã người dùng đang thao tác (app_user.code): các trường người trong bản ghi (owner, decidedBy…) dùng mã, như frontend */
+export async function actor(tx: Tx, ctx: Ctx): Promise<string> {
+  return (await tx.query('SELECT code FROM app_user WHERE id = $1', [ctx.userId])).rows[0]?.code ?? ctx.userId;
+}
+/** Giá trị này là chính người đang thao tác (mã hoặc id)? */
+export async function isSelf(tx: Tx, ctx: Ctx, who: unknown): Promise<boolean> {
+  return !!who && (who === ctx.userId || who === (await actor(tx, ctx)));
+}
 
 const bad = (message: string, field?: string) => new AppError('invalid', message, field ? { field } : undefined);
 const MIN: Record<string, Role> = { view: 'viewer', create: 'member', edit: 'member', delete: 'manager' };
@@ -128,11 +145,20 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
   const id = rec.id === undefined ? undefined : String(rec.id);
   if (id !== undefined && !/^[\w.:-]{1,80}$/.test(id)) throw bad('id chỉ gồm chữ, số, . : _ -', 'id');
   if (c.number) {
-    if (!rec[c.number.json]) {
-      await tx.query('SELECT ensure_sequence($1, $2, $3, 4)', [ctx.tenantId, c.number.key, c.number.prefix]);
+    await tx.query('SELECT ensure_sequence($1, $2, $3, 4)', [ctx.tenantId, c.number.key, c.number.prefix]);
+    const given = rec[c.number.json] ? String(rec[c.number.json]) : '';
+    // số do client gửi (nhập lại dữ liệu có sẵn) thì giữ nguyên và nâng bộ đếm qua số đó; không thì cấp số mới
+    const m = given ? /(\d{4})-(\d+)$/.exec(given) : null;
+    if (given && m) await tx.query('SELECT bump_sequence($1, $2, $3, $4)', [ctx.tenantId, c.number.key, Number(m[1]), Number(m[2]) + 1]);
+    else {
       const date = String(rec[c.number.dateJson] ?? ctx.today).slice(0, 10);
       rec[c.number.json] = await nextNumber(tx, ctx, c.number.key, /^\d{4}-/.test(date) ? date : ctx.today);
     }
+  }
+  // id đã có nhưng đã lưu trữ (xoá ở giao diện rồi tạo lại cùng id): dùng lại dòng đó, thay toàn bộ nội dung
+  if (id) {
+    const old = (await tx.query(`SELECT version, archived_at FROM ${c.table} WHERE id = $1 FOR UPDATE`, [id])).rows[0];
+    if (old?.archived_at) return patchRec(tx, ctx, c, id, { ...rec, version: old.version }, 'edit', { archived_at: null }, true);
   }
   await c.before?.(tx, ctx, rec);
   const { typed, data } = split(c, rec);
@@ -147,18 +173,34 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
 }
 
 /** Sửa từng phần: trường nào gửi lên thì đổi, trường khác giữ nguyên; cần version hiện tại */
-export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec, action: 'edit' | 'delete' = 'edit', extra?: Record<string, unknown>) {
-  allow(ctx, c, action);
+export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec, action: 'edit' | 'delete' = 'edit', extra?: Record<string, unknown>, replace = false) {
+  let decideOnly = false;
+  try {
+    allow(ctx, c, action);
+  } catch (e) {
+    if (action !== 'edit' || !c.decide || !ctx.perms?.includes(c.decide.perm)) throw e;
+    decideOnly = true;
+  }
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw bad('Nội dung phải là một đối tượng');
   const row = await fetchRow(tx, c, id, true);
   checkVersion(row as { version: number }, patch.version as number | undefined);
   const prev = toRec(c, row);
-  const rec: Rec = { ...prev, ...patch };
+  const rec: Rec = replace ? { ...patch } : { ...prev, ...patch };
   delete rec.id;
+  delete rec.version;
   if (c.number) rec[c.number.json] = prev[c.number.json];
+  // gửi lại đúng nội dung đang có (đồng bộ lặp): không ghi, không tăng version
+  if (!replace && !extra && same(strip(rec), strip(prev))) return prev;
+  if (decideOnly) {
+    if (c.decide!.when && !(await c.decide!.when(tx, ctx, prev))) throw new AppError('forbidden', `Cần quyền ${c.perm?.edit ?? `${c.module}.${c.resource}.edit`}`);
+    const allowed = new Set([...c.decide!.fields, 'id', 'version', 'updatedAt', 'archivedAt']);
+    const other = [...new Set([...Object.keys(rec), ...Object.keys(prev)])].filter((k) => !allowed.has(k) && !same(rec[k], prev[k]));
+    if (other.length) throw new AppError('forbidden', `Cần quyền sửa; quyền duyệt chỉ đổi ${c.decide!.fields.join(', ')}`);
+  }
   await c.before?.(tx, ctx, rec, prev);
   const { typed, data } = split(c, rec);
-  if (c.number) delete typed[c.cols.find((k) => k.json === c.number!.json)!.col]; // số chứng từ không đổi
+  // chỉ ghi cột có đổi: cột bất biến (người nộp đơn, ngày chấm công, số chứng từ) không được gửi lại
+  for (const k of c.cols) if (String(row[k.col] ?? null) === String(typed[k.col] ?? null)) delete typed[k.col];
   const names = Object.keys(typed);
   const sets = [...names.map((n, i) => `${n} = $${i + 3}`), `data = $${names.length + 3}`, `version = version + 1`, 'updated_at = now()', `updated_by = $${names.length + 4}`];
   const vals: unknown[] = [ctx.tenantId, row.id, ...names.map((n) => typed[n]), JSON.stringify(data), ctx.userId];

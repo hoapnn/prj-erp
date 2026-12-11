@@ -65,11 +65,12 @@ export function FinanceService() {
   const useF = financeStore(tenantId);
   const notes = useNotifications('finance');
   const api = useApi();
+  const canRead = useAccess().can('finance', 'invoices'); // a person without Finance would only get a 403
   // adapter http: invoices, payments and the queue from the server, then tell the CRM what was collected
-  const sync = () => api && syncFinance(useF, api).then(() => snapshot(), (e) => console.warn('finance sync', e.message));
+  const sync = () => api && canRead && syncFinance(useF, api).then(() => snapshot(), (e) => console.warn('finance sync', e.message));
   // the server queues a delivered order when its event relay runs (about a second): read the queue again a little later
   const syncQueueSoon = () => {
-    if (!api) return;
+    if (!api || !canRead) return;
     const read = () =>
       api.get('/finance/invoice-queue').then((q) => {
         const s = useF.getState();
@@ -133,7 +134,7 @@ export function FinanceService() {
     sync();
     publish('procurement.bills.request', { tenantId });
     publish('assets.journal.request', { tenantId });
-  }, [tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tenantId, canRead]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 

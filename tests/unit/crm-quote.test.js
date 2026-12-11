@@ -15,6 +15,9 @@ describe('crm quote', () => {
     expect(quoteProblems([])).toEqual(['lines']);
     expect(quoteProblems([{ qty: 0, price: 1 }, { qty: 1, price: -1, discount: 120 }])).toEqual(['lines.0.qty', 'lines.1.price', 'lines.1.discount']);
     expect(quoteProblems([{ qty: 1, price: 0, discount: 0, vat: '10' }])).toEqual([]);
+    expect(quoteProblems([], { draft: true })).toEqual([]);
+    expect(quoteProblems([{ qty: 0, price: 5 }], { draft: true })).toEqual([]);
+    expect(quoteProblems([{ qty: -1, price: 5 }], { draft: true })).toEqual(['lines.0.qty']);
   });
   it('a deal won is dated today, moving out restores the planned date', () => {
     const d = { id: 'd1', stage: 'negotiation', close: '2026-12-20' };

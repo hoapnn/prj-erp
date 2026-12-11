@@ -3,6 +3,9 @@
 // knows (pay, contract, dependants), leave, attendance and payroll runs. Leave and payroll approvals go through
 // the platform approvals, so they show up on Home for whoever may decide.
 import { createContext, useContext, useEffect, useMemo } from 'react';
+import { useServerSync } from '../../platform/sync/useServerSync';
+import { errText } from '../../platform/master/kit';
+import { hrCollections } from './serverSync';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { publish, useEvent } from '../../platform/events';
@@ -10,7 +13,7 @@ import { TODAY_ISO } from '../../platform/format';
 import { personById } from '../../platform/people';
 import { demoNow } from '../../platform/clock';
 import { useAccess, useAudit, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
-import { HOLIDAYS, LEAVE_TYPES, RULES, annualEntitlement, monthRange, payslip, workDays } from './data/calc';
+import { HOLIDAYS, LEAVE_TYPES, RULES, annualEntitlement, computeRun, leaveDaysIn, monthRange, payslip, runTotals, workDays } from './data/calc';
 import { seedAttendance, seedHr } from './data/seed';
 
 const fresh = (tenantId) => ({ ...seedHr(tenantId), attendance: {}, runs: [], rules: RULES, holidays: HOLIDAYS, seeded: false });
@@ -41,30 +44,7 @@ export function hrStore(tenantId) {
 export const NEW_PROFILE = { salary: 0, allowance: 0, contract: 'indefinite', contractEnd: '', dependents: 0, bank: '', taxCode: '', siBookNo: '', siSalary: 0, siRegisteredAt: '', hiCardNo: '', siPlace: '' };
 export const employeeCode = (users, id) => `NV-${String([...users].sort((a, b) => a.joined.localeCompare(b.joined) || a.id.localeCompare(b.id)).findIndex((u) => u.id === id) + 1).padStart(4, '0')}`;
 
-/** Working days a leave request takes inside a date range */
-export function leaveDaysIn(l, from, to, holidays) {
-  const a = l.from > from ? l.from : from;
-  const b = l.to < to ? l.to : to;
-  if (a > b) return 0;
-  return l.half && l.from === l.to ? 0.5 : workDays(a, b, holidays);
-}
-
-/** Payroll for a month: every active employee on pay, with unpaid leave and a late start taken off */
-export function computeRun(users, profiles, leave, month, rules, holidays) {
-  const [from, to] = monthRange(month);
-  const slips = {};
-  for (const u of users.filter((x) => x.status === 'active' && x.joined <= to && profiles[x.id]?.salary > 0)) {
-    const unpaidLeave = leave.filter((l) => l.user === u.id && l.status === 'approved' && !LEAVE_TYPES[l.type].paid).reduce((s, l) => s + leaveDaysIn(l, from, to, holidays), 0);
-    const notYet = u.joined > from ? workDays(from, u.joined > to ? to : new Date(new Date(`${u.joined}T00:00:00Z`).getTime() - 864e5).toISOString().slice(0, 10), holidays) : 0;
-    slips[u.id] = payslip(profiles[u.id], Math.min(rules.stdDays, unpaidLeave + notYet), rules);
-  }
-  return slips;
-}
-export const runTotals = (run) => {
-  const l = Object.values(run.slips);
-  const sum = (k) => l.reduce((s, x) => s + x[k], 0);
-  return { count: l.length, gross: sum('gross'), net: sum('net'), tax: sum('tax'), insEmp: sum('insEmp'), insEr: sum('insEr'), cost: sum('cost') };
-};
+export { computeRun, leaveDaysIn, runTotals } from './data/calc';
 
 /** Background service: sample data on first run, approvals for waiting requests, decisions coming back */
 export function HrService() {
@@ -75,6 +55,11 @@ export function HrService() {
   const approvals = state.erp.approvals;
   const leave = useH((s) => s.leave);
   const seeded = useH((s) => s.seeded);
+  // adapter http: leave, payroll, attendance and the pay rules live on the server when the build and organization say so
+  const hr = { profiles: useH((s) => s.profiles), attendance: useH((s) => s.attendance), runs: useH((s) => s.runs), rules: useH((s) => s.rules), holidays: useH((s) => s.holidays) };
+  const { toast } = useUi();
+  const collections = useMemo(() => hrCollections(useH, { ...hr, leave }), [hr.profiles, hr.attendance, hr.runs, hr.rules, hr.holidays, leave]); // eslint-disable-line react-hooks/exhaustive-deps
+  useServerSync({ tenantId, who: state.session.viewAs || state.session.userId, collections, onError: (e) => toast(errText(e), { tone: 'error' }) });
   useEffect(() => {
     if (seeded) return;
     const h = useH.getState();

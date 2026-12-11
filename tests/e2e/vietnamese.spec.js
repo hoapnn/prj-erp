@@ -35,9 +35,17 @@ test('the language picker switches to Vietnamese', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 });
 
-test('a saved language that is not translated yet opens in English', async ({ page }) => {
+test('a saved language the app does not know opens in English', async ({ page }) => {
+  await freshDemo(page);
+  await page.evaluate(() => localStorage.setItem('vvs-locale', 'fr'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('a saved Chinese choice opens in Chinese (the shell is translated, the rest falls back to English)', async ({ page }) => {
   await freshDemo(page);
   await page.evaluate(() => localStorage.setItem('vvs-locale', 'zh'));
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
+  await expect(page.getByText('登录您的组织')).toBeVisible();
 });

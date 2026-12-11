@@ -57,6 +57,15 @@ describe('CRM: liên hệ', () => {
     expect(back.statusCode, back.body).toBe(200);
     expect(back.json().archivedAt).toBeUndefined();
   });
+  it('tạo lại cùng id sau khi lưu trữ: dùng lại dòng, thay nội dung', async () => {
+    const x = (await call('POST', '/api/v1/crm/contacts', { body: { id: 'c-again', name: 'Cũ', note: 'ghi chú cũ' } })).json();
+    await call('DELETE', `/api/v1/crm/contacts/${x.id}?version=${x.version}`, { user: 'u-owner' });
+    const r = await call('POST', '/api/v1/crm/contacts', { body: { id: 'c-again', name: 'Mới' } });
+    expect(r.statusCode, r.body).toBe(201);
+    expect(r.json()).toMatchObject({ id: 'c-again', name: 'Mới', version: 3 });
+    expect(r.json().note).toBeUndefined();
+    expect(r.json().archivedAt).toBeUndefined();
+  });
   it('cách ly giữa các tổ chức', async () => {
     expect((await call('GET', '/api/v1/crm/contacts', { tenant: 'minhlong' })).json()).toEqual([]);
     expect((await call('GET', '/api/v1/crm/contacts/c-mobile-1', { tenant: 'minhlong' })).statusCode).toBe(404);
@@ -100,9 +109,16 @@ describe('CRM: báo giá', () => {
     expect(q).toMatchObject({ status: 'draft', currency: 'VND', net: 74900000, vat: 520000, total: 75420000 });
     expect((await call('POST', '/api/v1/crm/quotes', { body: { lines } })).json().number).toBe('BG-2026-0002');
   });
+  it('nhập lại báo giá có số sẵn: giữ số, bộ đếm đi tiếp từ số đó, số trùng bị từ chối', async () => {
+    const r = await call('POST', '/api/v1/crm/quotes', { body: { number: 'BG-2026-0050', lines } });
+    expect(r.json().number).toBe('BG-2026-0050');
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { number: 'BG-2026-0050', lines } })).statusCode).toBe(409);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines } })).json().number).toBe('BG-2026-0051');
+  });
   it('dòng sai bị từ chối; số báo giá không đổi được', async () => {
-    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [] } })).statusCode).toBe(400);
-    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [{ qty: 0, price: 1 }] } })).statusCode).toBe(400);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { status: 'sent', lines: [] } })).statusCode).toBe(400);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [] } })).statusCode).toBe(201); // nháp còn trống
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { status: 'sent', lines: [{ qty: 0, price: 1 }] } })).statusCode).toBe(400);
     const r = await call('PATCH', `/api/v1/crm/quotes/${q.id}`, { body: { number: 'BG-1', notes: 'ghi chú', version: q.version } });
     expect(r.json()).toMatchObject({ number: q.number, notes: 'ghi chú' });
     q = r.json();

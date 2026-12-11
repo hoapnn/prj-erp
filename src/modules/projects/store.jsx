@@ -11,6 +11,8 @@ import { demoNow } from '../../platform/clock';
 import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO, addDays, dayDiff, fmtDay, parseISO, toISO } from '../../platform/format';
 import { canRole, roleFor } from '../../platform/access';
+import { useServerSync } from '../../platform/sync/useServerSync';
+import { errText } from '../../platform/master/kit';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { seedProjects } from './data/seed';
 
@@ -143,6 +145,28 @@ export function ProjectsService() {
   const approvals = state.erp.approvals;
   const sheets = useS((s) => s.sheets);
   const mine = (e) => e.payload?.tenantId === tenantId;
+  // adapter http: projects, tasks, hours and timesheets live on the server when the build and organization say so
+  const lists = { projects: useS((s) => s.projects), milestones: useS((s) => s.milestones), tasks: useS((s) => s.tasks), time: useS((s) => s.time), expenses: useS((s) => s.expenses) };
+  const ui = useUi();
+  const collections = useMemo(
+    () => [
+      { name: 'projects', path: '/projects/projects', items: lists.projects, set: (projects) => useS.setState({ projects }) },
+      { name: 'milestones', path: '/projects/milestones', items: lists.milestones, set: (milestones) => useS.setState({ milestones }) },
+      { name: 'tasks', path: '/projects/tasks', items: lists.tasks, set: (tasks) => useS.setState({ tasks }) },
+      {
+        name: 'time',
+        path: '/projects/time',
+        items: lists.time,
+        set: (time) => useS.setState({ time }),
+        // the pages read sheet / task as null when empty; the server leaves empty fields out
+        fromServer: ({ version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, sheet: r.sheet ?? null, task: r.task ?? null }),
+      },
+      { name: 'sheets', path: '/projects/sheets', items: sheets, set: (v) => useS.setState({ sheets: v }) },
+      { name: 'expenses', path: '/projects/expenses', can: ['projects', 'budget'], items: lists.expenses, set: (expenses) => useS.setState({ expenses }) },
+    ],
+    [lists.projects, lists.milestones, lists.tasks, lists.time, lists.expenses, sheets], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  useServerSync({ tenantId, gate: ['projects', 'projects'], who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
   // a timesheet waiting for its project manager gets a request on the approvals inbox (once)
   useEffect(() => {
     const S = useS.getState();

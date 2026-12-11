@@ -85,3 +85,29 @@ export function payslip(profile, unpaidDays, rules = RULES) {
   const tax = pit(taxable, rules.brackets);
   return { base: profile.salary, insuredBase: insured ? Math.min(insuredBase, rules.capSi) : 0, allowance: profile.allowance || 0, std, paidDays, unpaidDays, salary, gross, emp, er, insEmp, insEr, deduction, taxable, tax, net: gross - insEmp - tax, cost: gross + insEr };
 }
+
+/** Working days a leave request takes inside a date range */
+export function leaveDaysIn(l, from, to, holidays) {
+  const a = l.from > from ? l.from : from;
+  const b = l.to < to ? l.to : to;
+  if (a > b) return 0;
+  return l.half && l.from === l.to ? 0.5 : workDays(a, b, holidays);
+}
+
+/** Payroll for a month: every active employee on pay, with unpaid leave and a late start taken off */
+export function computeRun(users, profiles, leave, month, rules, holidays) {
+  const [from, to] = monthRange(month);
+  const slips = {};
+  for (const u of users.filter((x) => x.status === 'active' && x.joined <= to && profiles[x.id]?.salary > 0)) {
+    const unpaidLeave = leave.filter((l) => l.user === u.id && l.status === 'approved' && !LEAVE_TYPES[l.type].paid).reduce((s, l) => s + leaveDaysIn(l, from, to, holidays), 0);
+    const notYet = u.joined > from ? workDays(from, u.joined > to ? to : new Date(new Date(`${u.joined}T00:00:00Z`).getTime() - 864e5).toISOString().slice(0, 10), holidays) : 0;
+    slips[u.id] = payslip(profiles[u.id], Math.min(rules.stdDays, unpaidLeave + notYet), rules);
+  }
+  return slips;
+}
+export const runTotals = (run) => {
+  const l = Object.values(run.slips);
+  const sum = (k) => l.reduce((s, x) => s + x[k], 0);
+  return { count: l.length, gross: sum('gross'), net: sum('net'), tax: sum('tax'), insEmp: sum('insEmp'), insEr: sum('insEr'), cost: sum('cost') };
+};
+

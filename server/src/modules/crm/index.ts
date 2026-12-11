@@ -1,7 +1,7 @@
 // CRM (0032): liên hệ, cơ hội, báo giá, công việc. Dạng bản ghi giống frontend (src/modules/crm).
 import { AppError } from '../../errors';
 import { emit } from '../../platform/core';
-import type { Coll, Rec } from '../../platform/records';
+import { same, type Coll, type Rec } from '../../platform/records';
 import { moveDeal, quoteProblems, quoteTotals } from '../../../../src/platform/crm/quote.js';
 
 const text = (json: string, col = json, extra: object = {}) => ({ json, col, kind: 'text' as const, ...extra });
@@ -41,7 +41,7 @@ export const deals: Coll = {
 
 export const quotes: Coll = {
   table: 'crm_quote', module: 'crm', resource: 'quotes', what: 'Báo giá',
-  cols: [text('number', 'number', { required: true }), text('deal', 'deal_id'), text('company'), text('contact', 'contact_id'), text('currency'), text('status', 'status', { enum: ['draft', 'sent', 'accepted', 'rejected', 'expired'] }),
+  cols: [text('number', 'number', { required: true }), text('deal', 'deal_id'), text('company'), text('contact', 'contact_id'), text('currency'), text('status', 'status', { enum: ['draft', 'pending', 'approved', 'sent', 'accepted', 'declined', 'expired'] }),
     { json: 'net', col: 'net', kind: 'num' }, { json: 'vat', col: 'vat', kind: 'num' }, { json: 'total', col: 'total', kind: 'num' }, { json: 'validUntil', col: 'valid_until', kind: 'date' }],
   search: ['number', 'company'],
   number: { json: 'number', key: 'crm_quote', prefix: 'BG-{YYYY}-', dateJson: 'createdAt' },
@@ -50,10 +50,10 @@ export const quotes: Coll = {
     rec.currency ||= 'VND';
     if (!prev) rec.createdAt ||= ctx.today;
     const lines = (rec.lines ?? []) as Array<Record<string, unknown>>;
-    const problems = quoteProblems(lines);
+    const problems = quoteProblems(lines, { draft: rec.status === 'draft' });
     if (problems.length) throw new AppError('invalid', 'Dòng báo giá không hợp lệ', { fields: problems });
-    // báo giá đã gửi chỉ đổi trạng thái; muốn sửa nội dung phải đưa về nháp
-    if (prev && prev.status !== 'draft' && JSON.stringify(lines) !== JSON.stringify(prev.lines)) throw new AppError('state', 'Báo giá đã gửi không sửa dòng; đưa về nháp trước');
+    // báo giá đã gửi (hoặc đã có kết quả) chỉ đổi trạng thái; muốn sửa nội dung phải đưa về nháp
+    if (prev && !['draft', 'pending', 'approved'].includes(String(prev.status)) && !same(lines, prev.lines)) throw new AppError('state', 'Báo giá đã gửi không sửa dòng; đưa về nháp trước');
     Object.assign(rec, quoteTotals(lines as never));
     if (rec.status === 'sent' && (!prev || prev.status !== 'sent')) rec.sentAt = ctx.today;
   },

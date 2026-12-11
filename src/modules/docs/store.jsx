@@ -10,6 +10,8 @@ import { canRole, deptPath, deptSubtree, roleFor } from '../../platform/access';
 import { demoNow } from '../../platform/clock';
 import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO, dayDiff } from '../../platform/format';
+import { useServerSync } from '../../platform/sync/useServerSync';
+import { errText } from '../../platform/master/kit';
 import { useAccess, useAudit, useMasterData, useNotifications, useStore as usePlatform, useUi } from '../../platform/store';
 import { mimeOf, seedDocs } from './data/seed';
 
@@ -123,6 +125,26 @@ export function DocsService() {
   const approvals = state.erp.approvals;
   const docs = useS((s) => s.docs);
   const mine = (e) => e.payload?.tenantId === tenantId;
+  // adapter http: folders and documents live on the server when the build and organization say so. The server calls the
+  // document's own version number docVersion, because `version` is the record's edit counter there; likewise its own
+  // `updatedAt` (a date) travels as editedOn, because the record's updatedAt is the server's time stamp.
+  const folders = useS((s) => s.folders);
+  const ui = useUi();
+  const collections = useMemo(
+    () => [
+      { name: 'folders', path: '/docs/folders', items: folders, set: (v) => useS.setState({ folders: v }) },
+      {
+        name: 'docs',
+        path: '/docs/documents',
+        items: docs,
+        set: (v) => useS.setState({ docs: v }),
+        fromServer: ({ docVersion, editedOn, version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, version: docVersion, updatedAt: editedOn || r.createdAt }),
+        toServer: ({ version, updatedAt, ...r }) => ({ ...r, docVersion: version, editedOn: updatedAt }),
+      },
+    ],
+    [folders, docs], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  useServerSync({ tenantId, gate: ['docs', 'documents'], who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
   // a document waiting for review has a request on the approvals inbox (once per version)
   useEffect(() => {
     for (const d of docs.filter((x) => x.status === 'in_review' && x.review)) {

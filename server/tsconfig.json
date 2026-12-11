@@ -9,7 +9,9 @@
     "allowJs": true,
     "checkJs": false,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": { "lucide-react": ["src/stubs/lucide-react.ts"] }
   },
   "include": ["src", "test", "scripts"]
 }
