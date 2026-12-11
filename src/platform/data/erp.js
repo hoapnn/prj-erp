@@ -59,6 +59,7 @@ export const PERMISSIONS = {
     { id: 'leave', label: 'Leave', actions: ['view', 'create', 'approve'] },
     { id: 'attendance', label: 'Attendance', actions: ['view', 'create', 'edit'] },
     { id: 'payroll', label: 'Payroll', actions: ['view', 'edit', 'approve'] },
+    { id: 'reports', label: 'HR reports', actions: ['view', 'export'] },
   ],
   finance: [
     { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
@@ -208,10 +209,10 @@ const PROJ_ROLES = [
 // line, employees see themselves. Pay is only visible to HR (payroll edit) and to the employee.
 const HR_ROLES = [
   { id: 'hr-admin', module: 'hr', name: 'HR admin', description: 'Everything in HR: records, pay, payroll runs and rules.', scope: 'all', builtIn: true, permissions: all('hr') },
-  { id: 'hr-manager', module: 'hr', name: 'Executive', description: 'Sees every employee, approves leave and signs off payroll. Cannot change records.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view', 'approve'] } },
-  { id: 'hr-lead', module: 'hr', name: 'Team lead', description: 'Sees their reporting line and approves their leave.', scope: 'team', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view'] } },
-  { id: 'hr-member', module: 'hr', name: 'HR specialist', description: 'Maintains records and attendance; approves leave. No payroll runs.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view', 'create', 'edit'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create', 'edit'], payroll: ['view'] } },
-  { id: 'hr-viewer', module: 'hr', name: 'Viewer', description: 'Read-only: people, leave and attendance.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view'], attendance: ['view'] } },
+  { id: 'hr-manager', module: 'hr', name: 'Executive', description: 'Sees every employee, approves leave and signs off payroll. Cannot change records.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view', 'approve'], reports: ['view', 'export'] } },
+  { id: 'hr-lead', module: 'hr', name: 'Team lead', description: 'Sees their reporting line and approves their leave.', scope: 'team', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create'], payroll: ['view'], reports: ['view'] } },
+  { id: 'hr-member', module: 'hr', name: 'HR specialist', description: 'Maintains records and attendance; approves leave. No payroll runs.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view', 'create', 'edit'], leave: ['view', 'create', 'approve'], attendance: ['view', 'create', 'edit'], payroll: ['view'], reports: ['view', 'export'] } },
+  { id: 'hr-viewer', module: 'hr', name: 'Viewer', description: 'Read-only: people, leave and attendance.', scope: 'all', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view'], attendance: ['view'], reports: ['view'] } },
   { id: 'hr-self', module: 'hr', name: 'Employee self-service', description: 'Own profile, leave, check-in and payslips.', scope: 'own', builtIn: true, permissions: { dashboard: ['view'], employees: ['view'], leave: ['view', 'create'], attendance: ['view', 'create'], payroll: ['view'] } },
 ];
 

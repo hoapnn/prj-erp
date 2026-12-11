@@ -3,7 +3,7 @@ export const PAGES = {
   crm: ['', 'inbox', 'quarter', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'reports', 'commission', 'channels'],
   sales: ['', 'orders', 'deliveries', 'price-list', 'customers', 'reports'],
   finance: ['', 'invoices', 'payments', 'receivables', 'payables', 'reports'],
-  hr: ['', 'employees', 'leave', 'attendance', 'payroll'],
+  hr: ['', 'employees', 'leave', 'attendance', 'payroll', 'reports'],
   inventory: ['', 'items', 'stock', 'moves', 'counts'],
   procurement: ['', 'requests', 'orders', 'vendors', 'bills'],
   projects: ['', 'list', 'tasks', 'time'],
