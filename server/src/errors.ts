@@ -48,6 +48,7 @@ const VV: Record<string, ErrorCode> = {
 export function fromPg(e: unknown): AppError | null {
   const err = e as { code?: string; constraint?: string; detail?: string; message?: string };
   if (err?.code && VV[err.code]) return new AppError(VV[err.code], err.message || 'Vi phạm quy tắc chứng từ', { sqlstate: err.code });
+  if (err?.code === '42501') return new AppError('state', 'Trường này không được sửa sau khi tạo');
   if (err?.code === '23505') return new AppError('conflict', 'Bản ghi trùng', { constraint: err.constraint });
   if (err?.code === '23514') return new AppError('invalid', 'Dữ liệu vi phạm ràng buộc', { constraint: err.constraint });
   if (err?.code === '23503') return new AppError('invalid', 'Tham chiếu không tồn tại', { constraint: err.constraint });

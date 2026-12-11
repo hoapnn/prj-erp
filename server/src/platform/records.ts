@@ -25,6 +25,10 @@ export interface Coll {
 }
 export type Rec = Record<string, unknown> & { id?: string; version?: number };
 
+/** So sánh giá trị JSON không phụ thuộc thứ tự khoá (jsonb sắp lại khoá khi lưu) */
+export const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
+export const same = (a: unknown, b: unknown) => canon(a ?? null) === canon(b ?? null);
+
 const bad = (message: string, field?: string) => new AppError('invalid', message, field ? { field } : undefined);
 const MIN: Record<string, Role> = { view: 'viewer', create: 'member', edit: 'member', delete: 'manager' };
 const allow = (ctx: Ctx, c: Coll, action: 'view' | 'create' | 'edit' | 'delete') => needPerm(ctx, c.perm?.[action] ?? `${c.module}.${c.resource}.${action}`, MIN[action]);
@@ -158,7 +162,8 @@ export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec
   if (c.number) rec[c.number.json] = prev[c.number.json];
   await c.before?.(tx, ctx, rec, prev);
   const { typed, data } = split(c, rec);
-  if (c.number) delete typed[c.cols.find((k) => k.json === c.number!.json)!.col]; // số chứng từ không đổi
+  // chỉ ghi cột có đổi: cột bất biến (người nộp đơn, ngày chấm công, số chứng từ) không được gửi lại
+  for (const k of c.cols) if (String(row[k.col] ?? null) === String(typed[k.col] ?? null)) delete typed[k.col];
   const names = Object.keys(typed);
   const sets = [...names.map((n, i) => `${n} = $${i + 3}`), `data = $${names.length + 3}`, `version = version + 1`, 'updated_at = now()', `updated_by = $${names.length + 4}`];
   const vals: unknown[] = [ctx.tenantId, row.id, ...names.map((n) => typed[n]), JSON.stringify(data), ctx.userId];

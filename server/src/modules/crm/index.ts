@@ -1,7 +1,7 @@
 // CRM (0032): liên hệ, cơ hội, báo giá, công việc. Dạng bản ghi giống frontend (src/modules/crm).
 import { AppError } from '../../errors';
 import { emit } from '../../platform/core';
-import type { Coll, Rec } from '../../platform/records';
+import { same, type Coll, type Rec } from '../../platform/records';
 import { moveDeal, quoteProblems, quoteTotals } from '../../../../src/platform/crm/quote.js';
 
 const text = (json: string, col = json, extra: object = {}) => ({ json, col, kind: 'text' as const, ...extra });
@@ -53,7 +53,7 @@ export const quotes: Coll = {
     const problems = quoteProblems(lines);
     if (problems.length) throw new AppError('invalid', 'Dòng báo giá không hợp lệ', { fields: problems });
     // báo giá đã gửi chỉ đổi trạng thái; muốn sửa nội dung phải đưa về nháp
-    if (prev && prev.status !== 'draft' && JSON.stringify(lines) !== JSON.stringify(prev.lines)) throw new AppError('state', 'Báo giá đã gửi không sửa dòng; đưa về nháp trước');
+    if (prev && prev.status !== 'draft' && !same(lines, prev.lines)) throw new AppError('state', 'Báo giá đã gửi không sửa dòng; đưa về nháp trước');
     Object.assign(rec, quoteTotals(lines as never));
     if (rec.status === 'sent' && (!prev || prev.status !== 'sent')) rec.sentAt = ctx.today;
   },

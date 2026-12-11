@@ -29,6 +29,9 @@ import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
 import * as records from './platform/records';
 import * as crm from './modules/crm';
+import * as hr from './modules/hr';
+import * as projects from './modules/projects';
+import * as docs from './modules/docs';
 
 export interface AppOptions {
   db: Db;
@@ -400,6 +403,19 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   crud('/api/v1/crm/deals', crm.deals);
   crud('/api/v1/crm/quotes', crm.quotes);
   crud('/api/v1/crm/tasks', crm.tasks);
+  crud('/api/v1/hr/profiles', hr.profiles);
+  crud('/api/v1/hr/leave', hr.leave);
+  crud('/api/v1/hr/attendance', hr.attendance);
+  crud('/api/v1/hr/payroll-runs', hr.payrollRuns);
+  crud('/api/v1/hr/settings', hr.settings);
+  crud('/api/v1/projects/projects', projects.projects);
+  crud('/api/v1/projects/milestones', projects.milestones);
+  crud('/api/v1/projects/tasks', projects.tasks);
+  crud('/api/v1/projects/time', projects.time);
+  crud('/api/v1/projects/sheets', projects.sheets);
+  crud('/api/v1/projects/expenses', projects.expenses);
+  crud('/api/v1/docs/folders', docs.folders);
+  crud('/api/v1/docs/documents', docs.documents);
 
   // ───────── Đăng nhập thật (0021) ─────────
   const ua = (req: FastifyRequest) => String(req.headers['user-agent'] ?? '');
