@@ -44,7 +44,7 @@ declare module 'fastify' {
   }
 }
 
-const PUBLIC_AUTH = new Set(['/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso']);
+const PUBLIC_AUTH = new Set(['/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso', '/api/v1/auth/refresh']);
 
 export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: AppOptions) {
   const app = Fastify({ logger: false });
@@ -390,6 +390,7 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.post('/api/v1/auth/forgot', (req) => auth.forgotPassword(db, req.body as never));
   app.post('/api/v1/auth/reset', (req) => auth.resetPassword(db, req.body as never));
   app.post<P>('/api/v1/auth/sso', (req) => auth.ssoCallback(db, String((req.body as { assertion?: string } | undefined)?.assertion ?? ''), ua(req)));
+  app.post('/api/v1/auth/refresh', (req) => auth.refresh(db, String((req.body as { refreshToken?: string } | undefined)?.refreshToken ?? '')));
   app.post('/api/v1/auth/logout', (req) => auth.logout(db, req.ctx));
   app.get('/api/v1/auth/me', (req) => run(req, (tx, ctx) => auth.me(tx, ctx)));
   app.get('/api/v1/auth/sessions', (req) => run(req, (tx, ctx) => auth.listSessions(tx, ctx)));

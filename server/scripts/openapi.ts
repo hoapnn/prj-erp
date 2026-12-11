@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = join(here, '..', 'src', 'app.ts');
-const PUBLIC = new Set(['/api/v1/health', '/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso']);
+const PUBLIC = new Set(['/api/v1/health', '/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso', '/api/v1/auth/refresh']);
 const TAGS: Record<string, string> = {
   auth: 'Đăng nhập & tài khoản', admin: 'Quản trị người dùng', sales: 'Bán hàng', service: 'Hỗ trợ khách hàng', finance: 'Tài chính & kế toán', purchasing: 'Mua hàng',
   stock: 'Kho', warehouses: 'Kho', assets: 'Tài sản & công cụ', partners: 'Danh mục: đối tác', products: 'Danh mục: hàng hoá', 'product-categories': 'Danh mục: hàng hoá', 'price-lists': 'Danh mục: hàng hoá',
@@ -61,7 +61,7 @@ export function buildSpec(routes = readRoutes()) {
     openapi: '3.0.3',
     info: {
       title: 'Vạn Vật Số ERP API', version: '1.0.0',
-      description: 'REST /api/v1 cho giao diện web và app mobile. Đăng nhập POST /auth/login nhận token, gửi Authorization: Bearer <token>. POST tạo chứng từ cần header Idempotency-Key. Sinh tự động từ server/src/app.ts (npm run openapi).',
+      description: 'REST /api/v1 cho giao diện web và app mobile. Đăng nhập POST /auth/login nhận token và refreshToken, gửi Authorization: Bearer <token>. Hết hạn thì POST /auth/refresh {refreshToken} đổi cặp token mới (xoay vòng, dùng lại token cũ bị thu hồi phiên). POST tạo chứng từ cần header Idempotency-Key. Sinh tự động từ server/src/app.ts (npm run openapi).',
     },
     servers: [{ url: 'http://localhost:3000', description: 'Dev' }, { url: 'https://erp.example.vn', description: 'Production (thay bằng domain thật)' }],
     security: [{ bearer: [] }],

@@ -3,7 +3,7 @@
   "info": {
     "title": "Vạn Vật Số ERP API",
     "version": "1.0.0",
-    "description": "REST /api/v1 cho giao diện web và app mobile. Đăng nhập POST /auth/login nhận token, gửi Authorization: Bearer <token>. POST tạo chứng từ cần header Idempotency-Key. Sinh tự động từ server/src/app.ts (npm run openapi)."
+    "description": "REST /api/v1 cho giao diện web và app mobile. Đăng nhập POST /auth/login nhận token và refreshToken, gửi Authorization: Bearer <token>. Hết hạn thì POST /auth/refresh {refreshToken} đổi cặp token mới (xoay vòng, dùng lại token cũ bị thu hồi phiên). POST tạo chứng từ cần header Idempotency-Key. Sinh tự động từ server/src/app.ts (npm run openapi)."
   },
   "servers": [
     {
@@ -1571,6 +1571,49 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Đăng nhập & tài khoản"
+        ],
+        "summary": "auth · refresh",
+        "operationId": "post_api_v1_auth_refresh",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "security": [],
         "responses": {
           "200": {
             "description": "Thành công",
