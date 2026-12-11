@@ -6,11 +6,13 @@ import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Empty, Field, Modal, PageHeader, Pill, Reveal, Segmented, cx, inputCls } from '../../../ui/ui';
 import BillModal from '../components/BillModal';
 import PoDrawer from '../components/PoDrawer';
 import PoEditor from '../components/PoEditor';
 import ReceiveModal from '../components/ReceiveModal';
+import '../messages.more';
 import { PO_STATUS, isLate, poState, poTotals, useProc, useProcActions } from '../store';
 
 function SettingsModal({ open, onClose }) {
@@ -71,6 +73,7 @@ export default function Orders({ onNavigate, params }) {
       />
       <Reveal i={1} className="mt-5 flex flex-wrap items-center gap-2">
         <div className="max-w-full overflow-x-auto"><Segmented size="sm" value={status} onChange={setStatus} className="w-max bg-[#f1f3f2]" options={[{ value: 'all', label: t('procurement.all') }, ...Object.entries(PO_STATUS).filter(([k]) => counts[k]).map(([k, [label]]) => ({ value: k, label: `${t(label)} ${counts[k]}` }))]} /></div>
+        {access.can('procurement', 'reports', 'export') && <ExportBtn filename="purchase-orders.csv" rows={shown} columns={[{ label: t('procurement.orders.col.number'), get: (o) => o.number }, { label: t('procurement.orders.col.vendor'), get: (o) => o.vendorName }, { label: t('procurement.orders.col.date'), get: (o) => o.orderDate }, { label: t('procurement.orders.col.expected'), get: (o) => o.expectedDate || '' }, { label: t('procurement.orders.col.status'), get: (o) => t(PO_STATUS[o.state][0]) }, { label: t('rk.col.currency'), get: (o) => o.currency }, { label: t('procurement.orders.col.total'), get: (o) => poTotals(o).total }, { label: t('procurement.orders.col.buyer'), get: (o) => personById(o.buyer)?.name || '' }]} />}
         <div className="relative ml-auto w-full sm:w-[280px]">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-4" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('procurement.search')} aria-label={t('procurement.search')} className="h-10 w-full rounded-full bg-[#f1f3f2] pl-9 pr-3 text-[13px] outline-none ring-1 ring-black/[.03] focus:ring-2 focus:ring-brand-300" />

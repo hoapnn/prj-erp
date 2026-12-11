@@ -5,7 +5,7 @@ export const PAGES = {
   finance: ['', 'invoices', 'payments', 'receivables', 'payables', 'reports'],
   hr: ['', 'employees', 'leave', 'attendance', 'payroll', 'reports'],
   inventory: ['', 'items', 'stock', 'moves', 'counts', 'reports'],
-  procurement: ['', 'requests', 'orders', 'vendors', 'bills'],
+  procurement: ['', 'requests', 'orders', 'vendors', 'bills', 'reports'],
   projects: ['', 'list', 'tasks', 'time'],
   docs: ['', 'library', 'reviews'],
   assets: ['', 'register', 'subscriptions', 'people', 'requests', 'maintenance', 'counts', 'depreciation', 'reports', 'settings'],

@@ -93,6 +93,7 @@ export const PERMISSIONS = {
     { id: 'receipts', label: 'Goods receipts', actions: ['view', 'create'] },
     { id: 'bills', label: 'Vendor bills', actions: ['view', 'create'] },
     { id: 'vendors', label: 'Vendors', actions: ['view', 'create', 'edit'] },
+    { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
     { id: 'settings', label: 'Purchasing settings', actions: ['view', 'manage'] },
   ],
   projects: [
