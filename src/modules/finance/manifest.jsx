@@ -1,5 +1,5 @@
 // Finance module manifest: invoices from delivered orders, payments, receivables.
-import { Banknote, Calculator, ClipboardCheck, BookOpen, Building2, CalendarRange, Coins, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
+import { Banknote, BarChart3, Calculator, ClipboardCheck, BookOpen, Building2, CalendarRange, Coins, FileInput, FilePenLine, FileText, Percent, HandCoins, LayoutGrid, Landmark, ListTree, Scale, Table2, Wallet } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { fmtMoney } from '../../platform/format';
 import { defineModule } from '../../platform/registry';
@@ -27,6 +27,7 @@ import Invoices from './pages/Invoices';
 import Payments from './pages/Payments';
 import Payables from './pages/Payables';
 import Receivables from './pages/Receivables';
+import Reports from './pages/Reports';
 import { FinanceProvider, FinanceService, useFinance, useInvoices, usePayables } from './store';
 
 export default defineModule({
@@ -49,6 +50,7 @@ export default defineModule({
     'finance-payments': { path: 'payments', component: Payments, perm: ['payments'] },
     'finance-receivables': { path: 'receivables', component: Receivables, perm: ['receivables'] },
     'finance-payables': { path: 'payables', component: Payables, perm: ['payables'] },
+    'finance-reports': { path: 'reports', component: Reports, perm: ['reports'] },
     'finance-accounts': { path: 'accounts', component: Accounts, perm: ['accounts'] },
     'finance-journal': { path: 'journal', component: Journal, perm: ['ledger'] },
     'finance-ledger': { path: 'ledger', component: Ledger, perm: ['ledger'] },
@@ -71,6 +73,7 @@ export default defineModule({
     { id: 'finance-payments', label: 'finance.nav.payments', icon: Banknote, perm: ['payments'] },
     { id: 'finance-receivables', label: 'finance.nav.receivables', icon: Wallet, perm: ['receivables'], badge: 'overdue' },
     { id: 'finance-payables', label: 'finance.nav.payables', icon: HandCoins, perm: ['payables'], badge: 'payDue' },
+    { id: 'finance-reports', label: 'finance.nav.reports', icon: BarChart3, perm: ['reports'] },
     { id: 'finance-accounts', label: 'books.nav.accounts', icon: ListTree, perm: ['accounts'], server: true },
     { id: 'finance-journal', label: 'books.nav.journal', icon: BookOpen, perm: ['ledger'], server: true },
     { id: 'finance-ledger', label: 'books.nav.ledger', icon: Table2, perm: ['ledger'], server: true },
