@@ -1,7 +1,9 @@
 // Administration module: the tenant's users, organization, roles, module licences, security and audit log.
-import { Boxes, Briefcase, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { Boxes, Briefcase, ClipboardCheck, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
 import UsersServer from '../../platform/auth/UsersServer';
 import { defineModule } from '../../platform/registry';
+import './messages.more';
+import Access from './pages/Access';
 import Audit from './pages/Audit';
 import Billing from './pages/Billing';
 import Business from './pages/Business';
@@ -33,6 +35,7 @@ export default defineModule({
     'admin-integrations': { path: 'integrations', component: Integrations },
     'admin-security': { path: 'security', component: Security, perm: ['security'] },
     'admin-audit': { path: 'audit', component: Audit, perm: ['audit'] },
+    'admin-access': { path: 'access', component: Access, perm: ['access'] },
   },
   nav: [
     { id: 'admin', label: 'shell.nav.adminOverview', icon: LayoutDashboard, perm: ['users'] },
@@ -46,5 +49,6 @@ export default defineModule({
     { id: 'admin-integrations', label: 'shell.nav.adminIntegrations', icon: Plug },
     { id: 'admin-security', label: 'shell.nav.adminSecurity', icon: ShieldCheck, perm: ['security'] },
     { id: 'admin-audit', label: 'shell.nav.adminAudit', icon: ScrollText, perm: ['audit'] },
+    { id: 'admin-access', label: 'adminAccess.nav', icon: ClipboardCheck, perm: ['access'] },
   ],
 });

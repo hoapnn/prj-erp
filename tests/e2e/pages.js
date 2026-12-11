@@ -9,6 +9,6 @@ export const PAGES = {
   projects: ['', 'list', 'tasks', 'time', 'reports'],
   docs: ['', 'library', 'reviews', 'reports'],
   assets: ['', 'register', 'subscriptions', 'people', 'requests', 'maintenance', 'counts', 'depreciation', 'reports', 'settings'],
-  admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit'],
+  admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access'],
   portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit'],
 };

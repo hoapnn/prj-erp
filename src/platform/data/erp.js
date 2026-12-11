@@ -41,6 +41,7 @@ export const PERMISSIONS = {
     { id: 'modules', label: 'Modules & licenses', actions: ['view', 'manage'] },
     { id: 'security', label: 'Security & sign-in', actions: ['view', 'manage'] },
     { id: 'audit', label: 'Audit log', actions: ['view', 'export'] },
+    { id: 'access', label: 'Access review', actions: ['view', 'export'] },
   ],
   sales: [
     { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
@@ -163,7 +164,7 @@ const ADMIN_ROLES = [
     id: 'user-manager', module: 'admin', name: 'User manager', description: 'Onboards and offboards people and keeps the org chart current.', scope: 'all', builtIn: true,
     permissions: pick('admin', (r, a) => (r === 'users' && !['delete', 'impersonate'].includes(a)) || r === 'org' || (['roles', 'modules', 'audit'].includes(r) && a === 'view')),
   },
-  { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (r === 'audit' && a === 'export')) },
+  { id: 'auditor', module: 'admin', name: 'Auditor', description: 'Read-only access to every admin page and the audit log export.', scope: 'all', builtIn: true, permissions: pick('admin', (r, a) => a === 'view' || (['audit', 'access'].includes(r) && a === 'export')) },
 ];
 
 // Documents keeps the ids people already hold. What a person sees is decided per document (owner, sharing with
