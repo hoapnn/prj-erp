@@ -13,6 +13,7 @@ export function useServerSync({ tenantId, who, collections, onError, pollMs = 30
   const live = useRef({});
   const syncs = useRef(null);
   const pending = useRef(new Set());
+  const [tick, setTick] = useState(0); // bumps when a send ends, so a change made meanwhile is sent now
   const failed = useRef(false);
   live.current = { collections, onError, who };
 
@@ -73,10 +74,13 @@ export function useServerSync({ tenantId, who, collections, onError, pollMs = 30
               /* offline */
             }
           })
-          .finally(() => pending.current.delete(key));
+          .finally(() => {
+            pending.current.delete(key);
+            setTick((n) => n + 1);
+          });
       }
     }
-  }, [enabled, ready, ...collections.map((c) => c.items)]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, ready, tick, ...collections.map((c) => c.items)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // bring in what others changed
   useEffect(() => {

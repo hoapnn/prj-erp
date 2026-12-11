@@ -46,6 +46,7 @@ export const documents: Coll = {
     const versions = (rec.versions ?? []) as Array<{ file?: string }>;
     if (!Array.isArray(versions)) throw new AppError('invalid', 'versions phải là danh sách', { field: 'versions' });
     rec.docVersion = versions.length;
+    rec.editedOn ||= rec.createdAt || ctx.today; // ngày sửa của chính tài liệu (updatedAt là dấu thời gian của máy chủ)
     if (!prev) {
       rec.createdAt ||= ctx.today;
       rec.owner ||= await actor(tx, ctx);

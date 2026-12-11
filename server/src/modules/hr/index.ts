@@ -75,6 +75,7 @@ const sum = (slips: Record<string, Record<string, number>>, k: string) => Math.r
 export const payrollRuns: Coll = {
   table: 'hr_payroll_run', module: 'hr', resource: 'payroll', what: 'Kỳ lương',
   perm: { create: 'hr.payroll.edit', edit: 'hr.payroll.edit', delete: 'hr.payroll.edit' },
+  decide: { perm: 'hr.payroll.approve', fields: ['status', 'approvedBy', 'approvedAt', 'paidAt'] },
   cols: [text('month', 'month', { required: true }), text('status', 'status', { enum: ['draft', 'pending', 'approved', 'paid'] }), num('headcount'), num('gross'), num('net'), num('cost')],
   before: async (tx, ctx, rec, prev) => {
     rec.status ||= 'draft';

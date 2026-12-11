@@ -126,7 +126,8 @@ export function DocsService() {
   const docs = useS((s) => s.docs);
   const mine = (e) => e.payload?.tenantId === tenantId;
   // adapter http: folders and documents live on the server when the build and organization say so. The server calls the
-  // document's own version number docVersion, because `version` is the record's edit counter there.
+  // document's own version number docVersion, because `version` is the record's edit counter there; likewise its own
+  // `updatedAt` (a date) travels as editedOn, because the record's updatedAt is the server's time stamp.
   const folders = useS((s) => s.folders);
   const ui = useUi();
   const collections = useMemo(
@@ -137,8 +138,8 @@ export function DocsService() {
         path: '/docs/documents',
         items: docs,
         set: (v) => useS.setState({ docs: v }),
-        fromServer: ({ docVersion, version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, version: docVersion }),
-        toServer: ({ version, ...r }) => ({ ...r, docVersion: version }),
+        fromServer: ({ docVersion, editedOn, version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, version: docVersion, updatedAt: editedOn || r.createdAt }),
+        toServer: ({ version, updatedAt, ...r }) => ({ ...r, docVersion: version, editedOn: updatedAt }),
       },
     ],
     [folders, docs], // eslint-disable-line react-hooks/exhaustive-deps

@@ -53,4 +53,17 @@ describe('seed vvs: CRM, Nhân sự, Dự án, Tài liệu', () => {
     expect((await get('/api/v1/hr/profiles', 'u-han')).statusCode).toBe(200); // hr-admin
     expect((await get('/api/v1/crm/deals', 'u-bao')).statusCode).toBe(403); // không có vai trò CRM
   });
+  it('kỳ lương: CEO chỉ có quyền duyệt (không sửa) vẫn duyệt được, nhưng không đổi được nội dung', async () => {
+    const mk = await app.inject({ method: 'POST', url: '/api/v1/hr/payroll-runs', headers: { 'x-tenant': 'vvs', 'x-user': 'u-han', 'idempotency-key': 'seed-payroll-xxxxxx' }, payload: { month: '2026-12', slips: { ava: { gross: 1000000, net: 900000, cost: 1200000 } } } });
+    expect(mk.statusCode, mk.body).toBe(201);
+    const url = `/api/v1/hr/payroll-runs/${mk.json().id}`;
+    const sub = await app.inject({ method: 'PATCH', url, headers: { 'x-tenant': 'vvs', 'x-user': 'u-han' }, payload: { status: 'pending', version: mk.json().version } });
+    expect(sub.statusCode, sub.body).toBe(200);
+    const run = sub.json();
+    const patch = (user: string, body: object) => app.inject({ method: 'PATCH', url, headers: { 'x-tenant': 'vvs', 'x-user': user }, payload: body });
+    expect((await patch('u-minh', { month: '2027-01', version: run.version })).statusCode).toBe(403);
+    const ap = await patch('u-minh', { status: 'approved', version: run.version });
+    expect(ap.statusCode, ap.body).toBe(200);
+    expect(ap.json()).toMatchObject({ status: 'approved', approvedBy: 'u-minh' });
+  });
 });

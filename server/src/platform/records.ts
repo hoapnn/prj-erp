@@ -22,6 +22,8 @@ export interface Coll {
   after?: (tx: Tx, ctx: Ctx, rec: Rec, prev?: Rec) => Promise<void> | void;
   /** Quyền theo hành động khi khác `${module}.${resource}.${action}` */
   perm?: Partial<Record<'view' | 'create' | 'edit' | 'delete', string>>;
+  /** Người chỉ có quyền duyệt (không có quyền sửa) vẫn đổi được các trường quyết định này khi PATCH */
+  decide?: { perm: string; fields: string[] };
 }
 export type Rec = Record<string, unknown> & { id?: string; version?: number };
 
@@ -172,7 +174,13 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
 
 /** Sửa từng phần: trường nào gửi lên thì đổi, trường khác giữ nguyên; cần version hiện tại */
 export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec, action: 'edit' | 'delete' = 'edit', extra?: Record<string, unknown>, replace = false) {
-  allow(ctx, c, action);
+  let decideOnly = false;
+  try {
+    allow(ctx, c, action);
+  } catch (e) {
+    if (action !== 'edit' || !c.decide || !ctx.perms?.includes(c.decide.perm)) throw e;
+    decideOnly = true;
+  }
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw bad('Nội dung phải là một đối tượng');
   const row = await fetchRow(tx, c, id, true);
   checkVersion(row as { version: number }, patch.version as number | undefined);
@@ -183,6 +191,11 @@ export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec
   if (c.number) rec[c.number.json] = prev[c.number.json];
   // gửi lại đúng nội dung đang có (đồng bộ lặp): không ghi, không tăng version
   if (!replace && !extra && same(strip(rec), strip(prev))) return prev;
+  if (decideOnly) {
+    const allowed = new Set([...c.decide!.fields, 'id', 'version', 'updatedAt', 'archivedAt']);
+    const other = [...new Set([...Object.keys(rec), ...Object.keys(prev)])].filter((k) => !allowed.has(k) && !same(rec[k], prev[k]));
+    if (other.length) throw new AppError('forbidden', `Cần quyền sửa; quyền duyệt chỉ đổi ${c.decide!.fields.join(', ')}`);
+  }
   await c.before?.(tx, ctx, rec, prev);
   const { typed, data } = split(c, rec);
   // chỉ ghi cột có đổi: cột bất biến (người nộp đơn, ngày chấm công, số chứng từ) không được gửi lại

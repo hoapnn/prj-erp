@@ -91,7 +91,7 @@ export async function seedRecordsVvs(db: Db, tenantId: string, users: Record<str
   out.expenses = await load(db, ctx, projects.expenses, p.expenses);
   const d = seedDocs('vvs') as unknown as Record<string, Rec[]>;
   out.folders = await load(db, ctx, docs.folders, d.folders);
-  out.documents = await load(db, ctx, docs.documents, d.docs);
+  out.documents = await load(db, ctx, docs.documents, d.docs.map(({ updatedAt, ...r }: any) => ({ ...r, editedOn: updatedAt })));
   return out;
 }
 

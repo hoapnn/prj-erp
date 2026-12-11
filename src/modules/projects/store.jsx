@@ -153,7 +153,14 @@ export function ProjectsService() {
       { name: 'projects', path: '/projects/projects', items: lists.projects, set: (projects) => useS.setState({ projects }) },
       { name: 'milestones', path: '/projects/milestones', items: lists.milestones, set: (milestones) => useS.setState({ milestones }) },
       { name: 'tasks', path: '/projects/tasks', items: lists.tasks, set: (tasks) => useS.setState({ tasks }) },
-      { name: 'time', path: '/projects/time', items: lists.time, set: (time) => useS.setState({ time }) },
+      {
+        name: 'time',
+        path: '/projects/time',
+        items: lists.time,
+        set: (time) => useS.setState({ time }),
+        // the pages read sheet / task as null when empty; the server leaves empty fields out
+        fromServer: ({ version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, sheet: r.sheet ?? null, task: r.task ?? null }),
+      },
       { name: 'sheets', path: '/projects/sheets', items: sheets, set: (v) => useS.setState({ sheets: v }) },
       { name: 'expenses', path: '/projects/expenses', items: lists.expenses, set: (expenses) => useS.setState({ expenses }) },
     ],
