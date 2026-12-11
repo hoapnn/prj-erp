@@ -11,7 +11,7 @@ const PUBLIC = new Set(['/api/v1/health', '/api/v1/auth/login', '/api/v1/auth/fo
 const TAGS: Record<string, string> = {
   auth: 'Đăng nhập & tài khoản', admin: 'Quản trị người dùng', sales: 'Bán hàng', service: 'Hỗ trợ khách hàng', finance: 'Tài chính & kế toán', purchasing: 'Mua hàng',
   stock: 'Kho', warehouses: 'Kho', assets: 'Tài sản & công cụ', partners: 'Danh mục: đối tác', products: 'Danh mục: hàng hoá', 'product-categories': 'Danh mục: hàng hoá', 'price-lists': 'Danh mục: hàng hoá',
-  'partner-groups': 'Danh mục: đối tác', price: 'Danh mục: hàng hoá', imports: 'Nhập dữ liệu', refs: 'Danh mục: đối tác', health: 'Hệ thống', me: 'Hệ thống',
+  'partner-groups': 'Danh mục: đối tác', price: 'Danh mục: hàng hoá', imports: 'Nhập dữ liệu', refs: 'Danh mục: đối tác', health: 'Hệ thống', me: 'Hệ thống', crm: 'CRM', hr: 'Nhân sự', projects: 'Dự án', docs: 'Tài liệu',
 };
 
 export interface Route { method: string; path: string; idempotent: boolean; handler: string }
@@ -20,6 +20,13 @@ export function readRoutes(src = readFileSync(APP, 'utf8')): Route[] {
   const out: Route[] = [];
   const lines = src.split('\n');
   for (let i = 0; i < lines.length; i++) {
+    // crud('/api/v1/x/y', coll) → 6 route chuẩn của bản ghi (platform/records.ts)
+    const cr = /^\s*crud\('(\/api\/v1[^']*)'/.exec(lines[i]);
+    if (cr) {
+      const b = cr[1];
+      for (const [method, path, idem, handler] of [['get', b, false, 'records.list'], ['post', b, true, 'records.create'], ['get', `${b}/:id`, false, 'records.get'], ['patch', `${b}/:id`, false, 'records.patch'], ['delete', `${b}/:id`, false, 'records.archive'], ['post', `${b}/:id/restore`, false, 'records.restore']] as const) out.push({ method, path, idempotent: idem, handler });
+      continue;
+    }
     const m = /app\.(get|post|patch|put|delete)\b[^\n]*?\('(\/api\/v1[^']*)'/.exec(lines[i]);
     if (!m) continue;
     // phần thân của route: từ dòng này đến trước dòng `app.` kế tiếp (route có thể trải nhiều dòng)

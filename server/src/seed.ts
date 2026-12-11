@@ -10,10 +10,12 @@ export const DEMO = {
   ],
   // mã người dùng → vai trò theo module
   users: [
-    { code: 'u-owner', name: 'Nguyễn Văn An', access: { admin: 'admin', sales: 'admin', finance: 'admin', inventory: 'admin', procurement: 'admin', assets: 'admin' } },
+    { code: 'u-owner', name: 'Nguyễn Văn An', access: { admin: 'admin', sales: 'admin', finance: 'admin', inventory: 'admin', procurement: 'admin', assets: 'admin', crm: 'admin', hr: 'admin', projects: 'admin', docs: 'admin' } },
     { code: 'u-sales', name: 'Trần Thị Bình', access: { sales: 'member', finance: 'viewer', inventory: 'member', procurement: 'member', assets: 'member' } },
     { code: 'u-acct', name: 'Lê Văn Cường', access: { sales: 'viewer', finance: 'manager', procurement: 'manager', assets: 'manager' } },
     { code: 'u-cashier', name: 'Phạm Thị Dung', access: { finance: 'member' } },
+    { code: 'u-team', name: 'Đỗ Thanh Hà', access: { crm: 'member', hr: 'member', projects: 'member', docs: 'member' } },
+    { code: 'u-guest', name: 'Bùi Quốc Khánh', access: { crm: 'viewer', hr: 'viewer', projects: 'viewer', docs: 'viewer' } },
     { code: 'u-view', name: 'Hoàng Minh Đức', access: { sales: 'viewer', finance: 'viewer', inventory: 'viewer', procurement: 'viewer' } },
   ],
   partners: [

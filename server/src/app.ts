@@ -27,6 +27,8 @@ import * as subscription from './modules/assets/subscription';
 import * as purchaseReturns from './modules/purchasing/returns';
 import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
+import * as records from './platform/records';
+import * as crm from './modules/crm';
 
 export interface AppOptions {
   db: Db;
@@ -383,6 +385,21 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   app.post<P>('/api/v1/finance/tax-rates', (req, reply) => once(req, reply, (tx, ctx) => tax.createTaxRate(tx, ctx, req.body as never)));
   app.post<P>('/api/v1/finance/tax-rates/:id/close', (req) => run(req, (tx, ctx) => tax.closeTaxRate(tx, ctx, req.params.id, String((req.body as { validTo?: string } | undefined)?.validTo ?? ''))));
   app.get('/api/v1/imports', (req) => run(req, (tx, ctx) => importer.listBatches(tx, ctx)));
+
+  // ───────── Bản ghi CRM / Nhân sự / Dự án / Tài liệu (0032+): cùng một bộ route CRUD, xem platform/records.ts ─────────
+  const crud = (path: string, c: records.Coll) => {
+    const v = (req: { query: Record<string, string> }) => (req.query.version === undefined ? undefined : Number(req.query.version));
+    app.get<P>(path, (req) => run(req, (tx, ctx) => records.listRecs(tx, ctx, c, req.query)));
+    app.get<P>(`${path}/:id`, (req) => run(req, (tx, ctx) => records.getRec(tx, ctx, c, req.params.id)));
+    app.post<P>(path, (req, reply) => once(req, reply, (tx, ctx) => records.createRec(tx, ctx, c, req.body as never)));
+    app.patch<P>(`${path}/:id`, (req) => run(req, (tx, ctx) => records.patchRec(tx, ctx, c, req.params.id, req.body as never)));
+    app.delete<P>(`${path}/:id`, (req) => run(req, (tx, ctx) => records.archiveRec(tx, ctx, c, req.params.id, v(req))));
+    app.post<P>(`${path}/:id/restore`, (req) => run(req, (tx, ctx) => records.restoreRec(tx, ctx, c, req.params.id, version(req.body))));
+  };
+  crud('/api/v1/crm/contacts', crm.contacts);
+  crud('/api/v1/crm/deals', crm.deals);
+  crud('/api/v1/crm/quotes', crm.quotes);
+  crud('/api/v1/crm/tasks', crm.tasks);
 
   // ───────── Đăng nhập thật (0021) ─────────
   const ua = (req: FastifyRequest) => String(req.headers['user-agent'] ?? '');
