@@ -8,7 +8,7 @@ import { LinesEditor, TotalsBox, linesValid, newLine } from '../../../ui/LinesEd
 import { Btn, Field, Modal, inputCls } from '../../../ui/ui';
 import { useSalesActions } from '../store';
 
-export default function OrderEditor({ open, onClose, order, handoff, onCreated }) {
+export default function OrderEditor({ open, onClose, order, handoff, company: presetCompany, onCreated }) {
   const { t } = useI18n();
   const md = useMasterData();
   const act = useSalesActions();
@@ -17,7 +17,7 @@ export default function OrderEditor({ open, onClose, order, handoff, onCreated }
   const blank = () => {
     const q = handoff?.quote;
     const d = handoff?.deal;
-    const company = q?.company || d?.company || '';
+    const company = q?.company || d?.company || presetCompany || '';
     const p = md.partnerByName(company);
     return {
       company,
@@ -38,7 +38,7 @@ export default function OrderEditor({ open, onClose, order, handoff, onCreated }
   useEffect(() => {
     if (!open) return;
     setF(order ? { ...order, street: order.address?.street || '', province: order.address?.province || '', notes: order.notes || '' } : blank());
-  }, [open, order?.id, handoff]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, order?.id, handoff, presetCompany]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const valid = f.company && linesValid(f.lines);
   const fields = () => ({ company: f.company, contactName: f.contactName.trim(), currency: f.currency, orderDate: f.orderDate, deliveryDate: f.deliveryDate, address: { street: f.street.trim(), province: f.province }, notes: f.notes.trim(), lines: f.lines, quote: f.quote, quoteNumber: f.quoteNumber, deal: f.deal });

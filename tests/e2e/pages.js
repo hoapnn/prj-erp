@@ -1,7 +1,7 @@
 // Every page of every module, as the sweeps visit them.
 export const PAGES = {
   crm: ['', 'inbox', 'quarter', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'reports', 'commission', 'channels'],
-  sales: ['', 'orders', 'deliveries', 'price-list', 'customers'],
+  sales: ['', 'orders', 'deliveries', 'price-list', 'customers', 'reports'],
   finance: ['', 'invoices', 'payments', 'receivables', 'payables'],
   hr: ['', 'employees', 'leave', 'attendance', 'payroll'],
   inventory: ['', 'items', 'stock', 'moves', 'counts'],

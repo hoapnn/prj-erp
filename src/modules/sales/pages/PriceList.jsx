@@ -1,9 +1,12 @@
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
+import { stripAccents } from '../../../platform/clock';
 import { VAT_RATES } from '../../../platform/data/vn';
 import { fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
+import '../messages.more';
 import { Btn, PageHeader, Reveal, Toggle, cx, inputCls } from '../../../ui/ui';
 
 export default function PriceList() {
@@ -18,11 +21,21 @@ export default function PriceList() {
     setF((s) => ({ ...s, name: '', price: '' }));
   };
   const box = cx(inputCls, '!h-9');
+  const [q, setQ] = useState('');
+  const sq = stripAccents(q.trim().toLowerCase());
+  const shown = md.products.filter((p) => !sq || stripAccents(`${p.code} ${p.name}`.toLowerCase()).includes(sq));
   return (
     <div className="px-4 pb-10 pt-[26px] sm:px-5">
       <PageHeader eyebrow={t('sales.products.eyebrow')} title={t('sales.products.title')} subtitle={t('sales.products.subtitle')} />
       {!can && <p className="mt-4 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-3">{t('sales.products.readOnly')}</p>}
-      <Reveal i={1} className="mt-5 overflow-x-auto rounded-[var(--radius)] bg-soft ring-1 ring-black/[.035]">
+      <Reveal i={1} className="mt-5 flex flex-wrap items-center gap-2">
+        <ExportBtn filename="price-list.csv" rows={shown} columns={[{ label: 'Code', get: (p) => p.code }, { label: t('sales.products.name'), get: (p) => p.name }, { label: t('sales.products.unit'), get: (p) => p.unit }, { label: t('sales.products.price'), get: (p) => p.price }, { label: t('sales.products.vat'), get: (p) => p.vat }, { label: t('sales.products.active'), get: (p) => (p.active ? 1 : 0) }]} />
+        <div className="relative ml-auto w-full sm:w-[280px]">
+          <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-4" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('sales.products.search')} aria-label={t('sales.products.search')} className="h-10 w-full rounded-full bg-[#f1f3f2] pl-9 pr-3 text-[13px] outline-none ring-1 ring-black/[.03] focus:ring-2 focus:ring-brand-300" />
+        </div>
+      </Reveal>
+      <Reveal i={2} className="mt-4 overflow-x-auto rounded-[var(--radius)] bg-soft ring-1 ring-black/[.035]">
         <table className="w-full min-w-[720px] text-left text-[12.5px]">
           <thead className="text-[11px] font-bold uppercase tracking-wide text-ink-4">
             <tr>
@@ -35,7 +48,7 @@ export default function PriceList() {
             </tr>
           </thead>
           <tbody>
-            {md.products.map((p) => (
+            {shown.map((p) => (
               <tr key={p.id} className="border-t border-black/[.05] bg-white/60">
                 <td className="px-4 py-2 font-mono text-[12px] text-ink-3">{p.code}</td>
                 <td className="px-3 py-2 font-semibold text-ink">{p.name}</td>

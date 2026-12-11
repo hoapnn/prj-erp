@@ -48,6 +48,7 @@ export const PERMISSIONS = {
     { id: 'deliveries', label: 'Deliveries', actions: ['view', 'create', 'edit'] },
     { id: 'products', label: 'Price list', actions: ['view', 'edit'] },
     { id: 'customers', label: 'Customers', actions: ['view'] },
+    { id: 'reports', label: 'Sales reports', actions: ['view', 'export'] },
     { id: 'returns', label: 'Sales returns', actions: ['view', 'create'] },
     { id: 'contracts', label: 'Sales contracts', actions: ['view', 'create'] },
     { id: 'tickets', label: 'Service tickets', actions: ['view', 'create'] },
