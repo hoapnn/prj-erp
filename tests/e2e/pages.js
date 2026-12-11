@@ -6,7 +6,7 @@ export const PAGES = {
   hr: ['', 'employees', 'leave', 'attendance', 'payroll', 'reports'],
   inventory: ['', 'items', 'stock', 'moves', 'counts', 'reports'],
   procurement: ['', 'requests', 'orders', 'vendors', 'bills', 'reports'],
-  projects: ['', 'list', 'tasks', 'time'],
+  projects: ['', 'list', 'tasks', 'time', 'reports'],
   docs: ['', 'library', 'reviews'],
   assets: ['', 'register', 'subscriptions', 'people', 'requests', 'maintenance', 'counts', 'depreciation', 'reports', 'settings'],
   admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit'],

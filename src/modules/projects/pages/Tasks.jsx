@@ -2,10 +2,13 @@
 import { ListChecks, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../../platform/i18n';
+import { personById } from '../../../platform/people';
 import { useAccess } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Empty, PageHeader, Reveal, Segmented } from '../../../ui/ui';
 import { TaskList } from '../components/Board';
 import TaskModal from '../components/TaskModal';
+import '../messages.more';
 import { isOverdue, useProj, useProjectActions, useProjects } from '../store';
 
 export default function Tasks({ params }) {
@@ -44,6 +47,7 @@ export default function Tasks({ params }) {
       <Reveal i={1} className="mt-5 flex flex-wrap gap-2">
         <Segmented size="sm" value={who} onChange={setWho} className="bg-[#f1f3f2]" options={[{ value: 'mine', label: t('projects.project.mine') }, { value: 'all', label: t('projects.project.everyone') }]} />
         <Segmented size="sm" value={state} onChange={setState} className="bg-[#f1f3f2]" options={[{ value: 'open', label: t('projects.tasks.open') }, { value: 'overdue', label: t('projects.tasks.overdue') }, { value: 'done', label: t('projects.task.status.done') }]} />
+        {access.can('projects', 'reports', 'export') && <ExportBtn filename="tasks.csv" rows={tasks} columns={[{ label: t('projects.reports.key'), get: (x) => x.key }, { label: t('projects.reports.project'), get: (x) => byId[x.project].name }, { label: t('projects.reports.task'), get: (x) => x.title }, { label: t('rk.col.status'), get: (x) => t(`projects.task.status.${x.status}`) }, { label: t('projects.reports.person'), get: (x) => personById(x.assignee)?.name || '' }, { label: t('projects.reports.due'), get: (x) => x.due || '' }, { label: t('projects.reports.estimateH'), get: (x) => x.estimate || 0 }, { label: t('projects.reports.hours'), get: (x) => logged[x.id] || 0 }]} />}
       </Reveal>
       <Reveal i={2} className="mt-4">
         {tasks.length === 0 ? (
