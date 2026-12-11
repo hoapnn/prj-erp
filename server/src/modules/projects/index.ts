@@ -54,7 +54,7 @@ export const tasks: Coll = {
   before: async (tx, ctx, rec, prev) => {
     const p = await projectOf(tx, rec.project);
     if (prev && prev.project !== rec.project) throw new AppError('state', 'Không chuyển công việc sang dự án khác', { field: 'project' });
-    if (!prev && ['done', 'cancelled'].includes(p.status)) throw new AppError('state', 'Dự án đã đóng, không thêm công việc');
+    if (!prev && ['done', 'cancelled'].includes(p.status) && rec.status !== 'done') throw new AppError('state', 'Dự án đã đóng, không thêm công việc');
     rec.status ||= 'todo';
     rec.priority ||= 'medium';
     rec.estimate = Number(rec.estimate) || 0;
@@ -124,7 +124,7 @@ export const sheets: Coll = {
       if (rec.status === 'approved') await decide();
     } else if (prev.status !== rec.status && ['approved', 'rejected'].includes(String(rec.status))) await decide();
     if (['approved', 'rejected'].includes(String(rec.status)) && prev?.status !== rec.status) {
-      rec.decidedBy = mine ? 'auto' : await actor(tx, ctx);
+      if (prev || !rec.decidedBy) rec.decidedBy = mine ? 'auto' : await actor(tx, ctx); // nhập lại bảng đã duyệt giữ người duyệt cũ
       rec.decidedAt = ctx.today;
     }
   },
@@ -141,6 +141,7 @@ export const expenses: Coll = {
   table: 'prj_expense', module: 'projects', resource: 'budget', what: 'Chi phí dự án',
   perm: { create: 'projects.budget.edit', edit: 'projects.budget.edit', delete: 'projects.budget.edit' },
   cols: [text('project', 'project', { required: true }), date('date', 'day', { required: true }), num('amount'), text('category')],
+  search: ['category'],
   before: async (tx, _ctx, rec) => {
     await projectOf(tx, rec.project);
     if (!(Number(rec.amount) > 0)) throw new AppError('invalid', 'Số tiền phải lớn hơn 0', { field: 'amount' });

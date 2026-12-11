@@ -50,7 +50,7 @@ export const quotes: Coll = {
     rec.currency ||= 'VND';
     if (!prev) rec.createdAt ||= ctx.today;
     const lines = (rec.lines ?? []) as Array<Record<string, unknown>>;
-    const problems = quoteProblems(lines);
+    const problems = quoteProblems(lines, { draft: rec.status === 'draft' });
     if (problems.length) throw new AppError('invalid', 'Dòng báo giá không hợp lệ', { fields: problems });
     // báo giá đã gửi chỉ đổi trạng thái; muốn sửa nội dung phải đưa về nháp
     if (prev && prev.status !== 'draft' && !same(lines, prev.lines)) throw new AppError('state', 'Báo giá đã gửi không sửa dòng; đưa về nháp trước');

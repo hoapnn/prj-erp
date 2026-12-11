@@ -24,12 +24,13 @@ export function quoteTotals(lines = []) {
   return { net, vat, total: r2(net + vat) };
 }
 
-/** Problems with the lines of a quote (empty list = fine) */
-export function quoteProblems(lines) {
-  if (!Array.isArray(lines) || !lines.length) return ['lines'];
+/** Problems with the lines of a quote (empty list = fine). A draft may still be empty or have a zero quantity while it is being filled in. */
+export function quoteProblems(lines, { draft = false } = {}) {
+  if (!Array.isArray(lines)) return ['lines'];
+  if (!lines.length) return draft ? [] : ['lines'];
   const bad = [];
   lines.forEach((l, i) => {
-    if (!(Number(l.qty) > 0)) bad.push(`lines.${i}.qty`);
+    if (draft ? !(Number(l.qty) >= 0) : !(Number(l.qty) > 0)) bad.push(`lines.${i}.qty`);
     if (!(Number(l.price) >= 0)) bad.push(`lines.${i}.price`);
     const d = Number(l.discount) || 0;
     if (d < 0 || d > 100) bad.push(`lines.${i}.discount`);

@@ -37,7 +37,7 @@ export const leave: Coll = {
     if (lim && Number(rec.days) > lim) throw new AppError('invalid', `Loại nghỉ này tối đa ${lim} ngày`, { field: 'days' });
     if (!prev) {
       rec.createdAt ||= ctx.today;
-      if (rec.status !== 'pending') throw new AppError('state', 'Đơn mới phải ở trạng thái chờ duyệt');
+      if (rec.status !== 'pending') needPerm(ctx, 'hr.leave.approve', 'manager'); // nhập lại đơn đã xử lý cần quyền duyệt
     }
     // không trùng đơn khác còn hiệu lực của cùng người
     const dup = await tx.query(
@@ -80,7 +80,7 @@ export const payrollRuns: Coll = {
     rec.status ||= 'draft';
     const slips = (rec.slips ?? {}) as Record<string, Record<string, number>>;
     if (prev && prev.status !== 'draft' && !same(slips, prev.slips ?? {})) throw new AppError('state', 'Kỳ lương đã gửi duyệt không sửa phiếu lương; đưa về nháp trước');
-    if (!prev && rec.status !== 'draft') throw new AppError('state', 'Kỳ lương mới phải là nháp');
+    if (!prev && rec.status !== 'draft') needPerm(ctx, 'hr.payroll.approve', 'manager'); // nhập lại kỳ lương đã duyệt/đã trả cần quyền duyệt
     rec.headcount = Object.keys(slips).length;
     rec.gross = sum(slips, 'gross'); rec.net = sum(slips, 'net'); rec.cost = sum(slips, 'cost');
     if (prev && prev.status !== rec.status && ['approved', 'paid'].includes(String(rec.status))) {

@@ -49,7 +49,7 @@ export const documents: Coll = {
     if (!prev) {
       rec.createdAt ||= ctx.today;
       rec.owner ||= await actor(tx, ctx);
-      if (rec.status !== 'draft') throw new AppError('state', 'Tài liệu mới phải là bản nháp');
+      if (rec.status !== 'draft') needPerm(ctx, 'docs.approvals.approve', 'manager'); // nhập lại tài liệu đã duyệt cần quyền duyệt
       return;
     }
     // phiên bản chỉ thêm: không sửa hay bớt bản cũ (hồ sơ để đối chiếu)

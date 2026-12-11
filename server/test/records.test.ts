@@ -155,7 +155,8 @@ describe('Tài liệu', () => {
   it('tài liệu: số TL-, docVersion theo số phiên bản, phiên bản chỉ thêm', async () => {
     d = await post('/api/v1/docs/documents', { name: 'Hợp đồng ERP Hưng Thịnh', category: 'contract', folder: f.id, versions: [v(1)], tags: ['erp'] });
     expect(d).toMatchObject({ number: 'TL-2026-0001', status: 'draft', docVersion: 1, owner: 'u-team' });
-    expect((await call('POST', '/api/v1/docs/documents', { body: { name: 'x', status: 'approved' } })).statusCode).toBe(409);
+    expect((await call('POST', '/api/v1/docs/documents', { body: { name: 'x', status: 'approved' } })).statusCode).toBe(403);
+    expect((await call('POST', '/api/v1/docs/documents', { user: 'u-owner', body: { name: 'cũ', status: 'approved', number: 'TL-2026-0100' } })).statusCode).toBe(201);
     const d2 = await patch(`/api/v1/docs/documents/${d.id}`, { versions: [v(1), v(2)], version: d.version });
     expect(d2.statusCode, d2.body).toBe(200);
     expect(d2.json().docVersion).toBe(2);

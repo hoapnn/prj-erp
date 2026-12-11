@@ -10,6 +10,8 @@ import { CONTACTS, DEALS, REPS } from './data/seed';
 import { SEED_QUOTES } from './data/quotes';
 import { tenantSeed } from './data/tenantSeed';
 import { messaging } from './services/messaging';
+import { useServerSync } from '../../platform/sync/useServerSync';
+import { errText } from '../../platform/master/kit';
 
 const HOST = 'vvs';
 const keyOf = (tenantId) => `vvs-crm-v2:${tenantId}`;
@@ -141,6 +143,9 @@ function reducer(state, a) {
       };
     case 'settings/set':
       return { ...state, settings: { ...state.settings, ...a.patch } };
+    // adapter http: a list read from the server (see platform/sync)
+    case 'sync/set':
+      return { ...state, [a.key]: a.items };
     case 'reset':
       return a.fresh;
     default:
@@ -347,6 +352,17 @@ export function CrmProvider({ children }) {
       /* storage unavailable: keep working in memory */
     }
   }, [state, tenantId]);
+
+  // adapter http: contacts, deals and quotes live on the server when the build and organization say so
+  const collections = useMemo(
+    () => [
+      { name: 'contacts', path: '/crm/contacts', items: state.contacts, set: (items) => rawDispatch({ type: 'sync/set', key: 'contacts', items }) },
+      { name: 'deals', path: '/crm/deals', items: state.deals, set: (items) => rawDispatch({ type: 'sync/set', key: 'deals', items }) },
+      { name: 'quotes', path: '/crm/quotes', items: state.quotes, set: (items) => rawDispatch({ type: 'sync/set', key: 'quotes', items }) },
+    ],
+    [state.contacts, state.deals, state.quotes],
+  );
+  useServerSync({ tenantId, who: session.viewAs || session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
 
   // Live messaging events (mock adapter in the demo, SSE from the backend in production).
   // The demo's mock conversations belong to the host tenant only.

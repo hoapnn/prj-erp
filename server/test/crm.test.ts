@@ -116,8 +116,9 @@ describe('CRM: báo giá', () => {
     expect((await call('POST', '/api/v1/crm/quotes', { body: { lines } })).json().number).toBe('BG-2026-0051');
   });
   it('dòng sai bị từ chối; số báo giá không đổi được', async () => {
-    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [] } })).statusCode).toBe(400);
-    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [{ qty: 0, price: 1 }] } })).statusCode).toBe(400);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { status: 'sent', lines: [] } })).statusCode).toBe(400);
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { lines: [] } })).statusCode).toBe(201); // nháp còn trống
+    expect((await call('POST', '/api/v1/crm/quotes', { body: { status: 'sent', lines: [{ qty: 0, price: 1 }] } })).statusCode).toBe(400);
     const r = await call('PATCH', `/api/v1/crm/quotes/${q.id}`, { body: { number: 'BG-1', notes: 'ghi chú', version: q.version } });
     expect(r.json()).toMatchObject({ number: q.number, notes: 'ghi chú' });
     q = r.json();
