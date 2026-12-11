@@ -4,8 +4,10 @@ import { fmtDay } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { personById } from '../../../platform/people';
 import { useAccess, useApprovals } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Avatar, Btn, Card, Empty, PageHeader, Pill, Reveal, Segmented } from '../../../ui/ui';
 import LeaveModal from '../components/LeaveModal';
+import '../messages.more';
 import { useBalance, useHr, useHrActions, useStaff } from '../store';
 
 const TONE = { pending: 'amber', approved: 'green', rejected: 'red', cancelled: 'grey' };
@@ -46,8 +48,9 @@ export default function Leave({ params }) {
           </Card>
         ))}
       </Reveal>
-      <Reveal i={2} className="mt-5">
+      <Reveal i={2} className="mt-5 flex flex-wrap items-center gap-2">
         <Segmented size="sm" value={filter} onChange={setFilter} className="bg-[#f1f3f2]" options={[{ value: 'pending', label: `${t('hr.leaveStatus.pending')} ${counts.pending}` }, { value: 'approved', label: t('hr.leaveStatus.approved') }, { value: 'rejected', label: t('hr.leaveStatus.rejected') }, { value: 'mine', label: t('hr.leave.mine') }, { value: 'all', label: t('hr.employees.all') }]} />
+        <ExportBtn filename="leave-requests.csv" rows={shown} columns={[{ label: t('hr.employees.col.name'), get: (l) => personById(l.user)?.name || l.user }, { label: t('hr.leave.type'), get: (l) => t(`hr.leaveType.${l.type}`) }, { label: t('hr.leave.from'), get: (l) => l.from }, { label: t('hr.leave.to'), get: (l) => l.to }, { label: t('hr.leave.days'), get: (l) => l.days }, { label: 'Status', get: (l) => t(`hr.leaveStatus.${l.status}`) }, { label: t('hr.leave.reason'), get: (l) => l.reason || '' }]} />
       </Reveal>
       <Reveal i={3} className="mt-4 space-y-2">
         {shown.length === 0 && <Empty icon={CalendarOff} title={t('hr.leave.empty')} text="" />}

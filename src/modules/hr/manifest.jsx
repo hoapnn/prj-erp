@@ -1,5 +1,5 @@
 // HR module manifest: people, leave, attendance, payroll.
-import { CalendarDays, Clock, LayoutGrid, Users, UsersRound, Wallet } from 'lucide-react';
+import { BarChart3, CalendarDays, Clock, LayoutGrid, Users, UsersRound, Wallet } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import { defineModule } from '../../platform/registry';
 import { useApprovals } from '../../platform/store';
@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Employees from './pages/Employees';
 import Leave from './pages/Leave';
 import Payroll from './pages/Payroll';
+import Reports from './pages/Reports';
 import { HrProvider, HrService, useHr, useStaff } from './store';
 
 export default defineModule({
@@ -27,6 +28,7 @@ export default defineModule({
     'hr-leave': { path: 'leave', component: Leave, perm: ['leave'] },
     'hr-attendance': { path: 'attendance', component: Attendance, perm: ['attendance'] },
     'hr-payroll': { path: 'payroll', component: Payroll, perm: ['payroll'] },
+    'hr-reports': { path: 'reports', component: Reports, perm: ['reports'] },
   },
   nav: [
     { id: 'hr', label: 'hr.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -34,6 +36,7 @@ export default defineModule({
     { id: 'hr-leave', label: 'hr.nav.leave', icon: CalendarDays, perm: ['leave'], badge: 'leave' },
     { id: 'hr-attendance', label: 'hr.nav.attendance', icon: Clock, perm: ['attendance'] },
     { id: 'hr-payroll', label: 'hr.nav.payroll', icon: Wallet, perm: ['payroll'] },
+    { id: 'hr-reports', label: 'hr.nav.reports', icon: BarChart3, perm: ['reports'] },
   ],
   Provider: HrProvider,
   services: [HrService],
