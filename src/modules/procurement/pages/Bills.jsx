@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Empty, PageHeader, Pill, Reveal, Segmented, cx } from '../../../ui/ui';
+import '../messages.more';
 import { BILL_STATUS, useBills, useToBase } from '../store';
 
 export default function Bills({ onNavigate, params }) {
@@ -26,8 +28,9 @@ export default function Bills({ onNavigate, params }) {
         subtitle={t('procurement.bills.subtitle', { count: bills.length, owed: fmtMoney(owed, md.business.currency) })}
         actions={access.can('finance', 'payables') && <Btn variant="soft" icon={ExternalLink} onClick={() => onNavigate('finance-payables')}>{t('procurement.bills.inFinance')}</Btn>}
       />
-      <Reveal className="mt-5">
+      <Reveal className="mt-5 flex flex-wrap items-center gap-2">
         <div className="max-w-full overflow-x-auto"><Segmented size="sm" value={filter} onChange={setFilter} className="w-max bg-[#f1f3f2]" options={[{ value: 'all', label: t('procurement.all') }, ...Object.entries(BILL_STATUS).map(([k, [label]]) => ({ value: k, label: t(label) }))]} /></div>
+        {access.can('procurement', 'reports', 'export') && <ExportBtn filename="vendor-bills.csv" rows={shown} columns={[{ label: t('procurement.bills.col.number'), get: (b) => b.number }, { label: t('procurement.bills.col.invoice'), get: (b) => b.vendorInvoice }, { label: t('procurement.bills.col.vendor'), get: (b) => b.vendorName }, { label: t('procurement.bills.col.po'), get: (b) => b.poNumber }, { label: t('procurement.bills.col.date'), get: (b) => b.date }, { label: t('procurement.bills.col.due'), get: (b) => b.dueDate }, { label: t('procurement.bills.col.status'), get: (b) => t(BILL_STATUS[b.state][0]) }, { label: t('rk.col.currency'), get: (b) => b.currency }, { label: t('procurement.bills.col.total'), get: (b) => b.total }, { label: t('procurement.bills.col.balance'), get: (b) => b.balance }]} />}
       </Reveal>
       <Reveal i={1} className="mt-4">
         {shown.length === 0 ? (
