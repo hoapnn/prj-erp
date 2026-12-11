@@ -4,11 +4,15 @@ import { stripAccents } from '../../../platform/clock';
 import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess } from '../../../platform/store';
+import { ExportBtn, SortTh, useSort } from '../../../ui/reportKit';
 import { Btn, Empty, PageHeader, Pill, Reveal, Segmented, cx } from '../../../ui/ui';
+import '../messages.more';
 import InvoiceDrawer from '../components/InvoiceDrawer';
 import InvoiceEditor from '../components/InvoiceEditor';
 import PaymentModal from '../components/PaymentModal';
 import { INVOICE_STATUS, useInvoices } from '../store';
+
+const SORT = { number: (i) => i.number || '', customer: (i) => i.company, issued: (i) => i.issueDate, due: (i) => i.dueDate, status: (i) => i.state, total: (i) => i.total, balance: (i) => (i.status === 'issued' ? i.balance : null) };
 
 export default function Invoices({ onNavigate, params }) {
   const { t } = useI18n();
@@ -18,6 +22,7 @@ export default function Invoices({ onNavigate, params }) {
   const [q, setQ] = useState(params?.q || '');
   const [openId, setOpenId] = useState(params?.invoice || null);
   const [edit, setEdit] = useState(null); // { invoice } | {}
+  const { sort, toggle, apply } = useSort();
   const [pay, setPay] = useState(null); // invoice id
   useEffect(() => {
     if (params?.invoice) setOpenId(params.invoice);
@@ -26,9 +31,10 @@ export default function Invoices({ onNavigate, params }) {
     if (params?.status) setStatus(params.status);
   }, [params]);
   const s = stripAccents(q.trim().toLowerCase());
-  const shown = invoices
+  const filtered = invoices
     .filter((i) => (status === 'all' || i.state === status) && (!s || stripAccents(`${i.number || ''} ${i.orderNumber || ''} ${i.company} ${i.contactName || ''}`.toLowerCase()).includes(s)))
     .sort((a, b) => (a.status === 'draft') - (b.status === 'draft') || b.issueDate.localeCompare(a.issueDate) || String(b.number).localeCompare(String(a.number)));
+  const shown = apply(filtered, SORT);
   const open = invoices.find((i) => i.id === openId) || null;
   const counts = Object.fromEntries(Object.keys(INVOICE_STATUS).map((k) => [k, invoices.filter((i) => i.state === k).length]));
 
@@ -37,6 +43,24 @@ export default function Invoices({ onNavigate, params }) {
       <PageHeader eyebrow={t('finance.invoices.eyebrow')} title={t('finance.invoices.title')} subtitle={t('finance.invoices.subtitle', { count: invoices.length })} actions={access.can('finance', 'invoices', 'create') && <Btn icon={Plus} onClick={() => setEdit({})}>{t('finance.newInvoice')}</Btn>} />
       <Reveal i={1} className="mt-5 flex flex-wrap items-center gap-2">
         <Segmented size="sm" value={status} onChange={setStatus} className="bg-[#f1f3f2]" options={[{ value: 'all', label: t('finance.invoices.all') }, ...Object.entries(INVOICE_STATUS).filter(([k]) => counts[k] || k === status).map(([k, [label]]) => ({ value: k, label: `${t(label)} ${counts[k]}` }))]} />
+        {access.can('finance', 'invoices', 'view') && (
+          <ExportBtn
+            filename="invoices.csv"
+            rows={shown}
+            columns={[
+              { label: t('finance.invoices.col.number'), get: (i) => i.number || '' },
+              { label: t('finance.invoices.col.customer'), get: (i) => i.company },
+              { label: t('finance.invoices.col.issued'), get: (i) => i.issueDate },
+              { label: t('finance.invoices.col.due'), get: (i) => i.dueDate },
+              { label: t('finance.invoices.col.status'), get: (i) => t(INVOICE_STATUS[i.state][0]) },
+              { label: t('rk.col.currency'), get: (i) => i.currency },
+              { label: t('rk.col.net'), get: (i) => i.totals.net },
+              { label: t('rk.col.vat'), get: (i) => i.totals.vat },
+              { label: t('finance.invoices.col.total'), get: (i) => i.total },
+              { label: t('finance.invoices.col.balance'), get: (i) => (i.status === 'issued' ? i.balance : '') },
+            ]}
+          />
+        )}
         <div className="relative ml-auto w-full sm:w-[280px]">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-4" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('finance.search')} aria-label={t('finance.search')} className="h-10 w-full rounded-full bg-[#f1f3f2] pl-9 pr-3 text-[13px] outline-none ring-1 ring-black/[.03] focus:ring-2 focus:ring-brand-300" />
@@ -51,12 +75,16 @@ export default function Invoices({ onNavigate, params }) {
               <thead className="text-[11px] font-bold uppercase tracking-wide text-ink-4">
                 <tr>
                   {['number', 'customer', 'issued', 'due', 'status'].map((k) => (
-                    <th key={k} className="px-4 py-3">
+                    <SortTh key={k} col={k} sort={sort} onSort={toggle}>
                       {t(`finance.invoices.col.${k}`)}
-                    </th>
+                    </SortTh>
                   ))}
-                  <th className="px-4 py-3 text-right">{t('finance.invoices.col.total')}</th>
-                  <th className="px-4 py-3 text-right">{t('finance.invoices.col.balance')}</th>
+                  <SortTh col="total" sort={sort} onSort={toggle} right>
+                    {t('finance.invoices.col.total')}
+                  </SortTh>
+                  <SortTh col="balance" sort={sort} onSort={toggle} right>
+                    {t('finance.invoices.col.balance')}
+                  </SortTh>
                 </tr>
               </thead>
               <tbody>

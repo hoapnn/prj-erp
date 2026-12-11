@@ -1,9 +1,12 @@
-import { Download, Wallet } from 'lucide-react';
+import { BellRing, Download, Wallet } from 'lucide-react';
 import { useMemo } from 'react';
-import { fmtMoney } from '../../../platform/format';
+import { fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { useCopy } from '../../../ui/clipboard';
 import { Btn, Card, Empty, Field, PageHeader, Reveal, cx, inputCls } from '../../../ui/ui';
+import '../messages.more';
+import { overdueOf } from '../report';
 import { AGING, agingBucket, useFinance, useFinanceActions, useInvoices, useToBase } from '../store';
 
 export default function Receivables({ onNavigate }) {
@@ -15,6 +18,12 @@ export default function Receivables({ onNavigate }) {
   const invoices = useInvoices();
   const terms = useFinance((s) => s.terms);
   const act = useFinanceActions();
+  const copy = useCopy();
+  const remind = (company) => {
+    const late = overdueOf(invoices, company);
+    const lines = late.map((i) => t('finance.reminder.line', { number: i.number, due: fmtDay(i.dueDate), late: i.late, balance: fmtMoney(i.balance, i.currency) }));
+    copy(t('finance.reminder.text', { company, lines: lines.join('\n') }), t('finance.reminder.label'));
+  };
   const rows = useMemo(() => {
     const by = {};
     for (const i of invoices.filter((x) => x.status === 'issued' && x.balance > 0)) {
@@ -52,6 +61,7 @@ export default function Receivables({ onNavigate }) {
                     </th>
                   ))}
                   <th className="px-4 py-3 text-right">{t('finance.receivables.total')}</th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
@@ -64,6 +74,11 @@ export default function Receivables({ onNavigate }) {
                       </td>
                     ))}
                     <td className="px-4 py-2.5 text-right font-bold tabular-nums">{fmtMoney(r.total, base)}</td>
+                    <td className="px-2 py-1.5 text-right">
+                      {overdueOf(invoices, r.company).length > 0 && (
+                        <Btn variant="soft" icon={BellRing} aria-label={`${t('finance.reminder.copy')} ${r.company}`} title={t('finance.reminder.copy')} onClick={(e) => (e.stopPropagation(), remind(r.company))} />
+                      )}
+                    </td>
                   </tr>
                 ))}
                 <tr className="border-t-2 border-black/[.08] bg-white font-bold">
@@ -74,6 +89,7 @@ export default function Receivables({ onNavigate }) {
                     </td>
                   ))}
                   <td className="px-4 py-2.5 text-right tabular-nums">{fmtMoney(sum('total'), base)}</td>
+                  <td />
                 </tr>
               </tbody>
             </table>
