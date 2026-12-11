@@ -1,12 +1,12 @@
 // Order panel: lines with what's been delivered, delivery notes, and the next step for the order.
-import { Ban, CheckCircle2, ExternalLink, Pencil, Printer, Trash2, Truck } from 'lucide-react';
-import { fmtDay, fmtMoney } from '../../../platform/format';
+import { Ban, CheckCircle2, Copy, ExternalLink, Pencil, Printer, Trash2, Truck } from 'lucide-react';
+import { TODAY_ISO, addDays, fmtDay, fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { slotItems } from '../../../platform/registry';
 import { personById } from '../../../platform/people';
-import { useAccess, useMasterData, useStore as usePlatform } from '../../../platform/store';
+import { useAccess, useMasterData, useStore as usePlatform, useUi } from '../../../platform/store';
 import Drawer from '../../../ui/Drawer';
-import { LinesEditor, TotalsBox } from '../../../ui/LinesEditor';
+import { LinesEditor, TotalsBox, newLine } from '../../../ui/LinesEditor';
 import { esc, printHtml } from '../../../ui/print';
 import { Btn, Pill } from '../../../ui/ui';
 import { ORDER_STATUS, remaining, totalsOf, useSalesActions } from '../store';
@@ -27,11 +27,17 @@ export default function OrderDrawer({ order: o, onClose, onEdit, onNavigate }) {
   const act = useSalesActions();
   const md = useMasterData();
   const { state } = usePlatform();
+  const { toast } = useUi();
   if (!o) return <Drawer open={false} onClose={onClose} />;
   const can = (r, a) => access.can('sales', r, a);
   const [label, tone] = ORDER_STATUS[o.status];
   const left = o.lines.reduce((s, l) => s + remaining(l), 0);
   const partner = md.partnerByName(o.company);
+  const duplicate = () => {
+    const n = act.create({ company: o.company, contactName: o.contactName || '', currency: o.currency, orderDate: TODAY_ISO, deliveryDate: addDays(TODAY_ISO, 7), address: o.address, notes: o.notes || '', lines: o.lines.map((l) => ({ ...l, id: newLine().id, delivered: 0 })) });
+    toast(t('sales.order.duplicated', { number: n.number || '—', from: o.number }));
+    onNavigate('sales-orders', { order: n.id });
+  };
   return (
     <Drawer open onClose={onClose} width={620} label={o.number}>
       <div className="p-5 pr-12">
@@ -63,6 +69,11 @@ export default function OrderDrawer({ order: o, onClose, onEdit, onNavigate }) {
           <Btn variant="soft" icon={Printer} onClick={() => printHtml(orderHtml(o, state.erp.org, partner))}>
             {t('sales.order.print')}
           </Btn>
+          {can('orders', 'create') && (
+            <Btn variant="soft" icon={Copy} onClick={duplicate}>
+              {t('sales.order.duplicate')}
+            </Btn>
+          )}
           {o.deal && access.can('crm', 'deals') && (
             <Btn variant="soft" icon={ExternalLink} onClick={() => onNavigate('deals', { deal: o.deal })}>
               {t('sales.order.inCrm')}
