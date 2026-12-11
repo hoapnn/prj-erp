@@ -75,7 +75,7 @@ SELECT create_record_table('crm_deal',
   'name, company, contact_id, owner, value, stage, close_date');
 SELECT create_record_table('crm_quote',
   $c$number text NOT NULL, deal_id text, company text, contact_id text, currency text NOT NULL DEFAULT 'VND',
-     status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'accepted', 'rejected', 'expired')),
+     status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending', 'approved', 'sent', 'accepted', 'declined', 'expired')),
      net numeric(18, 2) NOT NULL DEFAULT 0, vat numeric(18, 2) NOT NULL DEFAULT 0, total numeric(18, 2) NOT NULL DEFAULT 0,
      valid_until date, UNIQUE (tenant_id, number)$c$,
   'deal_id, company, contact_id, currency, status, net, vat, total, valid_until');
@@ -87,6 +87,7 @@ SELECT create_record_table('crm_task',
 CREATE INDEX crm_deal_stage ON crm_deal (tenant_id, stage) WHERE archived_at IS NULL;
 CREATE INDEX crm_task_due ON crm_task (tenant_id, due) WHERE archived_at IS NULL AND NOT done;
 INSERT INTO record_transition (tbl, from_status, to_status) VALUES
-  ('crm_quote', 'draft', 'sent'), ('crm_quote', 'sent', 'accepted'), ('crm_quote', 'sent', 'rejected'), ('crm_quote', 'sent', 'expired'),
-  ('crm_quote', 'sent', 'draft'), ('crm_quote', 'expired', 'draft'), ('crm_quote', 'rejected', 'draft');
+  ('crm_quote', 'draft', 'pending'), ('crm_quote', 'draft', 'sent'), ('crm_quote', 'pending', 'approved'), ('crm_quote', 'pending', 'draft'),
+  ('crm_quote', 'approved', 'sent'), ('crm_quote', 'approved', 'draft'), ('crm_quote', 'sent', 'accepted'), ('crm_quote', 'sent', 'declined'),
+  ('crm_quote', 'sent', 'expired'), ('crm_quote', 'sent', 'draft'), ('crm_quote', 'declined', 'draft'), ('crm_quote', 'expired', 'draft');
 INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) SELECT t.id, 'crm_quote', 'BG-{YYYY}-', 4 FROM tenant t ON CONFLICT DO NOTHING;
