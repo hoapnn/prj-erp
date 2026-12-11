@@ -1,15 +1,17 @@
 // Documents module manifest: folders and files (file details only in the demo), versions, tags, sharing with people,
 // departments, roles or everyone, links to customers, deals, projects, orders and employment contracts, and reviews
 // through the platform approvals. Other modules' records arrive through events.
-import { FileCheck2, FileText, FolderOpen, LayoutGrid } from 'lucide-react';
+import { BarChart3, FileCheck2, FileText, FolderOpen, LayoutGrid } from 'lucide-react';
 import { defineModule } from '../../platform/registry';
 import { useAccess, useApprovals } from '../../platform/store';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import './messages.more';
 import Dashboard from './pages/Dashboard';
 import Document from './pages/Document';
 import Library from './pages/Library';
+import Reports from './pages/Reports';
 import Reviews from './pages/Reviews';
 import { searchDocs } from './search';
 import { DocsProvider, DocsService, useDocs } from './store';
@@ -29,11 +31,13 @@ export default defineModule({
     'docs-library': { path: 'library', component: Library, perm: ['documents'] },
     'docs-doc': { path: 'doc', component: Document, perm: ['documents'] },
     'docs-reviews': { path: 'reviews', component: Reviews, perm: ['approvals'] },
+    'docs-reports': { path: 'reports', component: Reports, perm: ['reports'] },
   },
   nav: [
     { id: 'docs', label: 'docs.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
     { id: 'docs-library', label: 'docs.nav.library', icon: FolderOpen, perm: ['documents'], children: ['docs-doc'] },
     { id: 'docs-reviews', label: 'docs.nav.reviews', icon: FileCheck2, perm: ['approvals'], badge: 'reviews' },
+    { id: 'docs-reports', label: 'docs.nav.reports', icon: BarChart3, perm: ['reports'] },
   ],
   Provider: DocsProvider,
   services: [DocsService],
