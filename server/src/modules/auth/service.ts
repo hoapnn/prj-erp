@@ -52,10 +52,23 @@ const policy = (pw: string, login: string, name: string) => {
 
 export const LoginIn = z.object({ tenant: z.string().min(1), login: z.string().min(1), password: z.string().min(1), otp: z.string().optional() });
 
+const REFRESH_DAYS = 30;
+
 async function openSession(db: Db, tenantId: string, userId: string, method: 'password' | 'sso', ua: string) {
   const token = newToken();
-  await asApp(db, (c) => c.query('SELECT auth_create_session($1, $2, $3, $4, $5, $6, $7)', [tenantId, userId, sha256(token), method, SESSION.ttlMinutes, SESSION.idleMinutes, ua]));
-  return { token, expiresAt: new Date(Date.now() + SESSION.ttlMinutes * 60000).toISOString() };
+  const refreshToken = newToken();
+  await asApp(db, (c) => c.query('SELECT auth_create_session_rt($1, $2, $3, $4, $5, $6, $7, $8, $9)', [tenantId, userId, sha256(token), sha256(refreshToken), method, SESSION.ttlMinutes, SESSION.idleMinutes, REFRESH_DAYS, ua]));
+  return { token, expiresAt: new Date(Date.now() + SESSION.ttlMinutes * 60000).toISOString(), refreshToken, refreshExpiresAt: new Date(Date.now() + REFRESH_DAYS * 86400000).toISOString() };
+}
+
+/** Đổi refresh token lấy token truy cập mới + refresh token mới (xoay vòng). Dùng lại token cũ thì thu hồi phiên. */
+export async function refresh(db: Db, refreshToken: string) {
+  if (!refreshToken) throw new AppError('unauthorized', 'Thiếu refresh token');
+  const token = newToken();
+  const next = newToken();
+  const r = await asApp(db, async (c) => (await c.query('SELECT * FROM auth_refresh_session($1, $2, $3, $4)', [sha256(refreshToken), sha256(token), sha256(next), SESSION.ttlMinutes])).rows[0]);
+  if (!r) throw new AppError('unauthorized', 'Refresh token không hợp lệ hoặc đã hết hạn, hãy đăng nhập lại');
+  return { token, expiresAt: new Date(r.expires_at).toISOString(), refreshToken: next, refreshExpiresAt: new Date(r.refresh_expires_at).toISOString() };
 }
 
 export async function login(db: Db, input: z.input<typeof LoginIn>, ua = '') {

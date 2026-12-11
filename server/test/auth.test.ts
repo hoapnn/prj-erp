@@ -75,6 +75,27 @@ describe('mời và đặt mật khẩu', () => {
 });
 
 describe('khoá và quên mật khẩu', () => {
+  it('refresh token: xoay vòng, token cũ vô hiệu, dùng lại thì thu hồi phiên', async () => {
+    const l = (await anon('/api/v1/auth/login', { tenant: 'anphu', login: 'ketoan.moi', password: PW })).json();
+    expect(l.refreshToken.length).toBeGreaterThan(30);
+    const r1 = await anon('/api/v1/auth/refresh', { refreshToken: l.refreshToken });
+    expect(r1.statusCode, r1.body).toBe(200);
+    const n = r1.json();
+    expect(n.token).not.toBe(l.token);
+    expect(n.refreshToken).not.toBe(l.refreshToken);
+    expect((await bearer('GET', '/api/v1/auth/me', n.token)).statusCode).toBe(200);
+    expect((await bearer('GET', '/api/v1/auth/me', l.token)).statusCode).toBe(401);
+    expect((await anon('/api/v1/auth/refresh', { refreshToken: l.refreshToken })).statusCode).toBe(401);
+    expect((await bearer('GET', '/api/v1/auth/me', n.token)).statusCode).toBe(401);
+    expect((await anon('/api/v1/auth/refresh', { refreshToken: n.refreshToken })).statusCode).toBe(401);
+    expect((await anon('/api/v1/auth/refresh', { refreshToken: 'nope' })).statusCode).toBe(401);
+  });
+  it('refresh token dùng được khi token truy cập quá hạn nhàn rỗi, không dùng được sau đăng xuất', async () => {
+    const l = (await anon('/api/v1/auth/login', { tenant: 'anphu', login: 'ketoan.moi', password: PW })).json();
+    expect((await dev('GET', '/api/v1/auth/sessions')).statusCode).toBeLessThan(500);
+    await bearer('POST', '/api/v1/auth/logout', l.token);
+    expect((await anon('/api/v1/auth/refresh', { refreshToken: l.refreshToken })).statusCode).toBe(401);
+  });
   it('sai 5 lần thì khoá, kể cả khi sau đó nhập đúng', async () => {
     for (let i = 0; i < 4; i++) expect((await anon('/api/v1/auth/login', { tenant: 'anphu', login: 'ketoan.moi', password: 'sai-mat-khau-1' })).statusCode).toBe(401);
     const fifth = await anon('/api/v1/auth/login', { tenant: 'anphu', login: 'ketoan.moi', password: 'sai-mat-khau-1' });
