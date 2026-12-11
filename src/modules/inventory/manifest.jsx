@@ -1,15 +1,17 @@
 // Inventory module manifest: items, warehouses, stock documents and stock counts.
-import { ClipboardCheck, Boxes, LayoutGrid, Package, Warehouse, ArrowLeftRight, Container } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Boxes, LayoutGrid, Package, Warehouse, ArrowLeftRight, Container } from 'lucide-react';
 import { stripAccents } from '../../platform/clock';
 import Warehouses from '../../platform/master/Warehouses';
 import { defineModule } from '../../platform/registry';
 import Topbar from './components/Topbar';
 import { COUNTERS } from './data/seed';
 import messages from './messages';
+import './messages.more';
 import Counts from './pages/Counts';
 import Dashboard from './pages/Dashboard';
 import Items from './pages/Items';
 import Moves from './pages/Moves';
+import Reports from './pages/Reports';
 import Stock from './pages/Stock';
 import { InventoryProvider, InventoryService, useInv } from './store';
 
@@ -34,6 +36,7 @@ export default defineModule({
     'inventory-stock': { path: 'stock', component: Stock, perm: ['stock'] },
     'inventory-moves': { path: 'moves', component: Moves, perm: ['stock'] },
     'inventory-counts': { path: 'counts', component: Counts, perm: ['stock'] },
+    'inventory-reports': { path: 'reports', component: Reports, perm: ['reports'] },
     // server-backed warehouses and stock (only for organizations connected to the ERP server)
     'inventory-server': { path: 'warehouses', component: Warehouses, perm: ['stock'] },
   },
@@ -43,6 +46,7 @@ export default defineModule({
     { id: 'inventory-stock', label: 'inventory.nav.stock', icon: Warehouse, perm: ['stock'] },
     { id: 'inventory-moves', label: 'inventory.nav.moves', icon: ArrowLeftRight, perm: ['stock'] },
     { id: 'inventory-counts', label: 'inventory.nav.counts', icon: ClipboardCheck, perm: ['stock'], badge: 'counts' },
+    { id: 'inventory-reports', label: 'inventory.nav.reports', icon: BarChart3, perm: ['reports'] },
     { id: 'inventory-server', label: 'master.stock.title', icon: Container, perm: ['stock'], server: true },
   ],
   Provider: InventoryProvider,

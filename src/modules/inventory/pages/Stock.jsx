@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { fmtMoney } from '../../../platform/format';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess, useMasterData } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Card, CardTitle, PageHeader, Pill, Reveal, Segmented } from '../../../ui/ui';
+import '../messages.more';
 import WarehouseModal from '../components/WarehouseModal';
 import { isLow, qtyOf, useInv, useStock } from '../store';
 
@@ -58,6 +60,7 @@ export default function Stock() {
         </Card>
       </Reveal>
       <Reveal i={1} className="mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
           size="sm"
           value={wh}
@@ -65,6 +68,8 @@ export default function Stock() {
           className="bg-[#f1f3f2]"
           options={[{ value: 'all', label: t('inventory.stock.all') }, ...warehouses.filter((w) => w.active).map((w) => ({ value: w.id, label: w.name }))]}
         />
+        {access.can('inventory', 'reports', 'export') && <ExportBtn filename="stock-levels.csv" rows={rows} columns={[{ label: t('inventory.voucher.code'), get: (x) => x.code }, { label: t('inventory.voucher.item'), get: (x) => x.name }, { label: t('inventory.voucher.unit'), get: (x) => x.unit }, { label: t('inventory.items.onHand'), get: (x) => x.qty }, { label: t('inventory.items.reorder'), get: (x) => x.reorder }, { label: t('inventory.items.value'), get: (x) => x.value }]} />}
+        </div>
         <Card className="mt-3 overflow-hidden">
           <div className="hidden grid-cols-[1fr_110px_110px_130px_110px] gap-3 border-b border-black/[.06] px-4 py-2.5 text-[11.5px] font-semibold uppercase tracking-wide text-ink-4 md:grid">
             <span>{t('inventory.items.name')}</span><span className="text-right">{t('inventory.items.onHand')}</span><span className="text-right">{t('inventory.items.reorder')}</span><span className="text-right">{t('inventory.items.value')}</span><span className="text-right">{t('inventory.items.status')}</span>

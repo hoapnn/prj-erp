@@ -84,6 +84,7 @@ export const PERMISSIONS = {
     { id: 'items', label: 'Items', actions: ['view', 'create', 'edit', 'delete'] },
     { id: 'stock', label: 'Stock moves', actions: ['view', 'create', 'approve'] },
     { id: 'warehouses', label: 'Warehouses', actions: ['view', 'edit'] },
+    { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
   ],
   procurement: [
     { id: 'dashboard', label: 'Overview', actions: ['view'] },
@@ -185,8 +186,8 @@ const ASSET_ROLES = [
 // Inventory is company-wide, so every role sees all warehouses; scope only narrows who may act.
 const INV_ROLES = [
   { id: 'inventory-admin', module: 'inventory', name: 'Inventory admin', description: 'Everything in Inventory, including warehouses.', scope: 'all', builtIn: true, permissions: all('inventory') },
-  { id: 'inventory-manager', module: 'inventory', name: 'Warehouse manager', description: 'Items, receipts, issues, transfers; approves stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create', 'approve'], warehouses: ['view', 'edit'] } },
-  { id: 'inventory-member', module: 'inventory', name: 'Warehouse clerk', description: 'Records receipts, issues and transfers; proposes stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create'], warehouses: ['view'] } },
+  { id: 'inventory-manager', module: 'inventory', name: 'Warehouse manager', description: 'Items, receipts, issues, transfers; approves stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create', 'approve'], warehouses: ['view', 'edit'], reports: ['view', 'export'] } },
+  { id: 'inventory-member', module: 'inventory', name: 'Warehouse clerk', description: 'Records receipts, issues and transfers; proposes stock counts.', scope: 'all', builtIn: true, permissions: { items: ['view', 'create', 'edit'], stock: ['view', 'create'], warehouses: ['view'], reports: ['view'] } },
   { id: 'inventory-viewer', module: 'inventory', name: 'Viewer', description: 'Read-only: stock levels and movements.', scope: 'all', builtIn: true, permissions: pick('inventory', (r, a) => a === 'view') },
 ];
 // Purchasing: everyone works on the company's purchases (scope all), except requesters who see their own requests.
