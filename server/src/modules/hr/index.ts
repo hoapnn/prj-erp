@@ -63,8 +63,11 @@ export const leave: Coll = {
 export const attendance: Coll = {
   table: 'hr_attendance', module: 'hr', resource: 'attendance', what: 'Chấm công',
   perm: { delete: 'hr.attendance.edit' },
+  // nhân viên tự chấm công: sửa giờ vào/ra của chính mình (ra sau vào) bằng quyền tạo; sửa của người khác cần hr.attendance.edit
+  decide: { perm: 'hr.attendance.create', fields: ['in', 'out'], when: (tx, ctx, prev) => isSelf(tx, ctx, String(prev.user)) },
   cols: [text('user', 'employee', { required: true }), date('day', 'day', { required: true }), text('in', 'check_in'), text('out', 'check_out')],
-  before: (_tx, ctx, rec) => {
+  before: async (tx, ctx, rec, prev) => {
+    if (!prev && ctx.perms && !ctx.perms.includes('hr.attendance.edit') && !(await isSelf(tx, ctx, rec.user))) throw new AppError('forbidden', 'Chỉ chấm công cho chính mình');
     for (const k of ['in', 'out'] as const) if (rec[k] && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(rec[k]))) throw new AppError('invalid', `${k === 'in' ? 'Giờ vào' : 'Giờ ra'} phải dạng HH:MM`, { field: k });
     if (rec.in && rec.out && String(rec.out) < String(rec.in)) throw new AppError('invalid', 'Giờ ra trước giờ vào', { field: 'out' });
     if (String(rec.day) > ctx.today) throw new AppError('invalid', 'Không chấm công cho ngày chưa đến', { field: 'day' });

@@ -144,7 +144,7 @@ export function DocsService() {
     ],
     [folders, docs], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  useServerSync({ tenantId, who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
+  useServerSync({ tenantId, gate: ['docs', 'documents'], who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
   // a document waiting for review has a request on the approvals inbox (once per version)
   useEffect(() => {
     for (const d of docs.filter((x) => x.status === 'in_review' && x.review)) {

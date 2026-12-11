@@ -66,4 +66,14 @@ describe('seed vvs: CRM, Nhân sự, Dự án, Tài liệu', () => {
     expect(ap.statusCode, ap.body).toBe(200);
     expect(ap.json()).toMatchObject({ status: 'approved', approvedBy: 'u-minh' });
   });
+  it('chấm công: nhân viên tự vào/ra của mình, không chấm hộ hay sửa của người khác', async () => {
+    const as = (method: 'POST' | 'PATCH', url: string, body: object, user = 'u-nam') => app.inject({ method, url, headers: { 'x-tenant': 'vvs', 'x-user': user, ...(method === 'POST' ? { 'idempotency-key': `att-${Math.random().toString(36).slice(2)}-xx` } : {}) }, payload: body });
+    const inn = await as('POST', '/api/v1/hr/attendance', { id: 'u-nam:2026-11-23', user: 'u-nam', day: '2026-11-23', in: '08:30' });
+    expect(inn.statusCode, inn.body).toBe(201);
+    const out = await as('PATCH', '/api/v1/hr/attendance/u-nam:2026-11-23', { out: '17:30', version: inn.json().version });
+    expect(out.statusCode, out.body).toBe(200);
+    expect((await as('PATCH', '/api/v1/hr/attendance/u-nam:2026-11-23', { in: '07:00', version: out.json().version }, 'u-han')).statusCode).toBe(200); // HR sửa được
+    expect((await as('POST', '/api/v1/hr/attendance', { user: 'ava', day: '2026-11-23', in: '08:00' })).statusCode).toBe(403);
+    expect((await as('PATCH', '/api/v1/hr/attendance/u-nam:2026-11-23', { note: 'x', version: out.json().version + 1 })).statusCode).toBe(403);
+  });
 });

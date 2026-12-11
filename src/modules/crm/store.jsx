@@ -362,7 +362,7 @@ export function CrmProvider({ children }) {
     ],
     [state.contacts, state.deals, state.quotes],
   );
-  useServerSync({ tenantId, who: session.viewAs || session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
+  useServerSync({ tenantId, gate: ['crm', 'contacts'], who: session.viewAs || session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
 
   // Live messaging events (mock adapter in the demo, SSE from the backend in production).
   // The demo's mock conversations belong to the host tenant only.

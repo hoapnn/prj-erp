@@ -23,7 +23,7 @@ export interface Coll {
   /** Quyền theo hành động khi khác `${module}.${resource}.${action}` */
   perm?: Partial<Record<'view' | 'create' | 'edit' | 'delete', string>>;
   /** Người chỉ có quyền duyệt (không có quyền sửa) vẫn đổi được các trường quyết định này khi PATCH */
-  decide?: { perm: string; fields: string[] };
+  decide?: { perm: string; fields: string[]; /** chỉ áp dụng khi điều kiện đúng (ví dụ: bản ghi của chính mình) */ when?: (tx: Tx, ctx: Ctx, prev: Rec) => Promise<boolean> | boolean };
 }
 export type Rec = Record<string, unknown> & { id?: string; version?: number };
 
@@ -192,6 +192,7 @@ export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec
   // gửi lại đúng nội dung đang có (đồng bộ lặp): không ghi, không tăng version
   if (!replace && !extra && same(strip(rec), strip(prev))) return prev;
   if (decideOnly) {
+    if (c.decide!.when && !(await c.decide!.when(tx, ctx, prev))) throw new AppError('forbidden', `Cần quyền ${c.perm?.edit ?? `${c.module}.${c.resource}.edit`}`);
     const allowed = new Set([...c.decide!.fields, 'id', 'version', 'updatedAt', 'archivedAt']);
     const other = [...new Set([...Object.keys(rec), ...Object.keys(prev)])].filter((k) => !allowed.has(k) && !same(rec[k], prev[k]));
     if (other.length) throw new AppError('forbidden', `Cần quyền sửa; quyền duyệt chỉ đổi ${c.decide!.fields.join(', ')}`);

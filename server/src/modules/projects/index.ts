@@ -11,6 +11,8 @@ const PRIO = ['high', 'medium', 'low'];
 
 export const projects: Coll = {
   table: 'prj_project', module: 'projects', resource: 'projects', what: 'Dự án',
+  // liên kết do hệ thống ghi thay người dùng (đơn bán, hoá đơn mua, bộ đếm mã việc): ai xem được dự án đều ghi được các trường này
+  decide: { perm: 'projects.projects.view', fields: ['orders', 'bills', 'taskSeq'] },
   cols: [text('number', 'number', { required: true }), text('code', 'code', { required: true }), text('name', 'name', { required: true }), text('client'), text('manager'),
     text('status', 'status', { enum: ['planning', 'active', 'on_hold', 'done', 'cancelled'] }), date('start', 'start_date'), date('end', 'end_date'), num('budget')],
   search: ['name', 'code', 'client'],

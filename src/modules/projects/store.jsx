@@ -162,11 +162,11 @@ export function ProjectsService() {
         fromServer: ({ version: _v, archivedAt: _a, updatedAt: _u, ...r }) => ({ ...r, sheet: r.sheet ?? null, task: r.task ?? null }),
       },
       { name: 'sheets', path: '/projects/sheets', items: sheets, set: (v) => useS.setState({ sheets: v }) },
-      { name: 'expenses', path: '/projects/expenses', items: lists.expenses, set: (expenses) => useS.setState({ expenses }) },
+      { name: 'expenses', path: '/projects/expenses', can: ['projects', 'budget'], items: lists.expenses, set: (expenses) => useS.setState({ expenses }) },
     ],
     [lists.projects, lists.milestones, lists.tasks, lists.time, lists.expenses, sheets], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  useServerSync({ tenantId, who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
+  useServerSync({ tenantId, gate: ['projects', 'projects'], who: state.session.viewAs || state.session.userId, collections, onError: (e) => ui.toast(errText(e), { tone: 'error' }) });
   // a timesheet waiting for its project manager gets a request on the approvals inbox (once)
   useEffect(() => {
     const S = useS.getState();

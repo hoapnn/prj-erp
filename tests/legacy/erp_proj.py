@@ -219,7 +219,7 @@ async def main():
         qd = proj_by(st, 'QD')
         ok('new Sales order for the deal linked to QD', qd and len(qd['orders']) == 1, qd and qd['orders'])
         notif = await pg.evaluate(f"{PLAT}.notifications.vvs.filter(n => n.module === 'projects' && n.kind === 'order').map(n => n.to + ':' + n.title)")
-        ok('Mai told the order was linked', any(n.startswith('u-mai:DH-2026-0005 linked to QD') for n in notif), notif)
+        ok('Mai told the order was linked', any(n.startswith('u-mai:') and ' linked to QD' in n for n in notif), notif)  # a draft order has no number yet when Sales lives on the API
         # ---- viewer (Minh): sees everything, changes nothing
         await login('u-minh'); await wait(500)
         await open_project('NWS')
