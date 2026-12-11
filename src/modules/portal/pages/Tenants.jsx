@@ -5,7 +5,9 @@ import { stripAccents } from '../../../platform/clock';
 import { balanceOf, invStatus, openInvoices, quote, subOf } from '../logic';
 import { useI18n } from '../../../platform/i18n';
 import { useAccess, useVvs } from '../../../platform/store';
+import { ExportBtn } from '../../../ui/reportKit';
 import { Btn, Card, PageHeader, Reveal, cx } from '../../../ui/ui';
+import '../messages.more';
 import { NewTenantModal } from '../components/Modals';
 import { ModuleChip, SubStatus, Tabs, Tag, TenantBadge, TenantStatus, tdCls, thCls, vndShort } from '../components/parts';
 
@@ -42,7 +44,12 @@ export default function Tenants({ onNavigate, params }) {
         eyebrow={t('portal.eyebrow')}
         title={t('portal.tenants.title')}
         subtitle={t('portal.tenants.subtitle')}
-        actions={access.can('portal', 'tenants', 'create') && <Btn icon={Plus} onClick={() => setAdding(true)}>{t('portal.tenants.new')}</Btn>}
+        actions={
+          <>
+            {access.can('portal', 'reports', 'export') && <ExportBtn filename="organizations.csv" rows={shown} columns={[{ label: t('portal.reports.organization'), get: (r) => r.x.name }, { label: t('portal.reports.domain'), get: (r) => r.x.domain || '' }, { label: t('portal.reports.plan'), get: (r) => r.sub?.plan || '' }, { label: t('rk.col.status'), get: (r) => t(`portal.tenantStatus.${r.x.status}`) }, { label: t('portal.reports.mrr'), get: (r) => r.mrr }, { label: t('portal.reports.seats'), get: (r) => r.seats }, { label: t('portal.reports.owed'), get: (r) => r.owed }]} />}
+            {access.can('portal', 'tenants', 'create') && <Btn icon={Plus} onClick={() => setAdding(true)}>{t('portal.tenants.new')}</Btn>}
+          </>
+        }
       />
       <Reveal i={1} className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Tabs value={tab} onChange={setTab} options={[{ value: 'all', label: t('portal.all'), count: rows.length }, ...['active', 'trial', 'suspended'].map((s) => ({ value: s, label: t(`portal.tenantStatus.${s}`), count: count(s) }))]} />

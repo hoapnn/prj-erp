@@ -2,17 +2,19 @@
 // the price book, subscriptions, invoices VVS sends its tenants and their payments, on-premise licences, staff,
 // system health and the operations audit. Only operators of the host organization see it (access.role('portal'));
 // it is not a licensable module, so it is not in the MODULES catalogue.
-import { Building, Building2, FileKey2, LayoutGrid, ReceiptText, Repeat, ScrollText, ServerCog, Tags, UserCog } from 'lucide-react';
+import { BarChart3, Building, Building2, FileKey2, LayoutGrid, ReceiptText, Repeat, ScrollText, ServerCog, Tags, UserCog } from 'lucide-react';
 import { invStatus } from '../../platform/billing';
 import { defineModule } from '../../platform/registry';
 import { useVvs } from '../../platform/store';
 import Topbar from './components/Topbar';
 import messages from './messages';
+import './messages.more';
 import Audit from './pages/Audit';
 import Dashboard from './pages/Dashboard';
 import Invoices from './pages/Invoices';
 import Licences from './pages/Licences';
 import Plans from './pages/Plans';
+import Reports from './pages/Reports';
 import Staff from './pages/Staff';
 import Subscriptions from './pages/Subscriptions';
 import System from './pages/System';
@@ -41,6 +43,7 @@ export default defineModule({
     'portal-staff': { path: 'staff', component: Staff, perm: ['staff'] },
     'portal-system': { path: 'system', component: System, perm: ['system'] },
     'portal-audit': { path: 'audit', component: Audit, perm: ['audit'] },
+    'portal-reports': { path: 'reports', component: Reports, perm: ['reports'] },
   },
   nav: [
     { id: 'portal', label: 'portal.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -51,6 +54,7 @@ export default defineModule({
     { id: 'portal-licences', label: 'portal.nav.licences', icon: FileKey2, perm: ['licences'] },
     { id: 'portal-staff', label: 'portal.nav.staff', icon: UserCog, perm: ['staff'] },
     { id: 'portal-system', label: 'portal.nav.system', icon: ServerCog, perm: ['system'] },
+    { id: 'portal-reports', label: 'portal.nav.reports', icon: BarChart3, perm: ['reports'] },
     { id: 'portal-audit', label: 'portal.nav.audit', icon: ScrollText, perm: ['audit'] },
   ],
   Provider: PortalProvider,

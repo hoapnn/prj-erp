@@ -17,6 +17,7 @@ export const PORTAL_PERMISSIONS = [
   { id: 'staff', actions: ['view', 'manage'] },
   { id: 'system', actions: ['view', 'run'] },
   { id: 'audit', actions: ['view', 'export'] },
+  { id: 'reports', actions: ['view', 'export'] },
 ];
 const grant = (fn) => Object.fromEntries(PORTAL_PERMISSIONS.map((r) => [r.id, r.actions.filter((a) => fn(r.id, a))]).filter(([, a]) => a.length));
 
@@ -24,7 +25,7 @@ export const OPERATOR_ROLES = {
   owner: { id: 'portal-owner', module: 'portal', name: 'Platform owner', scope: 'all', builtIn: true, permissions: grant(() => true) },
   billing: {
     id: 'portal-billing', module: 'portal', name: 'Billing', scope: 'all', builtIn: true,
-    permissions: grant((r, a) => a === 'view' || ['plans', 'subscriptions', 'invoices'].includes(r) || (r === 'licences' && a === 'create') || (r === 'audit' && a === 'export')),
+    permissions: grant((r, a) => a === 'view' || ['plans', 'subscriptions', 'invoices'].includes(r) || (r === 'licences' && a === 'create') || (['audit', 'reports'].includes(r) && a === 'export')),
   },
   support: {
     id: 'portal-support', module: 'portal', name: 'Support', scope: 'all', builtIn: true,

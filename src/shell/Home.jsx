@@ -9,6 +9,7 @@ import { givenName } from '../platform/people';
 import { getModule, getModules } from '../platform/registry';
 import { personById } from '../platform/people';
 import { useAccess, useApprovals, useNotifications, useStore, useUi, useWork } from '../platform/store';
+import './messages.glance';
 import { Btn, Card, CardTitle, PageHeader, cx, inputCls } from '../ui/ui';
 
 const ICON = Object.fromEntries(MODULES.map((m) => [m.id, m.icon]));
@@ -103,6 +104,34 @@ function ModuleSearch({ module, q, onResults }) {
   return null;
 }
 
+/** Runs one module's glance hook; keyed by module so hooks never change order */
+function ModuleGlance({ module, onResults }) {
+  const items = module.useGlance(); // eslint-disable-line react-hooks/rules-of-hooks
+  const sig = JSON.stringify(items);
+  useEffect(() => onResults(module.id, items), [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** The headline numbers of every app the person uses */
+function Pulse({ items, onNavigate, className }) {
+  const { t } = useI18n();
+  if (!items.length) return null;
+  return (
+    <Card className={cx('mb-5 p-5', className)}>
+      <CardTitle title={t('home.glance.title')} subtitle={t('home.glance.subtitle')} />
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        {items.map((g) => (
+          <button key={g.id} type="button" onClick={() => onNavigate(g.page)} className="rounded-xl bg-soft px-3 py-2.5 text-left transition hover:bg-white">
+            <span className="block truncate text-[11.5px] font-medium text-ink-3">{t(g.label)}</span>
+            <span className={cx('mt-0.5 block truncate text-[18px] font-bold tabular-nums', g.warn ? 'text-[#c4552a]' : 'text-ink')}>{g.value}</span>
+            {g.note && <span className="block truncate text-[11px] text-ink-4">{t(g.note.key, g.note.params)}</span>}
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 export default function Home({ onNavigate }) {
   const { t } = useI18n();
   const { state } = useStore();
@@ -110,6 +139,7 @@ export default function Home({ onNavigate }) {
   const notes = useNotifications();
   const [q, setQ] = useState('');
   const [found, setFound] = useState({});
+  const [glances, setGlances] = useState({});
   const me = access.me;
 
   const usable = state.erp.modules.filter((m) => m.enabled && access.role(m.id) && getModule(m.id));
@@ -117,6 +147,8 @@ export default function Home({ onNavigate }) {
   const searchers = getModules().filter((m) => m.useSearch && usable.some((u) => u.id === m.id));
   const results = useMemo(() => Object.values(found).flat(), [found]);
   const onResults = (id, res) => setFound((f) => ({ ...f, [id]: res }));
+  const glancers = getModules().filter((m) => m.useGlance && usable.some((u) => u.id === m.id));
+  const pulse = useMemo(() => glancers.flatMap((m) => glances[m.id] || []), [glances, glancers.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const unread = notes.list.filter((n) => !n.read).slice(0, 6);
   const name = (m) => (t(`shell.appNames.${m.id}`) !== `shell.appNames.${m.id}` ? t(`shell.appNames.${m.id}`) : m.name);
 
@@ -137,6 +169,9 @@ export default function Home({ onNavigate }) {
         {searchers.map((m) => (
           <ModuleSearch key={m.id} module={m} q={q} onResults={onResults} />
         ))}
+        {glancers.map((m) => (
+          <ModuleGlance key={m.id} module={m} onResults={(id, items) => setGlances((g) => ({ ...g, [id]: items }))} />
+        ))}
         {q.trim().length >= 2 && (
           <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 max-h-[360px] overflow-y-auto rounded-2xl bg-white p-1.5 shadow-pop">
             {results.length === 0 && <p className="px-3 py-5 text-center text-[12.5px] text-ink-3">{t('home.noResults', { q: q.trim() })}</p>}
@@ -155,6 +190,7 @@ export default function Home({ onNavigate }) {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
         <div>
+          <Pulse items={pulse} onNavigate={onNavigate} className="lg:hidden" />
           <p className="mb-2.5 text-[12px] font-bold uppercase tracking-wide text-ink-4">{t('home.yourApps')}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {usable.map((m) => {
@@ -202,6 +238,7 @@ export default function Home({ onNavigate }) {
         </div>
 
         <div className="h-fit">
+        <Pulse items={pulse} onNavigate={onNavigate} className="max-lg:hidden" />
         <Approvals onNavigate={onNavigate} />
         <MyTasks onNavigate={onNavigate} />
         <Card className="h-fit p-5">
