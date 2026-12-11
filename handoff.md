@@ -35,7 +35,8 @@ Yêu cầu: Node.js 20+, npm. Python 3 + Playwright chỉ cần cho bộ test c�
 
 ```bash
 npm install
-npm run dev             # http://localhost:5173, đăng nhập bằng người demo
+npm run dev             # http://localhost:5173, đăng nhập bằng người demo (chỉ phần chạy trong trình duyệt)
+npm run dev:full        # đầy đủ: PostgreSQL 16 nhúng (.devdb/) + migrate + seed + API :3000 + web :5173; thêm --reseed để nạp lại, --no-web chỉ chạy API
 npm run build:single    # một file → dist-single/index.html (bản demo, artifact, GitHub Pages)
 npm run build:all       # micro-frontend: shared, host và từng module
 ```
