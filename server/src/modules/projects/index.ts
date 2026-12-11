@@ -1,7 +1,7 @@
 // Dự án (0033): dự án, mốc, công việc, chấm giờ, bảng giờ tuần, chi phí. Dạng bản ghi giống frontend (src/modules/projects).
 import { AppError } from '../../errors';
 import { emit, needPerm, nextNumber } from '../../platform/core';
-import type { Coll } from '../../platform/records';
+import { actor, isSelf, type Coll } from '../../platform/records';
 import type { Tx } from '../../db';
 
 const text = (json: string, col = json, extra: object = {}) => ({ json, col, kind: 'text' as const, ...extra });
@@ -79,51 +79,58 @@ export const time: Coll = {
   perm: { edit: 'projects.timesheets.create', delete: 'projects.timesheets.create' },
   cols: [text('project', 'project', { required: true }), text('task'), text('user', 'employee', { required: true }), date('date', 'day', { required: true }), num('hours'), text('status', 'status', { enum: ['draft', 'submitted', 'approved', 'rejected'] }), text('sheet')],
   before: async (tx, ctx, rec, prev) => {
-    await projectOf(tx, rec.project);
+    const p = await projectOf(tx, rec.project);
     rec.status ||= 'draft';
     const h = Number(rec.hours);
     if (!(h > 0 && h <= 24)) throw new AppError('invalid', 'Số giờ phải trong khoảng (0, 24]', { field: 'hours' });
     if (String(rec.date) > ctx.today) throw new AppError('invalid', 'Không ghi giờ cho ngày chưa đến', { field: 'date' });
     if (rec.task && !(await tx.query('SELECT 1 FROM prj_task WHERE id = $1 AND project = $2', [rec.task, rec.project])).rowCount) throw new AppError('invalid', 'Công việc không thuộc dự án này', { field: 'task' });
     if (prev?.status === 'approved') throw new AppError('state', 'Giờ đã duyệt không sửa');
+    const self = await isSelf(tx, ctx, rec.user);
+    const approver = !!ctx.perms?.includes('projects.timesheets.approve') || ctx.access.projects === 'admin' || ctx.access.projects === 'manager';
+    // duyệt (từ chối) giờ của người khác cần quyền duyệt; quản lý dự án tự duyệt giờ của mình khi nộp (như giao diện)
     if (prev && prev.status !== rec.status && ['approved', 'rejected'].includes(String(rec.status))) {
-      needPerm(ctx, 'projects.timesheets.approve', 'manager');
-      if (rec.user === ctx.userId) throw new AppError('forbidden', 'Không tự duyệt giờ của mình');
+      const mgr = (await tx.query('SELECT manager FROM prj_project WHERE id = $1', [p.id])).rows[0]?.manager;
+      if (!(self && mgr && (await isSelf(tx, ctx, mgr)))) {
+        needPerm(ctx, 'projects.timesheets.approve', 'manager');
+        if (self) throw new AppError('forbidden', 'Không tự duyệt giờ của mình');
+      }
     }
-    // người chỉ có quyền ghi giờ thì chỉ ghi cho mình
-    if (!prev && rec.user !== ctx.userId && !ctx.perms?.includes('projects.timesheets.approve') && ctx.access.projects !== 'admin' && ctx.access.projects !== 'manager') throw new AppError('forbidden', 'Chỉ ghi giờ cho chính mình');
+    if (!prev && !self && !approver) throw new AppError('forbidden', 'Chỉ ghi giờ cho chính mình');
   },
 };
 
 export const sheets: Coll = {
   table: 'prj_sheet', module: 'projects', resource: 'timesheets', what: 'Bảng giờ tuần',
   perm: { edit: 'projects.timesheets.create', delete: 'projects.timesheets.create' },
-  cols: [text('user', 'employee', { required: true }), date('week', 'week', { required: true }), num('hours'), text('status', 'status', { enum: ['draft', 'submitted', 'approved', 'rejected'] }), text('decidedBy', 'decided_by')],
+  cols: [text('user', 'employee', { required: true }), date('week', 'week', { required: true }), text('project', 'project', { required: true }), text('status', 'status', { enum: ['draft', 'submitted', 'approved', 'rejected'] }), text('decidedBy', 'decided_by')],
   before: async (tx, ctx, rec, prev) => {
-    rec.status ||= 'draft';
-    const w = new Date(`${rec.week}T00:00:00Z`);
-    if (w.getUTCDay() !== 1) throw new AppError('invalid', 'Tuần bắt đầu từ thứ Hai', { field: 'week' });
-    const end = new Date(w.getTime() + 6 * 864e5).toISOString().slice(0, 10);
-    rec.hours = Number((await tx.query("SELECT coalesce(sum(hours), 0) AS h FROM prj_time WHERE employee = $1 AND day BETWEEN $2 AND $3 AND archived_at IS NULL AND status <> 'rejected'", [rec.user, rec.week, end])).rows[0].h);
-    if (prev && prev.status !== rec.status) {
-      if (rec.status === 'submitted' && !(Number(rec.hours) > 0)) throw new AppError('invalid', 'Tuần này chưa có giờ nào để gửi');
-      if (['approved', 'rejected'].includes(String(rec.status))) {
-        needPerm(ctx, 'projects.timesheets.approve', 'manager');
-        if (rec.user === ctx.userId) throw new AppError('forbidden', 'Không tự duyệt bảng giờ của mình');
-        rec.decidedBy = ctx.userId;
-        rec.decidedAt = ctx.today;
-      }
+    const p = await projectOf(tx, rec.project);
+    rec.status ||= 'submitted';
+    if (new Date(`${rec.week}T00:00:00Z`).getUTCDay() !== 1) throw new AppError('invalid', 'Tuần bắt đầu từ thứ Hai', { field: 'week' });
+    const self = await isSelf(tx, ctx, rec.user);
+    const mgr = (await tx.query('SELECT manager FROM prj_project WHERE id = $1', [p.id])).rows[0]?.manager;
+    const mine = self && !!mgr && (await isSelf(tx, ctx, mgr)); // quản lý dự án nộp giờ của mình: tự duyệt
+    const decide = async () => {
+      if (mine) return;
+      needPerm(ctx, 'projects.timesheets.approve', 'manager');
+      if (self) throw new AppError('forbidden', 'Không tự duyệt bảng giờ của mình');
+    };
+    if (!prev) {
+      if (!self && !ctx.perms?.includes('projects.timesheets.approve') && ctx.access.projects !== 'admin' && ctx.access.projects !== 'manager') throw new AppError('forbidden', 'Chỉ nộp bảng giờ của chính mình');
+      if (rec.status === 'approved') await decide();
+    } else if (prev.status !== rec.status && ['approved', 'rejected'].includes(String(rec.status))) await decide();
+    if (['approved', 'rejected'].includes(String(rec.status)) && prev?.status !== rec.status) {
+      rec.decidedBy = mine ? 'auto' : await actor(tx, ctx);
+      rec.decidedAt = ctx.today;
     }
   },
   after: async (tx, ctx, rec, prev) => {
     if (!prev || prev.status === rec.status) return;
-    // trạng thái bảng giờ kéo theo các dòng giờ của tuần
-    const end = new Date(new Date(`${rec.week}T00:00:00Z`).getTime() + 6 * 864e5).toISOString().slice(0, 10);
-    const from = rec.status === 'submitted' ? ['draft', 'rejected'] : rec.status === 'draft' ? ['rejected', 'submitted'] : ['submitted'];
-    await tx.query(
-      "UPDATE prj_time SET status = $1, sheet = $2, data = data, version = version + 1, updated_at = now(), updated_by = $3 WHERE employee = $4 AND day BETWEEN $5 AND $6 AND archived_at IS NULL AND status = ANY($7)",
-      [rec.status, rec.id, ctx.userId, rec.user, rec.week, end, from]);
-    if (['approved', 'rejected'].includes(String(rec.status))) await emit(tx, ctx, `projects.timesheet.${rec.status}`, { sheet: rec.id, user: rec.user, week: rec.week, hours: rec.hours });
+    // kéo theo các dòng giờ của bảng: duyệt → đã duyệt; từ chối → về nháp, bỏ gắn bảng (như giao diện)
+    if (rec.status === 'approved') await tx.query("UPDATE prj_time SET status = 'approved', version = version + 1, updated_at = now(), updated_by = $2 WHERE sheet = $1 AND status IN ('submitted', 'draft') AND archived_at IS NULL", [rec.id, ctx.userId]);
+    if (rec.status === 'rejected') await tx.query("UPDATE prj_time SET status = 'draft', sheet = NULL, version = version + 1, updated_at = now(), updated_by = $2 WHERE sheet = $1 AND status = 'submitted' AND archived_at IS NULL", [rec.id, ctx.userId]);
+    if (['approved', 'rejected'].includes(String(rec.status))) await emit(tx, ctx, `projects.timesheet.${rec.status}`, { sheet: rec.id, user: rec.user, week: rec.week, project: rec.project });
   },
 };
 

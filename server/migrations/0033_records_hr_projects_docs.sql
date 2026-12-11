@@ -12,20 +12,20 @@ SELECT create_record_table('hr_leave',
      CHECK (to_date >= from_date)$c$,
   'type, from_date, to_date, days, half, status, decided_by');
 SELECT create_record_table('hr_attendance',
-  $c$employee text NOT NULL, day date NOT NULL, check_in text CHECK (check_in ~ '^\d{2}:\d{2}$'), check_out text CHECK (check_out ~ '^\d{2}:\d{2}$'),
-     UNIQUE (tenant_id, employee, day)$c$,
+  $c$employee text NOT NULL, day date NOT NULL, check_in text CHECK (check_in ~ '^\d{2}:\d{2}$'), check_out text CHECK (check_out ~ '^\d{2}:\d{2}$')$c$,
   'check_in, check_out');
+CREATE UNIQUE INDEX hr_attendance_day ON hr_attendance (tenant_id, employee, day) WHERE archived_at IS NULL;
 SELECT create_record_table('hr_payroll_run',
   $c$month text NOT NULL CHECK (month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
-     status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'approved', 'paid')),
-     headcount int NOT NULL DEFAULT 0, gross numeric(18, 2) NOT NULL DEFAULT 0, net numeric(18, 2) NOT NULL DEFAULT 0, cost numeric(18, 2) NOT NULL DEFAULT 0,
-     UNIQUE (tenant_id, month)$c$,
+     status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'pending', 'approved', 'paid')),
+     headcount int NOT NULL DEFAULT 0, gross numeric(18, 2) NOT NULL DEFAULT 0, net numeric(18, 2) NOT NULL DEFAULT 0, cost numeric(18, 2) NOT NULL DEFAULT 0$c$,
   'status, headcount, gross, net, cost');
+CREATE UNIQUE INDEX hr_payroll_run_month ON hr_payroll_run (tenant_id, month) WHERE archived_at IS NULL;
 SELECT create_record_table('hr_setting', $c$kind text NOT NULL DEFAULT 'rules'$c$, 'kind');
 CREATE INDEX hr_leave_employee ON hr_leave (tenant_id, employee, from_date) WHERE archived_at IS NULL;
 INSERT INTO record_transition (tbl, from_status, to_status) VALUES
   ('hr_leave', 'pending', 'approved'), ('hr_leave', 'pending', 'rejected'), ('hr_leave', 'pending', 'cancelled'), ('hr_leave', 'approved', 'cancelled'),
-  ('hr_payroll_run', 'draft', 'submitted'), ('hr_payroll_run', 'submitted', 'draft'), ('hr_payroll_run', 'submitted', 'approved'), ('hr_payroll_run', 'approved', 'paid');
+  ('hr_payroll_run', 'draft', 'pending'), ('hr_payroll_run', 'pending', 'draft'), ('hr_payroll_run', 'pending', 'approved'), ('hr_payroll_run', 'approved', 'paid');
 
 -- ───────── Dự án ─────────
 SELECT create_record_table('prj_project',
@@ -49,11 +49,12 @@ SELECT create_record_table('prj_time',
      status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'approved', 'rejected')), sheet text,
      FOREIGN KEY (tenant_id, project) REFERENCES prj_project(tenant_id, id)$c$,
   'task, day, hours, status, sheet');
-SELECT create_record_table('prj_sheet',
-  $c$employee text NOT NULL, week date NOT NULL, hours numeric(6, 2) NOT NULL DEFAULT 0,
-     status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'approved', 'rejected')), decided_by text,
-     UNIQUE (tenant_id, employee, week)$c$,
-  'hours, status, decided_by');
+SELECT create_record_table('prj_sheet',  -- một bảng giờ cho mỗi người, tuần, dự án
+  $c$employee text NOT NULL, week date NOT NULL, project text NOT NULL,
+     status text NOT NULL DEFAULT 'submitted' CHECK (status IN ('draft', 'submitted', 'approved', 'rejected')), decided_by text,
+     FOREIGN KEY (tenant_id, project) REFERENCES prj_project(tenant_id, id)$c$,
+  'status, decided_by');
+CREATE UNIQUE INDEX prj_sheet_week ON prj_sheet (tenant_id, employee, week, project) WHERE archived_at IS NULL;
 SELECT create_record_table('prj_expense',
   $c$project text NOT NULL, day date NOT NULL, amount numeric(18, 2) NOT NULL CHECK (amount > 0), category text,
      FOREIGN KEY (tenant_id, project) REFERENCES prj_project(tenant_id, id)$c$,
@@ -61,8 +62,8 @@ SELECT create_record_table('prj_expense',
 CREATE INDEX prj_task_project ON prj_task (tenant_id, project) WHERE archived_at IS NULL;
 CREATE INDEX prj_time_project ON prj_time (tenant_id, project, day) WHERE archived_at IS NULL;
 INSERT INTO record_transition (tbl, from_status, to_status) VALUES
-  ('prj_sheet', 'draft', 'submitted'), ('prj_sheet', 'submitted', 'approved'), ('prj_sheet', 'submitted', 'rejected'), ('prj_sheet', 'rejected', 'draft'), ('prj_sheet', 'rejected', 'submitted'),
-  ('prj_time', 'draft', 'submitted'), ('prj_time', 'submitted', 'approved'), ('prj_time', 'submitted', 'rejected'), ('prj_time', 'rejected', 'draft'), ('prj_time', 'rejected', 'submitted'), ('prj_time', 'submitted', 'draft');
+  ('prj_sheet', 'draft', 'submitted'), ('prj_sheet', 'draft', 'approved'), ('prj_sheet', 'submitted', 'approved'), ('prj_sheet', 'submitted', 'rejected'), ('prj_sheet', 'rejected', 'draft'), ('prj_sheet', 'rejected', 'submitted'),
+  ('prj_time', 'draft', 'submitted'), ('prj_time', 'draft', 'approved'), ('prj_time', 'submitted', 'approved'), ('prj_time', 'submitted', 'rejected'), ('prj_time', 'rejected', 'draft'), ('prj_time', 'rejected', 'submitted'), ('prj_time', 'submitted', 'draft');
 INSERT INTO doc_sequence_setting (tenant_id, key, prefix, pad) SELECT t.id, 'project', 'DA-{YYYY}-', 4 FROM tenant t ON CONFLICT DO NOTHING;
 
 -- ───────── Tài liệu ─────────

@@ -2,7 +2,7 @@
 // riêng số phiên bản của tài liệu gọi là docVersion vì `version` là khoá lạc quan của bản ghi.
 import { AppError } from '../../errors';
 import { emit, needPerm } from '../../platform/core';
-import { same, type Coll } from '../../platform/records';
+import { actor, isSelf, same, type Coll } from '../../platform/records';
 
 const text = (json: string, col = json, extra: object = {}) => ({ json, col, kind: 'text' as const, ...extra });
 export const CATEGORIES = ['contract', 'policy', 'proposal', 'report', 'design', 'hr', 'finance', 'other'] as const;
@@ -48,25 +48,25 @@ export const documents: Coll = {
     rec.docVersion = versions.length;
     if (!prev) {
       rec.createdAt ||= ctx.today;
-      rec.owner ||= ctx.userId;
+      rec.owner ||= await actor(tx, ctx);
       if (rec.status !== 'draft') throw new AppError('state', 'Tài liệu mới phải là bản nháp');
       return;
     }
     // phiên bản chỉ thêm: không sửa hay bớt bản cũ (hồ sơ để đối chiếu)
     if (!sameVersions(prev.versions, versions)) throw new AppError('state', 'Phiên bản đã lưu không sửa hoặc xoá; chỉ thêm phiên bản mới');
-    if (['in_review', 'approved'].includes(String(prev.status)) && versions.length !== (prev.versions as unknown[] | undefined)?.length) throw new AppError('state', 'Tài liệu đang duyệt hoặc đã duyệt không thêm phiên bản; đưa về nháp trước');
+    if (['in_review', 'approved'].includes(String(prev.status)) && rec.status === prev.status && versions.length !== (prev.versions as unknown[] | undefined)?.length) throw new AppError('state', 'Tài liệu đang duyệt hoặc đã duyệt không thêm phiên bản; đưa về nháp trước');
     if (!same(prev.share, rec.share)) needPerm(ctx, 'docs.documents.share', 'member');
     if (prev.status !== rec.status) {
       if (rec.status === 'in_review') needPerm(ctx, 'docs.approvals.create', 'member');
       if (['approved', 'rejected'].includes(String(rec.status))) {
         needPerm(ctx, 'docs.approvals.approve', 'manager');
-        if (rec.owner === ctx.userId) throw new AppError('forbidden', 'Không tự duyệt tài liệu của mình');
-        rec.decidedBy = ctx.userId;
+        if (await isSelf(tx, ctx, rec.owner)) throw new AppError('forbidden', 'Không tự duyệt tài liệu của mình');
+        rec.decidedBy = await actor(tx, ctx);
         rec.decidedAt = ctx.today;
         if (rec.status === 'approved') rec.approvedVersion = versions.length;
       }
       const act = (rec.activity ?? []) as unknown[];
-      rec.activity = [{ at: ctx.today, by: ctx.userId, action: String(rec.status) }, ...act];
+      rec.activity = [{ at: ctx.today, by: await actor(tx, ctx), action: String(rec.status) }, ...act];
     }
   },
   after: async (tx, ctx, rec, prev) => {

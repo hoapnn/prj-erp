@@ -57,6 +57,15 @@ describe('CRM: liên hệ', () => {
     expect(back.statusCode, back.body).toBe(200);
     expect(back.json().archivedAt).toBeUndefined();
   });
+  it('tạo lại cùng id sau khi lưu trữ: dùng lại dòng, thay nội dung', async () => {
+    const x = (await call('POST', '/api/v1/crm/contacts', { body: { id: 'c-again', name: 'Cũ', note: 'ghi chú cũ' } })).json();
+    await call('DELETE', `/api/v1/crm/contacts/${x.id}?version=${x.version}`, { user: 'u-owner' });
+    const r = await call('POST', '/api/v1/crm/contacts', { body: { id: 'c-again', name: 'Mới' } });
+    expect(r.statusCode, r.body).toBe(201);
+    expect(r.json()).toMatchObject({ id: 'c-again', name: 'Mới', version: 3 });
+    expect(r.json().note).toBeUndefined();
+    expect(r.json().archivedAt).toBeUndefined();
+  });
   it('cách ly giữa các tổ chức', async () => {
     expect((await call('GET', '/api/v1/crm/contacts', { tenant: 'minhlong' })).json()).toEqual([]);
     expect((await call('GET', '/api/v1/crm/contacts/c-mobile-1', { tenant: 'minhlong' })).statusCode).toBe(404);

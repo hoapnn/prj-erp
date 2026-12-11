@@ -25,9 +25,20 @@ export interface Coll {
 }
 export type Rec = Record<string, unknown> & { id?: string; version?: number };
 
+const strip = (r: Rec) => { const { id: _i, version: _v, archivedAt: _a, updatedAt: _u, ...rest } = r; return rest; };
+
 /** So sánh giá trị JSON không phụ thuộc thứ tự khoá (jsonb sắp lại khoá khi lưu) */
 export const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 export const same = (a: unknown, b: unknown) => canon(a ?? null) === canon(b ?? null);
+
+/** Mã người dùng đang thao tác (app_user.code): các trường người trong bản ghi (owner, decidedBy…) dùng mã, như frontend */
+export async function actor(tx: Tx, ctx: Ctx): Promise<string> {
+  return (await tx.query('SELECT code FROM app_user WHERE id = $1', [ctx.userId])).rows[0]?.code ?? ctx.userId;
+}
+/** Giá trị này là chính người đang thao tác (mã hoặc id)? */
+export async function isSelf(tx: Tx, ctx: Ctx, who: unknown): Promise<boolean> {
+  return !!who && (who === ctx.userId || who === (await actor(tx, ctx)));
+}
 
 const bad = (message: string, field?: string) => new AppError('invalid', message, field ? { field } : undefined);
 const MIN: Record<string, Role> = { view: 'viewer', create: 'member', edit: 'member', delete: 'manager' };
@@ -138,6 +149,11 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
       rec[c.number.json] = await nextNumber(tx, ctx, c.number.key, /^\d{4}-/.test(date) ? date : ctx.today);
     }
   }
+  // id đã có nhưng đã lưu trữ (xoá ở giao diện rồi tạo lại cùng id): dùng lại dòng đó, thay toàn bộ nội dung
+  if (id) {
+    const old = (await tx.query(`SELECT version, archived_at FROM ${c.table} WHERE id = $1 FOR UPDATE`, [id])).rows[0];
+    if (old?.archived_at) return patchRec(tx, ctx, c, id, { ...rec, version: old.version }, 'edit', { archived_at: null }, true);
+  }
   await c.before?.(tx, ctx, rec);
   const { typed, data } = split(c, rec);
   const names = Object.keys(typed);
@@ -151,15 +167,18 @@ export async function createRec(tx: Tx, ctx: Ctx, c: Coll, body: Rec) {
 }
 
 /** Sửa từng phần: trường nào gửi lên thì đổi, trường khác giữ nguyên; cần version hiện tại */
-export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec, action: 'edit' | 'delete' = 'edit', extra?: Record<string, unknown>) {
+export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec, action: 'edit' | 'delete' = 'edit', extra?: Record<string, unknown>, replace = false) {
   allow(ctx, c, action);
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw bad('Nội dung phải là một đối tượng');
   const row = await fetchRow(tx, c, id, true);
   checkVersion(row as { version: number }, patch.version as number | undefined);
   const prev = toRec(c, row);
-  const rec: Rec = { ...prev, ...patch };
+  const rec: Rec = replace ? { ...patch } : { ...prev, ...patch };
   delete rec.id;
+  delete rec.version;
   if (c.number) rec[c.number.json] = prev[c.number.json];
+  // gửi lại đúng nội dung đang có (đồng bộ lặp): không ghi, không tăng version
+  if (!replace && !extra && same(strip(rec), strip(prev))) return prev;
   await c.before?.(tx, ctx, rec, prev);
   const { typed, data } = split(c, rec);
   // chỉ ghi cột có đổi: cột bất biến (người nộp đơn, ngày chấm công, số chứng từ) không được gửi lại

@@ -1,7 +1,7 @@
 // Nhân sự (0033): hồ sơ nhân viên, nghỉ phép, chấm công, kỳ lương, quy tắc. Dạng bản ghi giống frontend (src/modules/hr).
 import { AppError } from '../../errors';
 import { emit, needPerm } from '../../platform/core';
-import { same, type Coll, type Rec } from '../../platform/records';
+import { actor, isSelf, same, type Coll, type Rec } from '../../platform/records';
 import { HOLIDAYS, LEAVE_TYPES, workDays } from '../../../../src/modules/hr/data/calc.js';
 
 const text = (json: string, col = json, extra: object = {}) => ({ json, col, kind: 'text' as const, ...extra });
@@ -47,8 +47,8 @@ export const leave: Coll = {
     if (prev && prev.status !== rec.status) {
       if (['approved', 'rejected'].includes(String(rec.status))) {
         needPerm(ctx, 'hr.leave.approve', 'manager');
-        if (rec.user === ctx.userId) throw new AppError('forbidden', 'Không tự duyệt đơn nghỉ của mình');
-        rec.decidedBy = ctx.userId;
+        if (await isSelf(tx, ctx, rec.user)) throw new AppError('forbidden', 'Không tự duyệt đơn nghỉ của mình');
+        rec.decidedBy = await actor(tx, ctx);
         rec.decidedAt = ctx.today;
       }
     } else if (prev && prev.status !== 'pending' && !same([prev.from, prev.to, prev.type, prev.half], [rec.from, rec.to, rec.type, rec.half])) {
@@ -75,8 +75,8 @@ const sum = (slips: Record<string, Record<string, number>>, k: string) => Math.r
 export const payrollRuns: Coll = {
   table: 'hr_payroll_run', module: 'hr', resource: 'payroll', what: 'Kỳ lương',
   perm: { create: 'hr.payroll.edit', edit: 'hr.payroll.edit', delete: 'hr.payroll.edit' },
-  cols: [text('month', 'month', { required: true }), text('status', 'status', { enum: ['draft', 'submitted', 'approved', 'paid'] }), num('headcount'), num('gross'), num('net'), num('cost')],
-  before: (_tx, ctx, rec, prev) => {
+  cols: [text('month', 'month', { required: true }), text('status', 'status', { enum: ['draft', 'pending', 'approved', 'paid'] }), num('headcount'), num('gross'), num('net'), num('cost')],
+  before: async (tx, ctx, rec, prev) => {
     rec.status ||= 'draft';
     const slips = (rec.slips ?? {}) as Record<string, Record<string, number>>;
     if (prev && prev.status !== 'draft' && !same(slips, prev.slips ?? {})) throw new AppError('state', 'Kỳ lương đã gửi duyệt không sửa phiếu lương; đưa về nháp trước');
@@ -85,7 +85,7 @@ export const payrollRuns: Coll = {
     rec.gross = sum(slips, 'gross'); rec.net = sum(slips, 'net'); rec.cost = sum(slips, 'cost');
     if (prev && prev.status !== rec.status && ['approved', 'paid'].includes(String(rec.status))) {
       needPerm(ctx, 'hr.payroll.approve', 'manager');
-      if (rec.status === 'approved') { rec.approvedBy = ctx.userId; rec.approvedAt = ctx.today; } else { rec.paidAt = ctx.today; }
+      if (rec.status === 'approved') { rec.approvedBy = await actor(tx, ctx); rec.approvedAt = ctx.today; } else { rec.paidAt = ctx.today; }
     }
   },
   after: async (tx, ctx, rec, prev) => {
