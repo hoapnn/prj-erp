@@ -1,6 +1,6 @@
 export default {
   brand: { name: 'Vạn Vật Số', tagline: 'ERP' },
-  appNames: { crm: 'CRM', sales: 'Sales', admin: 'Administration', home: 'Home', account: 'Account', console: 'Console', finance: 'Finance', hr: 'People & HR', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents', assets: 'Assets', portal: 'VVS portal', shell: 'ERP' },
+  appNames: { crm: 'CRM', sales: 'Sales', admin: 'Administration', home: 'Home', account: 'Account', console: 'Console', finance: 'Finance', hr: 'People & HR', inventory: 'Inventory', procurement: 'Purchasing', projects: 'Projects', docs: 'Documents', assets: 'Assets', portal: 'VVS portal', shell: 'ERP', production: 'Production', quality: 'Quality', maintenance: 'Maintenance & IoT', service: 'Field Service', logistics: 'Logistics', marketing: 'Marketing', insight: 'Insight (BI)', controlling: 'Controlling' },
   apps: {
     title: 'Apps',
     subtitle: 'Vạn Vật Số ERP',
