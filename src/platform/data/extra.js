@@ -62,6 +62,15 @@ export const EXTRA = {
     roles: { admin: 'Marketing admin', manager: 'Marketing manager', member: 'Marketer', viewer: 'Viewer' },
     holders: { 'u-thinh': 'admin', 'u-trang': 'manager', 'u-minh': 'member', 'u-hieu': 'viewer', 'u-quan': 'viewer', 'u-bao': 'viewer' },
   },
+  insight: {
+    meta: { name: 'Insight (BI)', description: 'Executive dashboard, KPIs, drill-down, forecast, risk scores and ETL', icon: BarChart3, color: '#3d5a99', seats: 20 },
+    resources: [
+      P('dashboard', 'Executive dashboard', VIEW), P('kpis', 'KPI scorecard', ['view', 'export']), P('explore', 'Drill-down', VIEW), P('forecast', 'Forecast and anomalies', ['view', 'export']),
+      P('risk', 'Customer risk', ['view', 'export']), P('etl', 'Data pipeline', ['view', 'edit']),
+    ],
+    roles: { admin: 'BI admin', manager: 'BI analyst lead', member: 'Analyst', viewer: 'Viewer' },
+    holders: { 'u-minh': 'viewer', 'u-thinh': 'admin', 'u-trang': 'manager', 'u-quan': 'member', 'u-bao': 'viewer', 'u-hieu': 'viewer' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));
