@@ -44,6 +44,15 @@ export const EXTRA = {
     roles: { admin: 'Service admin', manager: 'Service manager', member: 'Field technician', viewer: 'Viewer' },
     holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-hieu': 'member', 'u-long': 'member', 'u-nam': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
   },
+  logistics: {
+    meta: { name: 'Logistics', description: 'Warehouse lots, FEFO picking, cycle counts, load planning and e-POD', icon: Truck, color: '#8a5a2b', seats: 30 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('stock', 'Stock and lots', ['view', 'create', 'edit']), P('picking', 'Picking', ['view', 'edit']),
+      P('counts', 'Cycle counts', ['view', 'edit', 'approve']), P('transport', 'Transport', ['view', 'edit']),
+    ],
+    roles: { admin: 'Logistics admin', manager: 'Logistics manager', member: 'Warehouse / driver', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-nam': 'member', 'u-long': 'member', 'u-hieu': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));
