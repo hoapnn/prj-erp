@@ -17,6 +17,6 @@ export const PAGES = {
   marketing: ['', 'leads', 'segments', 'campaigns', 'reports'],
   insight: ['', 'kpis', 'explore', 'forecast', 'risk', 'etl'],
   controlling: ['', 'budget', 'postings', 'allocation', 'copa', 'costing'],
-  admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access'],
+  admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access', 'mdm'],
   portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit', 'reports'],
 };

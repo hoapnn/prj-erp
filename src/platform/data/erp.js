@@ -44,6 +44,7 @@ export const PERMISSIONS = {
     { id: 'security', label: 'Security & sign-in', actions: ['view', 'manage'] },
     { id: 'audit', label: 'Audit log', actions: ['view', 'export'] },
     { id: 'access', label: 'Access review', actions: ['view', 'export'] },
+    { id: 'mdm', label: 'Master data quality', actions: ['view', 'export'] },
   ],
   sales: [
     { id: 'dashboard', label: 'Dashboard', actions: ['view'] },
