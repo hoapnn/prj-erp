@@ -35,6 +35,15 @@ export const EXTRA = {
     roles: { admin: 'Maintenance admin', manager: 'Maintenance manager', member: 'Technician', viewer: 'Viewer' },
     holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-bao': 'manager', 'u-long': 'member', 'u-nam': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
   },
+  service: {
+    meta: { name: 'Field Service', description: 'Tickets by serial number, warranty and AMC, SLA, dispatch and van stock', icon: Headset, color: '#2f7d6d', seats: 25 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('tickets', 'Service tickets', ['view', 'create', 'edit', 'approve']), P('base', 'Installed base and AMC', ['view', 'create', 'edit']),
+      P('field', 'Technicians and vans', ['view', 'edit']), P('reports', 'Service reports', ['view', 'export']),
+    ],
+    roles: { admin: 'Service admin', manager: 'Service manager', member: 'Field technician', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-hieu': 'member', 'u-long': 'member', 'u-nam': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));
