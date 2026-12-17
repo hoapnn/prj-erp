@@ -11,6 +11,7 @@ import procurement from './procurement/manifest';
 import projects from './projects/manifest';
 import portal from './portal/manifest';
 import production from './production/manifest';
+import quality from './quality/manifest';
 import sales from './sales/manifest';
 
-export default [crm, sales, finance, hr, inventory, procurement, projects, docs, assets, production, admin, portal];
+export default [crm, sales, finance, hr, inventory, procurement, projects, docs, assets, production, quality, admin, portal];

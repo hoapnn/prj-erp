@@ -17,6 +17,15 @@ export const EXTRA = {
     roles: { admin: 'Production admin', manager: 'Production planner', member: 'Shop-floor supervisor', viewer: 'Viewer' },
     holders: { 'u-thinh': 'admin', 'u-bao': 'manager', 'u-quan': 'member', 'u-trang': 'viewer', 'u-minh': 'viewer', 'u-mai': 'viewer' },
   },
+  quality: {
+    meta: { name: 'Quality', description: 'Inspections, NCR/CAPA, SPC and vendor quality', icon: ShieldCheck, color: '#3d7a4a', seats: 20 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('inspections', 'Inspections', ['view', 'create', 'edit']), P('lots', 'Lots & certificates', ['view', 'edit']),
+      P('ncr', 'NCR & CAPA', ['view', 'create', 'edit', 'approve']), P('spc', 'SPC charts', VIEW), P('plans', 'Inspection plans', ['view', 'create', 'edit']), P('reports', 'Vendor quality', ['view', 'export']),
+    ],
+    roles: { admin: 'Quality admin', manager: 'Quality manager', member: 'Quality inspector', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'manager', 'u-hieu': 'member', 'u-quan': 'member', 'u-bao': 'viewer', 'u-minh': 'viewer', 'u-trang': 'viewer', 'u-long': 'admin' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));
