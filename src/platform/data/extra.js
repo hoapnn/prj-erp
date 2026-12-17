@@ -71,6 +71,15 @@ export const EXTRA = {
     roles: { admin: 'BI admin', manager: 'BI analyst lead', member: 'Analyst', viewer: 'Viewer' },
     holders: { 'u-minh': 'viewer', 'u-thinh': 'admin', 'u-trang': 'manager', 'u-quan': 'member', 'u-bao': 'viewer', 'u-hieu': 'viewer' },
   },
+  controlling: {
+    meta: { name: 'Controlling', description: 'Cost centres, budgets, allocation, profitability and product costing', icon: Wallet, color: '#7a6a2e', seats: 15 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('budget', 'Budgets', ['view', 'create', 'edit', 'approve']), P('postings', 'Cost postings', ['view', 'create']),
+      P('allocation', 'Allocation', ['view', 'edit']), P('copa', 'Profitability', ['view', 'export']), P('costing', 'Product costing', ['view', 'edit']),
+    ],
+    roles: { admin: 'Controller', manager: 'Finance manager', member: 'Cost centre owner', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-trang': 'admin', 'u-minh': 'viewer', 'u-quan': 'member', 'u-nam': 'member', 'u-long': 'member', 'u-hieu': 'member', 'u-bao': 'viewer' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));

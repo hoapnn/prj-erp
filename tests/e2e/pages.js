@@ -16,6 +16,7 @@ export const PAGES = {
   logistics: ['', 'stock', 'picking', 'counts', 'transport'],
   marketing: ['', 'leads', 'segments', 'campaigns', 'reports'],
   insight: ['', 'kpis', 'explore', 'forecast', 'risk', 'etl'],
+  controlling: ['', 'budget', 'postings', 'allocation', 'copa', 'costing'],
   admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access'],
   portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit', 'reports'],
 };
