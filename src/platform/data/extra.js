@@ -1,6 +1,6 @@
 // Operations modules added after the first eleven (Production, Quality, Maintenance & IoT, Service, Logistics,
 // Marketing, Insight, Controlling): their licence rows, permissions, built-in roles and who holds them in the demo.
-import { Activity, BarChart3, Factory, Gauge, Headset, Megaphone, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { Activity, BarChart3, Factory, Gauge, Headset, Megaphone, ShieldCheck, Truck, Wallet, Wrench } from 'lucide-react';
 
 const P = (id, label, actions) => ({ id, label, actions });
 const VIEW = ['view'];
@@ -25,6 +25,15 @@ export const EXTRA = {
     ],
     roles: { admin: 'Quality admin', manager: 'Quality manager', member: 'Quality inspector', viewer: 'Viewer' },
     holders: { 'u-thinh': 'manager', 'u-hieu': 'member', 'u-quan': 'member', 'u-bao': 'viewer', 'u-minh': 'viewer', 'u-trang': 'viewer', 'u-long': 'admin' },
+  },
+  maintenance: {
+    meta: { name: 'Maintenance & IoT', description: 'Equipment, PM/CM work orders, IoT sensors and MTBF/MTTR', icon: Wrench, color: '#5b6b8c', seats: 25 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('equipment', 'Equipment', ['view', 'create', 'edit']), P('workorders', 'Work orders', ['view', 'create', 'edit', 'approve']),
+      P('pm', 'Preventive plans', ['view', 'create', 'edit']), P('iot', 'IoT sensors and rules', ['view', 'edit']), P('reports', 'Reliability reports', ['view', 'export']),
+    ],
+    roles: { admin: 'Maintenance admin', manager: 'Maintenance manager', member: 'Technician', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-bao': 'manager', 'u-long': 'member', 'u-nam': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
   },
 };
 

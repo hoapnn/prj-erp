@@ -11,6 +11,7 @@ export const PAGES = {
   assets: ['', 'register', 'subscriptions', 'people', 'requests', 'maintenance', 'counts', 'depreciation', 'reports', 'settings'],
   production: ['', 'items', 'routing', 'planning', 'orders', 'shopfloor', 'reports'],
   quality: ['', 'inspections', 'lots', 'ncr', 'spc', 'plans', 'reports'],
+  maintenance: ['', 'equipment', 'workorders', 'pm', 'iot', 'reports'],
   admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access'],
   portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit', 'reports'],
 };
