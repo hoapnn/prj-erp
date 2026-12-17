@@ -53,6 +53,15 @@ export const EXTRA = {
     roles: { admin: 'Logistics admin', manager: 'Logistics manager', member: 'Warehouse / driver', viewer: 'Viewer' },
     holders: { 'u-thinh': 'admin', 'u-quan': 'manager', 'u-nam': 'member', 'u-long': 'member', 'u-hieu': 'member', 'u-minh': 'viewer', 'u-trang': 'viewer' },
   },
+  marketing: {
+    meta: { name: 'Marketing', description: 'Leads and scoring, segments, campaigns, ROI and attribution', icon: Megaphone, color: '#b0457a', seats: 20 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('leads', 'Leads and scoring', ['view', 'create', 'edit']), P('segments', 'Segments', ['view', 'create', 'edit']),
+      P('campaigns', 'Campaigns', ['view', 'create', 'edit', 'approve']), P('reports', 'ROI and attribution', ['view', 'export']),
+    ],
+    roles: { admin: 'Marketing admin', manager: 'Marketing manager', member: 'Marketer', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-trang': 'manager', 'u-minh': 'member', 'u-hieu': 'viewer', 'u-quan': 'viewer', 'u-bao': 'viewer' },
+  },
 };
 
 const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));

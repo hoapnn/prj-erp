@@ -14,6 +14,7 @@ export const PAGES = {
   maintenance: ['', 'equipment', 'workorders', 'pm', 'iot', 'reports'],
   service: ['', 'tickets', 'base', 'field', 'reports'],
   logistics: ['', 'stock', 'picking', 'counts', 'transport'],
+  marketing: ['', 'leads', 'segments', 'campaigns', 'reports'],
   admin: ['', 'users', 'organization', 'roles', 'modules', 'billing', 'business', 'integrations', 'security', 'audit', 'access'],
   portal: ['', 'tenants', 'plans', 'subscriptions', 'invoices', 'licences', 'staff', 'system', 'audit', 'reports'],
 };

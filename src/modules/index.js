@@ -14,7 +14,8 @@ import production from './production/manifest';
 import maintenance from './maintenance/manifest';
 import service from './service/manifest';
 import logistics from './logistics/manifest';
+import marketing from './marketing/manifest';
 import quality from './quality/manifest';
 import sales from './sales/manifest';
 
-export default [crm, sales, finance, hr, inventory, procurement, projects, docs, assets, production, quality, maintenance, service, logistics, admin, portal];
+export default [crm, sales, finance, hr, inventory, procurement, projects, docs, assets, production, quality, maintenance, service, logistics, marketing, admin, portal];
