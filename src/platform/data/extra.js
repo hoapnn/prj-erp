@@ -1,0 +1,44 @@
+// Operations modules added after the first eleven (Production, Quality, Maintenance & IoT, Service, Logistics,
+// Marketing, Insight, Controlling): their licence rows, permissions, built-in roles and who holds them in the demo.
+import { Activity, BarChart3, Factory, Gauge, Headset, Megaphone, ShieldCheck, Truck, Wallet } from 'lucide-react';
+
+const P = (id, label, actions) => ({ id, label, actions });
+const VIEW = ['view'];
+
+// module → { meta, resources, rolesLabels }
+export const EXTRA = {
+  production: {
+    meta: { name: 'Production', description: 'BOM, routing, MRP, production orders, shop floor and OEE', icon: Factory, color: '#a35f1c', seats: 30 },
+    resources: [
+      P('dashboard', 'Overview', VIEW), P('items', 'Items', ['view', 'create', 'edit']), P('boms', 'Bills of material', ['view', 'create', 'edit', 'approve']),
+      P('routing', 'Routings & work centres', ['view', 'create', 'edit']), P('planning', 'MPS & MRP', ['view', 'run']), P('orders', 'Production orders', ['view', 'create', 'edit', 'release']),
+      P('shopfloor', 'Shop floor', ['view', 'report']), P('costing', 'Costing and OEE', VIEW), P('reports', 'Reports', ['view', 'export']),
+    ],
+    roles: { admin: 'Production admin', manager: 'Production planner', member: 'Shop-floor supervisor', viewer: 'Viewer' },
+    holders: { 'u-thinh': 'admin', 'u-bao': 'manager', 'u-quan': 'member', 'u-trang': 'viewer', 'u-minh': 'viewer', 'u-mai': 'viewer' },
+  },
+};
+
+const allOf = (res) => Object.fromEntries(res.map((r) => [r.id, [...r.actions]]));
+const pickOf = (res, fn) => Object.fromEntries(res.map((r) => [r.id, r.actions.filter((a) => fn(r.id, a))]).filter(([, a]) => a.length));
+
+export const EXTRA_MODULES = Object.entries(EXTRA).map(([id, x]) => ({ id, ...x.meta, built: true, enabled: true }));
+export const EXTRA_PERMISSIONS = Object.fromEntries(Object.entries(EXTRA).map(([id, x]) => [id, x.resources]));
+export const EXTRA_ROLES = Object.entries(EXTRA).flatMap(([id, x]) => {
+  const mk = (k, description, scope, permissions) => ({ id: `${id}-${k}`, module: id, name: x.roles[k], description, scope, builtIn: true, permissions });
+  return [
+    mk('admin', `Everything in ${x.meta.name}, including settings.`, 'all', allOf(x.resources)),
+    mk('manager', `Plans and approves in ${x.meta.name}; no settings.`, 'all', pickOf(x.resources, (r, a) => a !== 'manage')),
+    mk('member', `Does the daily work in ${x.meta.name}: creates and edits records.`, 'all', pickOf(x.resources, (r, a) => ['view', 'create', 'edit', 'report', 'assign'].includes(a))),
+    mk('viewer', `Read-only in ${x.meta.name}.`, 'all', pickOf(x.resources, (r, a) => a === 'view')),
+  ];
+});
+/** Adds the new modules' roles to the demo users */
+export function grantExtra(users) {
+  for (const [id, x] of Object.entries(EXTRA)) {
+    for (const [uid, k] of Object.entries(x.holders)) {
+      const u = users.find((y) => y.id === uid);
+      if (u) u.access = { ...u.access, [id]: `${id}-${k}` };
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // Organisation-wide (ERP) directory: modules, departments, users, roles, security, audit.
 // The CRM is one module; its owners/assignees are ERP users (ids 'ava', 'marcus', 'lena', 'diego' are reused by CRM data).
 import { demoAt } from '../clock';
+import { EXTRA_MODULES, EXTRA_PERMISSIONS, EXTRA_ROLES, grantExtra } from './extra';
 import { Boxes, FileText, FolderKanban, Handshake, Landmark, Laptop, ShieldCheck, ShoppingBag, ShoppingCart, Users } from 'lucide-react';
 
 export const ORG = { name: 'Vạn Vật Số', domain: 'vanvatso.vn', plan: 'Enterprise', timezone: 'Asia/Ho_Chi_Minh', defaultLocale: 'en' };
@@ -17,6 +18,7 @@ export const MODULES = [
   { id: 'projects', name: 'Projects', description: 'Projects, tasks, timesheets', icon: FolderKanban, color: '#5a46b8', built: true, enabled: true, seats: 40 },
   { id: 'docs', name: 'Documents', description: 'Folders, files, versions, sharing and reviews', icon: FileText, color: '#4a5563', built: true, enabled: true, seats: 60 },
   { id: 'assets', name: 'Assets', description: 'Fixed assets, tools and subscriptions held by people', icon: Laptop, color: '#2f6f73', built: true, enabled: true, seats: 30 },
+  ...EXTRA_MODULES,
 ];
 
 // What can be granted, per module. Actions are checked with can(module, resource, action).
@@ -125,6 +127,7 @@ export const PERMISSIONS = {
     { id: 'reports', label: 'Reports', actions: ['view', 'export'] },
     { id: 'settings', label: 'Assets settings', actions: ['view', 'manage'] },
   ],
+  ...EXTRA_PERMISSIONS,
 };
 
 // Data scope: which records a role sees.
@@ -237,7 +240,7 @@ const FINANCE_ROLES = [
   { id: 'finance-viewer', module: 'finance', name: 'Viewer', description: 'Read-only: invoices, payments and what customers owe.', scope: 'all', builtIn: true, permissions: pick('finance', (r, a) => a === 'view') },
 ];
 
-export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...DOCS_ROLES, ...ASSET_ROLES];
+export const ROLES = [...CRM_ROLES, ...ADMIN_ROLES, ...SALES_ROLES, ...FINANCE_ROLES, ...HR_ROLES, ...INV_ROLES, ...PROC_ROLES, ...PROJ_ROLES, ...DOCS_ROLES, ...ASSET_ROLES, ...EXTRA_ROLES];
 
 // Org chart. parent: null = top level under the company.
 export const DEPARTMENTS = [
@@ -311,6 +314,8 @@ export const USERS = [
   const u = USERS.find((x) => x.id === id);
   if (u && !u.access.inventory) u.access = { ...u.access, inventory: 'inventory-viewer' };
 });
+
+grantExtra(USERS);
 
 export const SECURITY = {
   sso: { enabled: true, provider: 'google', domain: 'vanvatso.vn', enforce: false, autoProvision: true, defaultRoles: { hr: 'hr-self', docs: 'docs-member' } },
