@@ -1,0 +1,159 @@
+{
+  "tool": "iso_gate",
+  "target": "sw",
+  "release": false,
+  "project": "Vạn Vật Số ERP",
+  "version": "1.0.0",
+  "commit": "f8eb59bc743638a9240f60bc3a80954d126ada86",
+  "time": "2026-12-18T16:54:46",
+  "result": "FAIL",
+  "counts": {
+    "PASS": 2,
+    "FAIL": 24,
+    "WARN": 0,
+    "INFO": 2
+  },
+  "items": [
+    {
+      "status": "PASS",
+      "check": "CORE project.json",
+      "detail": "Vạn Vật Số ERP 1.0.0 - software, infra"
+    },
+    {
+      "status": "PASS",
+      "check": "CORE câu chữ về ISO",
+      "detail": "không có câu khẳng định 'đạt/chứng nhận ISO'"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE DPIA",
+      "detail": "thiếu privacy/dpia.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE privacy policy VN",
+      "detail": "thiếu docs/compliance/privacy/policy-VN.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q1 % yêu cầu có test case đạt",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q2 Lỗi Critical/High còn mở khi bàn giao",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q3 p95 thời gian phản hồi ở tải hợp đồng (ms)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q4 Người dùng đồng thời chịu được / số khai trong hợp đồng",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q5 Tài liệu API (OpenAPI) và versioning",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q6 Nền tảng hỗ trợ (trình duyệt, hệ điều hành)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q7 Mức WCAG / ISO/IEC 40500 (0 không, 1 A, 2 AA)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q8 % hoàn thành tác vụ khi test người dùng",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q9 Availability mỗi tháng (%)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q10 RTO / RPO (giờ)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q11 Chu kỳ test restore backup (ngày)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q12 Mức OWASP ASVS 5.0 đã kiểm",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q13 Lỗ hổng High/Critical khi bàn giao (SAST, DAST, dependency, secret)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q14 Pentest (1 tự quét, 2 pentest nội bộ, 3 pentest độc lập)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q15 Mã hóa dữ liệu",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q16 Consent lưu và kiểm chứng được thời điểm, nội dung",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q17 Tách dữ liệu giữa khách (1 logic+test, 2 schema riêng, 3 DB riêng)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q18 Unit test coverage (%)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q19 Phân tích tĩnh (C3 tạm thay 'Xếp hạng A' - cần chốt)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q20 Tài liệu kỹ thuật",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q21 Cách triển khai",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "FAIL",
+      "check": "SW Q22 Số kiểu hạ tầng hỗ trợ (on-prem, cloud, hybrid)",
+      "detail": "chưa chọn mức (cột 'chon' = 1, 2 hoặc 3)"
+    },
+    {
+      "status": "INFO",
+      "check": "SW Q23 Phân tích mối nguy ISO 14971 + biện pháp kiểm soát đã kiểm chứng",
+      "detail": "không áp dụng"
+    },
+    {
+      "status": "INFO",
+      "check": "SW Q24 Mô tả sản phẩm và tài liệu người dùng theo ISO/IEC 25051",
+      "detail": "không áp dụng"
+    }
+  ],
+  "evidence": []
+}
