@@ -77,7 +77,7 @@ const AVATAR_TONES = [
   ['#fdeee4', '#b8572a'],
   ['#e6f5ee', '#1f7a51'],
   ['#f3e9fb', '#7a43b6'],
-  ['#fdf3d9', '#9a6a0c'],
+  ['#fdf3d9', '#86590a'],
   ['#fde8ec', '#b83a5a'],
   ['#e5f3f7', '#1f6f86'],
 ];

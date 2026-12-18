@@ -206,9 +206,7 @@ export function Avatar({ name: rawName, size = 32, className, me = false }) {
     ? { width: size, height: size, background: 'radial-gradient(circle at 30% 25%, #ffd2ad, #f39a63 55%, #e0703f)', color: '#fff' }
     : { width: size, height: size, background: bg, color: fg };
   return (
-    <span className={cx('inline-grid shrink-0 place-items-center rounded-full font-bold', className)} style={{ ...style, fontSize: size * 0.34 }}>
-      {toInitials(name)}
-    </span>
+    <span className={cx('inline-grid shrink-0 place-items-center rounded-full font-bold after:content-[attr(data-initials)]', className)} style={{ ...style, fontSize: size * 0.34 }} data-initials={toInitials(name)} aria-hidden="true" />
   );
 }
 

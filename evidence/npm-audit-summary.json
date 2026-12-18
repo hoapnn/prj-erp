@@ -13,19 +13,17 @@
   "info": 0,
   "low": 0,
   "moderate": 4,
-  "high": 2,
+  "high": 0,
   "critical": 3,
-  "total": 9
+  "total": 7
  },
- "high_critical_total": 8,
+ "high_critical_total": 6,
  "production_only": {
   "web": 0,
   "server": {
-   "high": 2,
-   "packages": [
-    "fastify",
-    "zod"
-   ]
+   "high": 0,
+   "critical": 0,
+   "note": "fastify 5.12.10, zod 4.6.7 t\u1eeb 18/12/2026"
   }
  },
  "dev_only_critical": [

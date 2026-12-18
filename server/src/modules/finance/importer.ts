@@ -15,7 +15,7 @@ export const BatchIn = z.object({
   kind: z.enum(['partner', 'product', 'invoice', 'receipt', 'journal']),
   fileName: z.string().trim().min(1),
   fileSha256: z.string().regex(/^[0-9a-f]{64}$/),
-  rows: z.array(z.object({ sourceKey: z.string().trim().min(1), data: z.record(z.unknown()) })).min(1).max(5000),
+  rows: z.array(z.object({ sourceKey: z.string().trim().min(1), data: z.record(z.string(), z.unknown()) })).min(1).max(5000),
 });
 
 const PartnerRow = z.object({

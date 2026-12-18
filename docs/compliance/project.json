@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "components": [
     "software",
-    "infra",
-    "iot"
+    "infra"
   ],
   "_components": "chọn trong: software, infra, iot",
   "business_model": "saas",

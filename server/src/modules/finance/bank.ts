@@ -18,7 +18,7 @@ export const StatementIn = z.object({
   fileSha256: z.string().regex(/^[0-9a-f]{64}$/),
   mapping: z.object({ date: z.string(), amount: z.string().optional(), credit: z.string().optional(), debit: z.string().optional(), description: z.string(), ref: z.string().optional(), counterpartyName: z.string().optional(), counterpartyAccount: z.string().optional() })
     .refine((m) => !!m.amount !== !!(m.credit && m.debit), { message: 'Ánh xạ cột số tiền: amount hoặc credit + debit' }),
-  rows: z.array(z.record(z.unknown())).min(1).max(20000),
+  rows: z.array(z.record(z.string(), z.unknown())).min(1).max(20000),
 });
 
 export async function createBankAccount(tx: Tx, ctx: Ctx, input: z.input<typeof BankAccountIn>) {

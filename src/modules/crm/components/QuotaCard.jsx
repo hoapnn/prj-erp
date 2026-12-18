@@ -17,7 +17,6 @@ export default function QuotaCard({ expanded: isOpen, onNavigate }) {
         'relative ml-4 flex h-[58px] items-center overflow-hidden rounded-[22px] [@media(max-height:760px)]:hidden bg-black/[.22] text-left shadow-[inset_0_1px_0_rgba(255,255,255,.06),inset_0_0_0_1px_rgba(255,255,255,.04)] transition-[width,background-color] duration-300 hover:bg-black/30',
         isOpen ? 'w-[216px]' : 'ml-[17px] w-[56px] rounded-full',
       )}
-      aria-label={`Q4 quota ${m.quotaPct}%`}
     >
       <Ring value={m.quotaPct} size={39} stroke={3.4} className={cx('absolute transition-[left] duration-300', isOpen ? 'left-[9px]' : 'left-[8.5px]')}>
         <span className="text-[8.5px] font-bold tracking-tight text-white">{m.quotaPct}%</span>

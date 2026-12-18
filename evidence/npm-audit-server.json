@@ -92,183 +92,6 @@
         "isSemVerMajor": true
       }
     },
-    "fastify": {
-      "name": "fastify",
-      "severity": "high",
-      "isDirect": true,
-      "via": [
-        {
-          "source": 1105120,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "Fastify vulnerable to invalid content-type parsing, which could lead to validation bypass",
-          "url": "https://github.com/advisories/GHSA-mg2h-6x62-wpwc",
-          "severity": "high",
-          "cwe": [
-            "CWE-1287"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": ">=5.0.0 <=5.3.1"
-        },
-        {
-          "source": 1112876,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "Fastify Vulnerable to DoS via Unbounded Memory Allocation in sendWebStream",
-          "url": "https://github.com/advisories/GHSA-mrq3-vjjr-p77c",
-          "severity": "low",
-          "cwe": [
-            "CWE-770"
-          ],
-          "cvss": {
-            "score": 3.7,
-            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
-          },
-          "range": "<=5.7.2"
-        },
-        {
-          "source": 1112877,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "Fastify's Content-Type header tab character allows body validation bypass",
-          "url": "https://github.com/advisories/GHSA-jx2c-rxcm-jvmq",
-          "severity": "high",
-          "cwe": [
-            "CWE-436"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": "<5.7.2"
-        },
-        {
-          "source": 1115367,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify: request.protocol and request.host Spoofable via X-Forwarded-Proto/Host from Untrusted Connections",
-          "url": "https://github.com/advisories/GHSA-444r-cwp2-x5xf",
-          "severity": "moderate",
-          "cwe": [
-            "CWE-348"
-          ],
-          "cvss": {
-            "score": 6.1,
-            "vectorString": "CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:C/C:H/I:N/A:N"
-          },
-          "range": "<=5.8.2"
-        },
-        {
-          "source": 1158514,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to schema validation bypass via root primitive coercion mismatch",
-          "url": "https://github.com/advisories/GHSA-w2qp-rph6-63g4",
-          "severity": "moderate",
-          "cwe": [
-            "CWE-20"
-          ],
-          "cvss": {
-            "score": 5.4,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"
-          },
-          "range": "<5.12.1"
-        },
-        {
-          "source": 1240639,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to Denial of Service via unhandled exception on HTTP/2 trailer responses",
-          "url": "https://github.com/advisories/GHSA-4mh8-r7rc-xpvc",
-          "severity": "moderate",
-          "cwe": [
-            "CWE-248"
-          ],
-          "cvss": {
-            "score": 5.9,
-            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
-          },
-          "range": "<5.12.5"
-        },
-        {
-          "source": 1240641,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to request body replacement via an async validation result collision",
-          "url": "https://github.com/advisories/GHSA-667r-xxjv-c9mm",
-          "severity": "high",
-          "cwe": [
-            "CWE-20"
-          ],
-          "cvss": {
-            "score": 8.1,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"
-          },
-          "range": "<5.12.2"
-        },
-        {
-          "source": 1240642,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to authentication bypass via malformed URLs reaching encapsulated not-found handlers",
-          "url": "https://github.com/advisories/GHSA-p68q-wchp-6fh7",
-          "severity": "high",
-          "cwe": [
-            "CWE-288"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
-          },
-          "range": ">=4.0.0 <5.12.2"
-        },
-        {
-          "source": 1240643,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to request validation bypass via skipped boolean false schemas",
-          "url": "https://github.com/advisories/GHSA-hwr6-493r-vm6h",
-          "severity": "high",
-          "cwe": [
-            "CWE-20"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": "<5.12.2"
-        },
-        {
-          "source": 1240644,
-          "name": "fastify",
-          "dependency": "fastify",
-          "title": "fastify vulnerable to header validation bypass via incomplete schema case normalization",
-          "url": "https://github.com/advisories/GHSA-9q9j-q6p8-xq58",
-          "severity": "high",
-          "cwe": [
-            "CWE-178"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": "<5.12.2"
-        }
-      ],
-      "effects": [],
-      "range": "<=5.12.4",
-      "nodes": [
-        "node_modules/fastify"
-      ],
-      "fixAvailable": {
-        "name": "fastify",
-        "version": "5.12.10",
-        "isSemVerMajor": false
-      }
-    },
     "tinypool": {
       "name": "tinypool",
       "severity": "critical",
@@ -582,39 +405,6 @@
         "version": "5.1.2",
         "isSemVerMajor": true
       }
-    },
-    "zod": {
-      "name": "zod",
-      "severity": "high",
-      "isDirect": true,
-      "via": [
-        {
-          "source": 1243066,
-          "name": "zod",
-          "dependency": "zod",
-          "title": "Zod can exhaust memory while validating oversized constrained collections",
-          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
-          "severity": "high",
-          "cwe": [
-            "CWE-770"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
-          },
-          "range": "<4.6.6"
-        }
-      ],
-      "effects": [],
-      "range": "<4.6.6",
-      "nodes": [
-        "node_modules/zod"
-      ],
-      "fixAvailable": {
-        "name": "zod",
-        "version": "4.6.7",
-        "isSemVerMajor": true
-      }
     }
   },
   "metadata": {
@@ -622,17 +412,17 @@
       "info": 0,
       "low": 0,
       "moderate": 4,
-      "high": 2,
+      "high": 0,
       "critical": 3,
-      "total": 9
+      "total": 7
     },
     "dependencies": {
-      "prod": 66,
+      "prod": 62,
       "dev": 131,
       "optional": 75,
       "peer": 0,
       "peerOptional": 0,
-      "total": 197
+      "total": 193
     }
   }
 }

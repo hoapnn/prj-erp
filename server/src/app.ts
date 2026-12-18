@@ -112,7 +112,7 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [], eve
     const e = err instanceof AppError ? err : err instanceof ZodError ? new AppError('invalid', 'Dữ liệu không hợp lệ', err.issues.map((i) => ({ field: i.path.join('.'), code: i.code, message: i.message }))) : fromPg(err);
     if (e) return reply.status(e.status).send({ code: e.code, message: e.message, details: e.details ?? null });
     const status = (err as { statusCode?: number }).statusCode;
-    if (status && status < 500) return reply.status(status).send({ code: 'invalid', message: err.message, details: null });
+    if (status && status < 500) return reply.status(status).send({ code: 'invalid', message: (err as Error).message, details: null });
     if (process.env.ERP_DEBUG) console.error(err);
     reply.status(500).send({ code: 'internal', message: 'Lỗi máy chủ', details: null });
   });

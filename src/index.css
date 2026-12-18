@@ -6,7 +6,7 @@
   color-scheme: light;
   --radius: 18px;
   /* neutral palette as space-separated RGB so Tailwind can apply alpha (see tailwind.config.js) */
-  --ink: 18 22 20; --ink-2: 59 64 62; --ink-3: 111 117 114; --ink-4: 154 160 157;
+  --ink: 18 22 20; --ink-2: 59 64 62; --ink-3: 92 98 95; --ink-4: 104 110 107;
   --panel: 252 252 252; --soft: 244 246 245; --surface: 255 255 255;
   /* Emerald defaults (overwritten at runtime by applyTheme) */
   --b-50: 238 247 242; --b-100: 216 238 226; --b-200: 181 224 201; --b-300: 134 203 169; --b-400: 79 180 135;
@@ -93,7 +93,7 @@ main ::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, .2); }
 /* Dark scheme: <html data-theme="dark"> (see platform/scheme.js). Palette first, then the utility classes that  */
 /* carry a literal light colour, then the few hand-written components above.                                      */
 html[data-theme="dark"] {
-  --ink: 232 237 234; --ink-2: 196 204 200; --ink-3: 148 158 153; --ink-4: 112 122 117;
+  --ink: 232 237 234; --ink-2: 196 204 200; --ink-3: 160 170 165; --ink-4: 142 152 147;
   --panel: 22 28 25; --soft: 32 40 36; --surface: 27 34 31;
 }
 /* "ink" is the light text colour in dark mode, so a filled ink pill/button needs dark text, not white */
@@ -218,6 +218,7 @@ html[data-theme="dark"] .text-\[\#a83434\] { color: color-mix(in srgb, #a83434 4
 html[data-theme="dark"] .text-\[\#b03535\] { color: color-mix(in srgb, #b03535 40%, #fff); }
 html[data-theme="dark"] .text-\[\#b23a3a\] { color: color-mix(in srgb, #b23a3a 40%, #fff); }
 html[data-theme="dark"] .text-\[\#b3261e\] { color: color-mix(in srgb, #b3261e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b34a1f\] { color: color-mix(in srgb, #b34a1f 40%, #fff); }
 html[data-theme="dark"] .text-\[\#b3541e\] { color: color-mix(in srgb, #b3541e 40%, #fff); }
 html[data-theme="dark"] .text-\[\#b4532a\] { color: color-mix(in srgb, #b4532a 40%, #fff); }
 html[data-theme="dark"] .text-\[\#b83a3a\] { color: color-mix(in srgb, #b83a3a 40%, #fff); }
@@ -228,9 +229,13 @@ html[data-theme="dark"] .text-\[\#c0521f\] { color: color-mix(in srgb, #c0521f 4
 html[data-theme="dark"] .text-\[\#c0602a\] { color: color-mix(in srgb, #c0602a 40%, #fff); }
 html[data-theme="dark"] .text-\[\#c2410c\] { color: color-mix(in srgb, #c2410c 40%, #fff); }
 html[data-theme="dark"] .text-\[\#c43d3d\] { color: color-mix(in srgb, #c43d3d 40%, #fff); }
-html[data-theme="dark"] .text-\[\#c4552a\] { color: color-mix(in srgb, #c4552a 40%, #fff); }
 html[data-theme="dark"] .text-\[\#c83e3e\] { color: color-mix(in srgb, #c83e3e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c88a12\] { color: color-mix(in srgb, #c88a12 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c98a12\] { color: color-mix(in srgb, #c98a12 40%, #fff); }
 html[data-theme="dark"] .text-\[\#d24545\] { color: color-mix(in srgb, #d24545 40%, #fff); }
 html[data-theme="dark"] .text-\[\#d64545\] { color: color-mix(in srgb, #d64545 40%, #fff); }
+html[data-theme="dark"] .text-\[\#d9822b\] { color: color-mix(in srgb, #d9822b 40%, #fff); }
+html[data-theme="dark"] .text-\[\#d9922b\] { color: color-mix(in srgb, #d9922b 40%, #fff); }
+html[data-theme="dark"] .text-\[\#d99a16\] { color: color-mix(in srgb, #d99a16 40%, #fff); }
 html[data-theme="dark"] .text-\[\#dc4b55\] { color: color-mix(in srgb, #dc4b55 40%, #fff); }
 /* END generated dark colours */

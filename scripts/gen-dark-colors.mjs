@@ -23,6 +23,7 @@ for (const u of uses) {
 }
 const block = `${BEGIN}\n${rules.join('\n')}\n${END}`;
 let css = readFileSync(FILE, 'utf8');
-css = css.includes(BEGIN) ? css.replace(new RegExp(`${BEGIN.replace(/[()/.*]/g, '\\$&')}[\\s\\S]*?${END.replace(/\./g, '\\.')}`), block) : `${css.trimEnd()}\n\n${block}\n`;
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+css = css.includes(BEGIN) ? css.replace(new RegExp(`${reEsc(BEGIN)}[\\s\\S]*?${reEsc(END)}`), () => block) : `${css.trimEnd()}\n\n${block}\n`;
 writeFileSync(FILE, css);
 console.log(`${rules.length} dark colour rules`);
