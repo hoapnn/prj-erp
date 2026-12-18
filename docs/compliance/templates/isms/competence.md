@@ -1,8 +1,7 @@
 # Bằng chứng năng lực
 
-> KHUNG TRỐNG, chưa phải hồ sơ. Công ty điền, duyệt, rồi chuyển vào thư mục ISMS và khai `isms_path` trong project.json (ISO/IEC 27001, điều 4–10).
+> **BẢN NHÁP, CHƯA DUYỆT** (soạn 18/12/2026). Chỉ chứa sự kiện lấy từ repo; mọi quyết định của công ty để `<…>`. Khi duyệt, chuyển vào thư mục ISMS của công ty (`isms_path`, ISO/IEC 27001 điều 4–10).
 
-- Chủ hồ sơ: `<họ tên>`  · Ngày: `<…>`  · Phiên bản: `<…>`
+Cần hồ sơ cho từng vai trò trong phạm vi (quản trị hệ thống, phát triển, hỗ trợ khách, chủ dữ liệu cá nhân): yêu cầu năng lực, người đảm nhiệm, đào tạo hoặc chứng chỉ, ngày đào tạo nhận thức ATTT. Hiện repo không chứa hồ sơ nhân sự: `<công ty điền>`.
 
-## Nội dung
-`<…>`
+- Chủ hồ sơ: `<họ tên>` · Phiên bản: 0.1 (nháp) · Ngày: `<…>`
