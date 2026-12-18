@@ -1,5 +1,5 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { Boxes, CalendarDays, ChartPie, ChevronDown, ChevronLeft, CircleHelp, Inbox, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Moon, Network, PanelLeftOpen, ScrollText, ShieldCheck, SlidersHorizontal, SquareCheck, SquareKanban, Sun, Users } from 'lucide-react';
+import { UserRound, Boxes, CalendarDays, ChartPie, ChevronDown, ChevronLeft, CircleHelp, Inbox, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Moon, Network, PanelLeftOpen, ScrollText, ShieldCheck, SlidersHorizontal, SquareCheck, SquareKanban, Sun, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import logoUrl from '../assets/brand/logo-128.webp';
 import { useI18n } from '../platform/i18n';
@@ -7,6 +7,7 @@ import { apiEnabled } from '../platform/api';
 import { useAccess, useStore } from '../platform/store';
 import { AppSwitcherPanel } from './AppSwitcher';
 import { Avatar, Popover, cx } from '../ui/ui';
+import PrefsPanel from './PrefsPanel';
 
 /** Nav items of a module that the current access allows, with translated labels. perm = [resource, action?] of that module. */
 export function navItems(module, access, t, tenantId) {
@@ -103,6 +104,7 @@ function NavPill({ item, expanded, tone, active, counts = {}, onClick, plain, di
 export default function Sidebar({ module, page, onNavigate, expanded, setExpanded, mobile = false, onClose }) {
   const { state, dispatch } = useStore();
   const { t } = useI18n();
+  const [userMenu, setUserMenu] = useState(false);
   const access = useAccess();
   const NAV = navItems(module, access, t, state.session.tenantId);
   const bottomNav = bottomItems(module, t);
@@ -293,14 +295,20 @@ export default function Sidebar({ module, page, onNavigate, expanded, setExpande
 
       {/* User */}
       <div className={cx('relative h-[45px] shrink-0', short ? 'mt-3' : 'mt-[26px]')}>
-        <button type="button" onClick={() => go('account')} aria-label={t('shell.sidebar.account')} className="absolute left-[22px] rounded-full">
+        <button type="button" data-pop-trigger onClick={() => setUserMenu((v) => !v)} aria-expanded={userMenu} aria-label={t('shell.sidebar.account')} data-testid="sidebar-account" className="absolute left-[22px] rounded-full">
           <Avatar name={me.name} size={45} me={!access.previewing} className="text-[14px] shadow-[0_4px_12px_-4px_rgba(0,0,0,.5)]" />
           <span className="absolute bottom-[1px] right-[1px] h-[11px] w-[11px] rounded-full border-2 border-[var(--side-4)] bg-[#3ed37f]" />
         </button>
         <div className={cx('absolute left-[78px] top-1/2 -translate-y-1/2 whitespace-nowrap leading-tight transition-opacity duration-300', isOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}>
-          <button type="button" onClick={() => go('account')} className="block max-w-[112px] truncate text-left text-[13px] font-semibold text-white hover:underline">{me.name}</button>
+          <button type="button" data-pop-trigger onClick={() => setUserMenu((v) => !v)} className="block max-w-[112px] truncate text-left text-[13px] font-semibold text-white hover:underline">{me.name}</button>
           <div className="max-w-[112px] truncate text-[10.5px] font-medium text-white/45">{me.title}</div>
         </div>
+        <Popover open={userMenu} onClose={() => setUserMenu(false)} align="left" className="!bottom-[calc(100%+10px)] !top-auto left-[10px] w-[250px] !origin-bottom-left">
+          <button type="button" onClick={() => { setUserMenu(false); go('account'); }} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-ink hover:bg-soft">
+            <UserRound size={15} className="text-brand-700" /> {t('shell.account.manage')}
+          </button>
+          <PrefsPanel />
+        </Popover>
         <button
           type="button"
           onClick={() => dispatch({ type: 'session/logout' })}
