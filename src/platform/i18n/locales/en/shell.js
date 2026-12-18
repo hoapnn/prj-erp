@@ -23,7 +23,7 @@ export default {
     detail: 'You’re signed in as this organization’s admin from the Vạn Vật Số console ({name}). Everything you do is logged in their audit log.',
     back: 'Back to console',
   },
-  account: { menu: 'Account', manage: 'Manage your account', signOut: 'Sign out', switch: 'Switch account', darkOn: 'Switch to dark mode', lightOn: 'Switch to light mode' },
+  account: { language: 'Language', appearance: 'Appearance', themeLight: 'Light', themeDark: 'Dark', menu: 'Account', manage: 'Manage your account', signOut: 'Sign out', switch: 'Switch account', darkOn: 'Switch to dark mode', lightOn: 'Switch to light mode' },
   nav: {
     dashboard: 'Dashboard', inbox: 'Inbox', contacts: 'Contacts', companies: 'Companies', deals: 'Deals', tasks: 'Tasks', calendar: 'Calendar', reports: 'Reports',
     settings: 'Settings', help: 'Help center',
