@@ -2,14 +2,14 @@
 // Items, bills of material (versions), routings and work centres, demand lines, the MRP result and production orders
 // with material issues, operation confirmations and downtime. Nothing here imports another module; finished goods and
 // purchase proposals leave through events (production.mo.completed, production.pr.proposed).
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { demoNow } from '../../platform/clock';
-import { publish } from '../../platform/events';
+import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO } from '../../platform/format';
 import { useStore as usePlatform, useUi } from '../../platform/store';
 import { createModStore } from '../../ui/modkit';
 import { nextNumber, uid } from '../../ui/kitlib.js';
-import { MO_FLOW, activeBom, explodeBom, shortages, standardCost } from './logic';
+import { MO_FLOW, activeBom, demandsFromOrders, explodeBom, shortages, standardCost } from './logic';
 import { seedProduction } from './data/seed';
 
 export const prod = createModStore('production', seedProduction);
@@ -161,3 +161,24 @@ export function useProdActions() {
   }, [api, tenantId, toast]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 const st0 = (api) => api.getState();
+
+/** Background: confirmed sales orders become demand lines for the MRP (and leave again when the order does) */
+export function ProductionService() {
+  const { state } = usePlatform();
+  const tenantId = state.tenant.id;
+  const useS = prod.storeFor(tenantId);
+  useEvent('sales.orders.snapshot', (e) => {
+    if (e.payload?.tenantId !== tenantId) return;
+    const s = useS.getState();
+    if (!s.items.length) return;
+    const fresh = demandsFromOrders(e.payload.orders || [], s.items, TODAY_ISO);
+    const keep = s.demands.filter((d) => !String(d.id).startsWith('so-'));
+    const same = JSON.stringify(s.demands.filter((d) => String(d.id).startsWith('so-'))) === JSON.stringify(fresh);
+    if (!same) s.put({ demands: [...keep, ...fresh] });
+  });
+  useEvent('platform.reset', () => useS.getState().reset());
+  useEffect(() => {
+    publish('sales.orders.request', { tenantId });
+  }, [tenantId]);
+  return null;
+}

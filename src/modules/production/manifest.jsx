@@ -11,7 +11,7 @@ import Planning from './pages/Planning';
 import Reports from './pages/Reports';
 import Routing from './pages/Routing';
 import Shopfloor from './pages/Shopfloor';
-import { ProductionProvider, useProd } from './store';
+import { ProductionProvider, ProductionService, useProd } from './store';
 
 export default defineModule({
   id: 'production',
@@ -41,6 +41,7 @@ export default defineModule({
     { id: 'production-reports', label: 'production.nav.reports', icon: Gauge, perm: ['costing'] },
   ],
   Provider: ProductionProvider,
+  services: [ProductionService],
   Topbar: makeTopbar({ create: { page: 'production-orders', label: 'production.newOrder' } }),
   useBadges() {
     const orders = useProd((s) => s.orders);

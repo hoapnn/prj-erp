@@ -66,7 +66,10 @@ export function useSvActions() {
           techs: s.techs.map((x) => (x.id === t.tech ? { ...x, status: 'available' } : x)),
         });
         if (fixed === false) st().patch('tickets', id, { status: 'open', tech: null, visits: (t.visits || 1) + 1 });
-        if (price.total > 0 && fixed !== false) publish('service.visit.billable', { tenantId, ticket: t.number, unit: t.unit, net: price.net, vat: price.vat, total: price.total });
+        if (price.total > 0 && fixed !== false) publish('service.visit.billable', {
+          tenantId, ticket: t.number, ticketId: t.id, unit: t.unit, company: s.units.find((u) => u.id === t.unit)?.customer || '', currency: 'VND', owner: t.tech, net: price.net, vat: price.vat, total: price.total,
+          lines: [['Labour', price.charged.labor], ['Travel', price.charged.travel], ['Parts', price.charged.parts]].filter(([, v]) => v > 0).map(([name, v], i) => ({ id: `l${i}`, name: `${name} · ${t.number}`, unit: 'visit', qty: 1, price: v, vat: '10' })),
+        });
         return price;
       },
       close: (id) => st().patch('tickets', id, { status: 'closed' }),

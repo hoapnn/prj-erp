@@ -78,7 +78,7 @@ export function SalesService() {
 /** What other modules keep of a sales order */
 export function orderFact(o) {
   const x = lineTotals(o.lines);
-  return { id: o.id, number: o.number, company: o.company, partner: o.partner || null, deal: o.deal || null, status: o.status, currency: o.currency, net: x.net, total: x.total, orderDate: o.orderDate, owner: o.owner };
+  return { id: o.id, number: o.number, company: o.company, partner: o.partner || null, deal: o.deal || null, status: o.status, currency: o.currency, net: x.net, total: x.total, orderDate: o.orderDate, deliveryDate: o.deliveryDate || null, owner: o.owner, lines: (o.lines || []).map((l) => ({ name: l.name, qty: l.qty })) };
 }
 
 /** Mounted by the shell while the person can use Sales: the tenant's store for the pages */

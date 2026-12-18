@@ -49,5 +49,8 @@ test('MRP creates orders and an order runs to completion', async ({ page }) => {
   // and the good quantity is received into Inventory under the same code
   await go(page, '#/inventory/moves');
   await expect(page.getByText(new RegExp(`Production · ${number}`))).toBeVisible();
+  // the MRP's purchase proposals arrive in Purchasing as draft requests
+  await go(page, '#/procurement/requests');
+  await expect(page.getByText(/MRP: /).first()).toBeVisible();
   expect(realErrors(errors)).toEqual([]);
 });

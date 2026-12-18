@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeBom, capacityLoad, explodeBom, lotSize, lowLevelCodes, oee, orderVariance, runMrp, shortages, standardCost } from '../../src/modules/production/logic';
+import { activeBom, demandsFromOrders, capacityLoad, explodeBom, lotSize, lowLevelCodes, oee, orderVariance, runMrp, shortages, standardCost } from '../../src/modules/production/logic';
 
 const items = [
   { id: 'g', sku: 'G1', kind: 'fg', onHand: 10, onOrder: 0, safety: 5, lead: 3, stdCost: 0 },
@@ -115,3 +115,15 @@ describe('costing', () => {
   });
 });
 const round0 = (n) => Math.round(n);
+
+describe('demand from sales orders', () => {
+  const items = [{ id: 'g', sku: 'GW-G1', name: 'VVS Gateway G1', kind: 'fg' }, { id: 'r', sku: 'RM-X', name: 'Chip', kind: 'rm' }];
+  const orders = [
+    { id: 'o1', number: 'DH-1', company: 'A', status: 'confirmed', deliveryDate: '2026-12-10', lines: [{ name: 'VVS Gateway G1', qty: 20 }, { name: 'Chip', qty: 5 }, { name: 'Training', qty: 1 }, { name: 'gw-g1 spare', qty: 5 }] },
+    { id: 'o2', number: 'DH-2', company: 'B', status: 'delivered', lines: [{ name: 'VVS Gateway G1', qty: 9 }] },
+  ];
+  it('counts confirmed orders, finished goods only, one demand per order and item', () => {
+    const d = demandsFromOrders(orders, items, '2026-11-23');
+    expect(d).toEqual([{ id: 'so-o1-g', item: 'g', qty: 25, due: '2026-12-10', source: 'SO', ref: 'DH-1 · A' }]);
+  });
+});

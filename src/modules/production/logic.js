@@ -168,3 +168,22 @@ export function shortages(boms, items, item, qty) {
 }
 
 export const MO_FLOW = { planned: ['released'], released: ['in_progress', 'cancelled'], in_progress: ['done', 'cancelled'], done: [], cancelled: [] };
+
+/**
+ * Demand lines from confirmed sales orders: an order line counts when its name is an item's name or contains its SKU.
+ * Returns demands with a stable id per order and item, so a re-run replaces instead of doubling.
+ */
+export function demandsFromOrders(orders, items, today) {
+  const fg = items.filter((i) => i.kind === 'fg');
+  const out = [];
+  for (const o of orders.filter((x) => x.status === 'confirmed')) {
+    const per = {};
+    for (const l of o.lines || []) {
+      const name = String(l.name || '').toLowerCase();
+      const it = fg.find((i) => name === i.name.toLowerCase() || name.includes(i.sku.toLowerCase()));
+      if (it) per[it.id] = (per[it.id] || 0) + Number(l.qty || 0);
+    }
+    for (const [item, qty] of Object.entries(per)) if (qty > 0) out.push({ id: `so-${o.id}-${item}`, item, qty, due: o.deliveryDate || o.orderDate || today, source: 'SO', ref: `${o.number} · ${o.company}` });
+  }
+  return out;
+}

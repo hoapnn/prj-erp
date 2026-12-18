@@ -90,11 +90,13 @@ export function FinanceService() {
     notes.add({ kind: 'invoice', title: `${order.number} delivered to ${order.company} — ready to invoice`, page: 'finance', params: { queue: order.id } });
     syncQueueSoon();
   });
-  // a Field Service visit that is charged: tell Finance so it can be invoiced
+  // a Field Service visit that is charged joins the invoice queue, like a delivered order
   useEvent('service.visit.billable', (e) => {
     const x = e.payload;
-    if (x.tenantId !== tenantId) return;
-    notes.add({ kind: 'invoice', title: `Service visit ${x.ticket} is chargeable: net ${x.net}, VAT ${x.vat}, total ${x.total}`, page: 'finance' });
+    if (x.tenantId !== tenantId || !x.lines?.length || useF.getState().queue[`svc-${x.ticketId}`] || useF.getState().invoices.some((i) => i.order === `svc-${x.ticketId}` && i.status !== 'void')) return;
+    useF.getState().enqueue({ id: `svc-${x.ticketId}`, number: x.ticket, company: x.company, contactName: '', currency: x.currency, owner: x.owner, deal: null, lines: x.lines });
+    notes.add({ kind: 'invoice', title: `Service visit ${x.ticket} for ${x.company} is chargeable, ready to invoice`, page: 'finance', params: { queue: `svc-${x.ticketId}` } });
+    syncQueueSoon();
   });
   useEvent('finance.payments.request', (e) => e.payload.tenantId === tenantId && snapshot());
   // payables: a vendor bill recorded in Purchasing is owed from now on

@@ -20,6 +20,11 @@ test('ticket from a serial is dispatched, repaired, signed and closed', async ({
   await expect(page.getByRole('dialog')).toContainText('Invoiced');
   await page.getByRole('button', { name: 'Close ticket' }).click();
   await expect(page.getByRole('row', { name: /FS-0003/ })).toContainText('Closed');
+  // a chargeable visit waits in Finance's invoice queue
+  await signIn(page, 'u-trang');
+  await go(page, '#/finance');
+  await expect(page.getByText(/FS-0003/).first()).toBeVisible();
+  await signIn(page, 'u-quan');
   await go(page, '#/service/base');
   await expect(page.getByRole('row', { name: /GW-24-00101/ })).toContainText('Warranty');
   await go(page, '#/service/field');

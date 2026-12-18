@@ -68,6 +68,20 @@ export function ControllingService() {
     if (s.profit.some((x) => x.ref === e.payload.ticket)) return;
     s.upsert('profit', { id: uid('pf'), ref: e.payload.ticket, product: 'Service', region: 'South', revenue: e.payload.net, cogs: Math.round(e.payload.net * 0.55) });
   });
+  // Purchasing submitted a purchase order: check it against the Production / materials budget, book it as a commitment
+  // when it fits, and answer with the position (controlling.budget.checked)
+  useEvent('procurement.budget.request', (e) => {
+    const x = e.payload;
+    if (x.tenantId !== tenantId) return;
+    const s = useS.getState();
+    const centre = s.centres.find((c) => c.id === 'cc-prod') || s.centres[0];
+    if (!centre || s.postings.some((p) => p.ref === x.po)) return;
+    const vnd = x.currency === 'VND' ? x.amount : Math.round(x.amount * ((x.fx || {})[x.currency] || 1));
+    const p = position(s, centre.id, 'materials');
+    const c = budgetCheck({ ...p, request: vnd, warnAt: s.settings.warnAt, tolerance: s.settings.tolerance });
+    if (c.status !== 'block') s.upsert('postings', { id: uid('p'), date: TODAY_ISO, centre: centre.id, category: 'materials', amount: vnd, kind: 'commitment', ref: x.po, text: `Purchase order ${x.po} · ${x.vendor}` });
+    publish('controlling.budget.checked', { tenantId, po: x.po, centre: centre.name, status: c.status, use: c.use });
+  });
   useEvent('platform.reset', () => useS.getState().reset());
   return null;
 }
