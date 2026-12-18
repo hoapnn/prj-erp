@@ -219,7 +219,7 @@ export default function Composer({ conv, rule, now = demoNow(), connection, onSe
         <div className="flex-1" />
         {isSms && text && (
           // phones: the counter takes its own line above the buttons so nothing gets squeezed
-          <span className={cx('order-first basis-full whitespace-nowrap px-2 pb-0.5 text-right text-[11px] font-semibold tabular-nums sm:order-none sm:mr-2 sm:basis-auto sm:p-0', seg.segments > 2 ? 'text-[#c0521f]' : 'text-ink-4')}>
+          <span className={cx('order-first basis-full whitespace-nowrap px-2 pb-0.5 text-right text-[11px] font-semibold tabular-nums sm:order-none sm:mr-2 sm:basis-auto sm:p-0', seg.segments > 2 ? 'text-[#ae4a1c]' : 'text-ink-4')}>
             {seg.segments} segment{seg.segments === 1 ? '' : 's'} · {seg.encoding} · {seg.chars}/{seg.perSegment * Math.max(1, seg.segments)}
           </span>
         )}

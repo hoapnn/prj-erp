@@ -1,0 +1,194 @@
+{
+  "tool": "iso_gate",
+  "target": "iot",
+  "release": false,
+  "project": "Vạn Vật Số ERP",
+  "version": "1.0.0",
+  "commit": "9f37d61e5bee52733a64a23d8b843d2f2e5dd046",
+  "time": "2026-12-18T14:25:03",
+  "result": "FAIL",
+  "counts": {
+    "PASS": 3,
+    "FAIL": 28,
+    "WARN": 0,
+    "INFO": 3
+  },
+  "items": [
+    {
+      "status": "PASS",
+      "check": "CORE project.json",
+      "detail": "Vạn Vật Số ERP 1.0.0 - software, infra"
+    },
+    {
+      "status": "PASS",
+      "check": "CORE câu chữ về ISO",
+      "detail": "không có câu khẳng định 'đạt/chứng nhận ISO'"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE DPIA",
+      "detail": "thiếu privacy/dpia.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE privacy policy VN",
+      "detail": "thiếu docs/compliance/privacy/policy-VN.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT loại thiết bị",
+      "detail": "chưa khai iot_category"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-01 Không mật khẩu mặc định dùng chung; mỗi thiết bị mật khẩu riêng hoặc bắt đặt lần đầu",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-02 Có kênh công khai nhận báo lỗ hổng và cam kết thời gian phản hồi",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-03 Cập nhật phần mềm có cơ chế an toàn, có ký số, kiểm chữ ký trước khi cài",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-04 Công bố thời hạn hỗ trợ bảo mật của thiết bị",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-05 Cập nhật lỗi thì tự quay về bản trước (rollback)",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-06 Lưu khóa và tham số bảo mật an toàn, không hardcode khóa dùng chung",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-07 Mã hóa kết nối bằng giao thức đã được kiểm chứng",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-08 Tắt cổng, dịch vụ, cổng debug (UART/JTAG) không dùng trong bản phát hành",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-09 Kiểm toàn vẹn phần mềm khi khởi động (secure boot)",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-10 Bảo vệ dữ liệu cá nhân trên thiết bị và khi truyền",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-11 Chạy được khi mất mạng hoặc mất điện, tự phục hồi",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-12 Thu telemetry, log để phát hiện bất thường",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-13 Người dùng xóa được dữ liệu, reset an toàn khi chuyển nhượng hoặc thanh lý",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-14 Cài đặt, bảo trì dễ, có hướng dẫn cấu hình an toàn",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-15 Kiểm tra dữ liệu đầu vào (UI, API, mạng)",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-16 Mỗi thiết bị có định danh duy nhất",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-17 Chỉ người có quyền mới đổi được cấu hình an ninh",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-18 Có SBOM cho từng bản firmware",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-19 Quét firmware không còn lỗ hổng High/Critical",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-20 Có mô tả kiến trúc theo các view của ISO/IEC 30141 và threat model",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-21 Có tài liệu bảo mật cho người dùng (cấu hình an toàn, thông báo hết hỗ trợ)",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-22 Mạng IoT tách vùng khỏi mạng văn phòng khi triển khai",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "INFO",
+      "check": "IOT IOT-23 Camera IP bán tại VN đáp ứng QCVN 11:2026/BCA",
+      "detail": "không áp dụng"
+    },
+    {
+      "status": "INFO",
+      "check": "IOT IOT-24 Đánh giá theo IEC 62443-4-2 với mức SL mục tiêu",
+      "detail": "không áp dụng"
+    },
+    {
+      "status": "INFO",
+      "check": "IOT IOT-25 Có quy trình báo cáo lỗ hổng bị khai thác, sự cố nghiêm trọng theo CRA",
+      "detail": "không áp dụng"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT IOT-26 Có kết quả thử an toàn điện, EMC, hợp quy vô tuyến theo QCVN/IEC của sản phẩm",
+      "detail": "trạng thái 'trống' (dat | khong_ap_dung | chap_nhan_rui_ro)"
+    },
+    {
+      "status": "PASS",
+      "check": "IOT SBOM",
+      "detail": "evidence/sbom.cdx.json"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT quét firmware",
+      "detail": "thiếu số đo fw_crit_high"
+    },
+    {
+      "status": "FAIL",
+      "check": "IOT thời hạn hỗ trợ",
+      "detail": "chưa công bố iot_support_period_months"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/sbom.cdx.json",
+      "sha256": "4ba0dfeeb6e3e0aff85dc3880054bc7e4e44335449444f6e8717a39143e0c538"
+    }
+  ]
+}

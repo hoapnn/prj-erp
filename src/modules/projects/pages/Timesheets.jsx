@@ -94,7 +94,7 @@ export default function Timesheets({ params }) {
           <ChevronRight size={16} />
         </button>
         {week !== THIS_WEEK && <Btn variant="ghost" onClick={() => setWeek(THIS_WEEK)}>{t('projects.time.thisWeek')}</Btn>}
-        {err && <p className="text-[12.5px] font-semibold text-red-600">{err}</p>}
+        {err && <p className="text-[12.5px] font-semibold text-red-700">{err}</p>}
       </Reveal>
       <Reveal i={2} className="mt-4 space-y-4">
         {mine.length === 0 ? (

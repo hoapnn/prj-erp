@@ -181,7 +181,7 @@ export default function Calendar() {
                     {evs.map((ev) => (
                       <div
                         key={ev.id}
-                        className={cx('absolute overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-[11px] leading-tight shadow-[0_1px_2px_rgba(0,0,0,.04)]', KIND[ev.kind], ev.done && 'opacity-50')}
+                        className={cx('absolute overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-[11px] leading-tight shadow-[0_1px_2px_rgba(0,0,0,.04)]', KIND[ev.kind], ev.done && 'opacity-90')}
                         style={{
                           top: ((ev.s - START * 60) / 60) * HOUR + 1,
                           height: Math.max(24, ((ev.e - ev.s) / 60) * HOUR - 3),
@@ -191,7 +191,7 @@ export default function Calendar() {
                         title={`${ev.title} · ${fmtTime(`${Math.floor(ev.at / 60)}:${ev.at % 60}`, tf)}`}
                       >
                         <p className={cx('truncate font-bold', ev.done && 'line-through')}>{ev.title}</p>
-                        {ev.e - ev.s >= 45 && <p className="truncate opacity-75">{fmtTime(`${Math.floor(ev.at / 60)}:${ev.at % 60}`, tf)} · {ev.sub}</p>}
+                        {ev.e - ev.s >= 45 && <p className="truncate">{fmtTime(`${Math.floor(ev.at / 60)}:${ev.at % 60}`, tf)} · {ev.sub}</p>}
                       </div>
                     ))}
                   </div>

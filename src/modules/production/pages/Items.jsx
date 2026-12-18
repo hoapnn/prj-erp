@@ -64,7 +64,7 @@ function BomModal({ open, onClose, bom }) {
         ))}
         <p className="grid grid-cols-[1fr_84px_84px_36px] gap-2 px-1 text-[10.5px] font-bold uppercase text-ink-4"><span>{t('production.bom.component')}</span><span>{t('production.bom.qtyPer')}</span><span>{t('production.bom.scrap')}</span><span /></p>
         <Btn variant="soft" icon={Plus} onClick={() => setF((s) => ({ ...s, lines: [...s.lines, { item: '', qty: 1, scrap: 0 }] }))}>{t('production.bom.addLine')}</Btn>
-        {err && <p className="text-[12.5px] font-semibold text-[#b4532a]">{err}</p>}
+        {err && <p className="text-[12.5px] font-semibold text-[#a94e27]">{err}</p>}
       </div>
     </Modal>
   );

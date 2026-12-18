@@ -132,7 +132,7 @@ async function issueToken(tx: Tx, ctx: Ctx, userId: string, kind: 'invite' | 're
   return process.env.ERP_AUTH_DEV_TOKENS === '1' ? token : undefined;
 }
 
-export const InviteIn = z.object({ code: z.string().regex(/^[a-z0-9._-]{2,40}$/), name: z.string().trim().min(2), email: z.string().email(), roles: z.record(z.string().uuid()).default({}) });
+export const InviteIn = z.object({ code: z.string().regex(/^[a-z0-9._-]{2,40}$/), name: z.string().trim().min(2), email: z.string().email(), roles: z.record(z.string(), z.string().uuid()).default({}) });
 export async function inviteUser(tx: Tx, ctx: Ctx, input: z.input<typeof InviteIn>) {
   need(ctx, 'admin', 'admin');
   const v = InviteIn.parse(input);

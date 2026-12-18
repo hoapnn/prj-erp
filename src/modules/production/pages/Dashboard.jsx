@@ -49,7 +49,7 @@ export default function Dashboard({ onNavigate }) {
               { key: 'number', label: t('production.col.number') },
               { key: 'item', label: t('production.col.item'), get: (o) => name(o.item)?.name },
               { key: 'qty', label: t('production.col.qty'), right: true },
-              { key: 'due', label: t('production.col.due'), render: (o) => <span className={o.due < TODAY_ISO ? 'font-semibold text-[#b4532a]' : ''}>{fmtShort(o.due)}</span> },
+              { key: 'due', label: t('production.col.due'), render: (o) => <span className={o.due < TODAY_ISO ? 'font-semibold text-[#a94e27]' : ''}>{fmtShort(o.due)}</span> },
               { key: 'status', label: t('production.col.status'), render: (o) => <Status map={MO_STATUS} value={o.status} /> },
             ]}
           />

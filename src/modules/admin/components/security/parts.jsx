@@ -18,11 +18,14 @@ export function Row({ title, text, children, dim, className, id }) {
 
 /** Disables every control inside when the viewer can't manage security (fieldset semantics, no layout box) */
 export function Ctl({ ro, children, className }) {
-  return (
-    <fieldset disabled={ro} className={cx('m-0 min-w-0 border-0 p-0', ro && 'cursor-not-allowed opacity-60 [&_*]:cursor-not-allowed', className)}>
+  // a scrolling strip must stay keyboard-reachable, and nothing inside a disabled fieldset is focusable: the scroller goes outside
+  const scrolls = /overflow/.test(className || '');
+  const field = (
+    <fieldset disabled={ro} className={cx('m-0 min-w-0 border-0 p-0', ro && 'cursor-not-allowed opacity-60 [&_*]:cursor-not-allowed', scrolls ? 'w-max min-w-full' : className)}>
       {children}
     </fieldset>
   );
+  return scrolls ? <div className={className}>{field}</div> : field;
 }
 
 const NOTE = {

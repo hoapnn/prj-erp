@@ -62,7 +62,7 @@ export default function Orders({ onNavigate, params }) {
       <Reveal i={1} className="mt-5 flex flex-wrap items-center gap-2">
         <Segmented size="sm" value={status} onChange={setStatus} className="bg-[#f1f3f2]" options={[{ value: 'all', label: t('sales.orders.all') }, ...Object.entries(ORDER_STATUS).filter(([k]) => counts[k]).map(([k, [label]]) => ({ value: k, label: `${t(label)} ${counts[k]}` }))]} />
         {owners.length > 1 && (
-          <select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label={t('sales.orders.col.owner')} className={cx(inputCls, '!h-10 !w-auto !rounded-full !bg-[#f1f3f2]')}>
+          <select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label={t('sales.orders.col.owner')} className={cx(inputCls, '!h-10 !w-auto !rounded-full !bg-soft')}>
             <option value="all">{t('sales.orders.allOwners')}</option>
             {owners.map((id) => (
               <option key={id} value={id}>
@@ -109,7 +109,7 @@ export default function Orders({ onNavigate, params }) {
                         <span className="block text-[11px] text-ink-4">{o.contactName}</span>
                       </td>
                       <td className="px-4 py-2.5 text-ink-3">{fmtDay(o.orderDate)}</td>
-                      <td className={cx('px-4 py-2.5', late ? 'font-semibold text-[#d64545]' : 'text-ink-3')}>{fmtDay(o.deliveryDate)}</td>
+                      <td className={cx('px-4 py-2.5', late ? 'font-semibold text-[#ba3c3c]' : 'text-ink-3')}>{fmtDay(o.deliveryDate)}</td>
                       <td className="px-4 py-2.5">
                         <Pill tone={ORDER_STATUS[o.status][1]}>{t(ORDER_STATUS[o.status][0])}</Pill>
                       </td>

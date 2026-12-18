@@ -60,7 +60,7 @@ export default function Maintenance({ onNavigate, params }) {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <button type="button" onClick={() => onNavigate('assets-asset', { asset: a.id, tab: 'maint' })} className="min-w-0 text-left">
                           <b className="block text-[13.5px] text-ink">{a.name}</b>
-                          <span className="block text-[11.5px] text-ink-4">{m.number} · {a.code} · {t(`assets.mtype.${m.type}`)} · <span className={late ? 'font-semibold text-[#d24545]' : ''}>{fmtDay(m.date)}</span></span>
+                          <span className="block text-[11.5px] text-ink-4">{m.number} · {a.code} · {t(`assets.mtype.${m.type}`)} · <span className={late ? 'font-semibold text-[#ba3d3d]' : ''}>{fmtDay(m.date)}</span></span>
                         </button>
                         <span className="flex items-center gap-2">{m.cost > 0 && <b className="text-[12.5px] tabular-nums">{money.fmt(m.cost)}</b>}<MaintPill status={m.status} /></span>
                       </div>
@@ -89,7 +89,7 @@ export default function Maintenance({ onNavigate, params }) {
                 <li key={a.id}>
                   <button type="button" onClick={() => onNavigate('assets-asset', { asset: a.id })} className="flex w-full items-center justify-between gap-2 py-2.5 text-left">
                     <span className="min-w-0"><b className="block truncate text-[13px] text-ink">{a.name}</b><span className="block truncate text-[11.5px] text-ink-4">{a.code} · {a.warranty.provider}</span></span>
-                    <span className={cx('shrink-0 text-[12px] font-semibold', warrantyLeft(a) <= 30 ? 'text-[#b97c0c]' : 'text-ink-3')}>{fmtDay(a.warranty.until)}</span>
+                    <span className={cx('shrink-0 text-[12px] font-semibold', warrantyLeft(a) <= 30 ? 'text-[#8e5f09]' : 'text-ink-3')}>{fmtDay(a.warranty.until)}</span>
                   </button>
                 </li>
               ))}

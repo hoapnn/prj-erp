@@ -33,6 +33,7 @@ export default {
   },
   matrix: {
     title: 'Quyền',
+    scroll: 'Ma trận quyền (cuộn ngang)',
     text: 'Phải có quyền Xem thì mới có các quyền khác trên một tài nguyên.',
     resource: 'Tài nguyên',
     all: 'Tất cả',

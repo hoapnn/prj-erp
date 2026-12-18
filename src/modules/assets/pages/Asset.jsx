@@ -277,7 +277,7 @@ export default function Asset({ onNavigate, params, recordId }) {
           </Card>
           {a.holder && (
             <Card className="p-5"><CardTitle title={t('assets.asset.holder')} /><div className="mt-3"><Person id={a.holder} size={36} sub={`${dir.user(a.holder)?.title || ''} · ${dir.dept(dir.user(a.holder)?.dept)?.name || ''}`} /></div>
-              {dir.user(a.holder)?.status === 'suspended' && <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12px] font-semibold text-[#c83e3e]">{t('assets.asset.holderLeft')}</p>}
+              {dir.user(a.holder)?.status === 'suspended' && <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12px] font-semibold text-[#bc3a3a]">{t('assets.asset.holderLeft')}</p>}
             </Card>
           )}
         </div>

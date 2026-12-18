@@ -29,7 +29,7 @@ export default function DealDrawer({ deal, onClose, onNavigate, onQuote }) {
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <Pill tone={deal.stage === 'won' ? 'green' : 'blue'}>{STAGE_META[deal.stage].label}</Pill>
           <span className="text-[15px] font-bold tabular-nums text-ink">{fmtK(deal.value, 1)}</span>
-          <span className={cx('flex items-center gap-1 text-[12px] font-semibold', deal.stage === 'won' ? 'text-brand-700' : dd < 0 ? 'text-[#d64545]' : 'text-ink-4')}>
+          <span className={cx('flex items-center gap-1 text-[12px] font-semibold', deal.stage === 'won' ? 'text-brand-700' : dd < 0 ? 'text-[#ba3c3c]' : 'text-ink-4')}>
             <CalendarDays size={12} /> {deal.stage === 'won' ? `Won ${fmtDay(deal.close)}` : `Closes ${fmtDay(deal.close)}`}
           </span>
         </div>

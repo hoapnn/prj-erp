@@ -22,7 +22,7 @@ export function ChannelDot({ channel, size = 16, className }) {
 export function ConnectionStatus({ status }) {
   const map = {
     connected: ['Connected', 'bg-brand-50 text-brand-700', 'bg-brand-500'],
-    warning: ['Needs attention', 'bg-[#fdf3dc] text-[#a66d06]', 'bg-[#e3a13b]'],
+    warning: ['Needs attention', 'bg-[#fdf3dc] text-[#905e05]', 'bg-[#e3a13b]'],
     disconnected: ['Not connected', 'bg-[#eef0ef] text-ink-3', 'bg-[#b6bcb9]'],
   };
   const [label, cls, dot] = map[status] || map.disconnected;

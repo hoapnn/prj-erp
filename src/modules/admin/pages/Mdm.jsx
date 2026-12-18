@@ -34,7 +34,7 @@ export default function Mdm() {
         {res && (
           <div className="mt-3 space-y-1 text-[13px]" data-testid="mdm-result">
             <p><Pill tone={res.ok ? 'green' : 'red'}>{res.ok ? t('mdm.canCreate') : t('mdm.blocked')}</Pill></p>
-            {res.block.map((b, i) => <p key={`b${i}`} className="text-red-600">{t(`mdm.rule.${b.rule}`, { with: b.with || '' })}</p>)}
+            {res.block.map((b, i) => <p key={`b${i}`} className="text-red-700">{t(`mdm.rule.${b.rule}`, { with: b.with || '' })}</p>)}
             {res.warn.map((b, i) => <p key={`w${i}`} className="text-amber-700">{t(`mdm.rule.${b.rule}`, { with: b.with || '' })}</p>)}
           </div>
         )}

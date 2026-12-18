@@ -29,7 +29,7 @@ export function MaintPill({ status }) {
   const [label, tone] = MAINT_STATUS[status] || MAINT_STATUS.scheduled;
   return <Pill tone={tone}>{t(label)}</Pill>;
 }
-const KIND = { fixed: [Laptop, 'bg-[#e6f1f1] text-[#2f6f73]'], tool: [Wrench, 'bg-[#fdf3dc] text-[#a06a0a]'], subscription: [Cloud, 'bg-[#eaf0fd] text-[#4361c9]'] };
+const KIND = { fixed: [Laptop, 'bg-[#e6f1f1] text-[#2f6f73]'], tool: [Wrench, 'bg-[#fdf3dc] text-[#905f09]'], subscription: [Cloud, 'bg-[#eaf0fd] text-[#4361c9]'] };
 export function KindBadge({ kind, size = 34 }) {
   const [Icon, tone] = KIND[kind] || [Box, 'bg-brand-50 text-brand-600'];
   return (

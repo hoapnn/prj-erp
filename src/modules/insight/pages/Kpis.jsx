@@ -32,7 +32,7 @@ export default function Kpis() {
         <p className="mt-3 text-[13px] font-semibold">CCC = DIO + DSO − DPO = {now.ccc} {t('insight.days')} <span className="font-normal text-ink-3">({t('insight.kpi.target', { n: targets.ccc })})</span></p>
       </Card>
       <p className="mb-2 mt-6 text-[13px] font-bold text-ink">{t('insight.kpi.history')}</p>
-      <DataTable exportName="kpi-history.csv" rows={rows} rowKey={(r) => r.month} columns={[{ key: 'month', label: t('insight.month') }, { key: 'dio', label: 'DIO', right: true }, { key: 'dso', label: 'DSO', right: true }, { key: 'dpo', label: 'DPO', right: true }, { key: 'ccc', label: 'CCC', right: true, render: (r) => <span className={r.ccc > targets.ccc ? 'font-semibold text-red-600' : ''}>{r.ccc}</span> }, { key: 'turn', label: t('insight.kpi.turn'), right: true }, { key: 'margin', label: t('insight.dash.margin'), right: true, render: (r) => `${r.margin}%` }]} />
+      <DataTable exportName="kpi-history.csv" rows={rows} rowKey={(r) => r.month} columns={[{ key: 'month', label: t('insight.month') }, { key: 'dio', label: 'DIO', right: true }, { key: 'dso', label: 'DSO', right: true }, { key: 'dpo', label: 'DPO', right: true }, { key: 'ccc', label: 'CCC', right: true, render: (r) => <span className={r.ccc > targets.ccc ? 'font-semibold text-red-700' : ''}>{r.ccc}</span> }, { key: 'turn', label: t('insight.kpi.turn'), right: true }, { key: 'margin', label: t('insight.dash.margin'), right: true, render: (r) => `${r.margin}%` }]} />
     </Screen>
   );
 }

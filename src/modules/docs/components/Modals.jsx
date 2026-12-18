@@ -10,7 +10,7 @@ import { CATEGORIES, LEVELS, LINK_TYPES, defaultReviewer, fmtSize, folderPath, r
 import { FileBadge, useDirectory, useShareLabel } from './parts';
 
 const selectCls = cx(inputCls, 'pr-8');
-const Err = ({ children }) => (children ? <p className="mr-auto self-center text-[12.5px] font-semibold text-red-600">{children}</p> : null);
+const Err = ({ children }) => (children ? <p className="mr-auto self-center text-[12.5px] font-semibold text-red-700">{children}</p> : null);
 
 /** Folder choices with their path ("Company / Policies & handbooks") */
 function useFolderOptions(filter = () => true) {

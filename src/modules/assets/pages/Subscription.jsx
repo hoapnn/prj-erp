@@ -93,7 +93,7 @@ export default function Subscription({ onNavigate, params, recordId }) {
                 <Btn icon={UserPlus} onClick={addSeat} disabled={!seat || !free}>{t('assets.sub.giveSeat')}</Btn>
               </div>
             )}
-            {err && <p className="mt-2 text-[12.5px] font-semibold text-[#c83e3e]" role="alert">{err}</p>}
+            {err && <p className="mt-2 text-[12.5px] font-semibold text-[#bc3a3a]" role="alert">{err}</p>}
             {assigned.length === 0 ? <p className={cx(emptyCls, 'mt-3')}>{t('assets.sub.noSeats')}</p> : (
               <ul className="mt-3 grid gap-2 sm:grid-cols-2" data-list="seats">
                 {[...assigned].sort((a, b) => dir.name(a.user).localeCompare(dir.name(b.user))).map((x) => (

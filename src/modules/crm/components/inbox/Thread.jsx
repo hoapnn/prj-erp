@@ -16,7 +16,7 @@ function Status({ status }) {
   if (status === 'sent') return <Check size={12} strokeWidth={2.6} className="text-ink-4" aria-label="Sent" />;
   if (status === 'delivered') return <CheckCheck size={12} strokeWidth={2.6} className="text-ink-4" aria-label="Delivered" />;
   if (status === 'read') return <CheckCheck size={12} strokeWidth={2.6} className="text-brand-500" aria-label="Read" />;
-  if (status === 'failed') return <CircleAlert size={12} strokeWidth={2.6} className="text-[#d24545]" aria-label="Failed" />;
+  if (status === 'failed') return <CircleAlert size={12} strokeWidth={2.6} className="text-[#ba3d3d]" aria-label="Failed" />;
   return null;
 }
 
@@ -52,7 +52,7 @@ function Bubble({ m, tf, onRetry, busy, canRetry = true }) {
             <button
               onClick={() => onRetry(m)}
               disabled={busy}
-              className="relative flex items-center gap-0.5 font-bold text-[#d24545] before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:underline disabled:opacity-50"
+              className="relative flex items-center gap-0.5 font-bold text-[#ba3d3d] before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] hover:underline disabled:opacity-50"
             >
               <RotateCcw size={10} strokeWidth={2.6} /> Retry
             </button>

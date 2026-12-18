@@ -88,7 +88,7 @@ export default function ModuleCard({ module: m, stats: s, canManage, canSeeUsers
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span className="text-[12px] font-bold text-ink-2">{t('adminModules.seats.inUse')}</span>
               <span className="flex flex-wrap items-center justify-end gap-1.5 text-[13px]">
-                <b className={cx('tabular-nums', s.over ? 'text-[#c43d3d]' : s.near ? 'text-[#b97c0c]' : 'text-ink')}>{fmt.number(s.used)}</b>
+                <b className={cx('tabular-nums', s.over ? 'text-[#c43d3d]' : s.near ? 'text-[#8e5f09]' : 'text-ink')}>{fmt.number(s.used)}</b>
                 <span className="text-ink-4">{t('adminModules.seats.of')}</span>
                 {canManage ? <SeatsInput module={m} stats={s} onSave={(n) => onSeats(m, n)} /> : <b className="tabular-nums text-ink">{fmt.number(s.licensed)}</b>}
               </span>
@@ -97,7 +97,7 @@ export default function ModuleCard({ module: m, stats: s, canManage, canSeeUsers
               <motion.div className="h-full rounded-full" style={{ background: seatTone(s) }} initial={{ width: 0 }} animate={{ width: `${Math.min(100, s.pct)}%` }} transition={{ duration: 0.8, ease: EASE }} />
             </div>
             {s.near && (
-              <p className={cx('mt-2 flex items-start gap-1.5 text-[11.5px] font-medium leading-snug', s.over ? 'text-[#c43d3d]' : 'text-[#9a6608]')}>
+              <p className={cx('mt-2 flex items-start gap-1.5 text-[11.5px] font-medium leading-snug', s.over ? 'text-[#c43d3d]' : 'text-[#905f07]')}>
                 <TriangleAlert size={13} className="mt-[1px] shrink-0" />
                 {s.over ? t('adminModules.seats.over', { n: s.used - s.licensed }) : t('adminModules.seats.near', { pct: s.pct })}
               </p>

@@ -142,7 +142,7 @@ export function MultiValue({ label, values, onSave, disabled, type = 'text', ico
                   setList(next.length ? next : ['']);
                   commit(next);
                 }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-4 hover:bg-black/5 hover:text-[#d24545]"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-4 hover:bg-black/5 hover:text-[#ba3d3d]"
                 aria-label={t('crmLeads.rec.remove', { value: x || label })}
               >
                 <Trash2 size={14} />

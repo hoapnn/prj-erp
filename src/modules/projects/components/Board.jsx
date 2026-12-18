@@ -13,7 +13,7 @@ function Due({ t: task }) {
   const { t } = useI18n();
   if (!task.due) return null;
   const late = isOverdue(task);
-  return <span className={cx('text-[11px] font-semibold', late ? 'text-[#d64545]' : task.status !== 'done' && dayDiff(task.due) <= 2 ? 'text-[#d9822b]' : 'text-ink-4')}>{late ? t('projects.task.overdue', { n: -dayDiff(task.due) }) : fmtDay(task.due)}</span>;
+  return <span className={cx('text-[11px] font-semibold', late ? 'text-[#ba3c3c]' : task.status !== 'done' && dayDiff(task.due) <= 2 ? 'text-[#975a1e]' : 'text-ink-4')}>{late ? t('projects.task.overdue', { n: -dayDiff(task.due) }) : fmtDay(task.due)}</span>;
 }
 
 function Card({ task, onOpen, onMove, canEdit, dragging, onDragStart }) {

@@ -36,7 +36,7 @@ function Approvals({ onNavigate }) {
         {ap.waiting.map((a) => (
           <div key={a.id} className="rounded-2xl bg-white p-3 ring-1 ring-black/[.04]">
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fdf3dc] text-[#b97c0c]">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fdf3dc] text-[#8e5f09]">
                 <ShieldCheck size={15} />
               </span>
               <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ function MyTasks({ onNavigate }) {
               </button>
               <button type="button" onClick={() => onNavigate(mod?.taskPage || mod?.home || 'home')} className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-[12.5px] font-semibold text-ink">{x.title}</span>
-                <span className={cx('block text-[11px]', late ? 'text-[#d64545]' : 'text-ink-4')}>
+                <span className={cx('block text-[11px]', late ? 'text-[#ba3c3c]' : 'text-ink-4')}>
                   {mod?.name || x.module} · {late ? t('home.overdue', { date: fmtDay(x.due) }) : t('home.today')}
                 </span>
               </button>
@@ -123,7 +123,7 @@ function Pulse({ items, onNavigate, className }) {
         {items.map((g) => (
           <button key={g.id} type="button" onClick={() => onNavigate(g.page)} className="rounded-xl bg-soft px-3 py-2.5 text-left transition hover:bg-white">
             <span className="block truncate text-[11.5px] font-medium text-ink-3">{t(g.label)}</span>
-            <span className={cx('mt-0.5 block truncate text-[18px] font-bold tabular-nums', g.warn ? 'text-[#c4552a]' : 'text-ink')}>{g.value}</span>
+            <span className={cx('mt-0.5 block truncate text-[18px] font-bold tabular-nums', g.warn ? 'text-[#b34a1f]' : 'text-ink')}>{g.value}</span>
             {g.note && <span className="block truncate text-[11px] text-ink-4">{t(g.note.key, g.note.params)}</span>}
           </button>
         ))}

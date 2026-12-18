@@ -97,7 +97,7 @@ export default function Attendance() {
                   <td className="px-3 py-2 text-right font-bold tabular-nums">{worked}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-ink-3">{late || '—'}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-ink-3">{lv || '—'}</td>
-                  <td className={cx('px-3 py-2 text-right tabular-nums', absent ? 'font-bold text-[#d64545]' : 'text-ink-4')}>{absent || '—'}</td>
+                  <td className={cx('px-3 py-2 text-right tabular-nums', absent ? 'font-bold text-[#ba3c3c]' : 'text-ink-4')}>{absent || '—'}</td>
                   <td className="px-4 py-2">
                     <span className="flex gap-[3px]">
                       {cells.map(([k, r], i) => (

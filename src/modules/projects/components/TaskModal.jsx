@@ -42,7 +42,7 @@ export default function TaskModal({ open, onClose, task, project, status, onSave
       subtitle={task ? `${p?.name || ''} · ${t('projects.task.logged', { n: logged })}` : undefined}
       footer={
         <>
-          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}
+          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}
           {task && access.can('projects', 'tasks', 'delete') && <Btn variant="ghost" icon={Trash2} className="mr-auto" onClick={() => (act.removeTask(task.id), onClose())}>{t('projects.delete')}</Btn>}
           <Btn variant="soft" onClick={onClose}>{t('projects.cancel')}</Btn>
           {can && <Btn onClick={save}>{t('projects.save')}</Btn>}

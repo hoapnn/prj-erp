@@ -22,22 +22,18 @@ function DealCard({ d, contact, onDragStart, onMove, onOpen, dragging, canEdit, 
       draggable={canEdit}
       onDragStart={canEdit ? (e) => onDragStart(e, d.id) : undefined}
       onClick={() => onOpen(d.id)}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), onOpen(d.id))}
-      role="button"
-      tabIndex={0}
-      aria-label={`Open ${d.company} · ${d.name}`}
-      className={cx('group cursor-pointer rounded-2xl bg-white p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 shadow-[0_1px_2px_rgba(16,24,20,.05),0_6px_16px_-10px_rgba(16,24,20,.2)] ring-1 ring-black/[.035]', canEdit && 'cursor-grab active:cursor-grabbing', dragging && 'opacity-40')}
+      className={cx('group cursor-pointer rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,20,.05),0_6px_16px_-10px_rgba(16,24,20,.2)] ring-1 ring-black/[.035]', canEdit && 'cursor-grab active:cursor-grabbing', dragging && 'opacity-40')}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-[11.5px] font-semibold text-ink-4">{d.company}</p>
-          <p className="mt-0.5 text-[13px] font-semibold leading-snug text-ink">{d.name}</p>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(d.id); }} className="mt-0.5 block rounded text-left text-[13px] font-semibold leading-snug text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand-400">{d.name}</button>
         </div>
         {canEdit && <GripVertical size={14} className="mt-0.5 shrink-0 text-ink-4 opacity-0 transition group-hover:opacity-100" />}
       </div>
       <div className="mt-3 flex items-center justify-between">
         <span className="text-[15px] font-bold tracking-[-0.02em] text-ink tabular-nums">{fmtK(d.value, 1)}</span>
-        <span className={cx('flex items-center gap-1 text-[11px] font-semibold', won ? 'text-brand-700' : dd < 0 ? 'text-[#d64545]' : dd <= 7 ? 'text-[#d9822b]' : 'text-ink-4')}>
+        <span className={cx('flex items-center gap-1 text-[11px] font-semibold', won ? 'text-brand-700' : dd < 0 ? 'text-[#ba3c3c]' : dd <= 7 ? 'text-[#975a1e]' : 'text-ink-4')}>
           <CalendarDays size={11} strokeWidth={2.4} />
           {won ? `Won ${fmtShort(d.close)}` : fmtShort(d.close)}
         </span>

@@ -378,7 +378,7 @@ export default function UserDrawer({ user, onClose, onNavigate, initialConfirm }
                 )}
                 {can('users', 'suspend') && user.status === 'active' && (
                   <button type="button" className={quickBtn} onClick={() => setConfirm(confirm === 'suspend' ? null : 'suspend')} aria-expanded={confirm === 'suspend'} disabled={!!guards.suspend(user)}>
-                    <PauseCircle size={14} className="text-[#b9741a]" /> {t('adminUsers.drawer.actions.suspend')}
+                    <PauseCircle size={14} className="text-[#935c14]" /> {t('adminUsers.drawer.actions.suspend')}
                   </button>
                 )}
                 {can('users', 'suspend') && user.status === 'suspended' && (

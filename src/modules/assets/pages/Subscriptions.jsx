@@ -98,7 +98,7 @@ export default function Subscriptions({ onNavigate, params }) {
                       <td className={td}><b className="text-ink">{x.name}</b><span className="block text-[11px] text-ink-4">{x.code} · {x.plan || x.vendorName}</span></td>
                       <td className={cx(td, 'text-ink-3')}>{t(`assets.cycle.${x.cycle}`)}</td>
                       <td className={cx(td, 'tabular-nums')}>{x.seats ? `${seatsUsed(x)} / ${x.seats}` : seatsUsed(x) || '—'}</td>
-                      <td className={cx(td, renewsSoon(x) ? 'font-semibold text-[#b97c0c]' : 'text-ink-3')}>{isLive(x) ? `${fmtDay(x.renewal)} · ${x.status === 'cancel_pending' ? t('assets.sub.ends') : x.autoRenew ? t('assets.sub.auto') : t('assets.sub.manual')}` : x.endedOn ? t('assets.sub.endedOn', { date: fmtDay(x.endedOn) }) : '—'}</td>
+                      <td className={cx(td, renewsSoon(x) ? 'font-semibold text-[#8e5f09]' : 'text-ink-3')}>{isLive(x) ? `${fmtDay(x.renewal)} · ${x.status === 'cancel_pending' ? t('assets.sub.ends') : x.autoRenew ? t('assets.sub.auto') : t('assets.sub.manual')}` : x.endedOn ? t('assets.sub.endedOn', { date: fmtDay(x.endedOn) }) : '—'}</td>
                       <td className={td}><SubPill status={x.status} /></td>
                       <td className={td}><Person id={x.owner} size={22} /></td>
                       <td className={cx(td, 'text-right font-bold tabular-nums')}>{isLive(x) ? money.fmt(monthlyCost(x, money.cur)) : '—'}</td>
@@ -113,7 +113,7 @@ export default function Subscriptions({ onNavigate, params }) {
                   <button type="button" onClick={() => onNavigate('assets-subscription', { sub: x.id })} className="w-full rounded-2xl bg-white p-3 text-left shadow-chip" data-sub={x.code}>
                     <span className="flex items-start justify-between gap-2"><b className="min-w-0 truncate text-[13px] text-ink">{x.name}</b><SubPill status={x.status} /></span>
                     <span className="mt-0.5 block truncate text-[11.5px] text-ink-4">{x.code} · {t(`assets.cycle.${x.cycle}`)} · {x.seats ? t('assets.subs.seatsOf', { used: seatsUsed(x), total: x.seats }) : x.plan}</span>
-                    <span className="mt-1 flex justify-between text-[12px]"><span className={renewsSoon(x) ? 'font-semibold text-[#b97c0c]' : 'text-ink-3'}>{isLive(x) ? fmtDay(x.renewal) : '—'}</span><b className="tabular-nums">{isLive(x) ? `${money.fmt(monthlyCost(x, money.cur))}${t('assets.perMonth')}` : ''}</b></span>
+                    <span className="mt-1 flex justify-between text-[12px]"><span className={renewsSoon(x) ? 'font-semibold text-[#8e5f09]' : 'text-ink-3'}>{isLive(x) ? fmtDay(x.renewal) : '—'}</span><b className="tabular-nums">{isLive(x) ? `${money.fmt(monthlyCost(x, money.cur))}${t('assets.perMonth')}` : ''}</b></span>
                   </button>
                 </li>
               ))}

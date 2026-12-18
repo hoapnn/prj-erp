@@ -83,7 +83,7 @@ export default function Document({ onNavigate, params, recordId }) {
         }
         actions={
           <>
-            <button type="button" onClick={() => act.star(d.id)} aria-pressed={starred} aria-label={t('docs.lib.star', { name: d.name })} className={cx('grid h-9 w-9 place-items-center rounded-full bg-white shadow-chip', starred ? 'text-[#d99a16]' : 'text-ink-3')}>
+            <button type="button" onClick={() => act.star(d.id)} aria-pressed={starred} aria-label={t('docs.lib.star', { name: d.name })} className={cx('grid h-9 w-9 place-items-center rounded-full bg-white shadow-chip', starred ? 'text-[#8a620e]' : 'text-ink-3')}>
               <Star size={15} fill={starred ? 'currentColor' : 'none'} />
             </button>
             {r.share && <Btn variant="soft" icon={Share2} onClick={() => setModal('share')}>{t('docs.doc.share')}</Btn>}

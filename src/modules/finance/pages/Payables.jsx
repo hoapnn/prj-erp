@@ -103,7 +103,7 @@ export default function Payables({ params }) {
                     <td className="px-4 py-2.5 font-semibold text-ink">{b.vendorName}</td>
                     <td className="px-4 py-2.5 text-ink-3">{b.vendorInvoice}</td>
                     <td className="px-4 py-2.5 text-ink-3">{b.poNumber}</td>
-                    <td className={cx('px-4 py-2.5', b.late > 0 ? 'font-semibold text-[#d64545]' : 'text-ink-3')}>
+                    <td className={cx('px-4 py-2.5', b.late > 0 ? 'font-semibold text-[#ba3c3c]' : 'text-ink-3')}>
                       {fmtDay(b.dueDate)}
                       {b.late > 0 && <span className="block text-[11px]">{t('finance.payables.daysLate', { days: b.late })}</span>}
                     </td>
@@ -135,7 +135,7 @@ export default function Payables({ params }) {
                   {m.vendors.map((v) => (
                     <tr key={v.name} className="border-t border-black/[.05]">
                       <td className="py-2.5 pr-3 font-semibold text-ink">{v.name}</td>
-                      {AGING.map(([k]) => <td key={k} className={cx('px-2 py-2.5 text-right tabular-nums', k !== 'current' && v[k] > 0 ? 'font-semibold text-[#d64545]' : 'text-ink-3')}>{v[k] ? money(v[k]) : '—'}</td>)}
+                      {AGING.map(([k]) => <td key={k} className={cx('px-2 py-2.5 text-right tabular-nums', k !== 'current' && v[k] > 0 ? 'font-semibold text-[#ba3c3c]' : 'text-ink-3')}>{v[k] ? money(v[k]) : '—'}</td>)}
                       <td className="py-2.5 pl-2 text-right font-bold tabular-nums">{money(v.total)}</td>
                     </tr>
                   ))}

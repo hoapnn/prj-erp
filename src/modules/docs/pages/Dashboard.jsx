@@ -102,7 +102,7 @@ export default function Dashboard({ onNavigate }) {
                       <span className="block truncate text-[13px] font-semibold text-ink">{d.name}</span>
                       <span className="block truncate text-[11.5px] text-ink-4">{d.number} · {personById(d.owner)?.name} · {fmtDay(d.expires)}</span>
                     </span>
-                    <span className={cx('shrink-0 text-[12px] font-semibold', dayDiff(d.expires) < 0 ? 'text-[#d64545]' : 'text-[#b97c0c]')}>{ends(d)}</span>
+                    <span className={cx('shrink-0 text-[12px] font-semibold', dayDiff(d.expires) < 0 ? 'text-[#ba3c3c]' : 'text-[#8e5f09]')}>{ends(d)}</span>
                   </button>
                 </li>
               ))}

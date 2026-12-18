@@ -1,0 +1,20 @@
+{
+  "dep_crit_high": {
+    "value": 0,
+    "evidence": "evidence/npm-audit-summary.json",
+    "tool": "npm-audit",
+    "at": "2026-12-18T00:00"
+  },
+  "openapi_doc": {
+    "value": true,
+    "evidence": "server/openapi.json",
+    "tool": "file",
+    "at": "2026-12-18T00:00"
+  },
+  "sbom_components": {
+    "value": 69,
+    "evidence": "evidence/sbom.cdx.json",
+    "tool": "cyclonedx-npm",
+    "at": "2026-12-18T00:00"
+  }
+}

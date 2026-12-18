@@ -1,0 +1,13 @@
+﻿ma,mo_ta,tai_san,kha_nang_1_5,anh_huong_1_5,muc_rui_ro,xu_ly,control_lien_quan,phu_trach,han,trang_thai
+R-01,Một tenant đọc được dữ liệu của tenant khác,"CSDL, API",2,5,10,"Giảm: RLS, vai trò DB tối thiểu, test truy cập chéo (đã có); thêm pentest","5.15, 8.3",,,de_xuat
+R-02,Mất dữ liệu do hỏng máy chủ hoặc xoá nhầm,CSDL,3,5,15,"Giảm: backup hằng đêm có bằng chứng, test restore định kỳ, bản sao ngoài máy chủ","8.13, 5.30",,,de_xuat
+R-03,"Chiếm tài khoản quản trị (mật khẩu yếu, lộ mật khẩu)",Tài khoản,3,5,15,"Giảm: bắt buộc MFA cho quản trị, khoá tạm sau đăng nhập sai (đã có), đổi các mật khẩu đã lộ trong chat","5.17, 8.5",,,de_xuat
+R-04,Lỗ hổng trong thư viện bên thứ ba,Phần mềm,3,4,12,"Giảm: quét `npm audit`/Trivy theo chu kỳ trong CI (hiện 0 High/Critical ngày 18/12/2026), SBOM","8.8, 5.21",,,de_xuat
+R-05,"Lộ lương, ngân hàng, mã số thuế qua nhật ký hoặc xuất dữ liệu",Dữ liệu cá nhân,2,4,8,Giảm: che dữ liệu trong log (đã có); rà soát quyền xuất; mã hoá at-rest trường nhạy cảm (cần xác minh),"8.11, 5.34",,,de_xuat
+R-06,Nhân viên VVS truy cập trái phép dữ liệu khách,Dữ liệu khách,2,4,8,"Giảm: phiên hỗ trợ có lý do và thời hạn, ghi nhật ký (đã có); quy định nội bộ bằng văn bản","5.18, 8.2",,,de_xuat
+R-07,Không phát hiện sự cố kịp thời,Giám sát,3,3,9,"Giảm: người trực nhận cảnh báo, giám sát availability, xem xét log định kỳ","8.15, 8.16",,,de_xuat
+R-08,"Sai quy định hóa đơn điện tử, thuế khi bật hóa đơn thật",Tuân thủ,3,4,12,Giảm: đối chiếu NĐ 254/2026 với chuyên gia thuế trước khi bật,5.31,,,de_xuat
+R-09,"Vi phạm quy định dữ liệu cá nhân (căn cứ xử lý, chuyển ra nước ngoài, quyền chủ thể)",Dữ liệu cá nhân,3,4,12,"Giảm: duyệt DPIA và chính sách, rà soát pháp lý, quy trình đáp ứng quyền chủ thể",5.34,,,de_xuat
+R-10,"Nâng cấp CSDL lỗi, không quay lui được",CSDL,2,4,8,"Giảm: backup ngay trước khi migrate, thử trên bản sao",8.32,,,de_xuat
+R-11,"Phụ thuộc một máy chủ, một nhà cung cấp tunnel",Hạ tầng,3,4,12,"Chấp nhận hoặc giảm: dự phòng, đường truyền thay thế (cần quyết)","8.14, 5.22",,,de_xuat
+R-12,Giao diện không dùng được với người khuyết tật (WCAG),Sản phẩm,2,3,6,"Giảm: quét axe trong E2E (0 lỗi), kiểm tay trước khi tuyên bố AA",—,,,de_xuat

@@ -128,7 +128,7 @@ export default function Lead({ onNavigate, params, recordId }) {
           )}
           {status !== 'converted' && (
             <Locked ok={can('contacts', 'delete')} why={deny('contacts', 'delete')}>
-              <Btn variant="soft" icon={Trash2} onClick={() => setModal('delete')} className="text-[#d24545]">
+              <Btn variant="soft" icon={Trash2} onClick={() => setModal('delete')} className="text-[#ba3d3d]">
                 {t('crmLeads.rec.delete')}
               </Btn>
             </Locked>

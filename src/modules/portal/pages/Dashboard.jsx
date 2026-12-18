@@ -52,7 +52,7 @@ export default function Dashboard({ onNavigate }) {
                       <span className="block truncate text-[11.5px] text-ink-4">{t('portal.inv.daysLate', { count: daysOverdue(i, vvs.asOf) })} · {t('portal.dash.reminders', { count: vvs.dunning.filter((d) => d.invoiceId === i.id).length })}</span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="block text-[13px] font-bold tabular-nums text-[#c83e3e]">{vnd(balanceOf(vvs, i))}</span>
+                      <span className="block text-[13px] font-bold tabular-nums text-[#bc3a3a]">{vnd(balanceOf(vvs, i))}</span>
                       <InvStatus status="overdue" />
                     </span>
                   </button>

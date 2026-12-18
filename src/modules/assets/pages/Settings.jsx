@@ -62,7 +62,7 @@ export default function Settings() {
       <Reveal i={2} className="mt-4">
         <Card className="p-5">
           <CardTitle title={t('assets.set.categories')} subtitle={t('assets.set.categoriesSub')} right={manage && <Btn variant="soft" icon={Plus} onClick={() => setCat({})}>{t('assets.cat.new')}</Btn>} />
-          {err && <p className="mt-2 text-[12.5px] font-semibold text-[#c83e3e]" role="alert">{err}</p>}
+          {err && <p className="mt-2 text-[12.5px] font-semibold text-[#bc3a3a]" role="alert">{err}</p>}
           <div className={cx(tableWrap, 'mt-3')}>
             <table className="w-full min-w-[620px] text-left text-[12.5px]" data-table="categories">
               <thead><tr>{['code', 'name', 'kind', 'account', 'months', 'used'].map((k) => <th key={k} className={th}>{t(`assets.set.col.${k}`)}</th>)}<th className={th} /></tr></thead>

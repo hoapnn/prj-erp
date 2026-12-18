@@ -200,7 +200,7 @@ export default function Sidebar({ module, page, onNavigate, expanded, setExpande
             type="button"
             data-pop-trigger
             onClick={() => setSwitcher((v) => !v)}
-            aria-label={t('shell.sidebar.switchApp')}
+            aria-label={`${appName}: ${t('shell.sidebar.switchApp')}`}
             aria-expanded={switcher}
             className="-ml-1 flex items-center gap-0.5 rounded-md px-1 text-[10.5px] font-medium text-white/55 transition hover:bg-white/10 hover:text-white"
           >

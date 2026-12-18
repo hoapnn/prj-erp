@@ -28,7 +28,7 @@ export default function PermissionMatrix({ module, permissions, editable, onChan
 
   return (
     <>
-      <div className="-mx-1 hidden overflow-x-auto px-1 pb-1 sm:block">
+      <div tabIndex={0} role="region" aria-label={t('adminRoles.matrix.scroll')} className="-mx-1 hidden overflow-x-auto px-1 pb-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 sm:block">
         <table className="w-full border-separate border-spacing-0 text-left" style={{ minWidth: 220 + 64 * (cols.length + 1) }}>
           <thead>
             <tr className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-4">

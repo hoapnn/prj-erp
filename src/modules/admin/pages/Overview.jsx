@@ -51,8 +51,8 @@ function Tile({ icon: Icon, label, value, unit, sub, bar, barColor, onClick }) {
 }
 
 const TONE = {
-  red: 'bg-[#fdecec] text-[#d24545]',
-  amber: 'bg-[#fdf3dc] text-[#b97c0c]',
+  red: 'bg-[#fdecec] text-[#ba3d3d]',
+  amber: 'bg-[#fdf3dc] text-[#8e5f09]',
   blue: 'bg-[#eaf0fd] text-[#4361c9]',
 };
 
@@ -255,7 +255,7 @@ export default function AdminOverview({ onNavigate }) {
                           <span className="truncate text-[13px] font-semibold text-ink">{t(`admin.modules.${m.id}`)}</span>
                           {!m.enabled && <Pill tone="grey">{t('adminOverview.modules.disabled')}</Pill>}
                         </span>
-                        <span className={cx('shrink-0 text-[12px] font-bold tabular-nums', s.over ? 'text-[#c43d3d]' : s.near ? 'text-[#b97c0c]' : 'text-ink-2')}>
+                        <span className={cx('shrink-0 text-[12px] font-bold tabular-nums', s.over ? 'text-[#c43d3d]' : s.near ? 'text-[#8e5f09]' : 'text-ink-2')}>
                           {s.licensed == null ? '' : t('adminOverview.modules.seats', { used: fmt.number(s.used), licensed: fmt.number(s.licensed) })}
                         </span>
                       </span>

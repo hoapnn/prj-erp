@@ -206,21 +206,19 @@ export function Avatar({ name: rawName, size = 32, className, me = false }) {
     ? { width: size, height: size, background: 'radial-gradient(circle at 30% 25%, #ffd2ad, #f39a63 55%, #e0703f)', color: '#fff' }
     : { width: size, height: size, background: bg, color: fg };
   return (
-    <span className={cx('inline-grid shrink-0 place-items-center rounded-full font-bold', className)} style={{ ...style, fontSize: size * 0.34 }}>
-      {toInitials(name)}
-    </span>
+    <span className={cx('inline-grid shrink-0 place-items-center rounded-full font-bold after:content-[attr(data-initials)]', className)} style={{ ...style, fontSize: size * 0.34 }} data-initials={toInitials(name)} aria-hidden="true" />
   );
 }
 
 const TONES = {
-  high: 'bg-[#fdecec] text-[#d24545]',
-  medium: 'bg-[#fdf3dc] text-[#c98a12]',
+  high: 'bg-[#fdecec] text-[#ba3d3d]',
+  medium: 'bg-[#fdf3dc] text-[#8c600c]',
   low: 'bg-[#eef0ef] text-ink-3',
   green: 'bg-brand-50 text-brand-700',
   blue: 'bg-[#eaf0fd] text-[#4361c9]',
   violet: 'bg-[#f2ecfc] text-[#7c4dc9]',
-  amber: 'bg-[#fdf3dc] text-[#b97c0c]',
-  red: 'bg-[#fdecec] text-[#d24545]',
+  amber: 'bg-[#fdf3dc] text-[#8e5f09]',
+  red: 'bg-[#fdecec] text-[#ba3d3d]',
   grey: 'bg-[#eef0ef] text-ink-3',
 };
 export function Pill({ tone = 'grey', children, className }) {

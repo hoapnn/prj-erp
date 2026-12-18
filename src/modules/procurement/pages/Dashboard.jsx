@@ -104,7 +104,7 @@ export default function Dashboard({ onNavigate }) {
                         <span className="text-[11.5px] text-ink-4">{o.lines.reduce((s, l) => s + openQty(l), 0)} open · {fmtMoney(poTotals(o).total, o.currency)}</span>
                       </span>
                     </span>
-                    <span className={cx('shrink-0 text-[12px] font-semibold', isLate(o) ? 'text-[#d64545]' : 'text-ink-3')}>
+                    <span className={cx('shrink-0 text-[12px] font-semibold', isLate(o) ? 'text-[#ba3c3c]' : 'text-ink-3')}>
                       {fmtDay(o.expectedDate)}{isLate(o) ? ` · ${-dayDiff(o.expectedDate)}d ${t('procurement.dash.late')}` : ''}
                     </span>
                   </button>

@@ -35,7 +35,7 @@ export default function Dashboard({ onNavigate }) {
       <DataTable rows={open} empty={t('service.dash.none')} onRow={() => onNavigate('service-tickets')} columns={[
         { key: 'number', label: t('service.col.number') }, { key: 'serial', label: t('service.col.serial'), get: (x) => serial(x.unit) }, { key: 'title', label: t('service.col.title') },
         { key: 'priority', label: t('service.col.priority'), render: (x) => <Status map={PRIO} value={x.priority} /> }, { key: 'cover', label: t('service.col.cover'), render: (x) => <Status map={COVER} value={x.cover} /> },
-        { key: 'dueAt', label: t('service.col.due'), get: (x) => x.dueAt, render: (x) => { const e = escalation(x, now); return <span className={e === 2 ? 'font-semibold text-red-600' : e === 1 ? 'font-semibold text-amber-600' : ''}>{fmtShort(x.dueAt.slice(0, 10))} {x.dueAt.slice(11, 16)}{e === 2 ? ` · ${t('service.sla.breached')}` : e === 1 ? ` · ${t('service.sla.at_risk')}` : ''}</span>; } },
+        { key: 'dueAt', label: t('service.col.due'), get: (x) => x.dueAt, render: (x) => { const e = escalation(x, now); return <span className={e === 2 ? 'font-semibold text-red-700' : e === 1 ? 'font-semibold text-amber-700' : ''}>{fmtShort(x.dueAt.slice(0, 10))} {x.dueAt.slice(11, 16)}{e === 2 ? ` · ${t('service.sla.breached')}` : e === 1 ? ` · ${t('service.sla.at_risk')}` : ''}</span>; } },
         { key: 'status', label: t('service.col.status'), render: (x) => <Status map={STATUS} value={x.status} /> },
       ]} />
       {ren.length > 0 && <p className="mt-4 text-[12.5px] text-ink-3"><Pill tone="amber">AMC</Pill> {t('service.dash.renewNote', { n: ren.length })}</p>}

@@ -269,7 +269,7 @@ function TenantDetail({ tenant, onNavigate }) {
                       '—'
                     )}
                   </td>
-                  <td className={cx('py-2 pr-2', m.licensed && used >= m.seats * 0.9 && 'font-semibold text-[#b3541e]')}>{m.licensed ? `${used}/${m.seats}` : used ? t('console.unlicensedUsers', { n: used }) : '—'}</td>
+                  <td className={cx('py-2 pr-2', m.licensed && used >= m.seats * 0.9 && 'font-semibold text-[#aa4f1c]')}>{m.licensed ? `${used}/${m.seats}` : used ? t('console.unlicensedUsers', { n: used }) : '—'}</td>
                   <td className="py-2 text-ink-3">{m.licensed ? (m.enabled ? t('console.on') : t('console.offByTenant')) : '—'}</td>
                 </tr>
               );

@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-18",
+ "tool": "npm audit",
+ "web": {
+  "info": 0,
+  "low": 2,
+  "moderate": 0,
+  "high": 0,
+  "critical": 0,
+  "total": 2
+ },
+ "server": {
+  "info": 0,
+  "low": 0,
+  "moderate": 2,
+  "high": 0,
+  "critical": 0,
+  "total": 2
+ },
+ "high_critical_total": 0,
+ "production_only": {
+  "web": 0,
+  "server": 0
+ },
+ "dev_only_critical": [],
+ "files": [
+  "evidence/npm-audit-web.json",
+  "evidence/npm-audit-server.json"
+ ],
+ "note": "18/12/2026: fastify 5.12.10, zod 4.6.7, vite 8.4.4, vitest 5.1.2; c\u00f2n l\u1ea1i ch\u1ec9 m\u1ee9c low/moderate \u1edf c\u00f4ng c\u1ee5 ph\u00e1t tri\u1ec3n"
+}

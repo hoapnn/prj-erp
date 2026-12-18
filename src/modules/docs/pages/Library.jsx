@@ -188,7 +188,7 @@ export default function Library({ onNavigate, params }) {
                       return (
                         <tr key={d.id} data-doc={d.number} className="cursor-pointer border-t border-black/[.05] hover:bg-white/70" onClick={() => onNavigate('docs-doc', { doc: d.id })}>
                           <td className="py-2.5 pl-4" onClick={(e) => e.stopPropagation()}>
-                            <button type="button" onClick={() => act.star(d.id)} aria-pressed={starred} aria-label={t('docs.lib.star', { name: d.name })} className={cx('grid h-7 w-7 place-items-center rounded-full hover:bg-black/5', starred ? 'text-[#d99a16]' : 'text-ink-4')}>
+                            <button type="button" onClick={() => act.star(d.id)} aria-pressed={starred} aria-label={t('docs.lib.star', { name: d.name })} className={cx('grid h-7 w-7 place-items-center rounded-full hover:bg-black/5', starred ? 'text-[#8a620e]' : 'text-ink-4')}>
                               <Star size={14} fill={starred ? 'currentColor' : 'none'} />
                             </button>
                           </td>

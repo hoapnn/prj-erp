@@ -363,7 +363,7 @@ export function IpSection({ ip, ro, save }) {
             <Globe size={13} className="text-ink-4" />
             <span className="font-semibold text-ink-2">{t('adminSecurity.ip.yourIp')}</span>
             <code className="rounded-md bg-white px-1.5 py-0.5 text-[12px] font-semibold text-ink shadow-chip">{CURRENT_IP}</code>
-            <span className={mine ? 'text-brand-700' : 'text-[#b97c0c]'}>{mine ? t('adminSecurity.ip.inside', { range: mine }) : t('adminSecurity.ip.outside')}</span>
+            <span className={mine ? 'text-brand-700' : 'text-[#8e5f09]'}>{mine ? t('adminSecurity.ip.inside', { range: mine }) : t('adminSecurity.ip.outside')}</span>
           </p>
           {!mine && ip.enabled && (
             <Note tone="red" className="mt-3" action={addMine}>

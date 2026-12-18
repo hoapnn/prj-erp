@@ -77,10 +77,10 @@ export default function Invoices({ onNavigate, params }) {
               <tbody>
                 {shown.map(({ i, st }) => (
                   <tr key={i.id} onClick={() => setOpen(i.id)} className="cursor-pointer border-t border-black/[.05] hover:bg-soft/70" data-invoice={i.number || i.id}>
-                    <td className={cx(tdCls, 'font-semibold text-ink')}>{i.number || t('portal.inv.draft')}{i.reported && i.status === 'issued' && <span className="ml-1.5 text-[11px] font-semibold text-[#b97c0c]">{t('portal.inv.reportedShort')}</span>}</td>
+                    <td className={cx(tdCls, 'font-semibold text-ink')}>{i.number || t('portal.inv.draft')}{i.reported && i.status === 'issued' && <span className="ml-1.5 text-[11px] font-semibold text-[#8e5f09]">{t('portal.inv.reportedShort')}</span>}</td>
                     <td className={tdCls}>{names.tenantName(i.tenantId)}</td>
                     <td className={tdCls}>{i.oneOff ? t('portal.inv.oneOff') : i.period.start.slice(0, 7)}</td>
-                    <td className={cx(tdCls, st === 'overdue' && 'font-semibold text-[#c83e3e]')}>{i.status === 'draft' ? '—' : fmtDay(i.due)}{st === 'overdue' && <span className="block text-[11px]">{t('portal.inv.daysLate', { count: daysOverdue(i, vvs.asOf) })}</span>}</td>
+                    <td className={cx(tdCls, st === 'overdue' && 'font-semibold text-[#bc3a3a]')}>{i.status === 'draft' ? '—' : fmtDay(i.due)}{st === 'overdue' && <span className="block text-[11px]">{t('portal.inv.daysLate', { count: daysOverdue(i, vvs.asOf) })}</span>}</td>
                     <td className={cx(tdCls, 'tabular-nums')}>{vnd(i.total)}</td>
                     <td className={cx(tdCls, 'tabular-nums')}>{i.status === 'issued' ? vnd(balanceOf(vvs, i)) : i.status === 'paid' ? <span className="text-[#1d7a4c]">{vnd(paidOf(vvs, i))}</span> : '—'}</td>
                     <td className={tdCls}><InvStatus status={st} /></td>

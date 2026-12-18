@@ -43,7 +43,7 @@ export default function Dashboard({ onNavigate }) {
       {due.length > 0 && (
         <>
           <p className="mb-2 mt-6 text-[13px] font-bold text-ink">{t('maintenance.dash.pmList')}</p>
-          <DataTable rows={due} rowKey={(x) => x.p.id} onRow={() => onNavigate('maintenance-pm')} columns={[{ key: 'a', label: t('maintenance.col.asset'), get: (x) => nm(x.p.asset) }, { key: 't', label: t('maintenance.col.title'), get: (x) => x.p.title }, { key: 'd', label: t('maintenance.pm.due'), get: (x) => x.d.due, render: (x) => <span className={x.d.status === 'overdue' ? 'font-semibold text-[#b4532a]' : ''}>{fmtShort(x.d.due)}</span> }]} />
+          <DataTable rows={due} rowKey={(x) => x.p.id} onRow={() => onNavigate('maintenance-pm')} columns={[{ key: 'a', label: t('maintenance.col.asset'), get: (x) => nm(x.p.asset) }, { key: 't', label: t('maintenance.col.title'), get: (x) => x.p.title }, { key: 'd', label: t('maintenance.pm.due'), get: (x) => x.d.due, render: (x) => <span className={x.d.status === 'overdue' ? 'font-semibold text-[#a94e27]' : ''}>{fmtShort(x.d.due)}</span> }]} />
         </>
       )}
     </Screen>

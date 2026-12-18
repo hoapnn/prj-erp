@@ -46,7 +46,7 @@ function Overview({ p, onNavigate, canManage }) {
               [['done', 'cancelled'].includes(p.status) ? '—' : left >= 0 ? t('projects.project.daysLeft', { n: left }) : t('projects.project.daysLate', { n: -left }), t('projects.project.end')],
             ].map(([v, l]) => (
               <div key={l} className="rounded-xl bg-white px-3 py-2 ring-1 ring-black/[.04]">
-                <p className={cx('text-[14px] font-bold tabular-nums text-ink', l === t('projects.dash.overdue') && v > 0 && 'text-[#d64545]')}>{v}</p>
+                <p className={cx('text-[14px] font-bold tabular-nums text-ink', l === t('projects.dash.overdue') && v > 0 && 'text-[#ba3c3c]')}>{v}</p>
                 <p className="text-[11px] text-ink-4">{l}</p>
               </div>
             ))}
@@ -61,7 +61,7 @@ function Overview({ p, onNavigate, canManage }) {
                 <Flag size={16} className="shrink-0 text-brand-600" />
                 <span className="truncate text-[13px] font-semibold text-ink">{st.next.name}</span>
               </span>
-              <span className={cx('text-[12px] font-semibold', dayDiff(st.next.due) < 0 ? 'text-[#d64545]' : 'text-ink-3')}>{fmtDay(st.next.due)}</span>
+              <span className={cx('text-[12px] font-semibold', dayDiff(st.next.due) < 0 ? 'text-[#ba3c3c]' : 'text-ink-3')}>{fmtDay(st.next.due)}</span>
             </div>
           ) : (
             <p className="rounded-xl bg-soft p-3 text-center text-[12.5px] text-ink-4">{t('projects.project.noNext')}</p>
@@ -218,7 +218,7 @@ function Milestones({ p, canManage }) {
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className={cx('text-[12px] font-semibold', late ? 'text-[#d64545]' : 'text-ink-3')}>{m.done ? t('projects.milestone.reached', { date: fmtDay(m.doneAt || m.due) }) : late ? `${fmtDay(m.due)} · ${t('projects.milestone.late', { n: -dayDiff(m.due) })}` : fmtDay(m.due)}</span>
+                <span className={cx('text-[12px] font-semibold', late ? 'text-[#ba3c3c]' : 'text-ink-3')}>{m.done ? t('projects.milestone.reached', { date: fmtDay(m.doneAt || m.due) }) : late ? `${fmtDay(m.due)} · ${t('projects.milestone.late', { n: -dayDiff(m.due) })}` : fmtDay(m.due)}</span>
                 {canManage && (
                   <button type="button" onClick={() => act.removeMilestone(m.id)} className="grid h-8 w-8 place-items-center rounded-lg text-ink-4 hover:bg-black/5" aria-label={`${t('projects.delete')} ${m.name}`}>
                     <Trash2 size={14} />
@@ -234,7 +234,7 @@ function Milestones({ p, canManage }) {
           <input value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value }))} placeholder={t('projects.milestone.name')} aria-label={t('projects.milestone.name')} className={inputCls} />
           <input type="date" value={f.due} onChange={(e) => setF((s) => ({ ...s, due: e.target.value }))} aria-label={t('projects.milestone.due')} className={inputCls} />
           <Btn icon={Plus} onClick={add}>{t('projects.milestone.add')}</Btn>
-          {err && <p className="text-[12px] font-semibold text-red-600 sm:col-span-3">{err}</p>}
+          {err && <p className="text-[12px] font-semibold text-red-700 sm:col-span-3">{err}</p>}
         </div>
       )}
     </Card>
@@ -368,7 +368,7 @@ function Budget({ p }) {
               <input type="number" min="0" step="any" value={x.amount} onChange={(e) => setX((s) => ({ ...s, amount: e.target.value }))} placeholder={t('projects.budget.amount', { currency: cur })} aria-label={t('projects.budget.amount', { currency: cur })} className={inputCls} />
               <input type="date" value={x.date} onChange={(e) => setX((s) => ({ ...s, date: e.target.value }))} aria-label={t('projects.budget.date')} className={inputCls} />
               <Btn icon={Plus} className="sm:col-span-2" onClick={addExpense}>{t('projects.budget.addExpense')}</Btn>
-              {err && <p className="text-[12px] font-semibold text-red-600 sm:col-span-2">{err}</p>}
+              {err && <p className="text-[12px] font-semibold text-red-700 sm:col-span-2">{err}</p>}
             </div>
           )}
         </Card>

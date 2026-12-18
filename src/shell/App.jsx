@@ -181,6 +181,30 @@ function Shell() {
   const [drawer, setDrawer] = useState(false);
   const isMobile = useMedia('(max-width: 767px)');
   const scroller = useRef(null);
+  // WCAG 2.1.1: a region that scrolls must be reachable by keyboard. Tables and strips that overflow get a tab stop
+  // (unless they already hold something focusable), whichever component rendered them.
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return undefined;
+    const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
+    let raf = 0;
+    const mark = () => {
+      raf = 0;
+      root.querySelectorAll('[class*="overflow-x-auto"],[class*="overflow-y-auto"],[class*="overflow-auto"],.scroll-x').forEach((el) => {
+        if (el === root || el.hasAttribute('tabindex') || el.dataset.scrollFocus) return;
+        if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) return;
+        if (el.querySelector(FOCUSABLE)) return;
+        el.tabIndex = 0;
+        el.dataset.scrollFocus = '1';
+      });
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(mark); };
+    const mo = new MutationObserver(schedule);
+    mo.observe(root, { childList: true, subtree: true });
+    window.addEventListener('resize', schedule);
+    schedule();
+    return () => { mo.disconnect(); window.removeEventListener('resize', schedule); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const timer = useRef(null);
   const pageRef = useRef(page);
 
@@ -289,7 +313,7 @@ function Shell() {
           <SuspendedBanner onNavigate={navigate} />
           <PreviewBanner module={module.id} />
           {ModTopbar ? <ModTopbar page={page} onNavigate={navigate} onMenu={() => setDrawer(true)} slots={slots} /> : <DefaultTopbar title={title} onMenu={() => setDrawer(true)} slots={slots} />}
-          <div ref={scroller} className="relative flex-1 overflow-y-auto overflow-x-hidden" style={{ scrollbarGutter: 'stable' }}>
+          <div ref={scroller} tabIndex={0} className="relative flex-1 overflow-y-auto overflow-x-hidden outline-none focus-visible:shadow-[inset_0_0_0_2px_rgb(var(--b-400)/.6)]" style={{ scrollbarGutter: 'stable' }}>
             {loading ? (
               <PageSkeleton key="sk" />
             ) : (

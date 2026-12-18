@@ -29,7 +29,7 @@ export default function TimeModal({ open, onClose, project, task, date }) {
     onClose();
   };
   return (
-    <Modal open={open} onClose={onClose} title={t('projects.time.log')} footer={<>{err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}<Btn variant="soft" onClick={onClose}>{t('projects.cancel')}</Btn><Btn onClick={save}>{t('projects.time.log')}</Btn></>}>
+    <Modal open={open} onClose={onClose} title={t('projects.time.log')} footer={<>{err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}<Btn variant="soft" onClick={onClose}>{t('projects.cancel')}</Btn><Btn onClick={save}>{t('projects.time.log')}</Btn></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Field label={t('projects.time.project')}>

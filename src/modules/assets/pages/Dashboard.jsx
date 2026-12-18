@@ -199,7 +199,7 @@ export default function Dashboard({ onNavigate }) {
                           <span className="block truncate text-[13px] font-semibold text-ink">{s.name}</span>
                           <span className="block truncate text-[11.5px] text-ink-4">{fmtDay(s.renewal)} · {s.status === 'cancel_pending' ? t('assets.sub.ends') : s.autoRenew ? t('assets.sub.auto') : t('assets.sub.manual')}</span>
                         </span>
-                        <span className={cx('shrink-0 text-[12px] font-semibold', renewsSoon(s) ? 'text-[#b97c0c]' : 'text-ink-3')}>{t('assets.inDays', { count: dayDiff(s.renewal) })}</span>
+                        <span className={cx('shrink-0 text-[12px] font-semibold', renewsSoon(s) ? 'text-[#8e5f09]' : 'text-ink-3')}>{t('assets.inDays', { count: dayDiff(s.renewal) })}</span>
                       </button>
                     </li>
                   ))}
@@ -220,7 +220,7 @@ export default function Dashboard({ onNavigate }) {
                           <span className="block truncate text-[13px] font-semibold text-ink">{personById(l.user)?.name || l.user}</span>
                           <span className="block truncate text-[11.5px] text-ink-4">{l.reason === 'suspended' ? t('assets.people.left') : t('assets.people.contractEnds', { date: fmtDay(l.date) })}</span>
                         </span>
-                        <span className="shrink-0 text-[12px] font-semibold text-[#d24545]">{t('assets.dash.toTakeBack', { assets: l.assets.length, seats: l.seats.length })}</span>
+                        <span className="shrink-0 text-[12px] font-semibold text-[#ba3d3d]">{t('assets.dash.toTakeBack', { assets: l.assets.length, seats: l.seats.length })}</span>
                       </button>
                     </li>
                   ))}
@@ -236,7 +236,7 @@ export default function Dashboard({ onNavigate }) {
                   {m.due.slice(0, 6).map((x) => (
                     <li key={x.id}>
                       <button type="button" onClick={() => onNavigate('assets-asset', { asset: x.a.id })} className="flex w-full items-center gap-2.5 py-2.5 text-left">
-                        <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-lg', x.kind === 'warranty' ? 'bg-[#fdf3dc] text-[#b97c0c]' : x.kind === 'repair' ? 'bg-[#fdecec] text-[#d24545]' : 'bg-brand-50 text-brand-700')}>{x.kind === 'warranty' ? <ShieldAlert size={14} /> : <Wrench size={14} />}</span>
+                        <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-lg', x.kind === 'warranty' ? 'bg-[#fdf3dc] text-[#8e5f09]' : x.kind === 'repair' ? 'bg-[#fdecec] text-[#ba3d3d]' : 'bg-brand-50 text-brand-700')}>{x.kind === 'warranty' ? <ShieldAlert size={14} /> : <Wrench size={14} />}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-semibold text-ink">{x.a.name}</span>
                           <span className="block truncate text-[11.5px] text-ink-4">{x.a.code} · {x.kind === 'warranty' ? t('assets.dash.warrantyEnds', { date: fmtDay(x.date) }) : x.kind === 'repair' ? t('assets.dash.inRepair', { number: x.x.number }) : t(`assets.mtype.${x.x.type}`)}</span>
