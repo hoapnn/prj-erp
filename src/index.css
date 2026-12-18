@@ -96,6 +96,9 @@ html[data-theme="dark"] {
   --ink: 232 237 234; --ink-2: 196 204 200; --ink-3: 148 158 153; --ink-4: 112 122 117;
   --panel: 22 28 25; --soft: 32 40 36; --surface: 27 34 31;
 }
+/* "ink" is the light text colour in dark mode, so a filled ink pill/button needs dark text, not white */
+html[data-theme="dark"] .bg-ink { color: rgb(var(--panel)); }
+html[data-theme="dark"] .bg-ink svg { color: inherit; }
 html[data-theme="dark"] .bg-white { background-color: rgb(var(--surface)); }
 html[data-theme="dark"] .bg-white\/90 { background-color: rgb(var(--surface) / .9); }
 html[data-theme="dark"] .bg-white\/85 { background-color: rgb(var(--surface) / .85); }
