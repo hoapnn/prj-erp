@@ -18,7 +18,7 @@ export default {
     topbar: { billingDate: 'Ngày tính phí: hoá đơn, nhắc nợ và khoá tài khoản được tính theo ngày này' },
     system: { actor: 'Job thu phí' },
     nav: { dashboard: 'Tổng quan', tenants: 'Tổ chức', plans: 'Gói & giá', subscriptions: 'Subscription', invoices: 'Hoá đơn', licences: 'Licence on-premise', staff: 'Nhân sự VVS', system: 'Hệ thống', audit: 'Nhật ký vận hành' },
-    moduleName: { crm: 'CRM', admin: 'Quản trị', sales: 'Bán hàng', hr: 'Nhân sự', finance: 'Tài chính', inventory: 'Kho', procurement: 'Mua hàng', projects: 'Dự án', docs: 'Tài liệu', assets: 'Tài sản' },
+    moduleName: { crm: 'CRM', admin: 'Quản trị', sales: 'Bán hàng', hr: 'Nhân sự', finance: 'Tài chính', inventory: 'Kho', procurement: 'Mua hàng', projects: 'Dự án', docs: 'Tài liệu', assets: 'Tài sản', production: 'Sản xuất', quality: 'Chất lượng', maintenance: 'Bảo trì & IoT', service: 'Dịch vụ hiện trường', logistics: 'Kho & vận tải', marketing: 'Marketing', insight: 'Phân tích (BI)', controlling: 'Kiểm soát chi phí' },
     tenantStatus: { active: 'Đang hoạt động', trial: 'Dùng thử', suspended: 'Bị khoá' },
     subStatus: { trial: 'Dùng thử', active: 'Đã thanh toán đủ', past_due: 'Đến hạn thanh toán', suspended: 'Bị khoá', cancelled: 'Đã huỷ', internal: 'Chủ nền tảng (miễn phí)' },
     invStatus: { draft: 'Nháp', issued: 'Đã phát hành', overdue: 'Quá hạn', paid: 'Đã trả', void: 'Đã huỷ' },

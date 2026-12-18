@@ -1,0 +1,20 @@
+// Chinese (zh) texts of the Controlling module; keys follow messages.js
+export default {
+  name: '管理会计',
+  'nav.dashboard': '概览', 'nav.budget': '预算', 'nav.postings': '成本过账', 'nav.allocation': '成本分摊', 'nav.copa': '盈利分析', 'nav.costing': '产品成本核算',
+  'cat.materials': '物料', 'cat.payroll': '工资', 'cat.travel': '差旅', 'cat.marketing': '市场营销', 'cat.utilities': '水电与租金',
+  'kind.actual': '实际', 'kind.commitment': '承诺',
+  'check.ok': '预算内', 'check.warn': '接近上限', 'check.block': '超出预算',
+  'driver.area': '面积', 'driver.headcount': '人数',
+  'col.centre': '成本中心', 'col.category': '类别', 'col.budget': '预算', 'col.actual': '实际', 'col.committed': '已承诺', 'col.available': '可用', 'col.variance': '差异', 'col.ref': '凭证', 'col.date': '日期', 'col.kind': '类型', 'col.amount': '金额', 'col.text': '说明',
+  'dash.title': '管理会计概览', 'dash.subtitle': '{year} 年预算：已花费多少、已承诺多少，哪些地方吃紧。',
+  'dash.budget': '预算', 'dash.actual': '实际', 'dash.committed': '已承诺', 'dash.risky': '接近或超出的行', 'dash.byCentre': '各成本中心使用率', 'dash.watch': '需关注', 'dash.allOk': '一切均在预算内。',
+  'bud.title': '预算', 'bud.subtitle': '按成本中心和类别列出的年度预算，以及实际和已承诺金额。', 'bud.new': '设置预算', 'bud.check': '这笔可以花吗？', 'bud.after': '此笔之后占预算 {use}%；当前可用 {avail}。',
+  'post.title': '成本过账', 'post.subtitle': '实际成本和承诺。超出预算需要说明原因。', 'post.new': '新建过账', 'post.save': '过账', 'post.override': '超出预算的原因', 'post.blocked': '已超出预算：请填写原因后再过账。',
+  'alloc.title': '成本分摊', 'alloc.subtitle': '共享成本按分摊依据分配到各成本中心。每个成本池每年运行一次。', 'alloc.by': '按{driver}', 'alloc.run': '分摊', 'alloc.done': '已分摊', 'alloc.ok': '{name} 已分摊。',
+  'copa.title': '盈利分析', 'copa.subtitle': '按产品或地区的收入减销货成本再减间接费用。可计费的服务访问会自动进入。',
+  'copa.product': '产品', 'copa.region': '地区', 'copa.revenue': '收入', 'copa.cogs': '销货成本', 'copa.gross': '毛利', 'copa.overhead': '收入分摊的间接费用', 'copa.ohCost': '间接费用', 'copa.net': '净利', 'copa.total': '净利合计：{n}',
+  'cost.title': '产品成本核算', 'cost.subtitle': '物料（含损耗）、人工、机时以及按直接成本计提的间接费用，与售价对比。',
+  'cost.rates': '费率', 'cost.labourRate': '每小时人工', 'cost.machineRate': '每小时机时', 'cost.ohPct': '间接费用 %', 'cost.apply': '应用',
+  'cost.material': '物料', 'cost.labour': '人工', 'cost.machine': '机时', 'cost.overhead': '间接费用', 'cost.total': '单位成本', 'cost.price': '售价', 'cost.margin': '毛利率',
+};

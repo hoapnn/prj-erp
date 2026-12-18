@@ -7,6 +7,8 @@ const ITEMS = {
     { id: 'vvs-i1', code: 'IT-0001', name: 'Office laptop 14"', category: 'Hardware', unit: 'pc', reorder: 2, product: null, cost: 980, active: true },
     { id: 'vvs-i2', code: 'IT-0002', name: 'USB-C dock', category: 'Hardware', unit: 'pc', reorder: 4, product: null, cost: 65, active: true },
     { id: 'vvs-i3', code: 'IT-0003', name: 'Meeting room speaker', category: 'Hardware', unit: 'pc', reorder: 1, product: null, cost: 220, active: true },
+    { id: 'vvs-i4', code: 'GW-G1', name: 'VVS Gateway G1', category: 'Finished goods', unit: 'pcs', reorder: 10, product: null, cost: 1100000, active: true },
+    { id: 'vvs-i5', code: 'SN-S2', name: 'Sensor node S2', category: 'Finished goods', unit: 'pcs', reorder: 20, product: null, cost: 420000, active: true },
   ],
   anphu: [
     { id: 'anphu-i1', code: 'IT-0001', name: 'Dried mango 1 kg', category: 'Finished goods', unit: 'carton', reorder: 40, product: 'anphu-p1', cost: 1250000, active: true },

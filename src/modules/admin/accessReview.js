@@ -12,6 +12,10 @@ export const SOD_RULES = [
   { id: 'payroll', a: { module: 'hr', resource: 'payroll', action: 'edit' }, b: { module: 'hr', resource: 'payroll', action: 'approve' } },
   { id: 'stock', a: { module: 'inventory', resource: 'stock', action: 'create' }, b: { module: 'inventory', resource: 'stock', action: 'approve' } },
   { id: 'journal', a: { module: 'finance', resource: 'ledger', action: 'create' }, b: { module: 'finance', resource: 'ledger', action: 'approve' } },
+  { id: 'vendor', a: { module: 'procurement', resource: 'vendors', action: 'create' }, b: { module: 'finance', resource: 'payments', action: 'create' } },
+  { id: 'grn', a: { module: 'procurement', resource: 'receipts', action: 'create' }, b: { module: 'finance', resource: 'payables', action: 'create' } },
+  { id: 'price', a: { module: 'sales', resource: 'orders', action: 'create' }, b: { module: 'sales', resource: 'products', action: 'edit' } },
+  { id: 'hrghost', a: { module: 'hr', resource: 'employees', action: 'create' }, b: { module: 'hr', resource: 'payroll', action: 'edit' } },
   { id: 'billpay', a: { module: 'procurement', resource: 'bills', action: 'create' }, b: { module: 'finance', resource: 'payments', action: 'create' } },
 ];
 

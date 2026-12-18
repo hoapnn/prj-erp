@@ -1,0 +1,20 @@
+// Chinese (zh) texts of the Marketing module; keys follow messages.js
+export default {
+  name: '市场营销',
+  'nav.dashboard': '概览', 'nav.leads': '线索与评分', 'nav.segments': '客群', 'nav.campaigns': '营销活动', 'nav.reports': 'ROI 与归因',
+  'col.name': '名称', 'col.channel': '渠道', 'col.status': '状态', 'col.leads': '线索',
+  'ch.email': '电子邮件', 'ch.zalo': 'Zalo OA', 'ch.sms': '短信', 'ch.event': '活动',
+  'cp.draft': '草稿', 'cp.done': '已发送',
+  'cp.title': '营销活动', 'cp.subtitle': '制定计划，发送给已同意的受众，然后记录带来的收入。', 'cp.new': '新建活动',
+  'cp.sent': '已发送', 'cp.open': '打开', 'cp.click': '点击', 'cp.send': '发送给 {n} 人', 'cp.budget': '预算', 'cp.revenue': '收入', 'cp.everyone': '所有已同意的人',
+  'dash.title': '营销概览', 'dash.subtitle': '线索、合格线索、支出、单条线索成本和投资回报。',
+  'dash.leads': '线索', 'dash.spend': '支出', 'dash.cpl': '单条线索成本', 'dash.campaigns': '营销活动',
+  'leads.title': '线索与评分', 'leads.subtitle': '得分达到 {mql} 分及以上的线索成为 MQL 并通知 CRM。未同意的人不会收到邮件。',
+  'leads.tab': '线索', 'leads.rules': '评分规则', 'leads.rescore': '重新评分', 'leads.new': '录入线索', 'leads.new_': '新建',
+  'leads.company': '公司', 'leads.source': '来源', 'leads.role': '职务', 'leads.score': '得分', 'leads.consent': '同意', 'leads.size': '员工人数', 'leads.visits': '网站访问次数',
+  'leads.consentText': '同意接收信息', 'leads.yes': '是', 'leads.no': '否', 'leads.unsub': '已退订', 'leads.unsubscribe': '退订',
+  'rule.field': '字段', 'rule.op': '条件', 'rule.value': '值', 'rule.points': '分数', 'rule.new': '新建规则',
+  'seg.title': '客群', 'seg.subtitle': '按规则定义的受众。触达人数只统计已同意且未退订的人。', 'seg.new': '新建客群', 'seg.rules': '规则', 'seg.match': '匹配', 'seg.reach': '可触达',
+  'rep.title': 'ROI 与归因', 'rep.subtitle': '各渠道的回报，以及销售收入如何分配给接触过客户的活动。',
+  'rep.campaigns': '营销活动', 'rep.attr': '各活动收入', 'rep.model': '归因模型', 'rep.first': '首次接触', 'rep.last': '末次接触', 'rep.linear': '线性',
+};

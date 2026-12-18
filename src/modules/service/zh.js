@@ -1,0 +1,22 @@
+// Chinese (zh) texts of the Field Service module; keys follow messages.js
+export default {
+  name: '现场服务', newTicket: '新建工单',
+  'nav.dashboard': '概览', 'nav.tickets': '工单', 'nav.base': '装机基础', 'nav.field': '技术员与服务车', 'nav.reports': '报表',
+  'st.open': '待处理', 'st.assigned': '已派单', 'st.on_site': '现场中', 'st.done': '已完成', 'st.closed': '已关闭', 'st.cancelled': '已取消',
+  'prio.urgent': '紧急', 'prio.high': '高', 'prio.normal': '普通', 'prio.low': '低',
+  'cover.warranty': '保修', 'cover.amc': 'AMC 合同', 'cover.chargeable': '收费',
+  'sla.breached': 'SLA 已违约', 'sla.at_risk': 'SLA 有风险',
+  'tech.available': '空闲', 'tech.busy': '忙碌', 'tech.off': '休息',
+  'col.number': '编号', 'col.serial': '序列号', 'col.title': '问题', 'col.priority': '优先级', 'col.cover': '保障类型', 'col.due': 'SLA 到期', 'col.status': '状态', 'col.skill': '技能',
+  'dash.title': '服务概览', 'dash.subtitle': '队列中的工单、SLA 风险、首次修复率和 AMC 续约。',
+  'dash.open': '未结工单', 'dash.risk': 'SLA 有风险', 'dash.ftf': '首次修复率', 'dash.sla': 'SLA 达成率', 'dash.renew': '待续约 AMC（60 天）', 'dash.queue': '队列', 'dash.none': '没有未结工单。', 'dash.renewNote': '{n} 份 AMC 合同将在 60 天内到期。',
+  'tk.title': '服务工单', 'tk.subtitle': '从来电到签收：保障类型和 SLA 来自序列号，按技能和距离派单。',
+  'tk.opened': '{at} 创建，{due} 到期', 'tk.suggest': '推荐技术员', 'tk.noTech': '没有具备此技能且在岗的人。', 'tk.jobs': '{n} 个未结任务', 'tk.hasPart': '备有该配件',
+  'tk.assign': '派单', 'tk.arrive': '已到达现场', 'tk.complete': '完成上门', 'tk.close': '关闭工单', 'tk.cancel': '取消工单',
+  'tk.hours': '人工小时', 'tk.km': '行程（公里）', 'tk.part': '使用的配件', 'tk.noPart': '无配件', 'tk.qty': '数量', 'tk.fixed': '本次上门已解决问题', 'tk.notes': '备注', 'tk.signed': '客户签字（姓名）',
+  'tk.preview': '保障类型：{cover}。应开票 {total}（减免 {waived}）。', 'tk.billed': '已开票：未税 {net}，增值税 {vat}，合计 {total}。', 'tk.signedBy': '{name} 签收',
+  'base.title': '装机基础', 'base.subtitle': '每个序列号及其保修截止日期和 AMC 合同。', 'base.units': '序列号', 'base.amc': 'AMC 合同', 'base.newUnit': '新建序列号', 'base.newAmc': '新建 AMC',
+  'base.model': '型号', 'base.customer': '客户', 'base.site': '地点', 'base.sold': '销售日期', 'base.warrantyEnd': '保修截止', 'base.months': '保修期（月）', 'base.from': '起始', 'base.to': '截止', 'base.fee': '年费',
+  'field.title': '技术员与服务车', 'field.subtitle': '谁有空、在哪里，以及每辆车载有什么。', 'field.tech': '技术员', 'field.jobs': '未结任务', 'field.restock': '补充车载库存', 'field.note': '红色数字低于车载最低库存。',
+  'rep.title': '服务报表', 'rep.subtitle': '每位技术员的 SLA 和首次修复率，以及保修和 AMC 上门的成本。', 'rep.byCover': '按保障类型的上门次数', 'rep.visits': '上门次数', 'rep.billed': '已开票', 'rep.waived': '减免（我方成本）',
+};

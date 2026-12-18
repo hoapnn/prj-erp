@@ -18,7 +18,7 @@ afterAll(() => db.end());
 describe('danh mục và vai trò có sẵn', () => {
   it('quyền nạp từ ma trận frontend; mỗi module có 4 vai trò có sẵn', async () => {
     expect((await db.query("SELECT count(*)::int AS n FROM permission WHERE module_id = 'crm'")).rows[0].n).toBeGreaterThan(30);
-    expect((await db.query('SELECT count(*)::int AS n FROM role WHERE tenant_id IS NULL')).rows[0].n).toBe(40);
+    expect((await db.query('SELECT count(*)::int AS n FROM role WHERE tenant_id IS NULL')).rows[0].n).toBe(72);
     await expect(db.query("INSERT INTO permission (id, module_id, resource, action) VALUES ('kho.items.view', 'kho', 'items', 'view')")).rejects.toMatchObject({ code: '23503' });
   });
   it('đăng nhập trả cấp, quyền chi tiết và phạm vi; vai trò cũ giữ nguyên (user_access là view)', async () => {

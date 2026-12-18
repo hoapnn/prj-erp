@@ -29,6 +29,7 @@ import * as stock from './modules/inventory/stock';
 import * as sales from './modules/sales/service';
 import * as records from './platform/records';
 import * as crm from './modules/crm';
+import { modRoutes } from './modules/mods';
 import * as hr from './modules/hr';
 import * as projects from './modules/projects';
 import * as docs from './modules/docs';
@@ -403,6 +404,7 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   crud('/api/v1/crm/deals', crm.deals);
   crud('/api/v1/crm/quotes', crm.quotes);
   crud('/api/v1/crm/tasks', crm.tasks);
+  for (const [path, c] of modRoutes) crud(path, c);
   crud('/api/v1/hr/profiles', hr.profiles);
   crud('/api/v1/hr/leave', hr.leave);
   crud('/api/v1/hr/attendance', hr.attendance);

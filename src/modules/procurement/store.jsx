@@ -92,6 +92,7 @@ export function billFact(b) {
 /** Background service (runs while Purchasing is switched on for the organization, whoever is signed in) */
 export function ProcurementService() {
   const { state, dispatch } = usePlatform();
+  const md = useMasterData();
   const tenantId = state.tenant.id;
   const useS = procurementStore(tenantId);
   const notes = useNotifications('procurement');
@@ -145,6 +146,30 @@ export function ProcurementService() {
     if (!mine(e)) return;
     const it = useS.getState().catalog.items.find((i) => i.id === e.payload.item);
     notes.add({ kind: 'reorder', title: `${it?.name || 'An item'} needs reordering`, page: 'procurement-requests', params: { restock: e.payload.item } });
+  });
+  // MRP in Production proposes a purchase: a draft request for the buyers (once per item and date), with the catalogue item when the codes match
+  useEvent('production.pr.proposed', (e) => {
+    if (!mine(e)) return;
+    const x = e.payload;
+    const s = useS.getState();
+    const key = `mrp-${x.sku}-${x.needBy}`;
+    if (s.handled.includes(key)) return;
+    const it = s.catalog.items.find((i) => i.code === x.sku);
+    const requester = state.erp.users.find((u) => u.status === 'active' && u.access?.procurement)?.id;
+    if (!requester) return;
+    const r = { id: `pr${Date.now().toString(36)}${s.requests.length}`, number: md.takeCode('po-request'), title: `MRP: ${x.name || x.sku}`, requester, neededBy: x.needBy, status: 'draft', lines: [{ id: 'l1', item: it?.id || null, name: x.name || x.sku, unit: it?.unit || 'pcs', qty: x.qty, price: it?.cost || 0 }], createdAt: TODAY_ISO, note: 'Proposed by MRP in Production' };
+    s.upsertRequest(r);
+    useS.setState({ handled: [...s.handled, key].slice(-300) });
+    notes.add({ kind: 'reorder', title: `${r.number}: MRP proposes buying ${x.qty} × ${x.name || x.sku} by ${x.needBy}`, page: 'procurement-requests', params: { request: r.id } });
+  });
+  // Controlling's answer to a submitted purchase order: keep it on the order and warn when it is tight or over
+  useEvent('controlling.budget.checked', (e) => {
+    if (!mine(e)) return;
+    const x = e.payload;
+    const o = useS.getState().orders.find((y) => y.number === x.po);
+    if (!o) return;
+    useS.getState().patchOrder(o.id, { budget: { status: x.status, use: x.use } });
+    if (x.status !== 'ok') notes.add({ kind: 'alert', title: `${x.po}: ${x.status === 'block' ? 'over' : 'close to'} the budget of ${x.centre} (${x.use}% used)`, page: 'procurement-orders', params: { order: o.id } });
   });
   // Finance pays bills: keep what's been paid in step
   useEvent('finance.bills.snapshot', (e) => {
@@ -242,6 +267,8 @@ export function useProcActions() {
         S().patchOrder(id, { status: wait ? 'pending' : 'approved', approvedBy: wait ? null : 'auto', submittedAt: TODAY_ISO });
         audit('po.submitted', `${o.number} · ${wait ? 'waiting for approval' : 'within the limit, approved'}`, 'procurement');
         publish('procurement.po.submitted', { tenantId, po: { ...po(id) } });
+        // Controlling answers with the budget position (controlling.budget.checked)
+        publish('procurement.budget.request', { tenantId, po: o.number, vendor: o.vendorName, amount: toBase(poTotals(o).total, o.currency), currency: md.business.currency, fx: md.business.fx || {} });
         toast(wait ? `${o.number} sent for approval` : `${o.number} approved — within the limit`);
         return wait;
       },

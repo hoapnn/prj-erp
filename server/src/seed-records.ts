@@ -15,8 +15,19 @@ import { HOLIDAYS, RULES, computeRun } from '../../src/modules/hr/data/calc.js';
 import { seedAttendance, seedHr } from '../../src/modules/hr/data/seed.js';
 import { seedProjects } from '../../src/modules/projects/data/seed.js';
 import { seedDocs } from '../../src/modules/docs/data/seed.js';
+import { MOD_COLLECTIONS } from '../../src/platform/sync/modCollections.js';
+import { seedProduction } from '../../src/modules/production/data/seed.js';
+import { seedQuality } from '../../src/modules/quality/data/seed.js';
+import { seedMaintenance } from '../../src/modules/maintenance/data/seed.js';
+import { seedService } from '../../src/modules/service/data/seed.js';
+import { seedLogistics } from '../../src/modules/logistics/data/seed.js';
+import { seedMarketing } from '../../src/modules/marketing/data/seed.js';
+import { seedInsight } from '../../src/modules/insight/data/seed.js';
+import { seedControlling } from '../../src/modules/controlling/data/seed.js';
+import { collOf, MODULES as OPS } from './modules/mods';
 
 const MODULES = ['crm', 'hr', 'projects', 'docs'] as const;
+const OPS_SEED: Record<string, (t: string) => Record<string, unknown>> = { production: seedProduction, quality: seedQuality, maintenance: seedMaintenance, service: seedService, logistics: seedLogistics, marketing: seedMarketing, insight: seedInsight, controlling: seedControlling };
 const TODAY = '2026-11-23';
 
 type FrontRole = { id: string; module: string; name: string; description: string; scope: string; permissions: Record<string, string[]> };
@@ -55,7 +66,7 @@ export async function mirrorRoles(db: Db, tenantId: string, users: Record<string
   return n;
 }
 
-const adminCtx = (tenantId: string, userId: string): Ctx => ({ tenantId, userId, access: { crm: 'admin', hr: 'admin', projects: 'admin', docs: 'admin' }, today: TODAY });
+const adminCtx = (tenantId: string, userId: string): Ctx => ({ tenantId, userId, access: { crm: 'admin', hr: 'admin', projects: 'admin', docs: 'admin', ...Object.fromEntries(OPS.map((m) => [m, 'admin'])) }, today: TODAY });
 
 async function load(db: Db, ctx: Ctx, c: Coll, list: Rec[]) {
   await inTenant(db, ctx, async (tx) => {
@@ -65,6 +76,33 @@ async function load(db: Db, ctx: Ctx, c: Coll, list: Rec[]) {
 }
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+
+/** 8 phân hệ vận hành: người dùng giữ vai trò có sẵn <module>-<cấp> theo đúng cấp của vai trò giao diện (hậu tố của mã vai trò) */
+async function seedOps(db: Db, tenantId: string, users: Record<string, string>, ctx: Ctx) {
+  let n = 0;
+  for (const u of USERS as Array<{ id: string; status: string; access?: Record<string, string> }>) {
+    if (!users[u.id] || u.status === 'suspended') continue;
+    for (const m of OPS) {
+      const level = u.access?.[m]?.split('-').pop();
+      if (!level) continue;
+      const r = await db.query('SELECT id FROM role WHERE tenant_id IS NULL AND module_id = $1 AND code = $2', [m, level]);
+      if (!r.rows[0]) continue;
+      await db.query('INSERT INTO user_module_role (tenant_id, user_id, module_id, role_id) VALUES ($1, $2, $3, $4) ON CONFLICT (tenant_id, user_id, module_id) DO UPDATE SET role_id = EXCLUDED.role_id', [tenantId, users[u.id], m, r.rows[0].id]);
+      n++;
+    }
+  }
+  let rows = 0;
+  for (const m of OPS) {
+    const state = clone(OPS_SEED[m]('vvs')) as Record<string, unknown>;
+    const lists = new Set((MOD_COLLECTIONS as Record<string, string[]>)[m]);
+    for (const [k, v] of Object.entries(state)) {
+      if (lists.has(k)) rows += await load(db, ctx, collOf(m, k), v as Rec[]);
+      else rows += await load(db, ctx, collOf(m, 'kv'), [{ id: k, value: v }]);
+    }
+  }
+  return { opsRoles: n, opsRows: rows };
+}
+
 
 /** vvs: dữ liệu mẫu của giao diện */
 export async function seedRecordsVvs(db: Db, tenantId: string, users: Record<string, string>) {
@@ -92,6 +130,7 @@ export async function seedRecordsVvs(db: Db, tenantId: string, users: Record<str
   const d = seedDocs('vvs') as unknown as Record<string, Rec[]>;
   out.folders = await load(db, ctx, docs.folders, d.folders);
   out.documents = await load(db, ctx, docs.documents, d.docs.map(({ updatedAt, ...r }: any) => ({ ...r, editedOn: updatedAt })));
+  Object.assign(out, await seedOps(db, tenantId, users, ctx));
   return out;
 }
 

@@ -1,0 +1,20 @@
+// Chinese (zh) texts of the Insight (BI) module; keys follow messages.js
+export default {
+  name: '商业智能 (BI)', days: '天', month: '月份', empty: '该组织的数据仓库中没有数据。',
+  'nav.dashboard': '管理层看板', 'nav.kpis': 'KPI', 'nav.explore': '下钻分析', 'nav.forecast': '预测', 'nav.risk': '客户风险', 'nav.etl': '数据管道',
+  'dim.region': '地区', 'dim.channel': '渠道', 'dim.product': '产品',
+  'dash.title': '管理层看板', 'dash.subtitle': '12 个月的收入、毛利和现金转换，附 3 个月预测和异常情况。',
+  'dash.revenue': '收入（12 个月）', 'dash.growth': '环比增长', 'dash.margin': '毛利率', 'dash.trend': '按月收入', 'dash.fcNote': '最后三根柱（+1 至 +3）为预测值。',
+  'dash.anomalies': '异常月份', 'dash.noAnomaly': '没有异常。', 'dash.feed': '来自其他模块的实时信息', 'dash.noFeed': '本次会话中尚无通知。',
+  'kpi.title': 'KPI 记分卡', 'kpi.subtitle': '现金转换周期及其三个组成部分、库存周转和毛利，按月显示。',
+  'kpi.ccc': '现金转换周期', 'kpi.dio': '库存天数', 'kpi.dso': '应收天数', 'kpi.dpo': '应付天数', 'kpi.target': '目标 {n}', 'kpi.history': '按月', 'kpi.turn': '库存周转次数',
+  'ex.title': '下钻分析', 'ex.subtitle': '最新月份依次按地区、渠道、产品查看。点击柱形可深入一层。', 'ex.all': '全部', 'ex.by': '按{dim}', 'ex.empty': '没有数据。',
+  'fc.title': '预测与异常', 'fc.subtitle': '有两年历史时，趋势加季节指数。回测显示预测可能偏差多少。',
+  'fc.mape': '回测误差（MAPE，最近 3 个月）', 'fc.mapeNote': '用更早的数据预测最近 3 个月，并与实际对比。', 'fc.next': '未来 6 个月', 'fc.value': '收入',
+  'risk.title': '客户风险', 'risk.subtitle': '流失评分来自沉默时长、订单下降和逾期付款；信用等级来自额度使用和付款记录。',
+  'risk.customer': '客户', 'risk.silence': '距上次下单天数', 'risk.churn': '流失风险', 'risk.balance': '余额', 'risk.use': '已用额度', 'risk.overdue': '平均逾期天数', 'risk.grade': '信用等级', 'risk.suggested': '建议额度',
+  'risk.high': '高', 'risk.medium': '中', 'risk.low': '低',
+  'etl.title': '数据管道', 'etl.subtitle': '数据行先暂存、校验，再加载到销售立方体。不合格的行会连同原因一起被拒绝。',
+  'etl.stage': '提取下一批', 'etl.run': '加载暂存数据（{n}）', 'etl.result': '已加载 {loaded} 行，拒绝 {rejected} 行。', 'etl.cube': '立方体共有 {n} 行。',
+  'etl.staging': '暂存区', 'etl.noStaged': '没有暂存数据。', 'etl.log': '运行日志', 'etl.key': '键', 'etl.amount': '金额', 'etl.at': '时间', 'etl.source': '来源', 'etl.rows': '行数', 'etl.loaded': '已加载', 'etl.rejected': '已拒绝', 'etl.reasons': '原因',
+};

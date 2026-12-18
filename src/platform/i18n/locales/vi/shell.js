@@ -1,6 +1,6 @@
 export default {
   brand: { name: 'Vạn Vật Số', tagline: 'ERP' },
-  appNames: { crm: 'CRM', sales: 'Bán hàng', admin: 'Quản trị', home: 'Trang chủ', account: 'Tài khoản', console: 'Console', finance: 'Tài chính', hr: 'Nhân sự', inventory: 'Kho', procurement: 'Mua hàng', projects: 'Dự án', docs: 'Tài liệu', assets: 'Tài sản', portal: 'Portal VVS', shell: 'ERP' },
+  appNames: { crm: 'CRM', sales: 'Bán hàng', admin: 'Quản trị', home: 'Trang chủ', account: 'Tài khoản', console: 'Console', finance: 'Tài chính', hr: 'Nhân sự', inventory: 'Kho', procurement: 'Mua hàng', projects: 'Dự án', docs: 'Tài liệu', assets: 'Tài sản', portal: 'Portal VVS', shell: 'ERP', production: 'Sản xuất', quality: 'Chất lượng', maintenance: 'Bảo trì & IoT', service: 'Dịch vụ hiện trường', logistics: 'Kho & vận tải', marketing: 'Marketing', insight: 'Phân tích (BI)', controlling: 'Kiểm soát chi phí' },
   apps: {
     title: 'Ứng dụng',
     subtitle: 'Vạn Vật Số ERP',
