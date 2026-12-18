@@ -99,6 +99,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log('Dữ liệu CRM/Nhân sự/Dự án/Tài liệu (vvs):', await seedRecordsVvs(db, vvs.id, vvs.users));
   const vn = await seedVietnam(db, ids, process.env.ERP_TODAY || '2026-11-23');
   console.log('Dữ liệu CRM/Nhân sự/Dự án/Tài liệu (anphu):', await seedRecordsVietnam(db, ids.anphu.id, ids.anphu.users));
+  const { seedOpsVietnam } = await import('./seed-records');
+  console.log('Dữ liệu 8 phân hệ vận hành (anphu):', await seedOpsVietnam(db, ids.anphu.id, ids.anphu.users));
   await seedPartnerDetails(db);
   await seedProductCatalog(db);
   await seedStock(db);

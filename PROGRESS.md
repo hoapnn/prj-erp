@@ -352,3 +352,25 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       (what was paid keeps amortising, no refund on the books), reminders with `?dueDays=N`. Pure date rules in `platform/assets/subscription.js`.
       Screen Assets → Subscriptions. Server +6 tests (264), vitest unit +4, `erp_purchasing` 24/24 at both widths.
       Not in this PR: refund on early cancellation, proration of a partial first month, scheduled auto-run (button).
+
+## After PR P (#52 → #65, 10–18/12/2026), summary written 18/12
+- [x] #52 server: deploy runbook (Ubuntu, systemd, nginx, smoke.sh), session auth by default in production, full demo seed (tenant anphu), OpenAPI + drift test
+- [x] `npm run dev:full`: embedded PostgreSQL + migrate + seed + API + web in one command
+- [x] #53–#62 reports and CSV export in every module (Sales, Finance, HR, Inventory, Purchasing, Projects, Docs), access review page (Admin), portal revenue report, Home business pulse
+- [x] #63 refresh tokens (rotation, reuse detection) + CRM API for mobile (migration 0032)
+- [x] #64 HR, Projects, Documents API for mobile (migration 0033)
+- [x] #65 8 operations modules from the ERP blueprint: Production (BOM, routing, MRP/CRP, orders, OEE), Quality (AQL, quarantine, NCR/CAPA, SPC),
+      Maintenance (EAM, PM, IoT rules), Service (field service, warranty/AMC, dispatch), Logistics (WMS lots, FEFO, TMS, e-POD), Marketing (consent,
+      scoring, campaigns, ROI), Insight (BI, forecast, anomalies), Controlling (budgets, allocation, CO-PA); Admin master-data quality; event wiring
+      with the old modules; record tables on the server (migration 0034) with browser sync; zh dictionaries. E2E flows: production, quality, insight, admin-mdm.
+- Uncommitted on 18/12: `server/src/stubs/lucide-react.ts` adds the icons of the new modules (vitest aliases lucide-react to this stub).
+
+## Next (proposed 18/12, in order)
+1. Commit the lucide stub; run server tests + CI on #65 content. Update `handoff.md` (still says 29/11, "no backend").
+2. E2E flows for the ops modules without one: maintenance, service, logistics, marketing, controlling.
+3. Ops modules onto the real books: production cost and variances, controlling postings, service billing → ledger (today they are record tables + events).
+4. Frontend on the API everywhere (Phase 14 last open item): Sales/Finance http adapter, legacy suites through `run_http.sh`.
+5. Integrations still mocked: mail service (invites, resets, notification email), real e-invoice provider, VietQR/VNPay/MoMo, OIDC code exchange.
+6. Server endpoints still missing: create tenant (wizard is front end only), scheduled jobs for contract invoicing and subscription renewals (buttons today).
+7. Approvals: gates on sales orders, purchase orders, credit limit; delegation; notify the approver.
+8. Smaller: CRM hard-coded strings → i18n, zh for the older modules, Tết and adjacent holidays in `HOLIDAYS`, enable GitHub Pages.

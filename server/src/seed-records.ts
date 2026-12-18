@@ -91,16 +91,39 @@ async function seedOps(db: Db, tenantId: string, users: Record<string, string>, 
       n++;
     }
   }
+  return { opsRoles: n, opsRows: await loadOpsData(db, ctx) };
+}
+
+/** Nạp dữ liệu mẫu của 8 phân hệ vận hành; remap đổi mã người dùng của bộ mẫu sang người của tenant */
+async function loadOpsData(db: Db, ctx: Ctx, remap?: Record<string, string>) {
   let rows = 0;
   for (const m of OPS) {
-    const state = clone(OPS_SEED[m]('vvs')) as Record<string, unknown>;
+    let json = JSON.stringify(OPS_SEED[m]('vvs'));
+    if (remap) json = json.replace(/"(u-[a-z]+)"/g, (all, id) => (remap[id] ? `"${remap[id]}"` : all));
+    const state = JSON.parse(json) as Record<string, unknown>;
     const lists = new Set((MOD_COLLECTIONS as Record<string, string[]>)[m]);
     for (const [k, v] of Object.entries(state)) {
       if (lists.has(k)) rows += await load(db, ctx, collOf(m, k), v as Rec[]);
       else rows += await load(db, ctx, collOf(m, 'kv'), [{ id: k, value: v }]);
     }
   }
-  return { opsRoles: n, opsRows: rows };
+  return rows;
+}
+
+/** anphu: người dùng tiếng Việt giữ các vai trò vận hành; bộ dữ liệu vận hành của vvs dùng lại với người của anphu */
+const ANPHU_OPS_ROLES: Record<string, string> = { 'u-owner': 'admin', 'u-acct': 'manager', 'u-sales': 'member', 'u-team': 'member', 'u-guest': 'viewer', 'u-view': 'viewer', 'u-cashier': 'viewer' };
+const ANPHU_OPS_USERS: Record<string, string> = { 'u-bao': 'u-team', 'u-quan': 'u-team', 'u-long': 'u-team', 'u-nam': 'u-sales', 'u-hieu': 'u-acct', 'u-trang': 'u-acct', 'u-thinh': 'u-owner' }; // kỹ thuật viên (long, nam, hieu) phải sang ba người khác nhau
+export async function seedOpsVietnam(db: Db, tenantId: string, users: Record<string, string>) {
+  let n = 0;
+  for (const [code, level] of Object.entries(ANPHU_OPS_ROLES)) {
+    for (const m of OPS) {
+      const r = await db.query('SELECT id FROM role WHERE tenant_id IS NULL AND module_id = $1 AND code = $2', [m, level]);
+      if (!r.rows[0] || !users[code]) continue;
+      await db.query('INSERT INTO user_module_role (tenant_id, user_id, module_id, role_id) VALUES ($1, $2, $3, $4) ON CONFLICT (tenant_id, user_id, module_id) DO UPDATE SET role_id = EXCLUDED.role_id', [tenantId, users[code], m, r.rows[0].id]);
+      n++;
+    }
+  }
+  return { opsRoles: n, opsRows: await loadOpsData(db, adminCtx(tenantId, users['u-owner']), ANPHU_OPS_USERS) };
 }
 
 
