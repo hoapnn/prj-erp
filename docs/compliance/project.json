@@ -1,0 +1,45 @@
+{
+  "project": "Vạn Vật Số ERP",
+  "version": "1.0.0",
+  "components": [
+    "software",
+    "infra",
+    "iot"
+  ],
+  "_components": "chọn trong: software, infra, iot",
+  "business_model": "saas",
+  "_business_model": "outsourcing | packaged | saas",
+  "infra_types": [
+    "onprem"
+  ],
+  "_infra_types": "onprem, cloud, hybrid",
+  "operates_service": true,
+  "_operates_service": "true nếu công ty vận hành hệ thống sau bàn giao",
+  "has_personal_data": true,
+  "markets": [
+    "VN"
+  ],
+  "_markets": "mã nước, ví dụ VN, EU, JP",
+  "sme_dpia_exempt": null,
+  "_sme_dpia_exempt": "chỉ true khi công ty xác nhận thuộc diện được tùy chọn DPIA",
+  "is_health": false,
+  "health_branch": null,
+  "_health_branch": "A | B | C, theo kết quả sàng lọc",
+  "life_critical_alert": false,
+  "iot_category": null,
+  "_iot_category": "consumer | ip_camera | industrial",
+  "iot_support_period_months": null,
+  "declared_concurrency": null,
+  "_declared_concurrency": "số người dùng đồng thời ghi trong hợp đồng",
+  "vn_security_level": null,
+  "_vn_security_level": "cấp độ HTTT 1-5 theo NĐ 331/2026, TCVN 14423:2026",
+  "maturity_target": 3,
+  "isms_path": null,
+  "_isms_path": "đường dẫn tới hồ sơ ISMS cấp công ty",
+  "scan_paths": [
+    "README.md",
+    "docs",
+    "site",
+    "public"
+  ]
+}
