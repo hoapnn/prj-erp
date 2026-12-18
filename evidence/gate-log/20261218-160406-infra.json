@@ -1,0 +1,628 @@
+{
+  "tool": "iso_gate",
+  "target": "infra",
+  "release": false,
+  "project": "Vạn Vật Số ERP",
+  "version": "1.0.0",
+  "commit": "cafb255b35b3c156c85e3ead42195a60d8ee6da3",
+  "time": "2026-12-18T16:04:06",
+  "result": "FAIL",
+  "counts": {
+    "PASS": 3,
+    "FAIL": 100,
+    "WARN": 1,
+    "INFO": 0
+  },
+  "items": [
+    {
+      "status": "PASS",
+      "check": "CORE project.json",
+      "detail": "Vạn Vật Số ERP 1.0.0 - software, infra"
+    },
+    {
+      "status": "PASS",
+      "check": "CORE câu chữ về ISO",
+      "detail": "không có câu khẳng định 'đạt/chứng nhận ISO'"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE DPIA",
+      "detail": "thiếu privacy/dpia.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE privacy policy VN",
+      "detail": "thiếu docs/compliance/privacy/policy-VN.md"
+    },
+    {
+      "status": "PASS",
+      "check": "INFRA SoA đủ 93 control",
+      "detail": ""
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.1",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.2",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.3 Tách biệt nhiệm vụ",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.4",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.5",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.6",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.7",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.8",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.9 Kiểm kê tài sản thông tin",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.10",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.11",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.12",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.13",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.14",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.15 Kiểm soát truy cập",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.16 Quản lý định danh",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.17 Thông tin xác thực",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.18",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.19",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.20",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.21 ATTT chuỗi cung ứng ICT",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.22",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.23",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.24",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.25",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.26",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.27",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.28",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.29",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.30",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.31 Yêu cầu pháp lý, hợp đồng",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.32",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.33",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.34 Quyền riêng tư, bảo vệ dữ liệu cá nhân",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.35",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.36",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 5.37 Quy trình vận hành bằng văn bản",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.1",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.2",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.3",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.4",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.5",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.6",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.7",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 6.8",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.1",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.2",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.3",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.4",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.5",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.6",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.7",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.8",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.9",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.10",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.11",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.12",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.13",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 7.14",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.1",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.2",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.3 Hạn chế truy cập thông tin",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.4",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.5",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.6",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.7",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.8 Quản lý lỗ hổng kỹ thuật",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.9 Quản lý cấu hình",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.10",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.11 Che dữ liệu",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.12",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.13 Sao lưu",
+      "detail": "mức 1 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.14",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.15 Ghi log",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.16 Giám sát hoạt động",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.17",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.18",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.19",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.20 An ninh mạng",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.21",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.22",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.23",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.24",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.25",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.26",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.27",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.28",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.29 Kiểm thử bảo mật khi phát triển và nghiệm thu",
+      "detail": "mức 2 < mục tiêu 3"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.30",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.31",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.32",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.33",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA 8.34",
+      "detail": "cột ap_dung phải là có/không"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA hồ sơ ISMS",
+      "detail": "chưa khai isms_path tới hồ sơ ISMS cấp công ty"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA quy trình 20000-1",
+      "detail": "thiếu: Danh mục dịch vụ; SLA; Quản lý năng lực; Quản lý tính sẵn sàng; Liên tục dịch vụ; Quản lý sự cố; Yêu cầu dịch vụ; Quản lý vấn đề; Quản lý thay đổi; Phát hành, triển khai; Quản lý cấu hình; Quản lý nhà cung cấp"
+    },
+    {
+      "status": "WARN",
+      "check": "INFRA quy trình 20000-1",
+      "detail": "bộ tối thiểu [Đề xuất] - đối chiếu đủ danh sách quy trình ở điều 8 bản gốc"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA BCP on-prem (22301)",
+      "detail": "thiếu bcp/bcp.md hoặc biên bản diễn tập bcp/drill-*.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA cấp độ HTTT (Luật ANM 116/2025)",
+      "detail": "chưa xác định vn_security_level 1-5"
+    },
+    {
+      "status": "FAIL",
+      "check": "INFRA quét lỗ hổng hạ tầng",
+      "detail": "thiếu số đo infra_vuln_crit_high"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/compliance/niches/README.md",
+      "sha256": "42f792d4b81c4cc16f24a12ab105a1a85923aaa227d3aa37a40f912e36b1cd01"
+    },
+    {
+      "path": "docs/compliance/privacy/dpia.draft.md",
+      "sha256": "3ef569de502a8d28b2c271ae62e349c4738ff656025a3e025c7dc5bb8741605d"
+    },
+    {
+      "path": "docs/compliance/privacy/policy-VN.draft.md",
+      "sha256": "876a6d0d5016562baa9afc1a260fdd033686a5294ea466b53c8801cf95f02abd"
+    },
+    {
+      "path": "evidence/licenses-summary.json",
+      "sha256": "3fed4ffdf896d8600dd6536ebb66f8852b7e6ee9d118b20eb6b422d751e0cd31"
+    },
+    {
+      "path": "evidence/npm-audit-summary.json",
+      "sha256": "47476d8a66dac99a6c80cccabbac95e330fd60929001bf2f876b96231b4cef8d"
+    },
+    {
+      "path": "evidence/sbom.cdx.json",
+      "sha256": "4ba0dfeeb6e3e0aff85dc3880054bc7e4e44335449444f6e8717a39143e0c538"
+    },
+    {
+      "path": "server/deploy/RUNBOOK.md",
+      "sha256": "150f988562fc8aa849daf241a0026af8a96ed3c137793d59f0b5a4b81051e3ac"
+    },
+    {
+      "path": "server/deploy/nginx-erp.conf",
+      "sha256": "3c4c78f94b08351c9fc891861cc5b4a84adabda27f216cd353bcc7f1659fb156"
+    },
+    {
+      "path": "server/deploy/update-demo.sh",
+      "sha256": "07ce56a79cf4cd36c74284fa4d351fd120997c961c87eb25fa8c49d014c6fba0"
+    },
+    {
+      "path": "server/migrations/0005_lockdown.sql",
+      "sha256": "4788fd5aacad2e941f72b14c3ba5d6a4eeb2797075dff5216c00de76005f6de8"
+    },
+    {
+      "path": "server/migrations/0036_event_log.sql",
+      "sha256": "0c58ea9181685caf1909c462480f8397d06dc2487fc82dd1ee2930883f70b512"
+    },
+    {
+      "path": "server/migrations/0037_event_queries.sql",
+      "sha256": "a8959aded96482e6e4f3695361163cb0b6ccfc3138e16d76f2105a8eb781c692"
+    },
+    {
+      "path": "server/src/modules/auth/service.ts",
+      "sha256": "cad1ff0050f8e6a69070ccb5e4e5cc2e95d8d15ba46798df4ecda10006db17b6"
+    },
+    {
+      "path": "server/src/platform/core.ts",
+      "sha256": "3757d35b74f1cbc8a60f348712245771337a5b2da144d7cdd6e8ca9caf11e9e8"
+    },
+    {
+      "path": "server/src/platform/eventlog-api.ts",
+      "sha256": "c1a09d301c9e9ade06fe785a073519f5ec13314da50c3fcba8a0c7f77a6ba676"
+    },
+    {
+      "path": "server/src/platform/eventlog.ts",
+      "sha256": "8e9b082ec86bb3acc359b800bc76fbe1fc52953365eef67a8806464f09035992"
+    },
+    {
+      "path": "server/src/platform/redact.ts",
+      "sha256": "6fdb20be94bd05e79cc25e83595b4367856664e7c2bf2ff71c61f93038279b95"
+    },
+    {
+      "path": "server/test/access.test.ts",
+      "sha256": "439b487ac7840de4cce62b57d583f5f32ba52c6891d097df076cfa53dfdb9be6"
+    },
+    {
+      "path": "server/test/approvals.test.ts",
+      "sha256": "e0088730c827b5d1eaaacb6b05e00250cfe2015d95314bd412f0f08da956a175"
+    },
+    {
+      "path": "server/test/auth.test.ts",
+      "sha256": "7e82456f2dfa2560db7c0c959ce2ebd7c41a3d9db8e3081edd6062056991fdfd"
+    },
+    {
+      "path": "server/test/eventlog-unit.test.ts",
+      "sha256": "84954be7020cb90ebd1ce867cde51a742fc2ca02caf10245e1424f48f6837ca1"
+    },
+    {
+      "path": "server/test/eventlog.test.ts",
+      "sha256": "c37c1bd8ac31524d31c515251d94b9f6af55bf94d01eef1f924e1b22f915f4ce"
+    }
+  ]
+}

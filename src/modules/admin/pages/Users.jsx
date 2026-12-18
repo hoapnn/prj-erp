@@ -386,7 +386,7 @@ export default function AdminUsers({ onNavigate, params }) {
                 {rows.map((u) => (
                   <li key={u.id} className="flex items-start gap-2.5 px-2.5 py-3">
                     {canBulk && <input type="checkbox" className="task-check mt-[9px]" checked={selected.has(u.id)} onChange={() => toggle(u.id)} aria-label={t('adminUsers.select.one', { name: u.name })} />}
-                    <button type="button" onClick={() => openUser(u.id)} aria-label={t('adminUsers.open', { name: u.name })} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                    <button type="button" onClick={() => openUser(u.id)} title={t('adminUsers.open', { name: u.name })} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                       <Avatar name={u.name} size={38} me={u.id === 'ava'} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-2">

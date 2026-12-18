@@ -89,6 +89,8 @@ main ::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, .2); }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+[data-scroll-focus]:focus-visible { outline: 2px solid rgb(var(--b-400) / .7); outline-offset: -2px; border-radius: 6px; }
+
 /* ------------------------------------------------------------------------------------------------ */
 /* Dark scheme: <html data-theme="dark"> (see platform/scheme.js). Palette first, then the utility classes that  */
 /* carry a literal light colour, then the few hand-written components above.                                      */

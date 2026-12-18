@@ -2,7 +2,7 @@
  "tool": "axe-core 4 (wcag2a, wcag2aa, wcag21a, wcag21aa)",
  "at": "2026-12-18",
  "spec": "tests/e2e/a11y-sweep.spec.js",
- "scope": "19 modules, 130 pages, giao diện sáng và tối, màn hình 1512x822, người dùng u-minh",
+ "scope": "19 module, 130 trang, giao diện sáng và tối, máy tính (1512x822) và điện thoại (390x844), người dùng u-minh",
  "violations": 0,
- "note": "Kiểm tự động chỉ bắt một phần tiêu chí WCAG; không thay cho kiểm bàn phím, bộ đọc màn hình và kiểm tay. Màn hình điện thoại chưa quét."
+ "note": "Kiểm tự động chỉ bắt một phần tiêu chí WCAG; không thay cho kiểm bàn phím, bộ đọc màn hình và kiểm tay."
 }

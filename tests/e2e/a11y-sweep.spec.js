@@ -12,8 +12,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 for (const scheme of ['light', 'dark']) {
   for (const [module, pages] of Object.entries(PAGES)) {
-    test(`a11y ${scheme}: ${module}`, async ({ page, isMobile }) => {
-      test.skip(isMobile, 'desktop layout is enough for the sweep');
+    test(`a11y ${scheme}: ${module}`, async ({ page }) => {
       test.setTimeout(120_000);
       await freshDemo(page);
       await page.evaluate((s) => localStorage.setItem('vvs-scheme', s), scheme);
