@@ -114,7 +114,10 @@ export const THEMES = {
 export function applyTheme(key, radius = 18) {
   const t = THEMES[key] || THEMES.emerald;
   const root = document.documentElement;
-  for (const [k, v] of Object.entries(t.shades)) root.style.setProperty(`--b-${k}`, v);
+  // dark scheme: pale tints become deep tints and dark text shades become light, so `bg-brand-50` and `text-brand-700` keep their role
+  const dark = root.getAttribute('data-theme') === 'dark';
+  const FLIP = { 50: 900, 100: 800, 200: 700, 300: 600, 700: 200, 800: 100, 900: 50 };
+  for (const k of Object.keys(t.shades)) root.style.setProperty(`--b-${k}`, t.shades[dark && FLIP[k] ? FLIP[k] : k]);
   root.style.setProperty('--side-1', t.side[0]);
   root.style.setProperty('--side-2', t.side[1]);
   root.style.setProperty('--side-3', t.side[2]);

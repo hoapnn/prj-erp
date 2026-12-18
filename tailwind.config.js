@@ -13,9 +13,9 @@ export default {
           50: shade(50), 100: shade(100), 200: shade(200), 300: shade(300), 400: shade(400),
           500: shade(500), 600: shade(600), 700: shade(700), 800: shade(800), 900: shade(900),
         },
-        ink: { DEFAULT: '#121614', 2: '#3b403e', 3: '#6f7572', 4: '#9aa09d' },
-        panel: '#fcfcfc',
-        soft: '#f4f6f5',
+        ink: { DEFAULT: 'rgb(var(--ink) / <alpha-value>)', 2: 'rgb(var(--ink-2) / <alpha-value>)', 3: 'rgb(var(--ink-3) / <alpha-value>)', 4: 'rgb(var(--ink-4) / <alpha-value>)' },
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        soft: 'rgb(var(--soft) / <alpha-value>)',
       },
       borderRadius: { card: 'var(--radius)' },
       boxShadow: {

@@ -15,6 +15,10 @@ export default {
   },
   prefs: {
     language: 'Language',
+    appearance: 'Appearance',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'Match system',
     languageSoon: '中文 arrives once its translation is complete.',
     timeFormat: 'Time format',
     weekStart: 'Week starts on',

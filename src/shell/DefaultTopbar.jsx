@@ -1,6 +1,7 @@
-import { LogOut, Menu, UserRound } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../platform/i18n';
+import { useColorScheme } from '../platform/scheme';
 import { useAccess, useStore } from '../platform/store';
 import { Avatar, Popover } from '../ui/ui';
 
@@ -9,6 +10,7 @@ export function AccountMenu({ onNavigate }) {
   const { t } = useI18n();
   const { state, dispatch } = useStore();
   const access = useAccess();
+  const { scheme, toggle } = useColorScheme();
   const [open, setOpen] = useState(false);
   const me = access.real;
   return (
@@ -32,6 +34,9 @@ export function AccountMenu({ onNavigate }) {
           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-ink hover:bg-soft"
         >
           <UserRound size={15} className="text-brand-700" /> {t('shell.account.manage')}
+        </button>
+        <button type="button" onClick={toggle} data-testid="scheme-toggle" className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-ink hover:bg-soft">
+          {scheme === 'dark' ? <Sun size={15} className="text-ink-3" /> : <Moon size={15} className="text-ink-3" />} {scheme === 'dark' ? t('shell.account.lightOn') : t('shell.account.darkOn')}
         </button>
         <button type="button" onClick={() => dispatch({ type: 'session/logout' })} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-ink hover:bg-soft">
           <LogOut size={15} className="text-ink-3" /> {t('shell.account.signOut')}

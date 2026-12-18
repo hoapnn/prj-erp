@@ -10,6 +10,7 @@ import { findPage, getModules } from '../platform/registry';
 import { SHELL_PAGES, hrefFor, parseHash } from '../platform/router';
 import BillingJobs from '../platform/BillingJobs';
 import { useAccess, useStore, useUi } from '../platform/store';
+import { useColorScheme } from '../platform/scheme';
 import { applyTheme } from '../platform/themes';
 import Toasts from '../ui/Toasts';
 import { PageSkeleton } from '../ui/ui';
@@ -94,7 +95,8 @@ function ThemeSync({ module }) {
   const custom = module.useTheme ? module.useTheme() : null; // eslint-disable-line react-hooks/rules-of-hooks
   const theme = custom?.theme || module.theme || 'indigo';
   const radius = custom?.radius ?? 18;
-  useEffect(() => applyTheme(theme, radius), [theme, radius]);
+  const { scheme } = useColorScheme();
+  useEffect(() => applyTheme(theme, radius), [theme, radius, scheme]);
   return null;
 }
 

@@ -23,7 +23,7 @@ export default {
     detail: 'Bạn đang đăng nhập với quyền quản trị của tổ chức này từ console Vạn Vật Số ({name}). Mọi thao tác đều được ghi vào nhật ký kiểm toán của họ.',
     back: 'Về console',
   },
-  account: { menu: 'Tài khoản', manage: 'Quản lý tài khoản', signOut: 'Đăng xuất', switch: 'Đổi tài khoản' },
+  account: { menu: 'Tài khoản', manage: 'Quản lý tài khoản', signOut: 'Đăng xuất', switch: 'Đổi tài khoản', darkOn: 'Chuyển sang giao diện tối', lightOn: 'Chuyển sang giao diện sáng' },
   nav: {
     dashboard: 'Tổng quan', inbox: 'Hộp thư', contacts: 'Liên hệ', companies: 'Công ty', deals: 'Deal', tasks: 'Công việc', calendar: 'Lịch', reports: 'Báo cáo',
     settings: 'Cài đặt', help: 'Trợ giúp',

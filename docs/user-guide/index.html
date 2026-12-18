@@ -12,10 +12,10 @@
   var d = document.documentElement, t = null, l = null;
   try { t = localStorage.getItem('vvs-guide-theme'); l = localStorage.getItem('vvs-guide-lang'); } catch (e) {}
   var q = new URLSearchParams(location.search).get('lang');
-  if (q === 'vi' || q === 'en') l = q;
+  if (q === 'vi' || q === 'en' || q === 'zh') l = q;
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  if (l !== 'vi' && l !== 'en') l = /^vi/i.test(navigator.language) ? 'vi' : 'en';
-  d.setAttribute('data-theme', t); d.setAttribute('lang', l);
+  if (l !== 'vi' && l !== 'en' && l !== 'zh') l = /^vi/i.test(navigator.language) ? 'vi' : /^zh/i.test(navigator.language) ? 'zh' : 'en';
+  d.setAttribute('data-theme', t); d.setAttribute('data-guide-lang', l); d.setAttribute('lang', l === 'zh' ? 'zh-Hans' : l);
 })();
 </script>
 <style>
@@ -32,7 +32,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
 a { color: var(--brand); text-decoration: none; } a:hover { text-decoration: underline; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 0; letter-spacing: -.01em; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
@@ -184,17 +184,20 @@ mark { background: rgba(255, 210, 90, .45); color: inherit; border-radius: 3px; 
 <script src="content-core.js"></script>
 <script src="content-m1.js"></script>
 <script src="content-m2.js"></script>
+<script src="content-zh.js"></script>
 <script>
 (function () {
   var G = window.GUIDE, root = document.documentElement;
   var DEMO = G.demoUrl;
   var FLAGS = {
     vi: '<svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><path fill="#ffff00" d="M15 4.2l1.36 4.19h4.4l-3.56 2.59 1.36 4.18L15 12.57l-3.56 2.59 1.36-4.18-3.56-2.59h4.4z"/></svg>',
+    zh: '<svg viewBox="0 0 30 20" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="30" height="20" fill="#ee1c25"/><g fill="#ffff00"><path d="M5 2l.9 2.76h2.9L6.45 6.47l.9 2.76L5 7.53 2.65 9.23l.9-2.76L1.2 4.76h2.9z"/><path d="M10 1l.27.83h.87l-.7.51.27.83-.71-.51-.7.51.27-.83-.71-.51h.87z"/><path d="M12 3l.27.83h.87l-.7.51.27.83-.71-.51-.7.51.27-.83-.71-.51h.87z"/><path d="M12 6l.27.83h.87l-.7.51.27.83-.71-.51-.7.51.27-.83-.71-.51h.87z"/><path d="M10 8l.27.83h.87l-.7.51.27.83-.71-.51-.7.51.27-.83-.71-.51h.87z"/></g></svg>',
     en: '<svg viewBox="0 0 30 20" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path fill="#b22234" d="M0 0h30v1.54H0zm0 3.08h30v1.54H0zm0 3.08h30v1.54H0zm0 3.07h30v1.54H0zm0 3.08h30v1.54H0zm0 3.08h30v1.54H0zm0 3.07h30V20H0z"/><rect width="13" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.2" cy="1.8" r=".55"/><circle cx="4.9" cy="1.8" r=".55"/><circle cx="7.6" cy="1.8" r=".55"/><circle cx="10.3" cy="1.8" r=".55"/><circle cx="3.55" cy="3.6" r=".55"/><circle cx="6.25" cy="3.6" r=".55"/><circle cx="8.95" cy="3.6" r=".55"/><circle cx="2.2" cy="5.4" r=".55"/><circle cx="4.9" cy="5.4" r=".55"/><circle cx="7.6" cy="5.4" r=".55"/><circle cx="10.3" cy="5.4" r=".55"/><circle cx="3.55" cy="7.2" r=".55"/><circle cx="6.25" cy="7.2" r=".55"/><circle cx="8.95" cy="7.2" r=".55"/></g></svg>'
   };
-  var META = { vi: { name: 'Tiếng Việt', code: 'VI', html: 'vi' }, en: { name: 'English', code: 'EN', html: 'en' } };
-  var lang = root.getAttribute('lang') === 'en' ? 'en' : 'vi';
-  var T = function (o) { return o == null ? '' : (typeof o === 'string' ? o : (o[lang] || o.vi || '')); };
+  var META = { vi: { name: 'Tiếng Việt', code: 'VI', html: 'vi' }, en: { name: 'English', code: 'EN', html: 'en' }, zh: { name: '中文', code: 'CN', html: 'zh-Hans' } };
+  var lang = root.getAttribute('data-guide-lang') || 'vi';
+  var IMG = function () { return lang === 'zh' ? 'en' : lang; };
+  var T = function (o) { return o == null ? '' : (typeof o === 'string' ? o : (o[lang] || (lang === 'zh' ? o.en : '') || o.vi || '')); };
   var U = function (k) { return T(G.ui[k]); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var main = document.getElementById('main'), toc = document.getElementById('toc');
@@ -207,7 +210,7 @@ mark { background: rgba(255, 210, 90, .45); color: inherit; border-radius: 3px; 
     var h = '<section class="mod" id="m-' + m.id + '" data-name="' + esc((T(m.name) + ' ' + T(m.tag)).toLowerCase()) + '" data-search="' + esc((T(m.name) + ' ' + T(m.about) + ' ' + m.pages.map(function (p) { return T(p.n) + ' ' + T(p.d); }).join(' ')).toLowerCase()) + '">';
     h += '<div class="mod-head"><h2><span class="dot" style="background:' + m.color + '"></span>' + esc(T(m.name)) + '</h2><span class="pill">' + esc(T(m.tag)) + '</span>' + (m.server ? '<span class="pill srv">' + U('needServer') + '</span>' : '') + '</div>';
     h += '<p class="about">' + T(m.about) + '</p>';
-    h += '<figure class="shot"><img loading="lazy" src="img/' + m.shot + '-' + lang + '.jpg" alt="' + esc(T(m.name)) + '"><figcaption>' + esc(T(m.name)) + ' · ' + U('shotCap') + '</figcaption></figure>';
+    h += '<figure class="shot"><img loading="lazy" src="img/' + m.shot + '-' + IMG() + '.jpg" alt="' + esc(T(m.name)) + '"><figcaption>' + esc(T(m.name)) + ' · ' + U('shotCap') + '</figcaption></figure>';
     if (m.who) h += '<div class="note"><b>' + U('who') + ':</b> ' + T(m.who) + '</div>';
     h += '<h3 class="sub">' + U('pagesTitle') + '</h3><table class="pages"><thead><tr><th>' + U('page') + '</th><th>' + U('does') + '</th></tr></thead><tbody>';
     m.pages.forEach(function (p) {
@@ -217,18 +220,19 @@ mark { background: rgba(255, 210, 90, .45); color: inherit; border-radius: 3px; 
     });
     h += '</tbody></table>';
     if (m.extra && m.extra.length) {
-      h += '<div class="shot-row">' + m.extra.map(function (e) { return '<figure class="shot"><img loading="lazy" src="img/' + e.f + '-' + lang + '.jpg" alt=""><figcaption>' + esc(T(e.c)) + '</figcaption></figure>'; }).join('') + '</div>';
+      h += '<div class="shot-row">' + m.extra.map(function (e) { return '<figure class="shot"><img loading="lazy" src="img/' + e.f + '-' + IMG() + '.jpg" alt=""><figcaption>' + esc(T(e.c)) + '</figcaption></figure>'; }).join('') + '</div>';
     }
     if (m.tasks && m.tasks.length) {
       h += '<h3 class="sub">' + U('tasksTitle') + '</h3>';
-      m.tasks.forEach(function (t) { h += fold(esc(T(t.t)), '<ol>' + li(t.s[lang] || t.s.vi) + '</ol>' + (t.note ? '<div class="note">' + T(t.note) + '</div>' : '')); });
+      m.tasks.forEach(function (t) { h += fold(esc(T(t.t)), '<ol>' + li(t.s[lang] || (lang === 'zh' && t.s.en) || t.s.vi) + '</ol>' + (t.note ? '<div class="note">' + T(t.note) + '</div>' : '')); });
     }
-    if (m.tips && (m.tips[lang] || m.tips.vi)) h += '<ul class="tips">' + li(m.tips[lang] || m.tips.vi) + '</ul>';
+    if (m.tips && (m.tips[lang] || m.tips.vi)) h += '<ul class="tips">' + li(m.tips[lang] || (lang === 'zh' && m.tips.en) || m.tips.vi) + '</ul>';
     return h + '</section>';
   }
 
   function render() {
     root.setAttribute('lang', META[lang].html);
+    root.setAttribute('data-guide-lang', lang);
     document.title = 'Vạn Vật Số ERP · ' + U('docs');
     document.querySelectorAll('[data-ui]').forEach(function (e) { e.textContent = U(e.getAttribute('data-ui')); });
     document.querySelector('[data-ui-ph]').placeholder = U('search');
@@ -238,13 +242,13 @@ mark { background: rgba(255, 210, 90, .45); color: inherit; border-radius: 3px; 
     document.getElementById('langFlag').innerHTML = FLAGS[lang];
     document.getElementById('langName').textContent = META[lang].name;
     document.getElementById('langBtn').setAttribute('aria-label', U('language') + ': ' + META[lang].name);
-    document.getElementById('langList').innerHTML = ['vi', 'en'].map(function (l) {
+    document.getElementById('langList').innerHTML = ['vi', 'en', 'zh'].map(function (l) {
       return '<li><button class="lang-item" type="button" data-lang="' + l + '" lang="' + l + '"' + (l === lang ? ' aria-current="true"' : '') + '><span class="lang-flag">' + FLAGS[l] + '</span>' + META[l].name + '<span class="lang-code" aria-hidden="true">' + META[l].code + '</span></button></li>';
     }).join('');
 
     var h = '<div class="hero"><div class="eyebrow">' + U('heroEyebrow') + '</div><h1>' + U('heroTitle') + '</h1><p>' + U('heroText') + '</p>' +
       '<a class="btn primary" href="' + DEMO + '" target="_blank" rel="noopener">' + U('openDemo') + ' →</a> <a class="btn" href="#start">' + U('startHere') + '</a>' +
-      '<div class="stats"><span class="stat"><b>' + allMods.length + '</b> ' + U('statModules') + '</span><span class="stat"><b>' + allMods.reduce(function (n, m) { return n + m.pages.length; }, 0) + '</b> ' + U('statPages') + '</span><span class="stat"><b>2</b> ' + U('statLangs') + '</span></div></div>';
+      '<div class="stats"><span class="stat"><b>' + allMods.length + '</b> ' + U('statModules') + '</span><span class="stat"><b>' + allMods.reduce(function (n, m) { return n + m.pages.length; }, 0) + '</b> ' + U('statPages') + '</span><span class="stat"><b>3</b> ' + U('statLangs') + '</span></div></div>';
 
     h += '<section class="block" id="start"><h2>' + U('startTitle') + '</h2><p class="lead">' + U('startLead') + '</p>' + G.start.map(function (s, i) { return fold(T(s.t), T(s.b), i === 0); }).join('') + '</section>';
 
@@ -256,7 +260,7 @@ mark { background: rgba(255, 210, 90, .45); color: inherit; border-radius: 3px; 
     });
     h += '</section><div id="modules">' + allMods.map(modHtml).join('') + '</div>';
 
-    h += '<section class="block" id="flows"><h2>' + U('flowsTitle') + '</h2><p class="lead">' + U('flowsLead') + '</p>' + G.flows.map(function (f) { return fold(T(f.t), '<ol>' + li(f.s[lang] || f.s.vi) + '</ol>'); }).join('') + '</section>';
+    h += '<section class="block" id="flows"><h2>' + U('flowsTitle') + '</h2><p class="lead">' + U('flowsLead') + '</p>' + G.flows.map(function (f) { return fold(T(f.t), '<ol>' + li(f.s[lang] || (lang === 'zh' && f.s.en) || f.s.vi) + '</ol>'); }).join('') + '</section>';
     h += '<section class="block" id="faq"><h2>' + U('faqTitle') + '</h2>' + G.faq.map(function (f) { return fold(T(f.q), '<p>' + T(f.a) + '</p>'); }).join('') + '</section>';
     h += '<div class="empty" id="empty">' + U('noResult') + '</div><footer>' + U('footer') + '</footer>';
     main.innerHTML = h;

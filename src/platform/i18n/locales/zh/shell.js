@@ -10,7 +10,7 @@ export default {
     detail: '您通过 Vạn Vật Số 控制台以该组织管理员身份登录({name})。您的所有操作都会记录在其审计日志中。',
     back: '返回控制台',
   },
-  account: { menu: '账号', manage: '管理账号', signOut: '退出登录', switch: '切换账号' },
+  account: { menu: '账号', manage: '管理账号', signOut: '退出登录', switch: '切换账号', darkOn: '切换到深色模式', lightOn: '切换到浅色模式' },
   nav: {
     dashboard: '仪表盘', inbox: '收件箱', contacts: '联系人', companies: '公司', deals: '商机', tasks: '任务', calendar: '日历', reports: '报表',
     settings: '设置', help: '帮助中心',

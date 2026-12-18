@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import App from './shell/App';
 import modules from './modules';
 import { I18nProvider } from './platform/i18n';
+import { initScheme } from './platform/scheme';
 import { loadRemoteModule, registerModules } from './platform/registry';
 import { PlatformProvider } from './platform/store';
 import '@fontsource/plus-jakarta-sans/latin-400.css';
@@ -40,4 +41,5 @@ const render = () => ReactDOM.createRoot(document.getElementById('root')).render
     </MotionConfig>
   </React.StrictMode>,
 );
+initScheme();
 loadRemotes().finally(render);
