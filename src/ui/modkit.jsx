@@ -9,6 +9,7 @@ import { useI18n } from '../platform/i18n';
 import { useStore as usePlatform } from '../platform/store';
 import { patchIn, removeIn, upsertIn } from './kitlib.js';
 import { ExportBtn, SortTh, useSorted } from './reportKit';
+import { useModSync } from './modSync';
 import { Btn, Card, Empty, Field, Modal, Pill, inputCls } from './ui';
 
 /** One persisted store per organization: `vvs-<key>-v1:<tenant>`. Collections are arrays in the seed. */
@@ -34,9 +35,20 @@ export function createModStore(key, seedFn) {
     return stores[tenantId];
   };
   const Ctx = createContext(null);
+  /** background: the server sync (only does anything when the build has the API) */
+  function Sync({ useS }) {
+    useModSync(key, useS, seedFn);
+    return null;
+  }
   function Provider({ children }) {
     const { state } = usePlatform();
-    return <Ctx.Provider value={storeFor(state.tenant.id)}>{children}</Ctx.Provider>;
+    const useS = storeFor(state.tenant.id);
+    return (
+      <Ctx.Provider value={useS}>
+        <Sync useS={useS} />
+        {children}
+      </Ctx.Provider>
+    );
   }
   /** useMod(selector) reads the module's store inside its pages */
   const useMod = (selector = (s) => s) => useContext(Ctx)(selector);
