@@ -94,13 +94,16 @@ async function seedOps(db: Db, tenantId: string, users: Record<string, string>, 
   return { opsRoles: n, opsRows: await loadOpsData(db, ctx) };
 }
 
+const own = (o: Record<string, string>, k: string) => (Object.hasOwn(o, k) ? o[k] : undefined);
+
 /** Nạp dữ liệu mẫu của 8 phân hệ vận hành; remap đổi mã người dùng của bộ mẫu sang người của tenant */
 async function loadOpsData(db: Db, ctx: Ctx, remap?: Record<string, string>) {
   let rows = 0;
   for (const m of OPS) {
-    let json = JSON.stringify(OPS_SEED[m]('vvs'));
-    if (remap) json = json.replace(/"(u-[a-z]+)"/g, (all, id) => (remap[id] ? `"${remap[id]}"` : all));
-    const state = JSON.parse(json) as Record<string, unknown>;
+    // thay đúng nguyên giá trị chuỗi (mã người dùng, tên mặt hàng, công đoạn) ở mọi cấp; không đụng khoá hay chuỗi dài hơn
+    const walk = (x: unknown): unknown => (typeof x === 'string' ? (remap ? (own(remap, x) ?? own(VI_NAMES, x) ?? x) : x)
+      : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, walk(v)])) : x);
+    const state = walk(clone(OPS_SEED[m]('vvs'))) as Record<string, unknown>;
     const lists = new Set((MOD_COLLECTIONS as Record<string, string[]>)[m]);
     for (const [k, v] of Object.entries(state)) {
       if (lists.has(k)) rows += await load(db, ctx, collOf(m, k), v as Rec[]);
@@ -109,6 +112,17 @@ async function loadOpsData(db: Db, ctx: Ctx, remap?: Record<string, string>) {
   }
   return rows;
 }
+
+/** Tên tiếng Việt cho tên mặt hàng, công đoạn và trung tâm máy trong bộ dữ liệu vận hành mẫu (khớp nguyên giá trị) */
+const VI_NAMES: Record<string, string> = {
+  'VVS Gateway G1': 'Cổng IoT G1', 'VVS Gateway G2': 'Cổng IoT G2', 'Sensor node S2': 'Nút cảm biến S2',
+  'Gateway mainboard (SMT)': 'Mạch chính cổng IoT (SMT)', 'Sensor board (SMT)': 'Mạch cảm biến (SMT)', 'MCU ARM Cortex-M4': 'Vi điều khiển ARM Cortex-M4',
+  'LTE Cat-1 module': 'Mô-đun LTE Cat-1', 'Gateway enclosure': 'Vỏ cổng IoT', 'Sensor enclosure': 'Vỏ cảm biến', '12 V power supply': 'Nguồn 12 V',
+  'Antenna 4G': 'Ăng-ten 4G', 'Temperature / humidity chip': 'Chip nhiệt độ / độ ẩm', 'Battery 3.6 V 2.6 Ah': 'Pin 3,6 V 2,6 Ah',
+  'Passive components kit': 'Bộ linh kiện thụ động', 'Screw M2.5': 'Vít M2.5',
+  'SMT placement and reflow': 'Gắn linh kiện SMT và hàn nhiệt', 'Final assembly': 'Lắp ráp hoàn thiện', 'Functional test and burn-in': 'Kiểm tra chức năng và chạy thử tải',
+  'Calibration': 'Hiệu chuẩn', 'Pack and label': 'Đóng gói và dán nhãn', 'SMT line': 'Dây chuyền SMT', 'Assembly': 'Lắp ráp', 'Test & burn-in': 'Kiểm tra và chạy thử tải', 'Packing': 'Đóng gói',
+};
 
 /** anphu: người dùng tiếng Việt giữ các vai trò vận hành; bộ dữ liệu vận hành của vvs dùng lại với người của anphu */
 const ANPHU_OPS_ROLES: Record<string, string> = { 'u-owner': 'admin', 'u-acct': 'manager', 'u-sales': 'member', 'u-team': 'member', 'u-guest': 'viewer', 'u-view': 'viewer', 'u-cashier': 'viewer' };

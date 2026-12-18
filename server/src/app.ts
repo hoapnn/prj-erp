@@ -30,6 +30,7 @@ import * as sales from './modules/sales/service';
 import * as records from './platform/records';
 import * as crm from './modules/crm';
 import { modRoutes } from './modules/mods';
+import * as productionLedger from './modules/finance/production';
 import * as hr from './modules/hr';
 import * as projects from './modules/projects';
 import * as docs from './modules/docs';
@@ -404,6 +405,10 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   crud('/api/v1/crm/deals', crm.deals);
   crud('/api/v1/crm/quotes', crm.quotes);
   crud('/api/v1/crm/tasks', crm.tasks);
+  // Lệnh sản xuất hoàn thành ghi vào sổ cái (0035): xem bút toán, ghi sổ, đảo
+  app.get<P>('/api/v1/ops/production/orders/:id/ledger', (req) => run(req, (tx, ctx) => productionLedger.productionOrderEntry(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/ops/production/orders/:id/post-ledger', (req, reply) => once(req, reply, (tx, ctx) => productionLedger.postProductionOrder(tx, ctx, req.params.id)));
+  app.post<P>('/api/v1/ops/production/orders/:id/reverse-ledger', (req, reply) => once(req, reply, (tx, ctx) => productionLedger.reverseProductionOrder(tx, ctx, req.params.id)));
   for (const [path, c] of modRoutes) crud(path, c);
   crud('/api/v1/hr/profiles', hr.profiles);
   crud('/api/v1/hr/leave', hr.leave);

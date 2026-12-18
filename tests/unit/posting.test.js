@@ -1,6 +1,6 @@
 // Hạch toán tự động hoá đơn và phiếu thu (0009): cân Nợ/Có, chênh lệch tỷ giá, làm tròn dồn
 import { describe, expect, it } from 'vitest';
-import { fitTo, invoiceLines, receiptLines, reverseLines, stockLines, totals } from '../../src/platform/accounting';
+import { fitTo, invoiceLines, productionOrderLines, receiptLines, reverseLines, stockLines, totals } from '../../src/platform/accounting';
 
 const ACC = { receivable: '131', revenue: '511', vatOut: '33311', cash: '111', bank: '112', fxGain: '515', fxLoss: '635' };
 
@@ -98,5 +98,26 @@ describe('tài sản: mua và số dư đầu kỳ', () => {
     expect(assetOpeningLines({ kind: 'fixed', cost: 1000, accumulated: 100, assetAccount: '2131', offsetAccount: 'X' }, acc)[1].account).toBe('2143');
     expect(assetOpeningLines({ kind: 'tool', cost: 1000, accumulated: 400, assetAccount: '242', offsetAccount: 'X' }, acc).map((x) => [x.account, x.debit, x.credit])).toEqual([['242', 600, 0], ['X', 0, 600]]);
     expect(() => assetOpeningLines({ kind: 'fixed', cost: 1000, accumulated: 1000, assetAccount: '211', offsetAccount: 'X' }, acc)).toThrow();
+  });
+});
+
+describe('lệnh sản xuất hoàn thành', () => {
+  const acc = { rawMaterial: '152', wip: '154', finishedGoods: '155', cogs: '632', stockOffset: '3388' };
+  const rows = (l) => l.map((x) => [x.account, x.debit, x.credit]);
+  it('vượt chuẩn: chênh lệch Nợ 632 / Có 154, 154 về không', () => {
+    const l = productionOrderLines({ materialBase: 700, conversionBase: 300, finishedBase: 900 }, acc);
+    expect(rows(l)).toEqual([['154', 700, 0], ['152', 0, 700], ['154', 300, 0], ['3388', 0, 300], ['155', 900, 0], ['154', 0, 900], ['632', 100, 0], ['154', 0, 100]]);
+    expect(totals(l).balanced).toBe(true);
+    expect(l.filter((x) => x.account === '154').reduce((s, x) => s + x.debit - x.credit, 0)).toBe(0);
+  });
+  it('tiết kiệm: chênh lệch Nợ 154 / Có 632', () => {
+    const l = productionOrderLines({ materialBase: 500, conversionBase: 300, finishedBase: 900 }, acc);
+    expect(rows(l).slice(-2)).toEqual([['154', 100, 0], ['632', 0, 100]]);
+    expect(totals(l).balanced).toBe(true);
+  });
+  it('đúng chuẩn: không có dòng chênh lệch; không âm, phải là số nguyên', () => {
+    expect(productionOrderLines({ materialBase: 600, conversionBase: 300, finishedBase: 900 }, acc).some((x) => x.account === '632')).toBe(false);
+    expect(() => productionOrderLines({ materialBase: -1, conversionBase: 0, finishedBase: 0 }, acc)).toThrow();
+    expect(() => productionOrderLines({ materialBase: 1.5, conversionBase: 0, finishedBase: 0 }, acc)).toThrow();
   });
 });

@@ -365,12 +365,20 @@ TT200/TT133 charts of accounts (pure logic + tests) → e-invoice adapter design
       with the old modules; record tables on the server (migration 0034) with browser sync; zh dictionaries. E2E flows: production, quality, insight, admin-mdm.
 - Uncommitted on 18/12: `server/src/stubs/lucide-react.ts` adds the icons of the new modules (vitest aliases lucide-react to this stub).
 
-## Next (proposed 18/12, in order)
-1. Commit the lucide stub; run server tests + CI on #65 content. Update `handoff.md` (still says 29/11, "no backend").
-2. E2E flows for the ops modules without one: maintenance, service, logistics, marketing, controlling.
-3. Ops modules onto the real books: production cost and variances, controlling postings, service billing → ledger (today they are record tables + events).
-4. Frontend on the API everywhere (Phase 14 last open item): Sales/Finance http adapter, legacy suites through `run_http.sh`.
-5. Integrations still mocked: mail service (invites, resets, notification email), real e-invoice provider, VietQR/VNPay/MoMo, OIDC code exchange.
-6. Server endpoints still missing: create tenant (wizard is front end only), scheduled jobs for contract invoicing and subscription renewals (buttons today).
-7. Approvals: gates on sales orders, purchase orders, credit limit; delegation; notify the approver.
-8. Smaller: CRM hard-coded strings → i18n, zh for the older modules, Tết and adjacent holidays in `HOLIDAYS`, enable GitHub Pages.
+- [x] 18/12 production ledger (migration 0035): a finished production order posts Dr 154 / Cr 152 (material issued), Dr 154 / Cr 3388 (conversion at work-centre rates),
+      Dr 155 / Cr 154 (standard cost × good quantity), the gap to actual goes to 632 (over standard: Dr 632, saving: Cr 632). One entry per order, reversible once.
+      API `POST /api/v1/ops/production/orders/:id/post-ledger | reverse-ledger`, `GET …/ledger`; pure `productionOrderLines` in `platform/accounting/posting.js`;
+      finance manager only. Server 314 tests (38 files), vitest posting +3. Not done: button in the Production screen, Controlling postings (internal cost-centre
+      accounting, not general ledger), field-service billing to the ledger, stock moves on the server for production receipts.
+- [x] 18/12 anphu now has the 8 operations modules on the server (Vietnamese names, anphu people), `seedOpsVietnam`. E2E flows for maintenance, service, logistics,
+      marketing, controlling already existed (an earlier note here said they were missing: wrong); all 10 pass at 1512 and 390. Smoke test 27/27 against the API in session mode.
+- [x] 18/12 `main` merged with `vanvatso-erp` (unrelated histories; backup tag `backup/main-before-merge-2026-12-18`).
+
+## Next (18/12, in order)
+1. Deploy the demo at erp.vanvatso.vn with Cloudflare Tunnel (guide artifact), then run `smoke.sh` and a click-through on the real URL.
+2. Decide which `anphu` is canonical (web "An Phú Foods" vs server "Công ty CP An Phú"); then write the web-matching seed and add `anphu` to `VITE_ERP_API_TENANTS`. Until then the web uses the API for `vvs` only.
+3. Production screen: button "Post to ledger" on a finished order (calls the new endpoint, shows the entry), then the same for Service billing and Controlling if accounting wants them in the ledger.
+4. Integrations still mocked: mail service (invites, resets, notification email), real e-invoice provider, VietQR/VNPay/MoMo, OIDC code exchange.
+5. Server endpoints still missing: create tenant (wizard is front end only), scheduled jobs for contract invoicing and subscription renewals (buttons today).
+6. Approvals: gates on sales orders, purchase orders, credit limit; delegation; notify the approver.
+7. Smaller: CRM hard-coded strings → i18n, zh for the older modules, Tết and adjacent holidays in `HOLIDAYS`, enable GitHub Pages.
