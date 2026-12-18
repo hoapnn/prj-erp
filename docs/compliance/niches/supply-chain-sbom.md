@@ -19,3 +19,5 @@ Bằng chứng sinh ngày 18/12/2026 trong `evidence/`:
 **Kiểm sau khi nâng:** `tsc --noEmit` sạch; 332/332 test máy chủ qua (CSDL PostgreSQL 18 tạm trong thư mục scratch, trước và sau khi nâng đều 332/332); `openapi.json` sinh lại không đổi.
 
 **Chưa có:** quét secret, SAST (Opengrep), DAST (ZAP). Gate yêu cầu `sast_high`, `dast_high`, `secrets` ở dòng 13.
+
+**Quét bằng công cụ chuyên dụng (18/12/2026):** Trivy 0.77.0 (`evidence/trivy.json`): 0 lỗ hổng, 0 bí mật trong `package-lock.json` của web và máy chủ (phụ thuộc chạy thật). Opengrep 2.2.0 với quy tắc tự viết `tools/sast-rules/erp.yml` (`evidence/sast.sarif`, phân loại ở `evidence/sast-triage.md`): 65 phát hiện thô, 0 xác nhận. ESLint: 0 lỗi (`evidence/eslint.json`). Kiểm tải Locust 2.48 (`tools/loadtest/locustfile.py`): p95 15 ms ở 20, 43 ms ở 100, 26 ms ở 300 người dùng ảo, 0 lỗi, trên API tạm với dữ liệu mẫu nhỏ (không phải tải hợp đồng). **DAST (ZAP) chưa chạy**: máy này không có Java. Công cụ được tải về thư mục tạm, không cài vào hệ thống; bản tải chưa kiểm chữ ký sigstore.

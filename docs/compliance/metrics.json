@@ -1,9 +1,9 @@
 {
   "dep_crit_high": {
     "value": 0,
-    "evidence": "evidence/npm-audit-summary.json",
-    "tool": "npm-audit",
-    "at": "2026-12-18T00:00"
+    "evidence": "evidence/trivy.json",
+    "tool": "auto",
+    "at": "2026-12-18T16:54:23"
   },
   "openapi_doc": {
     "value": true,
@@ -14,7 +14,67 @@
   "sbom_components": {
     "value": 69,
     "evidence": "evidence/sbom.cdx.json",
-    "tool": "cyclonedx-npm",
-    "at": "2026-12-18T00:00"
+    "tool": "auto",
+    "at": "2026-12-18T16:54:23"
+  },
+  "secrets": {
+    "value": 0,
+    "evidence": "evidence/trivy.json",
+    "tool": "auto",
+    "at": "2026-12-18T16:54:23"
+  },
+  "sast_high": {
+    "value": 0,
+    "evidence": "evidence/sast-triage.md",
+    "tool": "opengrep 2.2.0 + phân loại tay (46 phát hiện thô đều là dương tính giả, xem tệp)",
+    "at": "2026-12-18T17:00"
+  },
+  "p95_ms": {
+    "value": 43.0,
+    "evidence": "evidence/locust_stats.csv",
+    "tool": "locust 2.48: 100 người dùng ảo, 45 s, API tạm trên máy phát triển, dữ liệu mẫu nhỏ; chưa phải tải hợp đồng",
+    "at": "2026-12-18T16:54:23"
+  },
+  "doc_readme_install": {
+    "value": true,
+    "evidence": "README.md",
+    "tool": "file",
+    "at": "2026-12-18T17:00"
+  },
+  "doc_runbook": {
+    "value": true,
+    "evidence": "server/deploy/RUNBOOK.md",
+    "tool": "file",
+    "at": "2026-12-18T17:00"
+  },
+  "deploy_manual_guide": {
+    "value": true,
+    "evidence": "server/deploy/RUNBOOK.md",
+    "tool": "file",
+    "at": "2026-12-18T17:00"
+  },
+  "deploy_scripted": {
+    "value": true,
+    "evidence": "server/deploy/update-demo.sh",
+    "tool": "file",
+    "at": "2026-12-18T17:00"
+  },
+  "api_versioning": {
+    "value": true,
+    "evidence": "server/openapi.json",
+    "tool": "file",
+    "at": "2026-12-18T17:00"
+  },
+  "tenant_isolation_level": {
+    "value": 1,
+    "evidence": "server/test/flow.test.ts",
+    "tool": "vitest: RLS, tenant khác không đọc, không sửa được",
+    "at": "2026-12-18T17:00"
+  },
+  "static_blocker": {
+    "value": 0,
+    "evidence": "evidence/eslint.json",
+    "tool": "eslint (lỗi = blocker) + opengrep đã phân loại (evidence/sast-triage.md)",
+    "at": "2026-12-18T17:10"
   }
 }

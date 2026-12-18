@@ -1,0 +1,65 @@
+# Quy tắc SAST tự viết cho Vạn Vật Số ERP (không dùng rule của Semgrep). Mức error = High.
+rules:
+  - id: erp-js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval hoặc new Function chạy mã tùy ý
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: erp-js-exec-dynamic
+    languages: [javascript, typescript]
+    severity: ERROR
+    paths:
+      exclude: [scripts, tools]
+    message: child_process với chuỗi lệnh động có thể bị chèn lệnh
+    patterns:
+      - pattern-either:
+          - pattern: child_process.exec($CMD, ...)
+          - pattern: child_process.execSync($CMD, ...)
+          - pattern: cp.exec($CMD, ...)
+          - pattern: cp.execSync($CMD, ...)
+      - pattern-not: child_process.exec("...", ...)
+  - id: erp-sql-template-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Truy vấn SQL ghép chuỗi động; phải dùng tham số $1, $2
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query($A + $B, ...)
+  - id: erp-react-dangerous-html
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: dangerouslySetInnerHTML có thể gây XSS nếu nội dung không được làm sạch
+    pattern: <$T dangerouslySetInnerHTML={...} />
+  - id: erp-dom-innerhtml
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Gán innerHTML hoặc outerHTML, document.write có thể gây XSS
+    pattern-either:
+      - pattern: $E.innerHTML = $X
+      - pattern: $E.outerHTML = $X
+      - pattern: document.write(...)
+  - id: erp-tls-verify-off
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Tắt kiểm chứng chứng chỉ TLS
+    pattern-either:
+      - pattern: "{..., rejectUnauthorized: false, ...}"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: erp-weak-random-token
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Math.random không an toàn để sinh token hoặc mật khẩu; dùng crypto.randomBytes
+    pattern: Math.random()
+  - id: erp-hardcoded-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Chuỗi bí mật nằm cứng trong mã
+    patterns:
+      - pattern-either:
+          - pattern: const $K = "..."
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^(password|passwd|secret|api_?key|token|private_?key)$
+      - pattern-not: const $K = ""
