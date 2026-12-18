@@ -44,6 +44,6 @@ const maintain = () => dailyMaintenance(db).then((r) => console.log('maintenance
 maintain();
 const maintTimer = setInterval(maintain, 24 * 3600e3);
 const port = Number(process.env.PORT || 3000);
-await app.listen({ port, host: '0.0.0.0' });
+await app.listen({ port, host: process.env.ERP_HOST || '0.0.0.0' }); // ERP_HOST=127.0.0.1 khi chạy sau nginx/tunnel
 console.log(`API http://localhost:${port}/api/v1 (đăng nhập: ${authMode})`);
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { clearInterval(timer); clearInterval(fxTimer); clearInterval(maintTimer); await app.close(); await db.end(); process.exit(0); });
