@@ -1,0 +1,16 @@
+export default {
+  title: 'Vạn Vật Số ERP',
+  subtitle: 'Đăng nhập vào tổ chức của bạn',
+  organization: 'Tổ chức',
+  choose: 'Chọn tài khoản tại {org}',
+  operator: 'Vận hành',
+  invited: 'đã được mời, chưa đăng nhập',
+  trialEnds: 'Dùng thử đến {date}',
+  suspendedTitle: 'Tổ chức này đang bị khoá',
+  suspendedText: '{reason}. Mọi người vẫn đăng nhập để xem và xuất dữ liệu; không tạo được gì mới cho đến khi hoá đơn được thanh toán.',
+  status: { active: 'Đang hoạt động', trial: 'Dùng thử', suspended: 'Bị khoá' },
+  sso: { google: 'Tiếp tục với Google', microsoft: 'Tiếp tục với Microsoft' },
+  soon: 'sắp có',
+  ssoSoon: 'Đăng nhập bằng Google và Microsoft sẽ có ở bản sau',
+  note: 'Đăng nhập demo: chọn một người mẫu bất kỳ để xem ERP với vai trò của họ. Dữ liệu chỉ nằm trong trình duyệt này.',
+};

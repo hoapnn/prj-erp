@@ -1,0 +1,23 @@
+# /etc/systemd/system/erp-api.service
+[Unit]
+Description=Van Vat So ERP API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=erp
+Group=erp
+WorkingDirectory=/opt/erp/prj-erp/server
+EnvironmentFile=/etc/erp/erp-api.env
+ExecStart=/usr/bin/npx tsx src/server.ts
+Restart=on-failure
+RestartSec=3
+# Hạn chế quyền của tiến trình
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

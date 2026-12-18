@@ -1,0 +1,21 @@
+// Chinese (zh) texts of the Logistics module; keys follow messages.js
+export default {
+  name: '物流',
+  'nav.dashboard': '概览', 'nav.stock': '库存与批次', 'nav.picking': '拣货', 'nav.counts': '循环盘点', 'nav.transport': '运输',
+  'col.number': '编号', 'col.customer': '客户', 'col.lot': '批次', 'col.bin': '库位', 'col.qty': '数量', 'col.expiry': '有效期', 'col.status': '状态', 'col.promised': '承诺日期', 'col.date': '日期',
+  'stock.ok': '可用', 'stock.quarantine': '隔离', 'stock.blocked': '冻结',
+  'stock.title': '库存与批次', 'stock.subtitle': '按批次和库位显示，含有效期和隔离状态。点击批次可双向追溯。', 'stock.receive': '收货', 'stock.suggest': '上架建议：库位 {bin}（剩余 {free}）。', 'stock.binHint': '留空则采用建议库位',
+  'sh.planned': '已计划', 'sh.loaded': '已装车', 'sh.on_route': '在途', 'sh.delivered': '已送达', 'sh.failed': '送达失败',
+  'order.open': '待拣', 'order.backorder': '欠交', 'order.picked': '已拣',
+  'trip.planned': '已计划', 'trip.on_route': '在途', 'trip.done': '已完成',
+  'dash.title': '物流概览', 'dash.subtitle': '库存价值、临近有效期的批次、欠交订单、在途货运和到期的盘点。',
+  'dash.value': '库存价值', 'dash.near': '即将过期的批次（60 天）', 'dash.back': '欠交订单', 'dash.live': '在途货运', 'dash.counts': '到期盘点', 'dash.expiring': '应优先销售的批次', 'dash.road': '在途', 'dash.none': '这里没有内容。',
+  'trace.title': '追溯', 'trace.sum': '入 {i}，出 {o}', 'trace.backward': '来源', 'trace.forward': '去向',
+  'pick.title': '拣货', 'pick.subtitle': '按最早到期（FEFO）或最早入库（FIFO）选批次。隔离和过期的批次会被跳过。',
+  'pick.rule': '规则', 'pick.orders': '订单', 'pick.wave': '波次拣货单', 'pick.alloc': '分配', 'pick.pick': '拣选订单', 'pick.short': '缺 {n}', 'pick.waveEmpty': '勾选订单以生成一张拣货单。',
+  'cnt.title': '循环盘点', 'cnt.subtitle': 'A 类每 30 天，B 类每 90 天，C 类每 180 天。差异价值超过 {limit} 时需经理批准。',
+  'cnt.due': '现在到期', 'cnt.history': '盘点记录', 'cnt.none': '暂无。', 'cnt.system': '系统数', 'cnt.counted': '盘点数', 'cnt.post': '过账盘点', 'cnt.diff': '差异', 'cnt.value': '价值', 'cnt.approve': '批准', 'cnt.review': '等待批准', 'cnt.posted': '已过账',
+  'tms.title': '运输', 'tms.subtitle': '按重量和体积配载，从仓库出发排定停靠顺序，调度并电子签收。',
+  'tms.plan': '规划行程', 'tms.planned': '已规划 {trips} 个行程，{left} 个货运装不下。', 'tms.trips': '行程', 'tms.noTrips': '暂无行程。',
+  'tms.vehicle': '车辆', 'tms.driver': '司机', 'tms.stops': '停靠点', 'tms.dispatch': '调度发车', 'tms.shipments': '货运', 'tms.pod': '签收凭证', 'tms.receiver': '收货人', 'tms.complete': '数量齐全且无损', 'tms.confirm': '确认送达', 'tms.fail': '送达失败',
+};
