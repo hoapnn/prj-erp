@@ -221,7 +221,7 @@ export default function AdminBilling({ onNavigate }) {
             ].map(([k, v], i) => (
               <div key={k} className="min-w-0 rounded-2xl bg-white/70 px-3.5 py-2.5 ring-1 ring-black/[.04]">
                 <dt className="truncate text-[11.5px] font-medium text-ink-4">{k}</dt>
-                <dd className={cx('mt-0.5 truncate text-[15px] font-bold tracking-[-0.01em] tabular-nums', i === 2 && late.length ? 'text-[#c83e3e]' : 'text-ink')} title={v}>{v}</dd>
+                <dd className={cx('mt-0.5 truncate text-[15px] font-bold tracking-[-0.01em] tabular-nums', i === 2 && late.length ? 'text-[#bc3a3a]' : 'text-ink')} title={v}>{v}</dd>
               </div>
             ))}
           </dl>

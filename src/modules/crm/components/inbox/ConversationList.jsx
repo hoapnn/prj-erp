@@ -106,7 +106,7 @@ export default function ConversationList({ items, channels, counts, activeId, on
                   </span>
                   {warn && (
                     // `relative` keeps the sr-only text inside the list's clipping box (it used to stretch the page scroll)
-                    <span title={warn} className="relative shrink-0 text-[#d9922b]">
+                    <span title={warn} className="relative shrink-0 text-[#8d5e1b]">
                       <Clock size={13} strokeWidth={2.4} />
                       <span className="sr-only">{warn}</span>
                     </span>

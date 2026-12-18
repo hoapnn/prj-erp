@@ -14,7 +14,7 @@ Bằng chứng sinh ngày 18/12/2026 trong `evidence/`:
 |---|---|---|---|
 | Máy chủ, bản chạy thật | trước: 2 High | `fastify` 5.2.1 → 5.12.10; `zod` 3.24.1 → 4.6.7 | **Đã xử lý**; `npm audit --omit=dev` = 0 lỗ hổng. Zod 4 cần sửa 3 chỗ `z.record` (phải khai kiểu khoá) và một chỗ kiểu `err` |
 | Web, bản chạy thật | — | không có | |
-| Chỉ công cụ phát triển (web + máy chủ) | 3 Critical | `vite`, `vitest`, `tinypool` | Không vào bản chạy thật; còn lại, nâng `vitest` 5.1.2 / `vite` 8.4.4 khi tiện |
+| Công cụ phát triển (web + máy chủ) | trước: 3 Critical | `vite` 5.4 → 8.4.4, `vitest` 2.1.9 → 5.1.2, `@vitejs/plugin-react` 6, `vite-plugin-singlefile` | **Đã xử lý**; còn 2 mức low (web) và 2 mức moderate (máy chủ), không có High/Critical. Máy chủ phải cài với `--legacy-peer-deps` vì peer tùy chọn của vitest 5 đòi `@types/node` khác |
 
 **Kiểm sau khi nâng:** `tsc --noEmit` sạch; 332/332 test máy chủ qua (CSDL PostgreSQL 18 tạm trong thư mục scratch, trước và sau khi nâng đều 332/332); `openapi.json` sinh lại không đổi.
 

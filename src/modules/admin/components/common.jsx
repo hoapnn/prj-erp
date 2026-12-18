@@ -54,7 +54,7 @@ export function MfaBadge({ on }) {
   const { t } = useI18n();
   const Icon = on ? ShieldCheck : ShieldOff;
   return (
-    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-medium', on ? 'text-brand-700' : 'text-[#b9741a]')}>
+    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-medium', on ? 'text-brand-700' : 'text-[#935c14]')}>
       <Icon size={13} strokeWidth={2.2} /> {t(on ? 'admin.mfa.on' : 'admin.mfa.off')}
     </span>
   );

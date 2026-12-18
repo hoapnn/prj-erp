@@ -119,7 +119,7 @@ export default function DeptDetail({ dept, kids, counts, onSelect, onNavigate })
     return (
       <span className="flex min-w-0 items-center gap-2">
         {canOpenUsers ? (
-          <button type="button" onClick={() => onNavigate('admin-users', { user: u.id })} aria-label={t('adminOrg.detail.openProfile', { name: u.name })} className="min-w-0 rounded-lg text-left outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-brand-400/70">
+          <button type="button" onClick={() => onNavigate('admin-users', { user: u.id })} title={t('adminOrg.detail.openProfile', { name: u.name })} className="min-w-0 rounded-lg text-left outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-brand-400/70">
             {cell}
           </button>
         ) : (

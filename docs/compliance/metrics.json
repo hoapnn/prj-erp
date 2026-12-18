@@ -1,6 +1,6 @@
 {
   "dep_crit_high": {
-    "value": 8,
+    "value": 0,
     "evidence": "evidence/npm-audit-summary.json",
     "tool": "npm-audit",
     "at": "2026-12-18T00:00"

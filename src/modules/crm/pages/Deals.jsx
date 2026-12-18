@@ -33,7 +33,7 @@ function DealCard({ d, contact, onDragStart, onMove, onOpen, dragging, canEdit, 
       </div>
       <div className="mt-3 flex items-center justify-between">
         <span className="text-[15px] font-bold tracking-[-0.02em] text-ink tabular-nums">{fmtK(d.value, 1)}</span>
-        <span className={cx('flex items-center gap-1 text-[11px] font-semibold', won ? 'text-brand-700' : dd < 0 ? 'text-[#d64545]' : dd <= 7 ? 'text-[#d9822b]' : 'text-ink-4')}>
+        <span className={cx('flex items-center gap-1 text-[11px] font-semibold', won ? 'text-brand-700' : dd < 0 ? 'text-[#ba3c3c]' : dd <= 7 ? 'text-[#975a1e]' : 'text-ink-4')}>
           <CalendarDays size={11} strokeWidth={2.4} />
           {won ? `Won ${fmtShort(d.close)}` : fmtShort(d.close)}
         </span>

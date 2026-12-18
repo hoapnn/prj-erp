@@ -233,7 +233,7 @@ export default function AdminUsers({ onNavigate, params }) {
         <Tile
           label={t('adminUsers.tiles.noMfa')}
           value={
-            <span className={cx('inline-flex items-center gap-1.5', noMfa > 0 && 'text-[#b9741a]')}>
+            <span className={cx('inline-flex items-center gap-1.5', noMfa > 0 && 'text-[#935c14]')}>
               {noMfa > 0 && <ShieldOff size={15} strokeWidth={2.3} />}
               {fmt.number(noMfa)}
             </span>
@@ -487,7 +487,7 @@ export default function AdminUsers({ onNavigate, params }) {
                             <span className="flex items-start gap-1.5">
                               {statusCell(u)}
                               {!cols.mfa && u.status === 'active' && !u.mfa && (
-                                <span title={t('admin.mfa.off')} aria-label={t('admin.mfa.off')} role="img" className="mt-[3px] text-[#b9741a]">
+                                <span title={t('admin.mfa.off')} aria-label={t('admin.mfa.off')} role="img" className="mt-[3px] text-[#935c14]">
                                   <ShieldOff size={13} strokeWidth={2.3} />
                                 </span>
                               )}

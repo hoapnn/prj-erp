@@ -340,7 +340,7 @@ export default function Contacts({ onNavigate, params }) {
                       <span className="mt-2 flex flex-wrap items-center gap-1.5">
                         <Pill tone={statusOf(c)[1]}>{statusOf(c)[0]}</Pill>
                         <Pill tone={SOURCE_TONE[c.source] || 'grey'}>{cap(c.source)}</Pill>
-                        <span className={cx('ml-auto text-[11.5px] font-medium', -dayDiff(c.lastContact) >= 10 ? 'text-[#d64545]' : 'text-ink-4')}>{ago(c.lastContact)}</span>
+                        <span className={cx('ml-auto text-[11.5px] font-medium', -dayDiff(c.lastContact) >= 10 ? 'text-[#ba3c3c]' : 'text-ink-4')}>{ago(c.lastContact)}</span>
                       </span>
                     </span>
                   </button>
@@ -400,7 +400,7 @@ export default function Contacts({ onNavigate, params }) {
                             {givenName(repById(c.owner))}
                           </span>
                         </td>
-                        <td className={cx('whitespace-nowrap px-3 py-2.5 font-medium', days >= 10 ? 'text-[#d64545]' : 'text-ink-3')}>{ago(c.lastContact)}</td>
+                        <td className={cx('whitespace-nowrap px-3 py-2.5 font-medium', days >= 10 ? 'text-[#ba3c3c]' : 'text-ink-3')}>{ago(c.lastContact)}</td>
                         <td className="px-3 py-2.5 text-right font-bold tabular-nums text-ink max-lg:rounded-r-xl">{openByContact[c.id] ? fmtK(openByContact[c.id], 1) : <span className="font-medium text-ink-4">—</span>}</td>
                         <td className="hidden rounded-r-xl pr-2 text-ink-4 lg:table-cell">
                           <ChevronRight size={15} className="opacity-0 transition group-hover:opacity-100" />

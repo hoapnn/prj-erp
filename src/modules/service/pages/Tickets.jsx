@@ -97,7 +97,7 @@ export default function Tickets({ params }) {
         <DataTable exportName="tickets.csv" search={(x) => `${x.number} ${x.title} ${serial(x.unit)}`} rows={tickets} onRow={(x) => setOpen(x.id)} columns={[
           { key: 'number', label: t('service.col.number') }, { key: 'serial', label: t('service.col.serial'), get: (x) => serial(x.unit) }, { key: 'title', label: t('service.col.title') },
           { key: 'priority', label: t('service.col.priority'), render: (x) => <Status map={PRIO} value={x.priority} /> }, { key: 'cover', label: t('service.col.cover'), render: (x) => <Status map={COVER} value={x.cover} /> },
-          { key: 'dueAt', label: t('service.col.due'), get: (x) => x.dueAt, render: (x) => { const e = escalation(x, now); return <span className={e === 2 ? 'font-semibold text-red-600' : e === 1 ? 'font-semibold text-amber-600' : ''}>{x.dueAt.slice(5, 10)} {x.dueAt.slice(11, 16)}</span>; } },
+          { key: 'dueAt', label: t('service.col.due'), get: (x) => x.dueAt, render: (x) => { const e = escalation(x, now); return <span className={e === 2 ? 'font-semibold text-red-700' : e === 1 ? 'font-semibold text-amber-700' : ''}>{x.dueAt.slice(5, 10)} {x.dueAt.slice(11, 16)}</span>; } },
           { key: 'status', label: t('service.col.status'), render: (x) => <Status map={STATUS} value={x.status} /> },
         ]} />
       </div>

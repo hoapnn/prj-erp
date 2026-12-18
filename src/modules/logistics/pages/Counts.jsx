@@ -34,7 +34,7 @@ export default function Counts() {
       <p className="mb-2 mt-6 text-[13px] font-bold text-ink">{t('logistics.cnt.history')}</p>
       <DataTable rows={counts} empty={t('logistics.cnt.none')} columns={[
         { key: 'at', label: t('logistics.col.date') }, { key: 'sku', label: 'SKU' }, { key: 'lot', label: t('logistics.col.lot') }, { key: 'system', label: t('logistics.cnt.system'), right: true }, { key: 'counted', label: t('logistics.cnt.counted'), right: true },
-        { key: 'diff', label: t('logistics.cnt.diff'), right: true, render: (c) => <span className={c.diff < 0 ? 'text-red-600' : ''}>{c.diff} ({c.pct}%)</span> },
+        { key: 'diff', label: t('logistics.cnt.diff'), right: true, render: (c) => <span className={c.diff < 0 ? 'text-red-700' : ''}>{c.diff} ({c.pct}%)</span> },
         { key: 'value', label: t('logistics.cnt.value'), right: true, render: (c) => money(c.value) },
         { key: 'status', label: t('logistics.col.status'), render: (c) => (c.status === 'review' ? (access.can('logistics', 'counts', 'approve') ? <Btn variant="soft" onClick={() => act.approveCount(c.id)}>{t('logistics.cnt.approve')}</Btn> : <Pill tone="amber">{t('logistics.cnt.review')}</Pill>) : <Pill tone="green">{t('logistics.cnt.posted')}</Pill>) },
       ]} />

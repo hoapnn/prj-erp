@@ -211,14 +211,14 @@ export function Avatar({ name: rawName, size = 32, className, me = false }) {
 }
 
 const TONES = {
-  high: 'bg-[#fdecec] text-[#d24545]',
-  medium: 'bg-[#fdf3dc] text-[#c98a12]',
+  high: 'bg-[#fdecec] text-[#ba3d3d]',
+  medium: 'bg-[#fdf3dc] text-[#8c600c]',
   low: 'bg-[#eef0ef] text-ink-3',
   green: 'bg-brand-50 text-brand-700',
   blue: 'bg-[#eaf0fd] text-[#4361c9]',
   violet: 'bg-[#f2ecfc] text-[#7c4dc9]',
-  amber: 'bg-[#fdf3dc] text-[#b97c0c]',
-  red: 'bg-[#fdecec] text-[#d24545]',
+  amber: 'bg-[#fdf3dc] text-[#8e5f09]',
+  red: 'bg-[#fdecec] text-[#ba3d3d]',
   grey: 'bg-[#eef0ef] text-ink-3',
 };
 export function Pill({ tone = 'grey', children, className }) {

@@ -40,8 +40,8 @@ export default function Budget({ params }) {
         <DataTable exportName="budget.csv" rows={rows} onRow={can ? (b) => setEdit(b) : undefined} columns={[
           { key: 'centre', label: t('controlling.col.centre'), get: (b) => nm(b.centre) }, { key: 'category', label: t('controlling.col.category'), get: (b) => t(`controlling.cat.${b.category}`) },
           { key: 'budget', label: t('controlling.col.budget'), right: true, render: (b) => money(b.budget) }, { key: 'actual', label: t('controlling.col.actual'), right: true, render: (b) => money(b.actual) }, { key: 'committed', label: t('controlling.col.committed'), right: true, render: (b) => money(b.committed) },
-          { key: 'available', label: t('controlling.col.available'), right: true, render: (b) => <span className={b.available < 0 ? 'font-semibold text-red-600' : ''}>{money(b.available)}</span> },
-          { key: 'v', label: t('controlling.col.variance'), right: true, get: (b) => b.v.pct ?? 0, render: (b) => <span className={b.v.favourable ? 'text-green-700' : 'text-red-600'}>{b.v.pct == null ? '—' : `${b.v.pct > 0 ? '+' : ''}${b.v.pct}%`}</span> },
+          { key: 'available', label: t('controlling.col.available'), right: true, render: (b) => <span className={b.available < 0 ? 'font-semibold text-red-700' : ''}>{money(b.available)}</span> },
+          { key: 'v', label: t('controlling.col.variance'), right: true, get: (b) => b.v.pct ?? 0, render: (b) => <span className={b.v.favourable ? 'text-green-700' : 'text-red-700'}>{b.v.pct == null ? '—' : `${b.v.pct > 0 ? '+' : ''}${b.v.pct}%`}</span> },
         ]} />
       </div>
       <RecordModal open={create || !!edit} onClose={() => (setCreate(false), setEdit(null))} title={t('controlling.bud.new')} value={edit || { centre: s.centres[0]?.id, category: 'travel' }} onSave={act.saveBudget}

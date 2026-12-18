@@ -85,7 +85,7 @@ export default function Dashboard({ onNavigate }) {
                       <span className="block truncate text-[13px] font-semibold text-ink">{x.key} · {x.title}</span>
                       <span className="text-[11.5px] text-ink-4">{m.byId[x.project]?.name} · {t(TASK_STATUS[x.status][0])}</span>
                     </span>
-                    {x.due && <span className={cx('shrink-0 text-[12px] font-semibold', isOverdue(x) ? 'text-[#d64545]' : 'text-ink-3')}>{isOverdue(x) ? t('projects.task.overdue', { n: -dayDiff(x.due) }) : fmtDay(x.due)}</span>}
+                    {x.due && <span className={cx('shrink-0 text-[12px] font-semibold', isOverdue(x) ? 'text-[#ba3c3c]' : 'text-ink-3')}>{isOverdue(x) ? t('projects.task.overdue', { n: -dayDiff(x.due) }) : fmtDay(x.due)}</span>}
                   </button>
                 </li>
               ))}
@@ -162,7 +162,7 @@ export default function Dashboard({ onNavigate }) {
                         <span className="text-[11.5px] text-ink-4">{m.byId[x.project]?.code} · {m.byId[x.project]?.name}</span>
                       </span>
                     </span>
-                    <span className={cx('shrink-0 text-[12px] font-semibold', dayDiff(x.due) < 0 ? 'text-[#d64545]' : 'text-ink-3')}>{dayDiff(x.due) < 0 ? t('projects.milestone.late', { n: -dayDiff(x.due) }) : fmtDay(x.due)}</span>
+                    <span className={cx('shrink-0 text-[12px] font-semibold', dayDiff(x.due) < 0 ? 'text-[#ba3c3c]' : 'text-ink-3')}>{dayDiff(x.due) < 0 ? t('projects.milestone.late', { n: -dayDiff(x.due) }) : fmtDay(x.due)}</span>
                   </button>
                 </li>
               ))}

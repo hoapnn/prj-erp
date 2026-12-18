@@ -71,14 +71,14 @@ export default function AdminModules({ onNavigate }) {
             ].map(([k, v], i) => (
               <div key={k} className="min-w-0 rounded-2xl bg-white/70 px-3.5 py-2.5 ring-1 ring-black/[.04]">
                 <dt className="truncate text-[11.5px] font-medium text-ink-4">{k}</dt>
-                <dd className="mt-0.5 truncate text-[15px] font-bold tracking-[-0.01em] text-ink tabular-nums" title={v}>
-                  {v}
-                </dd>
-                {i === 2 && (
+                <dd className="mt-0.5 text-[15px] font-bold tracking-[-0.01em] text-ink tabular-nums">
+                  <span className="block truncate" title={v}>{v}</span>
+                  {i === 2 && (
                   <div className="mt-1.5 h-[5px] overflow-hidden rounded-full bg-[#e6eae8]">
                     <div className="h-full rounded-full" style={{ width: `${Math.min(100, seats.totals.pct)}%`, background: seatTone({ near: seats.totals.pct >= 90, over: seats.totals.pct > 100 }) }} />
                   </div>
-                )}
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

@@ -8,8 +8,8 @@ Mọi dòng trích từ nguồn thứ cấp (tin pháp luật, blog) mang cờ `
 | Hóa đơn điện tử, kế toán, thuế | Cần đối chiếu luật; module e-invoice mới là bản giả lập | [einvoice-accounting-tax.md](einvoice-accounting-tax.md) | Đối chiếu NĐ 254/2026; thay adapter giả lập bằng nhà cung cấp thật |
 | Lưu trữ dữ liệu trong nước, chuyển ra nước ngoài | Chưa xác nhận | [data-localization.md](data-localization.md) | Xác nhận nơi đặt dữ liệu; luật sư rà soát |
 | Thanh toán (VietQR, VNPay, MoMo; thẻ) | Ngoài phạm vi PCI DSS hiện tại | [payments-pci.md](payments-pci.md) | Giữ dữ liệu thẻ ngoài hệ thống; đánh giá lại trước khi bật cổng thật |
-| Chuỗi cung ứng phần mềm: SBOM, giấy phép, lỗ hổng | Có bằng chứng; **2 High ở bản chạy thật** | [supply-chain-sbom.md](supply-chain-sbom.md) | Nâng `fastify`, `zod`; chạy quét theo chu kỳ |
-| Khả năng truy cập (WCAG) | axe: 0 lỗi trên 5 màn hình sau khi sửa; **chưa kết luận AA** | [accessibility.md](accessibility.md) | Quét hết module, kiểm tay, rồi ghi `wcag_level` |
+| Chuỗi cung ứng phần mềm: SBOM, giấy phép, lỗ hổng | Có bằng chứng; không còn High/Critical | [supply-chain-sbom.md](supply-chain-sbom.md) | Đặt chu kỳ quét (CI) |
+| Khả năng truy cập (WCAG) | axe: 0 lỗi trên 130 trang (sáng/tối); **chưa kết luận AA** | [accessibility.md](accessibility.md) | Kiểm tay, quét điện thoại, rồi ghi `wcag_level` |
 | AI (ISO/IEC 42001) | Không áp dụng hiện tại | [ai-42001.md](ai-42001.md) | Mở lại khi thêm tính năng AI |
 | EU CRA | Không áp dụng (chỉ bán tại VN) | mục dưới | Mở lại nếu bán sang EU |
 | IoT | Đã gỡ khỏi `components` (ERP không kèm thiết bị) | `project.json` | Mở lại khi có thiết bị; khai `iot_category`, thời hạn hỗ trợ |

@@ -33,7 +33,7 @@ export default function ReceiveModal({ order: o, open, onClose }) {
       subtitle={t('procurement.receive.subtitle')}
       footer={
         <>
-          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}
+          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}
           <Btn variant="soft" onClick={onClose}>{t('procurement.cancel')}</Btn>
           <Btn onClick={post}>{t('procurement.receive.post')}</Btn>
         </>

@@ -76,7 +76,7 @@ export default function Depreciation() {
           </>
         }
       />
-      {err && <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] font-semibold text-[#c83e3e]" role="alert">{err}</p>}
+      {err && <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] font-semibold text-[#bc3a3a]" role="alert">{err}</p>}
       <Reveal i={1} className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card className="min-w-0 p-5">
           <CardTitle title={t('assets.dep.preview', { period: next })} subtitle={future ? t('assets.dep.future') : t('assets.dep.previewSub', { count: preview.lines.length, total: money.fmt(preview.total) })} />

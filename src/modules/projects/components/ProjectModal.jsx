@@ -54,7 +54,7 @@ export default function ProjectModal({ open, onClose, project, fromDeal, onSaved
   };
   const fromDealObj = fromDeal && deals.find((x) => x.id === fromDeal);
   return (
-    <Modal open={open} onClose={onClose} width={720} title={project ? t('projects.project.edit', { number: project.number }) : t('projects.project.new')} subtitle={fromDealObj ? t('projects.project.fromDeal', { name: `${fromDealObj.company} · ${fromDealObj.name}` }) : undefined} footer={<>{err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}<Btn variant="soft" onClick={onClose}>{t('projects.cancel')}</Btn><Btn onClick={save}>{t('projects.save')}</Btn></>}>
+    <Modal open={open} onClose={onClose} width={720} title={project ? t('projects.project.edit', { number: project.number }) : t('projects.project.new')} subtitle={fromDealObj ? t('projects.project.fromDeal', { name: `${fromDealObj.company} · ${fromDealObj.name}` }) : undefined} footer={<>{err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}<Btn variant="soft" onClick={onClose}>{t('projects.cancel')}</Btn><Btn onClick={save}>{t('projects.save')}</Btn></>}>
       <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
         <Field label={t('projects.project.name')}>
           <input value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value, code: project || s.codeTouched ? s.code : codeFrom(e.target.value) }))} className={inputCls} aria-label={t('projects.project.name')} />

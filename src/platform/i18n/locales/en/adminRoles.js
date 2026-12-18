@@ -33,6 +33,7 @@ export default {
   },
   matrix: {
     title: 'Permissions',
+    scroll: 'Permission matrix (scrolls sideways)',
     text: 'View is needed for anything else on a resource.',
     resource: 'Resource',
     all: 'All',

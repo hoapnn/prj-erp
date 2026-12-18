@@ -38,7 +38,7 @@ function OrderModal({ id, onClose }) {
         </div>
       }>
       <div className="grid gap-4">
-        <div className="flex items-center gap-2"><Status map={MO_STATUS} value={o.status} />{short.length > 0 && o.status !== 'done' && <span className="text-[12.5px] font-semibold text-[#b4532a]">{t('production.order.shortList', { list: short.map((x) => `${nm(x.item)?.sku} −${x.short}`).join(', ') })}</span>}</div>
+        <div className="flex items-center gap-2"><Status map={MO_STATUS} value={o.status} />{short.length > 0 && o.status !== 'done' && <span className="text-[12.5px] font-semibold text-[#a94e27]">{t('production.order.shortList', { list: short.map((x) => `${nm(x.item)?.sku} −${x.short}`).join(', ') })}</span>}</div>
         <div>
           <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-ink-4">{t('production.order.materials')}</p>
           <table className="w-full text-[12.5px]"><tbody>{need.map((l) => (
@@ -88,7 +88,7 @@ export default function Orders({ params }) {
             { key: 'item', label: t('production.col.item'), get: (o) => nm(o.item)?.name },
             { key: 'qty', label: t('production.col.qty'), right: true },
             { key: 'start', label: t('production.plan.start'), render: (o) => fmtShort(o.start) },
-            { key: 'due', label: t('production.col.due'), render: (o) => <span className={o.due < TODAY_ISO && !['done', 'cancelled'].includes(o.status) ? 'font-semibold text-[#b4532a]' : ''}>{fmtShort(o.due)}</span> },
+            { key: 'due', label: t('production.col.due'), render: (o) => <span className={o.due < TODAY_ISO && !['done', 'cancelled'].includes(o.status) ? 'font-semibold text-[#a94e27]' : ''}>{fmtShort(o.due)}</span> },
             { key: 'status', label: t('production.col.status'), get: (o) => t(MO_STATUS[o.status][0]), render: (o) => <Status map={MO_STATUS} value={o.status} /> },
           ]}
         />

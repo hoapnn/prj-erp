@@ -7,12 +7,12 @@ import { cx } from '../../../ui/ui';
 import { DOC_STATUS, extOf } from '../store';
 
 const EXT = {
-  pdf: [FileText, 'bg-[#fdecec] text-[#c83e3e]'],
+  pdf: [FileText, 'bg-[#fdecec] text-[#bc3a3a]'],
   docx: [FileText, 'bg-[#eaf0fd] text-[#3f5fc4]'],
   doc: [FileText, 'bg-[#eaf0fd] text-[#3f5fc4]'],
   xlsx: [FileSpreadsheet, 'bg-[#e8f5ee] text-[#1f7d52]'],
   csv: [FileSpreadsheet, 'bg-[#e8f5ee] text-[#1f7d52]'],
-  pptx: [Presentation, 'bg-[#fdf0e6] text-[#c0602a]'],
+  pptx: [Presentation, 'bg-[#fdf0e6] text-[#a55224]'],
   png: [FileImage, 'bg-[#f2ecfc] text-[#7c4dc9]'],
   jpg: [FileImage, 'bg-[#f2ecfc] text-[#7c4dc9]'],
   jpeg: [FileImage, 'bg-[#f2ecfc] text-[#7c4dc9]'],
@@ -29,7 +29,7 @@ export function FileBadge({ file, size = 36 }) {
 }
 
 // The module's accent is graphite, so "green" means a real green here (Pill's green follows the accent)
-const TONE = { green: 'bg-[#e6f4ec] text-[#1d7a4c]', amber: 'bg-[#fdf3dc] text-[#b97c0c]', red: 'bg-[#fdecec] text-[#d24545]', grey: 'bg-[#eef0ef] text-ink-3' };
+const TONE = { green: 'bg-[#e6f4ec] text-[#1d7a4c]', amber: 'bg-[#fdf3dc] text-[#8e5f09]', red: 'bg-[#fdecec] text-[#ba3d3d]', grey: 'bg-[#eef0ef] text-ink-3' };
 export function Tag({ tone = 'grey', children }) {
   return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-semibold', TONE[tone] || TONE.grey)}>{children}</span>;
 }

@@ -1,0 +1,39 @@
+{
+  "tool": "iso_gate",
+  "target": "core",
+  "release": false,
+  "project": "Vạn Vật Số ERP",
+  "version": "1.0.0",
+  "commit": "f146464595c322042fcb31beb7c80846a796bfc5",
+  "time": "2026-12-18T15:03:25",
+  "result": "FAIL",
+  "counts": {
+    "PASS": 2,
+    "FAIL": 2,
+    "WARN": 0,
+    "INFO": 0
+  },
+  "items": [
+    {
+      "status": "PASS",
+      "check": "CORE project.json",
+      "detail": "Vạn Vật Số ERP 1.0.0 - software, infra"
+    },
+    {
+      "status": "PASS",
+      "check": "CORE câu chữ về ISO",
+      "detail": "không có câu khẳng định 'đạt/chứng nhận ISO'"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE DPIA",
+      "detail": "thiếu privacy/dpia.md"
+    },
+    {
+      "status": "FAIL",
+      "check": "CORE privacy policy VN",
+      "detail": "thiếu docs/compliance/privacy/policy-VN.md"
+    }
+  ],
+  "evidence": []
+}

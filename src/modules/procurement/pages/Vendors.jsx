@@ -56,7 +56,7 @@ export default function Vendors({ onNavigate }) {
                 {[['open', st.open, false], ['spend', money(st.spend), false], ['owed', money(st.owed), st.owed > 0]].map(([k, val, warn]) => (
                   <button key={k} type="button" onClick={() => onNavigate(k === 'owed' ? 'procurement-bills' : 'procurement-orders')} className="rounded-xl bg-soft px-2.5 py-2 text-left hover:bg-black/[.04]">
                     <span className="block text-[10.5px] font-semibold text-ink-4">{t(`procurement.vendors.${k}`)}</span>
-                    <span className={`block truncate text-[13px] font-bold tabular-nums ${warn ? 'text-[#b4532a]' : 'text-ink'}`}>{val}</span>
+                    <span className={`block truncate text-[13px] font-bold tabular-nums ${warn ? 'text-[#a94e27]' : 'text-ink'}`}>{val}</span>
                   </button>
                 ))}
               </div>

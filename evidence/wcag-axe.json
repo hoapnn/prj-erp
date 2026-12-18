@@ -1,57 +1,8 @@
 {
  "tool": "axe-core 4 (wcag2a, wcag2aa, wcag21a, wcag21aa)",
- "at": "2026-12-18T07:18:51.255Z",
- "note": "Tự động chỉ bắt được một phần lỗi WCAG; không thay cho kiểm thủ công",
- "results": [
-  {
-   "page": "login",
-   "scheme": "light",
-   "violations": []
-  },
-  {
-   "page": "home",
-   "scheme": "light",
-   "violations": []
-  },
-  {
-   "page": "crm-deals",
-   "scheme": "light",
-   "violations": []
-  },
-  {
-   "page": "sales-orders",
-   "scheme": "light",
-   "violations": []
-  },
-  {
-   "page": "admin-users",
-   "scheme": "light",
-   "violations": []
-  },
-  {
-   "page": "login",
-   "scheme": "dark",
-   "violations": []
-  },
-  {
-   "page": "home",
-   "scheme": "dark",
-   "violations": []
-  },
-  {
-   "page": "crm-deals",
-   "scheme": "dark",
-   "violations": []
-  },
-  {
-   "page": "sales-orders",
-   "scheme": "dark",
-   "violations": []
-  },
-  {
-   "page": "admin-users",
-   "scheme": "dark",
-   "violations": []
-  }
- ]
+ "at": "2026-12-18",
+ "spec": "tests/e2e/a11y-sweep.spec.js",
+ "scope": "19 modules, 130 pages, giao diện sáng và tối, màn hình 1512x822, người dùng u-minh",
+ "violations": 0,
+ "note": "Kiểm tự động chỉ bắt một phần tiêu chí WCAG; không thay cho kiểm bàn phím, bộ đọc màn hình và kiểm tay. Màn hình điện thoại chưa quét."
 }

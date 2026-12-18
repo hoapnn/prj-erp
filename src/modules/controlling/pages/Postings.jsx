@@ -41,7 +41,7 @@ export default function Postings({ params }) {
           <div className="sm:col-span-2"><Field label={t('controlling.col.text')}><input className={inputCls} aria-label={t('controlling.col.text')} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></Field></div>
           {live && <p className="text-[13px] sm:col-span-2" data-testid="live"><Pill tone={{ ok: 'green', warn: 'amber', block: 'red' }[live.status]}>{t(`controlling.check.${live.status}`)}</Pill> {t('controlling.bud.after', { use: live.use, avail: money(live.available) })}</p>}
           {live?.status === 'block' && <div className="sm:col-span-2"><Field label={t('controlling.post.override')}><input className={inputCls} aria-label={t('controlling.post.override')} value={f.override} onChange={(e) => setF({ ...f, override: e.target.value })} /></Field></div>}
-          {res && !res.ok && <p className="text-[13px] font-semibold text-red-600 sm:col-span-2" role="alert">{t('controlling.post.blocked')}</p>}
+          {res && !res.ok && <p className="text-[13px] font-semibold text-red-700 sm:col-span-2" role="alert">{t('controlling.post.blocked')}</p>}
         </div>
       </Modal>
     </Screen>

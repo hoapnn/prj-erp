@@ -8,8 +8,8 @@ import { TODAY_ISO, addDays, dayDiff, fmtDay, fmtTime } from '../../../platform/
 
 export const TYPE_META = {
   call: { label: 'Calls', one: 'Call', icon: Phone, tile: 'bg-brand-50 text-brand-600' },
-  email: { label: 'Emails', one: 'Email', icon: Mail, tile: 'bg-[#eceffd] text-[#5468d4]' },
-  meeting: { label: 'Meetings', one: 'Meeting', icon: Video, tile: 'bg-[#f3ecfd] text-[#8b5cd6]' },
+  email: { label: 'Emails', one: 'Email', icon: Mail, tile: 'bg-[#eceffd] text-[#4e60c5]' },
+  meeting: { label: 'Meetings', one: 'Meeting', icon: Video, tile: 'bg-[#f3ecfd] text-[#7d52c0]' },
   todo: { label: 'To-dos', one: 'To-do', icon: SquareCheck, tile: 'bg-brand-50 text-brand-600' },
 };
 const PRIORITY = { high: ['High', 'high'], medium: ['Medium', 'medium'], low: ['Low', 'low'] };
@@ -57,7 +57,7 @@ function TaskRow({ t, contact, onToggle, onDelete, tf, canEdit, canDelete, denyE
       <div className="min-w-0 flex-1">
         <p className={cx('truncate text-[13.5px] font-semibold tracking-[-0.005em]', t.done ? 'text-ink-4 line-through' : 'text-ink')}>{t.title}</p>
         <p className="mt-[2px] flex min-w-0 items-center gap-1.5 text-[11.5px]">
-          <span className={cx('flex shrink-0 items-center gap-1 font-medium', due.late && !t.done ? 'text-[#d64545]' : 'text-ink-4')}>
+          <span className={cx('flex shrink-0 items-center gap-1 font-medium', due.late && !t.done ? 'text-[#ba3c3c]' : 'text-ink-4')}>
             <Clock size={11} strokeWidth={2.4} />
             {due.text}
           </span>
@@ -74,7 +74,7 @@ function TaskRow({ t, contact, onToggle, onDelete, tf, canEdit, canDelete, denyE
         </Pill>
       )}
       {canDelete ? (
-        <button onClick={onDelete} aria-label={`Delete “${t.title}”`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-4 opacity-0 transition hover:bg-[#fdecec] hover:text-[#d24545] focus:opacity-100 group-hover:opacity-100 max-sm:opacity-60">
+        <button onClick={onDelete} aria-label={`Delete “${t.title}”`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-4 opacity-0 transition hover:bg-[#fdecec] hover:text-[#ba3d3d] focus:opacity-100 group-hover:opacity-100 max-sm:opacity-60">
           <Trash2 size={14} />
         </button>
       ) : (
@@ -246,7 +246,7 @@ export default function Tasks() {
           </Reveal>
 
           <Reveal i={3} className="space-y-3.5">
-            <Group title="Overdue" tone="text-[#d64545]" items={groups.overdue}>
+            <Group title="Overdue" tone="text-[#ba3c3c]" items={groups.overdue}>
               {groups.overdue.map(row)}
             </Group>
             <Group title="Today" tone="text-brand-700" items={groups.today}>

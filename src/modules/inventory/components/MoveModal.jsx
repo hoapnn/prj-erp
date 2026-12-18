@@ -52,7 +52,7 @@ export default function MoveModal({ open, onClose, initialType = 'receipt' }) {
       width={680}
       footer={
         <>
-          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}
+          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}
           <Btn variant="soft" onClick={onClose}>{t('inventory.cancel')}</Btn>
           <Btn onClick={save} disabled={!f.lines.some((l) => l.item && Number(l.qty) > 0)}>{t('inventory.move.post')}</Btn>
         </>

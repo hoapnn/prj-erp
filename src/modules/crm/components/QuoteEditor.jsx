@@ -192,7 +192,7 @@ export default function QuoteEditor({ open, onClose, deal, quote }) {
               By {repById(quote.createdBy).name} · {fmtDay(quote.createdAt)}
               {quote.sentAt && ` · sent ${fmtDay(quote.sentAt)}`}
             </span>
-            {quote.approval?.status === 'rejected' && <span className="text-[#b3541e]">Discount rejected{quote.approval.note ? `: “${quote.approval.note}”` : ''}. Lower it or ask again.</span>}
+            {quote.approval?.status === 'rejected' && <span className="text-[#aa4f1c]">Discount rejected{quote.approval.note ? `: “${quote.approval.note}”` : ''}. Lower it or ask again.</span>}
             {status === 'approved' && <span className="text-brand-700">Discount approved by {repById(quote.approval?.by).name}.</span>}
           </div>
         )}

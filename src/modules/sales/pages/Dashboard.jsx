@@ -71,7 +71,7 @@ export default function Dashboard({ onNavigate }) {
                   <span className="min-w-0 flex-1 text-[12.5px]">
                     <b className="whitespace-nowrap text-ink">{o.number}</b> <span className="block truncate text-ink-3 sm:inline">{o.company}</span>
                   </span>
-                  <span className={cx('hidden sm:inline', late ? 'text-[11.5px] font-semibold text-[#d64545]' : 'text-[11.5px] text-ink-4')}>{t(late ? 'sales.dashboard.late' : 'sales.dashboard.due', { date: fmtDay(o.deliveryDate) })}</span>
+                  <span className={cx('hidden sm:inline', late ? 'text-[11.5px] font-semibold text-[#ba3c3c]' : 'text-[11.5px] text-ink-4')}>{t(late ? 'sales.dashboard.late' : 'sales.dashboard.due', { date: fmtDay(o.deliveryDate) })}</span>
                   <span className="shrink-0 text-right text-[12.5px] font-bold tabular-nums sm:w-[96px]">{fmtMoney(totalsOf(o).total, o.currency)}</span>
                 </button>
               );

@@ -49,7 +49,7 @@ export default function RequestModal({ open, onClose, request, restock, onSaved 
       title={request ? t('procurement.request.edit', { number: request.number }) : t('procurement.request.new')}
       footer={
         <>
-          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-600">{err}</p>}
+          {err && <p className="mr-auto text-[12.5px] font-semibold text-red-700">{err}</p>}
           <Btn variant="soft" onClick={() => save(false)}>{t('procurement.request.saveDraft')}</Btn>
           <Btn onClick={() => save(true)}>{t('procurement.request.submit')}</Btn>
         </>

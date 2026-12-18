@@ -185,7 +185,7 @@ export default function Reports() {
             {leaders.length === 0 && <Empty icon={Trophy} title="No sales activity in your view yet" text="Reps show up here once they own deals you can see." />}
             {leaders.map((r, idx) => (
               <div key={r.id} className="flex items-center gap-3 rounded-xl py-2">
-                <span className={cx('grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg text-[11px] font-bold', idx === 0 ? 'bg-[#fdf1d6] text-[#c88a12]' : 'bg-[#eef0ef] text-ink-3')}>{idx === 0 ? <Trophy size={13} strokeWidth={2.4} /> : idx + 1}</span>
+                <span className={cx('grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg text-[11px] font-bold', idx === 0 ? 'bg-[#fdf1d6] text-[#8b600c]' : 'bg-[#eef0ef] text-ink-3')}>{idx === 0 ? <Trophy size={13} strokeWidth={2.4} /> : idx + 1}</span>
                 <Avatar name={r.name} size={34} me={r.id === me.id} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold text-ink">{r.name}</p>

@@ -72,7 +72,7 @@ export default function Tenants({ onNavigate, params }) {
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <TenantStatus status={r.x.status} />
-                    {r.owed > 0 && <span className={cx('text-[11.5px] font-semibold tabular-nums', r.late ? 'text-[#c83e3e]' : 'text-ink-3')}>{vndShort(r.owed)}</span>}
+                    {r.owed > 0 && <span className={cx('text-[11.5px] font-semibold tabular-nums', r.late ? 'text-[#bc3a3a]' : 'text-ink-3')}>{vndShort(r.owed)}</span>}
                   </span>
                 </button>
               </li>
@@ -109,7 +109,7 @@ export default function Tenants({ onNavigate, params }) {
                     </td>
                     <td className={cx(tdCls, 'tabular-nums')}>{r.used}/{r.seats}</td>
                     <td className={cx(tdCls, 'font-semibold tabular-nums')}>{r.mrr ? vndShort(r.mrr) : '—'}</td>
-                    <td className={cx(tdCls, 'tabular-nums', r.late ? 'font-semibold text-[#c83e3e]' : 'text-ink-3')}>{r.owed ? vndShort(r.owed) : '—'}</td>
+                    <td className={cx(tdCls, 'tabular-nums', r.late ? 'font-semibold text-[#bc3a3a]' : 'text-ink-3')}>{r.owed ? vndShort(r.owed) : '—'}</td>
                     <td className={tdCls}><Tag tone={r.x.channel === 'preview' ? 'amber' : r.x.channel === 'beta' ? 'blue' : 'grey'}>{t(`portal.channel.${r.x.channel || 'stable'}`)}</Tag></td>
                   </tr>
                 ))}

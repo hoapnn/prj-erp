@@ -181,7 +181,7 @@ export default function Tenant({ onNavigate, params, recordId }) {
                         <td className="py-2 pr-2">
                           {m.licensed ? <input key={`${m.id}-${m.seats}`} type="number" min={used} disabled={!can('tenants', 'edit')} defaultValue={m.seats} onBlur={(e) => setSeats(m, e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} aria-label={`${m.name} ${t('portal.seats')}`} className={cx(inputCls, '!h-8 !w-[80px]')} /> : '—'}
                         </td>
-                        <td className={cx('py-2 pr-2 tabular-nums', m.licensed && used >= m.seats * 0.9 && 'font-semibold text-[#b3541e]')}>{m.licensed ? `${used}/${m.seats}` : used ? t('portal.tenant.unlicensedUsers', { n: used }) : '—'}</td>
+                        <td className={cx('py-2 pr-2 tabular-nums', m.licensed && used >= m.seats * 0.9 && 'font-semibold text-[#aa4f1c]')}>{m.licensed ? `${used}/${m.seats}` : used ? t('portal.tenant.unlicensedUsers', { n: used }) : '—'}</td>
                         <td className="py-2 pr-2 text-right tabular-nums text-ink-3">{m.licensed && sub ? (unit ? vnd(unit) : t('portal.included')) : '—'}</td>
                         <td className="py-2 text-right font-semibold tabular-nums">{m.licensed && sub && unit ? vnd(unit * m.seats) : '—'}</td>
                       </tr>

@@ -109,7 +109,7 @@ export default function Orders({ onNavigate, params }) {
                         <span className="block text-[11px] text-ink-4">{o.contactName}</span>
                       </td>
                       <td className="px-4 py-2.5 text-ink-3">{fmtDay(o.orderDate)}</td>
-                      <td className={cx('px-4 py-2.5', late ? 'font-semibold text-[#d64545]' : 'text-ink-3')}>{fmtDay(o.deliveryDate)}</td>
+                      <td className={cx('px-4 py-2.5', late ? 'font-semibold text-[#ba3c3c]' : 'text-ink-3')}>{fmtDay(o.deliveryDate)}</td>
                       <td className="px-4 py-2.5">
                         <Pill tone={ORDER_STATUS[o.status][1]}>{t(ORDER_STATUS[o.status][0])}</Pill>
                       </td>

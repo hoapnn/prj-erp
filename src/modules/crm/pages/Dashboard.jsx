@@ -10,9 +10,9 @@ import { TODAY_ISO, dayDiff, fmtK, fmtShort, fmtTime } from '../../../platform/f
 import { demoNow } from '../lib/messaging';
 
 const TONE = {
-  orange: 'bg-[#fdeedd] text-[#d9822b]',
+  orange: 'bg-[#fdeedd] text-[#975a1e]',
   green: 'bg-brand-50 text-brand-600',
-  red: 'bg-[#fde9ea] text-[#dc4b55]',
+  red: 'bg-[#fde9ea] text-[#b83e47]',
 };
 
 function Insight({ icon: Icon, tone, children, cta, onClick }) {
@@ -200,7 +200,7 @@ export default function Dashboard({ onNavigate }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-3.5 flex items-center gap-2 rounded-xl bg-[#fdf1de] px-3 py-2 text-[12px] font-semibold text-[#b9741a]">
+              <div className="mt-3.5 flex items-center gap-2 rounded-xl bg-[#fdf1de] px-3 py-2 text-[12px] font-semibold text-[#935c14]">
                 <CircleAlert size={14} strokeWidth={2.4} />
                 {m.gap > 0 ? `${fmtK(m.gap, 1)} gap to quota` : 'Quota reached — nice work'}
               </div>
@@ -239,7 +239,7 @@ export default function Dashboard({ onNavigate }) {
                       <Pill tone={d.stage === 'negotiation' ? 'green' : d.stage === 'proposal' ? 'blue' : 'grey'} className="hidden sm:inline-flex">
                         {STAGE_META[d.stage].label}
                       </Pill>
-                      <span className={cx('w-[64px] text-right text-[11.5px] font-semibold', dd <= 3 ? 'text-[#d9822b]' : 'text-ink-3')}>{dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : fmtShort(d.close)}</span>
+                      <span className={cx('w-[64px] text-right text-[11.5px] font-semibold', dd <= 3 ? 'text-[#975a1e]' : 'text-ink-3')}>{dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : fmtShort(d.close)}</span>
                       <span className="w-[56px] text-right text-[13px] font-bold tabular-nums text-ink">{fmtK(d.value, 1)}</span>
                     </div>
                   );
@@ -274,7 +274,7 @@ export default function Dashboard({ onNavigate }) {
                         <p className={cx('truncate text-[13px] font-semibold', t.done ? 'text-ink-4 line-through' : 'text-ink')}>{t.title}</p>
                         <p className="truncate text-[11.5px] text-ink-4">{c ? `${c.name} · ${c.company}` : 'Internal'}</p>
                       </div>
-                      <span className={cx('text-[11.5px] font-semibold', late ? 'text-[#d24545]' : 'text-ink-3')}>{late ? 'Overdue' : t.time ? fmtTime(t.time, tf) : 'Any time'}</span>
+                      <span className={cx('text-[11.5px] font-semibold', late ? 'text-[#ba3d3d]' : 'text-ink-3')}>{late ? 'Overdue' : t.time ? fmtTime(t.time, tf) : 'Any time'}</span>
                     </label>
                   );
                 })}

@@ -10,7 +10,7 @@ import { AVAILABLE, HELD, useAssetActions, useAssetsStore, useSubs } from '../st
 import { useDirectory, useMoney } from './parts';
 
 const grid = 'grid gap-3 sm:grid-cols-2';
-const Err = ({ children }) => (children ? <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] font-semibold text-[#c83e3e]" role="alert">{children}</p> : null);
+const Err = ({ children }) => (children ? <p className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12.5px] font-semibold text-[#bc3a3a]" role="alert">{children}</p> : null);
 const Hint = ({ children }) => (children ? <p className="mt-3 rounded-xl bg-[#fdf3dc] px-3 py-2 text-[12.5px] text-[#8a5a08]">{children}</p> : null);
 const Sel = ({ label, value, onChange, children }) => (
   <Field label={label}>
@@ -251,7 +251,7 @@ export function DisposeModal({ open, onClose, asset }) {
           <span><span className="block text-ink-4">{t('assets.f.costShort')}</span><b>{money.fmt(asset.cost)}</b></span>
           <span><span className="block text-ink-4">{t('assets.disp.acc')}</span><b>{money.fmt(res.accumulated)}</b></span>
           <span><span className="block text-ink-4">{t('assets.disp.nbv')}</span><b>{money.fmt(res.nbv)}</b></span>
-          <span><span className="block text-ink-4">{res.gain >= 0 ? t('assets.disp.gain') : t('assets.disp.loss')}</span><b className={res.gain >= 0 ? 'text-[#1d7a4c]' : 'text-[#d24545]'}>{money.fmt(Math.abs(res.gain))}</b></span>
+          <span><span className="block text-ink-4">{res.gain >= 0 ? t('assets.disp.gain') : t('assets.disp.loss')}</span><b className={res.gain >= 0 ? 'text-[#1d7a4c]' : 'text-[#ba3d3d]'}>{money.fmt(Math.abs(res.gain))}</b></span>
         </div>
       )}
       <Err>{err}</Err>

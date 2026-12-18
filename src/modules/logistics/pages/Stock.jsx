@@ -32,7 +32,7 @@ export default function Stock({ params }) {
         <DataTable exportName="stock.csv" search={(s) => `${s.sku} ${s.lot} ${s.loc}`} rows={stock.filter((s) => s.qty > 0)} onRow={(s) => setLot(s.lot)} columns={[
           { key: 'sku', label: 'SKU' }, { key: 'abc', label: 'ABC', get: (s) => abc[s.sku], render: (s) => <Pill tone={abc[s.sku] === 'A' ? 'red' : abc[s.sku] === 'B' ? 'amber' : 'grey'}>{abc[s.sku]}</Pill> },
           { key: 'lot', label: t('logistics.col.lot') }, { key: 'loc', label: t('logistics.col.bin') }, { key: 'qty', label: t('logistics.col.qty'), right: true },
-          { key: 'expiry', label: t('logistics.col.expiry'), get: (s) => s.expiry || '', render: (s) => (s.expiry ? <span className={soon(s) ? 'font-semibold text-amber-600' : ''}>{s.expiry}</span> : '—') },
+          { key: 'expiry', label: t('logistics.col.expiry'), get: (s) => s.expiry || '', render: (s) => (s.expiry ? <span className={soon(s) ? 'font-semibold text-amber-700' : ''}>{s.expiry}</span> : '—') },
           { key: 'status', label: t('logistics.col.status'), render: (s) => (can ? <select aria-label={t('logistics.col.status')} className="rounded-lg border border-black/10 bg-white px-2 py-1 text-[12px]" value={s.status} onClick={(e) => e.stopPropagation()} onChange={(e) => act.setStatus(s.id, e.target.value)}>{Object.keys(STOCK_STATUS).map((k) => <option key={k} value={k}>{t(`logistics.stock.${k}`)}</option>)}</select> : <Status map={STOCK_STATUS} value={s.status} />) },
         ]} />
       </div>

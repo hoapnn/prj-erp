@@ -30,7 +30,7 @@ export default function Explore() {
         {rows.length === 0 && <p className="text-[13px] text-ink-3">{t('insight.ex.empty')}</p>}
         <div className="space-y-3">
           {rows.map((r) => (
-            <button key={r.key} type="button" disabled={path.length >= DIMS.length - 1} onClick={() => setPath([...path, r.key])} className="block w-full text-left disabled:cursor-default" aria-label={r.key}>
+            <button key={r.key} type="button" disabled={path.length >= DIMS.length - 1} onClick={() => setPath([...path, r.key])} className="block w-full text-left disabled:cursor-default">
               <MeterRow label={r.key} value={r.value} max={rows[0].value} right={`${money(r.value)} · ${r.share}%`} />
             </button>
           ))}

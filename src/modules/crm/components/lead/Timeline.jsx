@@ -10,7 +10,7 @@ import { fmtClock, stripAccents } from '../../lib/messaging';
 import { repById } from '../../store';
 
 const ICON = { note: StickyNote, email: Mail, task: SquareCheck, call: Phone, meeting: Users, sms: MessageSquareText, chat: MessageCircle, system: Zap };
-const TINT = { note: 'bg-[#fdf3dc] text-[#b97c0c]', email: 'bg-[#eaf0fd] text-[#4361c9]', task: 'bg-brand-50 text-brand-700', call: 'bg-[#f2ecfc] text-[#7c4dc9]', meeting: 'bg-[#e8f6f8] text-[#1f7a8c]', sms: 'bg-[#fdecec] text-[#d24545]', chat: 'bg-[#eaf0fd] text-[#4361c9]', system: 'bg-[#eef0ef] text-ink-3' };
+const TINT = { note: 'bg-[#fdf3dc] text-[#8e5f09]', email: 'bg-[#eaf0fd] text-[#4361c9]', task: 'bg-brand-50 text-brand-700', call: 'bg-[#f2ecfc] text-[#7c4dc9]', meeting: 'bg-[#e8f6f8] text-[#1d7385]', sms: 'bg-[#fdecec] text-[#ba3d3d]', chat: 'bg-[#eaf0fd] text-[#4361c9]', system: 'bg-[#eef0ef] text-ink-3' };
 const LOG_KINDS = ['note', 'call', 'meeting', 'email'];
 const LONG = 180;
 
@@ -65,7 +65,7 @@ function Composer({ lead, canLog, canTask, onLog, onTask }) {
           {(kind === 'email' || kind === 'meeting') && <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t('crmLeads.rec.subject')} aria-label={t('crmLeads.rec.subject')} className={cx(inputCls, 'mt-2.5 !h-10')} />}
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder={t(`crmLeads.rec.logPh.${kind}`)} aria-label={t(`crmLeads.rec.log.${kind}`)} disabled={callBlocked} className={cx(inputCls, 'mt-2.5 !h-auto resize-y py-2.5 leading-snug')} />
           <div className="mt-2 flex items-center justify-between gap-3">
-            <p className={cx('text-[11.5px]', callBlocked ? 'font-semibold text-[#d24545]' : 'text-ink-4')}>{callBlocked ? t('crmLeads.rec.dncBlocked', { name: lead.name }) : ''}</p>
+            <p className={cx('text-[11.5px]', callBlocked ? 'font-semibold text-[#ba3d3d]' : 'text-ink-4')}>{callBlocked ? t('crmLeads.rec.dncBlocked', { name: lead.name }) : ''}</p>
             <Btn type="submit" disabled={!text.trim() || callBlocked} className="!h-9 !px-4">
               {t('crmLeads.rec.save')}
             </Btn>

@@ -27,7 +27,7 @@ export function PartnerFinance({ partner, onNavigate }) {
         {stats.map(([k, v, warn]) => (
           <div key={k} className="rounded-xl bg-white px-3 py-2 ring-1 ring-black/[.04]">
             <p className="text-[11px] font-semibold text-ink-4">{t(`finance.partner.${k}`)}</p>
-            <p className={`mt-0.5 text-[13.5px] font-bold tabular-nums ${warn && v > 0 ? 'text-[#d64545]' : 'text-ink'}`}>{fmtMoney(v, base)}</p>
+            <p className={`mt-0.5 text-[13.5px] font-bold tabular-nums ${warn && v > 0 ? 'text-[#ba3c3c]' : 'text-ink'}`}>{fmtMoney(v, base)}</p>
           </div>
         ))}
       </div>

@@ -51,7 +51,7 @@ export default function Counts() {
                   <span className="min-w-0"><b className="block truncate text-ink">{i.name}</b><span className="text-[11.5px] text-ink-4">{i.code} · {i.unit}</span></span>
                   <span className="text-right tabular-nums text-ink-3">{system}</span>
                   <input type="number" min="0" disabled={!canCount} value={counted[i.id] ?? ''} onChange={(e) => setCounted((s) => ({ ...s, [i.id]: e.target.value }))} aria-label={`${t('inventory.counts.counted')} ${i.name}`} className={`${inputCls} text-right`} />
-                  <span className={`text-right font-semibold tabular-nums ${d < 0 ? 'text-red-600' : d > 0 ? 'text-emerald-700' : 'text-ink-4'}`}>{counted[i.id] !== '' && counted[i.id] != null ? (d > 0 ? `+${d}` : d) : '—'}</span>
+                  <span className={`text-right font-semibold tabular-nums ${d < 0 ? 'text-red-700' : d > 0 ? 'text-emerald-700' : 'text-ink-4'}`}>{counted[i.id] !== '' && counted[i.id] != null ? (d > 0 ? `+${d}` : d) : '—'}</span>
                 </li>
               );
             })}

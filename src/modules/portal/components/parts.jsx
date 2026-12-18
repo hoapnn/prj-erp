@@ -18,7 +18,7 @@ export const vndShort = (n) => {
 };
 
 // The portal's accent is harbour blue, so tones are spelled out (Pill's green follows the accent)
-const TONE = { green: 'bg-[#e6f4ec] text-[#1d7a4c]', amber: 'bg-[#fdf3dc] text-[#b97c0c]', red: 'bg-[#fdecec] text-[#d24545]', blue: 'bg-[#e4eef5] text-[#1d4f6e]', grey: 'bg-[#eef0ef] text-ink-3' };
+const TONE = { green: 'bg-[#e6f4ec] text-[#1d7a4c]', amber: 'bg-[#fdf3dc] text-[#8e5f09]', red: 'bg-[#fdecec] text-[#ba3d3d]', blue: 'bg-[#e4eef5] text-[#1d4f6e]', grey: 'bg-[#eef0ef] text-ink-3' };
 export function Tag({ tone = 'grey', children, className }) {
   return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-[3px] text-[11px] font-semibold', TONE[tone] || TONE.grey, className)}>{children}</span>;
 }
@@ -80,7 +80,7 @@ export function Stat({ label, value, sub, tone }) {
   return (
     <div className="min-w-0 rounded-2xl bg-white/70 px-3.5 py-2.5 ring-1 ring-black/[.04]">
       <p className="truncate text-[11.5px] font-medium text-ink-4">{label}</p>
-      <p className={cx('mt-0.5 truncate text-[15px] font-bold tracking-[-0.01em] tabular-nums', tone === 'red' ? 'text-[#c83e3e]' : 'text-ink')} title={typeof value === 'string' ? value : undefined}>
+      <p className={cx('mt-0.5 truncate text-[15px] font-bold tracking-[-0.01em] tabular-nums', tone === 'red' ? 'text-[#bc3a3a]' : 'text-ink')} title={typeof value === 'string' ? value : undefined}>
         {value}
       </p>
       {sub && <p className="truncate text-[11px] text-ink-4">{sub}</p>}

@@ -84,7 +84,7 @@ function Page({ api, platform }) {
       </Reveal>
       <Reveal i={2} className="mt-3">
         <Card className={`p-3 ${alerts.length ? 'bg-amber-50' : ''}`}>
-          <p className="flex items-center gap-2 text-[13px] font-bold text-ink"><AlertTriangle className="h-4 w-4 text-amber-600" />{t('events.alerts')}</p>
+          <p className="flex items-center gap-2 text-[13px] font-bold text-ink"><AlertTriangle className="h-4 w-4 text-amber-700" />{t('events.alerts')}</p>
           {alerts.length === 0 && <p className="mt-1 text-[12.5px] text-ink-4">{t('events.noAlerts')}</p>}
           <ul className="mt-1 space-y-1" data-testid="event-alerts">
             {alerts.map((a, i) => <li key={i} className="text-[12.5px] text-ink-2"><b>{t(`events.alert.${a.kind}`)}</b>: {t('events.alertText', { n: a.n, subject: `${a.tenant ? `${a.tenant} · ` : ''}${a.subject || '?'}` })}</li>)}

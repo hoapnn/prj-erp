@@ -71,7 +71,7 @@ export default function TemplateModal({ open, onClose, conv, onSend, now }) {
       }
     >
       {!hoursOk && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#fdf1de] px-3 py-2.5 text-[12px] font-semibold text-[#a66d06]">
+        <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#fdf1de] px-3 py-2.5 text-[12px] font-semibold text-[#905e05]">
           <Clock size={14} className="mt-0.5 shrink-0" />
           ZBS templates can only be sent between 06:00 and 22:00 (UTC+7). Try again in the morning.
         </div>

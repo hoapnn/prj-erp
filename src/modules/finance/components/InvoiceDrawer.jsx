@@ -51,7 +51,7 @@ export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNa
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
           <Pill tone={tone}>{t(label)}</Pill>
           <span>
-            {fmtDay(i.issueDate)} · {i.late > 0 ? <b className="text-[#d64545]">{t('finance.invoice.late', { days: i.late })}</b> : t('finance.invoice.dueIn', { date: fmtDay(i.dueDate) })}
+            {fmtDay(i.issueDate)} · {i.late > 0 ? <b className="text-[#ba3c3c]">{t('finance.invoice.late', { days: i.late })}</b> : t('finance.invoice.dueIn', { date: fmtDay(i.dueDate) })}
             {i.owner && ` · ${t('finance.invoice.rep')} ${personById(i.owner)?.name || i.owner}`}
           </span>
         </div>
@@ -133,7 +133,7 @@ export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNa
               </div>
               <div className="flex justify-between font-bold text-ink">
                 <span>{t('finance.invoice.balance')}</span>
-                <span className={i.late > 0 ? 'tabular-nums text-[#d64545]' : 'tabular-nums'}>{fmtMoney(i.balance, i.currency)}</span>
+                <span className={i.late > 0 ? 'tabular-nums text-[#ba3c3c]' : 'tabular-nums'}>{fmtMoney(i.balance, i.currency)}</span>
               </div>
             </div>
           )}
@@ -163,7 +163,7 @@ export default function InvoiceDrawer({ invoice: i, onClose, onEdit, onPay, onNa
                     <Printer size={14} />
                   </button>
                   {can('payments', 'delete') && (
-                    <button type="button" onClick={() => act.removePayment(p.id)} className="grid h-7 w-7 place-items-center rounded-full text-ink-4 hover:bg-soft hover:text-[#d64545]" aria-label={`Delete ${p.number}`}>
+                    <button type="button" onClick={() => act.removePayment(p.id)} className="grid h-7 w-7 place-items-center rounded-full text-ink-4 hover:bg-soft hover:text-[#ba3c3c]" aria-label={`Delete ${p.number}`}>
                       <Trash2 size={14} />
                     </button>
                   )}

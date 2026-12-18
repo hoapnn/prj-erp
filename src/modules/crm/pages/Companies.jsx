@@ -103,7 +103,7 @@ function CompanyDrawer({ target, onClose, onNavigate }) {
           <Field label="Name">
             <input disabled={!editable || !!partner} value={f.name} onChange={set('name')} className={inputCls} />
           </Field>
-          {dupe && <p className="text-[12px] text-[#b3541e]">{dupe.code} already uses this name.</p>}
+          {dupe && <p className="text-[12px] text-[#aa4f1c]">{dupe.code} already uses this name.</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tax code" hint={taxOk ? null : '10 digits, or 13 for a branch: 0123456789-001'}>
               <input disabled={!editable} value={f.taxCode} onChange={set('taxCode')} placeholder="0123456789" className={cx(inputCls, !taxOk && '!bg-[#fdecea]')} />
