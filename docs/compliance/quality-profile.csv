@@ -1,25 +1,25 @@
 ﻿dong,dac_tinh,tieu_chi,C1,C2,C3,san,ap_dung_khi,de_xuat,chon,ghi_chu
-1,Phù hợp chức năng,% yêu cầu có test case đạt,req_main_pass_pct>=100,req_all_pass_pct>=100,req_all_pass_pct>=100 & edge_tests==true,always:1,always,,,
-2,Phù hợp chức năng,Lỗi Critical/High còn mở khi bàn giao,open_crit_high_bugs<=0,open_crit_high_bugs<=0,open_crit_high_bugs<=0,always:1,always,,,
-3,Hiệu năng,p95 thời gian phản hồi ở tải hợp đồng (ms),p95_ms<=3000,p95_ms<=1500,p95_ms<=500,,always,,,
-4,Hiệu năng,Người dùng đồng thời chịu được / số khai trong hợp đồng,concurrency_ratio>=1,concurrency_ratio>=2,concurrency_ratio>=5,,always,,,
-5,Tương thích,Tài liệu API (OpenAPI) và versioning,openapi_doc==true,openapi_doc==true & api_versioning==true,openapi_doc==true & api_versioning==true & contract_tests==true,,always,,,
-6,Tương thích,"Nền tảng hỗ trợ (trình duyệt, hệ điều hành)",platforms_supported>=1,platforms_supported>=2,platform_matrix_met==true,,always,,,
-7,Khả năng tương tác,"Mức WCAG / ISO/IEC 40500 (0 không, 1 A, 2 AA)",always,wcag_level>=1,wcag_level>=2,,always,,,
-8,Khả năng tương tác,% hoàn thành tác vụ khi test người dùng,always,usability_task_pct>=80,usability_task_pct>=95,,always,,,
-9,Tin cậy,Availability mỗi tháng (%),availability_pct>=99.0,availability_pct>=99.5,availability_pct>=99.9,life_critical_alert:2,always,,,
-10,Tin cậy,RTO / RPO (giờ),rto_h<=24 & rpo_h<=24,rto_h<=4 & rpo_h<=1,rto_h<=1 & rpo_h<=0.25,always:1;life_critical_alert:2,always,,,
-11,Tin cậy,Chu kỳ test restore backup (ngày),restore_test_interval_days<=92,restore_test_interval_days<=31,restore_test_interval_days<=7,always:1,always,,,
-12,Bảo mật,Mức OWASP ASVS 5.0 đã kiểm,asvs_level>=1,asvs_level>=2,asvs_level>=3,always:1,always,,,
-13,Bảo mật,"Lỗ hổng High/Critical khi bàn giao (SAST, DAST, dependency, secret)",sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,always:1,always,,,
-14,Bảo mật,"Pentest (1 tự quét, 2 pentest nội bộ, 3 pentest độc lập)",pentest_level>=1,pentest_level>=2,pentest_level>=3,,always,,,
-15,Bảo mật,Mã hóa dữ liệu,tls_in_transit==true,tls_in_transit==true & encrypt_at_rest_sensitive==true,tls_in_transit==true & encrypt_at_rest_sensitive==true & key_mgmt_separated==true,is_health:2,always,,,
-16,Bảo mật,"Consent lưu và kiểm chứng được thời điểm, nội dung",consent_verifiable==true,consent_verifiable==true,consent_verifiable==true,has_personal_data:1,has_personal_data,,,
-17,Bảo mật,"Tách dữ liệu giữa khách (1 logic+test, 2 schema riêng, 3 DB riêng)",tenant_isolation_level>=1,tenant_isolation_level>=2,tenant_isolation_level>=3,is_saas:1,is_saas,,,
-18,Bảo trì,Unit test coverage (%),coverage_pct>=40,coverage_pct>=60,coverage_pct>=80,,always,,,
-19,Bảo trì,Phân tích tĩnh (C3 tạm thay 'Xếp hạng A' - cần chốt),static_blocker<=0,static_blocker<=0 & static_critical<=0,static_blocker<=0 & static_critical<=0 & static_major<=0,always:1,always,,,
-20,Bảo trì,Tài liệu kỹ thuật,doc_readme_install==true,doc_readme_install==true & doc_architecture_adr==true,doc_readme_install==true & doc_architecture_adr==true & doc_runbook==true,,always,,,
-21,Linh hoạt,Cách triển khai,deploy_manual_guide==true,deploy_scripted==true,deploy_iac==true & horizontal_scale==true,,always,,,
-22,Linh hoạt,"Số kiểu hạ tầng hỗ trợ (on-prem, cloud, hybrid)",infra_types_supported>=1,infra_types_supported>=2,infra_types_supported>=3,,always,,,
-23,An toàn,Phân tích mối nguy ISO 14971 + biện pháp kiểm soát đã kiểm chứng,hazard_analysis_verified==true,hazard_analysis_verified==true,hazard_analysis_verified==true,is_health_ab:1,is_health_ab,,,
-24,Phù hợp chức năng,Mô tả sản phẩm và tài liệu người dùng theo ISO/IEC 25051,rusp_docs==true,rusp_docs==true,rusp_docs==true,is_packaged:1,is_packaged,,,
+1,Phù hợp chức năng,% yêu cầu có test case đạt,req_main_pass_pct>=100,req_all_pass_pct>=100,req_all_pass_pct>=100 & edge_tests==true,always:1,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Mục tiêu; số đo cần ma trận REQ→test (chưa có)"
+2,Phù hợp chức năng,Lỗi Critical/High còn mở khi bàn giao,open_crit_high_bugs<=0,open_crit_high_bugs<=0,open_crit_high_bugs<=0,always:1,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] ERP tài chính/nhân sự: không chấp nhận lỗi Critical/High mở khi bàn giao"
+3,Hiệu năng,p95 thời gian phản hồi ở tải hợp đồng (ms),p95_ms<=3000,p95_ms<=1500,p95_ms<=500,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] p95 ≤ 1500 ms; chưa có kết quả Locust"
+4,Hiệu năng,Người dùng đồng thời chịu được / số khai trong hợp đồng,concurrency_ratio>=1,concurrency_ratio>=2,concurrency_ratio>=5,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Cần declared_concurrency trong hợp đồng (chưa có)"
+5,Tương thích,Tài liệu API (OpenAPI) và versioning,openapi_doc==true,openapi_doc==true & api_versioning==true,openapi_doc==true & api_versioning==true & contract_tests==true,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Có server/openapi.json và tiền tố /api/v1; cần contract test để lên C3"
+6,Tương thích,"Nền tảng hỗ trợ (trình duyệt, hệ điều hành)",platforms_supported>=1,platforms_supported>=2,platform_matrix_met==true,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Chưa có ma trận nền tảng đã test"
+7,Khả năng tương tác,"Mức WCAG / ISO/IEC 40500 (0 không, 1 A, 2 AA)",always,wcag_level>=1,wcag_level>=2,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Axe 18/12/2026: còn lỗi serious (tương phản, nhãn, nested-interactive) → hiện CHƯA đạt AA; xem niches/accessibility.md"
+8,Khả năng tương tác,% hoàn thành tác vụ khi test người dùng,always,usability_task_pct>=80,usability_task_pct>=95,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Chưa có test người dùng"
+9,Tin cậy,Availability mỗi tháng (%),availability_pct>=99.0,availability_pct>=99.5,availability_pct>=99.9,life_critical_alert:2,always,1,,"[Đề xuất 18/12/2026, chờ duyệt] Một máy chủ on-prem, chưa có số đo SLA: không chào mức cao hơn khi hạ tầng chưa chứng minh được"
+10,Tin cậy,RTO / RPO (giờ),rto_h<=24 & rpo_h<=24,rto_h<=4 & rpo_h<=1,rto_h<=1 & rpo_h<=0.25,always:1;life_critical_alert:2,always,1,,"[Đề xuất 18/12/2026, chờ duyệt] Backup hằng đêm (RUNBOOK mục 8) → RPO ≈ 24h; chưa diễn tập RTO"
+11,Tin cậy,Chu kỳ test restore backup (ngày),restore_test_interval_days<=92,restore_test_interval_days<=31,restore_test_interval_days<=7,always:1,always,1,,"[Đề xuất 18/12/2026, chờ duyệt] Chưa có lịch test restore; đề xuất tối thiểu mỗi quý"
+12,Bảo mật,Mức OWASP ASVS 5.0 đã kiểm,asvs_level>=1,asvs_level>=2,asvs_level>=3,always:1,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Dữ liệu tài chính/nhân sự; chưa có checklist ASVS 5.0 đã kiểm"
+13,Bảo mật,"Lỗ hổng High/Critical khi bàn giao (SAST, DAST, dependency, secret)",sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,sast_high<=0 & dast_high<=0 & dep_crit_high<=0 & secrets<=0,always:1,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] npm audit 18/12/2026: máy chủ còn 2 High ở bản chạy thật (fastify, zod): phải xử lý trước bàn giao"
+14,Bảo mật,"Pentest (1 tự quét, 2 pentest nội bộ, 3 pentest độc lập)",pentest_level>=1,pentest_level>=2,pentest_level>=3,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Pentest nội bộ; chưa thực hiện"
+15,Bảo mật,Mã hóa dữ liệu,tls_in_transit==true,tls_in_transit==true & encrypt_at_rest_sensitive==true,tls_in_transit==true & encrypt_at_rest_sensitive==true & key_mgmt_separated==true,is_health:2,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Mã hóa at-rest cho trường nhạy cảm (lương, tài khoản ngân hàng); chưa có ADR về cách làm"
+16,Bảo mật,"Consent lưu và kiểm chứng được thời điểm, nội dung",consent_verifiable==true,consent_verifiable==true,consent_verifiable==true,has_personal_data:1,has_personal_data,1,,"[Đề xuất 18/12/2026, chờ duyệt] Sàn khi có DLCN; chức năng lưu consent cần kiểm"
+17,Bảo mật,"Tách dữ liệu giữa khách (1 logic+test, 2 schema riêng, 3 DB riêng)",tenant_isolation_level>=1,tenant_isolation_level>=2,tenant_isolation_level>=3,is_saas:1,is_saas,1,,"[Đề xuất 18/12/2026, chờ duyệt] RLS trong một schema + test truy cập chéo tenant = mức 1; schema riêng (mức 2) là tuỳ chọn sau"
+18,Bảo trì,Unit test coverage (%),coverage_pct>=40,coverage_pct>=60,coverage_pct>=80,,always,1,,"[Đề xuất 18/12/2026, chờ duyệt] Chưa đo coverage; nâng lên C2 khi có số đo"
+19,Bảo trì,Phân tích tĩnh (C3 tạm thay 'Xếp hạng A' - cần chốt),static_blocker<=0,static_blocker<=0 & static_critical<=0,static_blocker<=0 & static_critical<=0 & static_major<=0,always:1,always,1,,"[Đề xuất 18/12/2026, chờ duyệt] Sàn; cần chạy phân tích tĩnh (Opengrep) trong CI"
+20,Bảo trì,Tài liệu kỹ thuật,doc_readme_install==true,doc_readme_install==true & doc_architecture_adr==true,doc_readme_install==true & doc_architecture_adr==true & doc_runbook==true,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Có README, RUNBOOK; thiếu ADR tập trung"
+21,Linh hoạt,Cách triển khai,deploy_manual_guide==true,deploy_scripted==true,deploy_iac==true & horizontal_scale==true,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] Có server/deploy/update-demo.sh và systemd unit; chưa IaC"
+22,Linh hoạt,"Số kiểu hạ tầng hỗ trợ (on-prem, cloud, hybrid)",infra_types_supported>=1,infra_types_supported>=2,infra_types_supported>=3,,always,2,,"[Đề xuất 18/12/2026, chờ duyệt] On-prem của VVS và trên máy khách (hai kiểu); C3 cần thêm cloud"
+23,An toàn,Phân tích mối nguy ISO 14971 + biện pháp kiểm soát đã kiểm chứng,hazard_analysis_verified==true,hazard_analysis_verified==true,hazard_analysis_verified==true,is_health_ab:1,is_health_ab,,,Không áp dụng cho mô hình SaaS
+24,Phù hợp chức năng,Mô tả sản phẩm và tài liệu người dùng theo ISO/IEC 25051,rusp_docs==true,rusp_docs==true,rusp_docs==true,is_packaged:1,is_packaged,,,Không áp dụng cho mô hình SaaS

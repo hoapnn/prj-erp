@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-18",
+ "tool": "npm audit",
+ "web": {
+  "info": 0,
+  "low": 2,
+  "moderate": 3,
+  "high": 0,
+  "critical": 3,
+  "total": 8
+ },
+ "server": {
+  "info": 0,
+  "low": 0,
+  "moderate": 4,
+  "high": 2,
+  "critical": 3,
+  "total": 9
+ },
+ "high_critical_total": 8,
+ "production_only": {
+  "web": 0,
+  "server": {
+   "high": 2,
+   "packages": [
+    "fastify",
+    "zod"
+   ]
+  }
+ },
+ "dev_only_critical": [
+  "vite",
+  "vitest",
+  "tinypool"
+ ],
+ "files": [
+  "evidence/npm-audit-web.json",
+  "evidence/npm-audit-server.json"
+ ]
+}

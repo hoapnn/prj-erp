@@ -1,0 +1,3889 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.7",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "application",
+   "name": "van-vat-so-erp",
+   "version": "1.0.0"
+  },
+  "timestamp": "2026-12-18T07:05:05.366Z"
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "plus-jakarta-sans",
+   "group": "@fontsource",
+   "version": "5.3.0",
+   "bom-ref": "vanvatso-erp@1.0.0|@fontsource/plus-jakarta-sans@5.3.0",
+   "author": "Google Inc.",
+   "description": "Self-host the Plus Jakarta Sans font in a neatly bundled NPM package.",
+   "licenses": [
+    {
+     "license": {
+      "id": "OFL-1.1",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fontsource/plus-jakarta-sans@5.3.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fontsource/font-files.git#fonts/google/plus-jakarta-sans",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://fontsource.org/fonts/plus-jakarta-sans",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fontsource/font-files/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fontsource/plus-jakarta-sans/-/plus-jakarta-sans-5.3.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fontsource/plus-jakarta-sans"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "framer-motion",
+   "version": "11.18.2",
+   "bom-ref": "vanvatso-erp@1.0.0|framer-motion@11.18.2",
+   "author": "Matt Perry",
+   "description": "A simple and powerful JavaScript animation library",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/framer-motion@11.18.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/motiondivision/motion.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/framer-motion/-/framer-motion-11.18.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/framer-motion"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "lucide-react",
+   "version": "1.78.0",
+   "bom-ref": "vanvatso-erp@1.0.0|lucide-react@1.78.0",
+   "author": "Eric Fennis",
+   "description": "A Lucide icon library package for React applications.",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/lucide-react@1.78.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/lucide-icons/lucide.git#packages/lucide-react",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://lucide.dev",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/lucide-icons/lucide/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.78.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/lucide-react"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react-dom",
+   "version": "18.3.1",
+   "bom-ref": "vanvatso-erp@1.0.0|react-dom@18.3.1",
+   "description": "React package for working with the DOM.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/react-dom@18.3.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/facebook/react.git#packages/react-dom",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://reactjs.org/",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/facebook/react/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/react-dom"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "react",
+   "version": "18.3.1",
+   "bom-ref": "vanvatso-erp@1.0.0|react@18.3.1",
+   "description": "React is a JavaScript library for building user interfaces.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/react@18.3.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/facebook/react.git#packages/react",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://reactjs.org/",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/facebook/react/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=0.10.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/react"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zustand",
+   "version": "4.5.7",
+   "bom-ref": "vanvatso-erp@1.0.0|zustand@4.5.7",
+   "author": "Paul Henschel",
+   "description": "\ud83d\udc3b Bear necessities for state management in React",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/zustand@4.5.7",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pmndrs/zustand.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pmndrs/zustand",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pmndrs/zustand/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/zustand/-/zustand-4.5.7.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=12.7.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/zustand"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "motion-dom",
+   "version": "11.18.1",
+   "bom-ref": "vanvatso-erp@1.0.0|motion-dom@11.18.1",
+   "author": "Matt Perry",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/motion-dom@11.18.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/motiondivision/motion.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/motion-dom/-/motion-dom-11.18.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/motion-dom"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "motion-utils",
+   "version": "11.18.1",
+   "bom-ref": "vanvatso-erp@1.0.0|motion-utils@11.18.1",
+   "author": "Matt Perry",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/motion-utils@11.18.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/motiondivision/motion.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/motiondivision/motion/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/motion-utils/-/motion-utils-11.18.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/motion-utils"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "tslib",
+   "version": "2.9.1",
+   "bom-ref": "vanvatso-erp@1.0.0|tslib@2.9.1",
+   "author": "Microsoft Corp.",
+   "description": "Runtime library for TypeScript helper functions",
+   "licenses": [
+    {
+     "license": {
+      "id": "0BSD",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/tslib@2.9.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/Microsoft/tslib.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://www.typescriptlang.org/",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/Microsoft/TypeScript/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/tslib"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "loose-envify",
+   "version": "1.4.0",
+   "bom-ref": "vanvatso-erp@1.0.0|loose-envify@1.4.0",
+   "author": "Andres Suarez",
+   "description": "Fast (and loose) selective `process.env` replacer using js-tokens instead of an AST",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/loose-envify@1.4.0",
+   "externalReferences": [
+    {
+     "url": "git://github.com/zertosh/loose-envify.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/zertosh/loose-envify",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/zertosh/loose-envify/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/loose-envify"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "scheduler",
+   "version": "0.23.2",
+   "bom-ref": "vanvatso-erp@1.0.0|scheduler@0.23.2",
+   "description": "Cooperative scheduler for the browser environment.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/scheduler@0.23.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/facebook/react.git#packages/scheduler",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://reactjs.org/",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/facebook/react/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/scheduler"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "use-sync-external-store",
+   "version": "1.7.0",
+   "bom-ref": "vanvatso-erp@1.0.0|use-sync-external-store@1.7.0",
+   "description": "Backwards compatible shim for React's useSyncExternalStore. Works with any React that supports hooks.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/use-sync-external-store@1.7.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/react/react.git#packages/use-sync-external-store",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/react/react#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/react/react/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/use-sync-external-store"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "js-tokens",
+   "version": "4.0.0",
+   "bom-ref": "vanvatso-erp@1.0.0|js-tokens@4.0.0",
+   "author": "Simon Lydell",
+   "description": "A regex that tokenizes JavaScript.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/js-tokens@4.0.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/lydell/js-tokens.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/lydell/js-tokens#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/lydell/js-tokens/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/js-tokens"
+    }
+   ],
+   "x-from": [
+    "web"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fastify",
+   "version": "5.2.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fastify@5.2.1",
+   "author": "Matteo Collina",
+   "description": "Fast and low overhead web framework, for Node.js",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fastify@5.2.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/fastify.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://fastify.dev/",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fastify/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fastify/-/fastify-5.2.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fastify"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg",
+   "version": "8.13.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1",
+   "author": "Brian Carlson",
+   "description": "PostgreSQL client - pure javascript & libpq with the same API",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg@8.13.1",
+   "externalReferences": [
+    {
+     "url": "git://github.com/brianc/node-postgres.git#packages/pg",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg/-/pg-8.13.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">= 8.0.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "pg-types",
+     "version": "2.2.0",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1|pg-types@2.2.0",
+     "author": "Brian M. Carlson",
+     "description": "Query result type converters for node-postgres",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/pg-types@2.2.0",
+     "externalReferences": [
+      {
+       "url": "git://github.com/brianc/node-pg-types.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/brianc/node-pg-types",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/brianc/node-pg-types/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/pg-types/-/pg-types-2.2.0.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:constraint:engine:node",
+       "value": ">=4"
+      },
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pg/node_modules/pg-types"
+      }
+     ]
+    },
+    {
+     "type": "library",
+     "name": "postgres-array",
+     "version": "2.0.0",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1|postgres-array@2.0.0",
+     "author": "Ben Drucker",
+     "description": "Parse postgres array columns",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/postgres-array@2.0.0",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/bendrucker/postgres-array.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-array#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-array/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/postgres-array/-/postgres-array-2.0.0.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:constraint:engine:node",
+       "value": ">=4"
+      },
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pg/node_modules/postgres-array"
+      }
+     ]
+    },
+    {
+     "type": "library",
+     "name": "postgres-bytea",
+     "version": "1.0.1",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1|postgres-bytea@1.0.1",
+     "author": "Ben Drucker",
+     "description": "Postgres bytea parser",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/postgres-bytea@1.0.1",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/bendrucker/postgres-bytea.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-bytea#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-bytea/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/postgres-bytea/-/postgres-bytea-1.0.1.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:constraint:engine:node",
+       "value": ">=0.10.0"
+      },
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pg/node_modules/postgres-bytea"
+      }
+     ]
+    },
+    {
+     "type": "library",
+     "name": "postgres-date",
+     "version": "1.0.7",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1|postgres-date@1.0.7",
+     "author": "Ben Drucker",
+     "description": "Postgres date column parser",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/postgres-date@1.0.7",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/bendrucker/postgres-date.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-date#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-date/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/postgres-date/-/postgres-date-1.0.7.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:constraint:engine:node",
+       "value": ">=0.10.0"
+      },
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pg/node_modules/postgres-date"
+      }
+     ]
+    },
+    {
+     "type": "library",
+     "name": "postgres-interval",
+     "version": "1.2.0",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pg@8.13.1|postgres-interval@1.2.0",
+     "author": "Ben Drucker",
+     "description": "Parse Postgres interval columns",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/postgres-interval@1.2.0",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/bendrucker/postgres-interval.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-interval#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/bendrucker/postgres-interval/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/postgres-interval/-/postgres-interval-1.2.0.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:constraint:engine:node",
+       "value": ">=0.10.0"
+      },
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pg/node_modules/postgres-interval"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "zod",
+   "version": "3.24.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|zod@3.24.1",
+   "author": "Colin McDonnell",
+   "description": "TypeScript-first schema declaration and validation library with static type inference",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/zod@3.24.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/colinhacks/zod.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://zod.dev",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/colinhacks/zod/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/zod/-/zod-3.24.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/zod"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ajv-compiler",
+   "group": "@fastify",
+   "version": "4.0.8",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/ajv-compiler@4.0.8",
+   "author": "Manuel Spigolon",
+   "description": "Build and manage the AJV instances for the fastify framework",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/ajv-compiler@4.0.8",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/ajv-compiler.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/ajv-compiler#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/ajv-compiler/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/ajv-compiler/-/ajv-compiler-4.0.8.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/ajv-compiler"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "error",
+   "group": "@fastify",
+   "version": "4.3.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/error@4.3.0",
+   "author": "Tomas Della Vedova",
+   "description": "A small utility, used by Fastify itself, for generating consistent error objects across your codebase and plugins.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/error@4.3.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/fastify-error.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/fastify-error#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fastify-error/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/error/-/error-4.3.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/error"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-json-stringify-compiler",
+   "group": "@fastify",
+   "version": "5.2.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/fast-json-stringify-compiler@5.2.0",
+   "author": "Manuel Spigolon",
+   "description": "Build and manage the fast-json-stringify instances for the fastify framework",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/fast-json-stringify-compiler@5.2.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/fast-json-stringify-compiler.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-json-stringify-compiler#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-json-stringify-compiler/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/fast-json-stringify-compiler/-/fast-json-stringify-compiler-5.2.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/fast-json-stringify-compiler"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "fast-json-stringify",
+     "version": "7.3.11",
+     "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/fast-json-stringify-compiler@5.2.0|fast-json-stringify@7.3.11",
+     "author": "Matteo Collina",
+     "description": "Stringify your JSON at max speed",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/fast-json-stringify@7.3.11",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/fastify/fast-json-stringify.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-json-stringify#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-json-stringify/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/fast-json-stringify/-/fast-json-stringify-7.3.11.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/@fastify/fast-json-stringify-compiler/node_modules/fast-json-stringify"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "proxy-addr",
+   "group": "@fastify",
+   "version": "5.1.3",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/proxy-addr@5.1.3",
+   "author": "Douglas Christopher Wilson",
+   "description": "Determine the address of a proxied request",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/proxy-addr@5.1.3",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/proxy-addr.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/proxy-addr#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/proxy-addr/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/proxy-addr/-/proxy-addr-5.1.3.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/proxy-addr"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "abstract-logging",
+   "version": "2.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|abstract-logging@2.0.1",
+   "author": "James Sumners",
+   "description": "A noop logger that conforms to the Log4j interface for modules to stub out internal logging",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/abstract-logging@2.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/jsumners/abstract-logging.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/jsumners/abstract-logging#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/jsumners/abstract-logging/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/abstract-logging/-/abstract-logging-2.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/abstract-logging"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "avvio",
+   "version": "9.3.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|avvio@9.3.1",
+   "author": "Matteo Collina",
+   "description": "Asynchronous bootstrapping of Node applications",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/avvio@9.3.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/avvio.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/avvio#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/avvio/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/avvio/-/avvio-9.3.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/avvio"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-json-stringify",
+   "version": "6.4.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fast-json-stringify@6.4.0",
+   "author": "Matteo Collina",
+   "description": "Stringify your JSON at max speed",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fast-json-stringify@6.4.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/fast-json-stringify.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-json-stringify#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-json-stringify/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fast-json-stringify/-/fast-json-stringify-6.4.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fast-json-stringify"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "fast-uri",
+     "version": "3.1.9",
+     "bom-ref": "vanvatso-erp-server@0.1.0|fast-json-stringify@6.4.0|fast-uri@3.1.9",
+     "author": "Vincent Le Goff",
+     "description": "Dependency-free RFC 3986 URI toolbox",
+     "licenses": [
+      {
+       "license": {
+        "id": "BSD-3-Clause",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/fast-uri@3.1.9",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/fastify/fast-uri.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-uri",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-uri/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/fast-json-stringify/node_modules/fast-uri"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "find-my-way",
+   "version": "9.10.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|find-my-way@9.10.2",
+   "author": "Tomas Della Vedova - @delvedor",
+   "description": "Crazy fast http radix based router",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/find-my-way@9.10.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/delvedor/find-my-way.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/delvedor/find-my-way#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/delvedor/find-my-way/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/find-my-way/-/find-my-way-9.10.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=20"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/find-my-way"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "light-my-request",
+   "version": "6.8.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|light-my-request@6.8.1",
+   "author": "Tomas Della Vedova - @delvedor",
+   "description": "Fake HTTP injection library",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/light-my-request@6.8.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/light-my-request.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/light-my-request#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/light-my-request/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/light-my-request/-/light-my-request-6.8.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/light-my-request"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "process-warning",
+     "version": "5.1.1",
+     "bom-ref": "vanvatso-erp-server@0.1.0|light-my-request@6.8.1|process-warning@5.1.1",
+     "author": "Tomas Della Vedova",
+     "description": "A small utility for creating warnings and emitting them.",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/process-warning@5.1.1",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/fastify/process-warning.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/fastify/fastify-warning#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/fastify/fastify-warning/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/process-warning/-/process-warning-5.1.1.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/light-my-request/node_modules/process-warning"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pino",
+   "version": "9.14.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pino@9.14.0",
+   "author": "Matteo Collina",
+   "description": "super fast, all natural json logger",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pino@9.14.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pinojs/pino.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://getpino.io",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/pino/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pino/-/pino-9.14.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pino"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "process-warning",
+     "version": "5.1.1",
+     "bom-ref": "vanvatso-erp-server@0.1.0|pino@9.14.0|process-warning@5.1.1",
+     "author": "Tomas Della Vedova",
+     "description": "A small utility for creating warnings and emitting them.",
+     "licenses": [
+      {
+       "license": {
+        "id": "MIT",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/process-warning@5.1.1",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/fastify/process-warning.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/fastify/fastify-warning#readme",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/fastify/fastify-warning/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/process-warning/-/process-warning-5.1.1.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/pino/node_modules/process-warning"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "process-warning",
+   "version": "4.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|process-warning@4.0.1",
+   "author": "Tomas Della Vedova",
+   "description": "A small utility for creating warnings and emitting them.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/process-warning@4.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/process-warning.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/fastify-warning#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fastify-warning/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/process-warning/-/process-warning-4.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/process-warning"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "rfdc",
+   "version": "1.4.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|rfdc@1.4.1",
+   "author": "David Mark Clements",
+   "description": "Really Fast Deep Clone",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/rfdc@1.4.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/davidmarkclements/rfdc.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/rfdc#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/rfdc/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/rfdc/-/rfdc-1.4.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/rfdc"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "secure-json-parse",
+   "version": "3.0.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|secure-json-parse@3.0.2",
+   "author": "Eran Hammer",
+   "description": "JSON parse with prototype poisoning protection",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/secure-json-parse@3.0.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/secure-json-parse.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/secure-json-parse#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/secure-json-parse/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/secure-json-parse/-/secure-json-parse-3.0.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/secure-json-parse"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "semver",
+   "version": "7.8.6",
+   "bom-ref": "vanvatso-erp-server@0.1.0|semver@7.8.6",
+   "author": "GitHub Inc.",
+   "description": "The semantic version parser used by npm.",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/semver@7.8.6",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/npm/node-semver.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/npm/node-semver#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/npm/node-semver/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=10"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/semver"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "toad-cache",
+   "version": "3.7.4",
+   "bom-ref": "vanvatso-erp-server@0.1.0|toad-cache@3.7.4",
+   "author": "Igor Savin",
+   "description": "LRU and FIFO caches for Client or Server",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/toad-cache@3.7.4",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/kibertoad/toad-cache.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/kibertoad/toad-cache",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/kibertoad/toad-cache/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/toad-cache/-/toad-cache-3.7.4.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=20"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/toad-cache"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg-cloudflare",
+   "version": "1.4.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg-cloudflare@1.4.1",
+   "description": "A socket implementation that can run on Cloudflare Workers using native TCP connections.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg-cloudflare@1.4.1",
+   "externalReferences": [
+    {
+     "url": "git://github.com/brianc/node-postgres.git#packages/pg-cloudflare",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg-cloudflare/-/pg-cloudflare-1.4.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg-cloudflare"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg-connection-string",
+   "version": "2.14.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg-connection-string@2.14.1",
+   "author": "Blaine Bublitz",
+   "description": "Functions for dealing with a PostgreSQL connection string",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg-connection-string@2.14.1",
+   "externalReferences": [
+    {
+     "url": "git://github.com/brianc/node-postgres.git#packages/pg-connection-string",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/tree/master/packages/pg-connection-string",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg-connection-string/-/pg-connection-string-2.14.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg-connection-string"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg-pool",
+   "version": "3.14.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg-pool@3.14.0",
+   "author": "Brian M. Carlson",
+   "description": "Connection pool for node-postgres",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg-pool@3.14.0",
+   "externalReferences": [
+    {
+     "url": "git://github.com/brianc/node-postgres.git#packages/pg-pool",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/tree/master/packages/pg-pool#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg-pool/-/pg-pool-3.14.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg-pool"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg-protocol",
+   "version": "1.16.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg-protocol@1.16.1",
+   "description": "The postgres client/server binary protocol, implemented in TypeScript",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg-protocol@1.16.1",
+   "externalReferences": [
+    {
+     "url": "git://github.com/brianc/node-postgres.git#packages/pg-protocol",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/brianc/node-postgres/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg-protocol/-/pg-protocol-1.16.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg-protocol"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pgpass",
+   "version": "1.0.6",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pgpass@1.0.6",
+   "author": "Hannes H\u00f6rl",
+   "description": "Module for reading .pgpass",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pgpass@1.0.6",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/hoegaarden/pgpass.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/hoegaarden/pgpass#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/hoegaarden/pgpass/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pgpass/-/pgpass-1.0.6.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pgpass"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ajv-formats",
+   "version": "3.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|ajv-formats@3.0.1",
+   "author": "Evgeny Poberezkin",
+   "description": "Format validation for Ajv v7+",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/ajv-formats@3.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/ajv-validator/ajv-formats.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/ajv-validator/ajv-formats#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/ajv-validator/ajv-formats/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/ajv-formats/-/ajv-formats-3.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/ajv-formats"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ajv",
+   "version": "8.20.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|ajv@8.20.0",
+   "author": "Evgeny Poberezkin",
+   "description": "Another JSON Schema Validator",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/ajv@8.20.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/ajv-validator/ajv.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://ajv.js.org",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/ajv-validator/ajv/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/ajv"
+    }
+   ],
+   "components": [
+    {
+     "type": "library",
+     "name": "fast-uri",
+     "version": "3.1.9",
+     "bom-ref": "vanvatso-erp-server@0.1.0|ajv@8.20.0|fast-uri@3.1.9",
+     "author": "Vincent Le Goff",
+     "description": "Dependency-free RFC 3986 URI toolbox",
+     "licenses": [
+      {
+       "license": {
+        "id": "BSD-3-Clause",
+        "acknowledgement": "declared"
+       }
+      }
+     ],
+     "purl": "pkg:npm/fast-uri@3.1.9",
+     "externalReferences": [
+      {
+       "url": "git+https://github.com/fastify/fast-uri.git",
+       "type": "vcs",
+       "comment": "as detected from PackageJson property \"repository.url\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-uri",
+       "type": "website",
+       "comment": "as detected from PackageJson property \"homepage\""
+      },
+      {
+       "url": "https://github.com/fastify/fast-uri/issues",
+       "type": "issue-tracker",
+       "comment": "as detected from PackageJson property \"bugs.url\""
+      },
+      {
+       "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
+       "type": "distribution",
+       "comment": "as detected from npm-ls property \"resolved\""
+      }
+     ],
+     "properties": [
+      {
+       "name": "cdx:npm:package:path",
+       "value": "node_modules/ajv/node_modules/fast-uri"
+      }
+     ]
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-uri",
+   "version": "4.2.4",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fast-uri@4.2.4",
+   "author": "Vincent Le Goff",
+   "description": "Dependency-free RFC 3986 URI toolbox",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fast-uri@4.2.4",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/fast-uri.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-uri",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/fast-uri/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-4.2.4.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fast-uri"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "forwarded",
+   "group": "@fastify",
+   "version": "3.1.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/forwarded@3.1.2",
+   "author": "Douglas Christopher Wilson",
+   "description": "Parse HTTP X-Forwarded-For header",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/forwarded@3.1.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/forwarded.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/forwarded#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/forwarded/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/forwarded/-/forwarded-3.1.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/forwarded"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ipaddr.js",
+   "version": "2.5.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|ipaddr.js@2.5.0",
+   "author": "whitequark",
+   "description": "A library for manipulating IPv4 and IPv6 addresses in JavaScript.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/ipaddr.js@2.5.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/whitequark/ipaddr.js.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/whitequark/ipaddr.js#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/whitequark/ipaddr.js/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-2.5.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">= 10"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/ipaddr.js"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fastq",
+   "version": "1.20.3",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fastq@1.20.3",
+   "author": "Matteo Collina",
+   "description": "Fast, in memory work queue",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fastq@1.20.3",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/mcollina/fastq.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/mcollina/fastq#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/mcollina/fastq/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fastq/-/fastq-1.20.3.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fastq"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "merge-json-schemas",
+   "group": "@fastify",
+   "version": "0.2.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/merge-json-schemas@0.2.2",
+   "author": "Ivan Tymoshenko",
+   "description": "Builds a logical conjunction (AND) of multiple JSON schemas",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/merge-json-schemas@0.2.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/merge-json-schemas.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/merge-json-schemas#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/merge-json-schemas/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/merge-json-schemas/-/merge-json-schemas-0.2.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/merge-json-schemas"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "json-schema-ref-resolver",
+   "version": "3.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|json-schema-ref-resolver@3.0.1",
+   "author": "Ivan Tymoshenko",
+   "description": "JSON schema reference resolver",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/json-schema-ref-resolver@3.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/json-schema-ref-resolver.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/json-schema-ref-resolver#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/json-schema-ref-resolver/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/json-schema-ref-resolver/-/json-schema-ref-resolver-3.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/json-schema-ref-resolver"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-deep-equal",
+   "version": "3.1.3",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fast-deep-equal@3.1.3",
+   "author": "Evgeny Poberezkin",
+   "description": "Fast deep equal",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fast-deep-equal@3.1.3",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/epoberezkin/fast-deep-equal.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/epoberezkin/fast-deep-equal#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/epoberezkin/fast-deep-equal/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fast-deep-equal"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-querystring",
+   "version": "1.1.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fast-querystring@1.1.2",
+   "author": "Yagiz Nizipli",
+   "description": "A fast alternative to legacy querystring module",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fast-querystring@1.1.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/anonrig/fast-querystring.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/anonrig/fast-querystring#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/anonrig/fast-querystring/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fast-querystring/-/fast-querystring-1.1.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fast-querystring"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "safe-regex2",
+   "version": "5.1.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|safe-regex2@5.1.2",
+   "author": "James Halliday",
+   "description": "detect possibly catastrophic, exponential-time regular expressions",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/safe-regex2@5.1.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/safe-regex2.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/safe-regex2",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/safe-regex2/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/safe-regex2/-/safe-regex2-5.1.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/safe-regex2"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "deepmerge",
+   "group": "@fastify",
+   "version": "3.2.4",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@fastify/deepmerge@3.2.4",
+   "author": "Aras Abbasi",
+   "description": "Merges the enumerable properties of two or more objects deeply.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40fastify/deepmerge@3.2.4",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/fastify/deepmerge.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fastify/deepmerge#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fastify/deepmerge/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@fastify/deepmerge/-/deepmerge-3.2.4.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@fastify/deepmerge"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "cookie",
+   "version": "2.0.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|cookie@2.0.2",
+   "author": "Roman Shtylman",
+   "description": "HTTP server cookie parsing and serialization",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/cookie@2.0.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/jshttp/cookie.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/jshttp/cookie#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/jshttp/cookie/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/cookie/-/cookie-2.0.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=22"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/cookie"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "set-cookie-parser",
+   "version": "3.2.3",
+   "bom-ref": "vanvatso-erp-server@0.1.0|set-cookie-parser@3.2.3",
+   "author": "Nathan Friedly",
+   "description": "Parses set-cookie headers into objects",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/set-cookie-parser@3.2.3",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/nfriedly/set-cookie-parser.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/nfriedly/set-cookie-parser",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/nfriedly/set-cookie-parser/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-3.2.3.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/set-cookie-parser"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "redact",
+   "group": "@pinojs",
+   "version": "0.4.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|@pinojs/redact@0.4.0",
+   "author": "Matteo Collina",
+   "description": "Redact JS objects",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/%40pinojs/redact@0.4.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pinojs/redact.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pinojs/redact#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/redact/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/@pinojs/redact/-/redact-0.4.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/@pinojs/redact"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "atomic-sleep",
+   "version": "1.0.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|atomic-sleep@1.0.0",
+   "author": "David Mark Clements",
+   "description": "Zero CPU overhead, zero dependency, true event-loop blocking sleep",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/atomic-sleep@1.0.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/davidmarkclements/atomic-sleep.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/atomic-sleep#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/atomic-sleep/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/atomic-sleep/-/atomic-sleep-1.0.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=8.0.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/atomic-sleep"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "on-exit-leak-free",
+   "version": "2.1.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|on-exit-leak-free@2.1.2",
+   "author": "Matteo Collina",
+   "description": "Execute a function on exit without leaking memory, allowing all objects to be garbage collected",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/on-exit-leak-free@2.1.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/mcollina/on-exit-or-gc.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/mcollina/on-exit-or-gc#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/mcollina/on-exit-or-gc/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/on-exit-leak-free/-/on-exit-leak-free-2.1.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=14.0.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/on-exit-leak-free"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pino-abstract-transport",
+   "version": "2.0.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pino-abstract-transport@2.0.0",
+   "author": "Matteo Collina",
+   "description": "Write Pino transports easily",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pino-abstract-transport@2.0.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pinojs/pino-abstract-transport.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pinojs/pino-abstract-transport#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/pino-abstract-transport/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-2.0.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pino-abstract-transport"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pino-std-serializers",
+   "version": "7.1.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pino-std-serializers@7.1.0",
+   "author": "James Sumners",
+   "description": "A collection of standard object serializers for Pino",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pino-std-serializers@7.1.0",
+   "externalReferences": [
+    {
+     "url": "git+ssh://git@github.com/pinojs/pino-std-serializers.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pinojs/pino-std-serializers#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/pino-std-serializers/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pino-std-serializers/-/pino-std-serializers-7.1.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pino-std-serializers"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "quick-format-unescaped",
+   "version": "4.0.4",
+   "bom-ref": "vanvatso-erp-server@0.1.0|quick-format-unescaped@4.0.4",
+   "author": "David Mark Clements",
+   "description": "Solves a problem with util.format",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/quick-format-unescaped@4.0.4",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/davidmarkclements/quick-format.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/quick-format#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/davidmarkclements/quick-format/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/quick-format-unescaped/-/quick-format-unescaped-4.0.4.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/quick-format-unescaped"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "real-require",
+   "version": "0.2.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|real-require@0.2.0",
+   "author": "Paolo Insogna",
+   "description": "Keep require and import consistent after bundling or transpiling",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/real-require@0.2.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pinojs/real-require.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pinojs/real-require",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/real-require/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/real-require/-/real-require-0.2.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">= 12.13.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/real-require"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "safe-stable-stringify",
+   "version": "2.5.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|safe-stable-stringify@2.5.0",
+   "author": "Ruben Bridgewater",
+   "description": "Deterministic and safely JSON.stringify to quickly serialize JavaScript objects",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/safe-stable-stringify@2.5.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/BridgeAR/safe-stable-stringify.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/BridgeAR/safe-stable-stringify#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/BridgeAR/safe-stable-stringify/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/safe-stable-stringify/-/safe-stable-stringify-2.5.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=10"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/safe-stable-stringify"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "sonic-boom",
+   "version": "4.2.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|sonic-boom@4.2.1",
+   "author": "Matteo Collina",
+   "description": "Extremely fast utf8 only stream implementation",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/sonic-boom@4.2.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/pinojs/sonic-boom.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/pinojs/sonic-boom#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/pinojs/sonic-boom/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/sonic-boom/-/sonic-boom-4.2.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/sonic-boom"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "thread-stream",
+   "version": "3.2.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|thread-stream@3.2.0",
+   "author": "Matteo Collina",
+   "description": "A streaming way to send data to a Node.js Worker Thread",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/thread-stream@3.2.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/mcollina/thread-stream.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/mcollina/thread-stream#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/mcollina/thread-stream/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/thread-stream/-/thread-stream-3.2.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/thread-stream"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "pg-int8",
+   "version": "1.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|pg-int8@1.0.1",
+   "description": "64-bit big-endian signed integer-to-string conversion",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/pg-int8@1.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/charmander/pg-int8.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/charmander/pg-int8#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/charmander/pg-int8/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/pg-int8/-/pg-int8-1.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=4.0.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/pg-int8"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "json-schema-traverse",
+   "version": "1.0.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|json-schema-traverse@1.0.0",
+   "author": "Evgeny Poberezkin",
+   "description": "Traverse JSON Schema passing each schema object to callback",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/json-schema-traverse@1.0.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/epoberezkin/json-schema-traverse.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/epoberezkin/json-schema-traverse#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/epoberezkin/json-schema-traverse/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/json-schema-traverse"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "require-from-string",
+   "version": "2.0.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|require-from-string@2.0.2",
+   "author": "Vsevolod Strukchinsky",
+   "description": "Require module from string",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/require-from-string@2.0.2",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/floatdrop/require-from-string.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/floatdrop/require-from-string#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/floatdrop/require-from-string/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=0.10.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/require-from-string"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "reusify",
+   "version": "1.1.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|reusify@1.1.0",
+   "author": "Matteo Collina",
+   "description": "Reuse objects and functions with style",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/reusify@1.1.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/mcollina/reusify.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/mcollina/reusify#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/mcollina/reusify/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=0.10.0"
+    },
+    {
+     "name": "cdx:npm:package:constraint:engine:iojs",
+     "value": ">=1.0.0"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/reusify"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "dequal",
+   "version": "2.0.3",
+   "bom-ref": "vanvatso-erp-server@0.1.0|dequal@2.0.3",
+   "author": "Luke Edwards",
+   "description": "A tiny (304B to 489B) utility for check for deep equality",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/dequal@2.0.3",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/lukeed/dequal.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/lukeed/dequal#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/lukeed/dequal/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=6"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/dequal"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "fast-decode-uri-component",
+   "version": "1.0.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|fast-decode-uri-component@1.0.1",
+   "author": "Tomas Della Vedova - @delvedor",
+   "description": "Fast and safe decodeURIComponent",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/fast-decode-uri-component@1.0.1",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/delvedor/fast-decode-uri-component.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/delvedor/fast-decode-uri-component#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/delvedor/fast-decode-uri-component/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/fast-decode-uri-component/-/fast-decode-uri-component-1.0.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/fast-decode-uri-component"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ret",
+   "version": "0.5.1",
+   "bom-ref": "vanvatso-erp-server@0.1.0|ret@0.5.1",
+   "author": "fent",
+   "description": "Tokenizes a string that represents a regular expression.",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/ret@0.5.1",
+   "externalReferences": [
+    {
+     "url": "git://github.com/fent/ret.js.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/fent/ret.js#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/fent/ret.js/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/ret/-/ret-0.5.1.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=10"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/ret"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "split2",
+   "version": "4.2.0",
+   "bom-ref": "vanvatso-erp-server@0.1.0|split2@4.2.0",
+   "author": "Matteo Collina",
+   "description": "split a Text Stream into a Line Stream, using Stream 3",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/split2@4.2.0",
+   "externalReferences": [
+    {
+     "url": "git+https://github.com/mcollina/split2.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/mcollina/split2#readme",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "http://github.com/mcollina/split2/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">= 10.x"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/split2"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  },
+  {
+   "type": "library",
+   "name": "xtend",
+   "version": "4.0.2",
+   "bom-ref": "vanvatso-erp-server@0.1.0|xtend@4.0.2",
+   "author": "Raynos",
+   "description": "extend like a boss",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT",
+      "acknowledgement": "declared"
+     }
+    }
+   ],
+   "purl": "pkg:npm/xtend@4.0.2",
+   "externalReferences": [
+    {
+     "url": "git://github.com/Raynos/xtend.git",
+     "type": "vcs",
+     "comment": "as detected from PackageJson property \"repository.url\""
+    },
+    {
+     "url": "https://github.com/Raynos/xtend",
+     "type": "website",
+     "comment": "as detected from PackageJson property \"homepage\""
+    },
+    {
+     "url": "https://github.com/Raynos/xtend/issues",
+     "type": "issue-tracker",
+     "comment": "as detected from PackageJson property \"bugs.url\""
+    },
+    {
+     "url": "https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz",
+     "type": "distribution",
+     "comment": "as detected from npm-ls property \"resolved\""
+    }
+   ],
+   "properties": [
+    {
+     "name": "cdx:npm:package:constraint:engine:node",
+     "value": ">=0.4"
+    },
+    {
+     "name": "cdx:npm:package:path",
+     "value": "node_modules/xtend"
+    }
+   ],
+   "x-from": [
+    "server"
+   ]
+  }
+ ]
+}
