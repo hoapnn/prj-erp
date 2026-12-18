@@ -5,8 +5,8 @@ import { REDACTED, redact } from '../src/platform/redact';
 
 describe('redact', () => {
   it('bỏ bí mật, che dữ liệu cá nhân/tài chính, giữ phần còn lại', () => {
-    const out = redact({ login: 'ava', password: 'hunter2', newPassword: 'x', refreshToken: 't', code: '123456', salary: 25000000, bankAccount: '0123456789', note: 'ok', nested: { Authorization: 'Bearer abc', taxCode: '0312345678', qty: 3 }, rows: [{ token: 'z', n: 1 }] }) as Record<string, unknown>;
-    expect(out).toMatchObject({ login: 'ava', password: REDACTED, newPassword: REDACTED, refreshToken: REDACTED, code: REDACTED, salary: '***', bankAccount: '***', note: 'ok' });
+    const out = redact({ login: 'ava', password: 'hunter2', newPassword: 'x', refreshToken: 't', otp: '123456', salary: 25000000, bankAccount: '0123456789', note: 'ok', nested: { Authorization: 'Bearer abc', taxCode: '0312345678', qty: 3 }, rows: [{ token: 'z', n: 1 }] }) as Record<string, unknown>;
+    expect(out).toMatchObject({ login: 'ava', password: REDACTED, newPassword: REDACTED, refreshToken: REDACTED, otp: REDACTED, salary: '***', bankAccount: '***', note: 'ok' });
     expect(out.nested).toEqual({ Authorization: REDACTED, taxCode: '***', qty: 3 });
     expect(out.rows).toEqual([{ token: REDACTED, n: 1 }]);
     expect(JSON.stringify(out)).not.toMatch(/hunter2|0123456789|Bearer abc/);

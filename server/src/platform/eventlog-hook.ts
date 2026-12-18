@@ -60,7 +60,7 @@ export function registerEventLog(app: FastifyInstance, log: EventLogger) {
       // chỉ tổ chức và tên đăng nhập; mật khẩu không bao giờ vào nhật ký
       base.meta = { method: req.method, path, tenant: body?.tenant, login: body?.login, ok: status < 400 };
     } else if (c.category === 'data') {
-      base.meta = { method: req.method, path, id: path.split('/').find((x) => UUID.test(x)), body: body ? redact(body) : undefined };
+      base.meta = { method: req.method, path, id: path.split('/').find((x) => UUID.test(x)), body: body ? redact(body) : undefined, changes: ctx && (ctx as { changes?: unknown[] }).changes?.length ? redact((ctx as { changes?: unknown[] }).changes) : undefined };
     } else if (c.list) {
       base.level = status >= 400 ? base.level : 'debug';
       if (status < 400) {

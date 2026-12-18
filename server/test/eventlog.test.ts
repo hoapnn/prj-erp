@@ -89,3 +89,74 @@ describe('event_log (0036)', () => {
     expect((await db.query(`SELECT count(*)::int AS n FROM event_log_arch_${old} WHERE action = 'old'`)).rows[0].n).toBe(1);
   });
 });
+
+describe('event viewer API (0037)', () => {
+  const get = (url: string, user = 'u-owner', tenant = 'anphu') => app.inject({ method: 'GET', url, headers: { 'x-tenant': tenant, 'x-user': user } });
+  it('admin tenant xem được sự kiện của mình, lọc theo nhóm/mức, có tên người thực hiện, phân trang', async () => {
+    await logger.flush();
+    const r = await get('/api/v1/events?category=data&limit=1');
+    expect(r.statusCode).toBe(200);
+    const j = r.json() as { items: { category: string; actor_name: string; tenant_code: string }[]; next: string | null };
+    expect(j.items[0]).toMatchObject({ category: 'data', tenant_code: 'anphu' });
+    expect(j.items[0].actor_name).toBeTruthy();
+    expect(j.next).not.toBeNull();
+    expect((await get('/api/v1/events?level=bogus')).statusCode).toBe(400);
+  });
+  it('người không phải quản trị bị từ chối; tenant khác không thấy log của anphu', async () => {
+    expect((await get('/api/v1/events', 'u-view')).statusCode).toBe(403);
+    await logger.flush();
+    const r = await get('/api/v1/events?limit=500', 'u-owner', 'minhlong');
+    expect(r.statusCode).toBe(200);
+    expect((r.json() as { items: { tenant_code: string }[] }).items.every((x) => x.tenant_code === 'minhlong')).toBe(true);
+  });
+  it('xuất CSV có BOM, tự thoát công thức, và việc xuất cũng được ghi lại', async () => {
+    logger.log({ category: 'system', action: 'probe.formula', tenantId: (await db.query("SELECT id FROM tenant WHERE code='anphu'")).rows[0].id, target: '=HYPERLINK("x")' });
+    await logger.flush();
+    const r = await get('/api/v1/events/export.csv?q=probe.formula');
+    expect(r.headers['content-type']).toContain('text/csv');
+    expect(r.body.startsWith('\uFEFFat,')).toBe(true);
+    expect(r.body).toContain(`"'=HYPERLINK`);
+    await logger.flush();
+    expect((await db.query("SELECT 1 FROM event_log WHERE category = 'view' AND action = 'export'")).rowCount).toBeGreaterThan(0);
+  });
+  it('tổng quan đếm theo nhóm và cảnh báo đăng nhập sai ≥ 5 lần', async () => {
+    for (let i = 0; i < 5; i++) await app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { tenant: 'anphu', login: 'ava', password: `sai-${i}-xxxxxxx` } });
+    await logger.flush();
+    const o = (await get('/api/v1/events/overview')).json() as { counts: Record<string, Record<string, number>>; alerts: { kind: string; subject: string; n: number }[] };
+    expect(o.counts.data).toBeDefined();
+    expect(o.alerts.find((a) => a.kind === 'failed_logins')).toMatchObject({ subject: 'ava' });
+  });
+  it('master: chỉ tenant nền tảng; không phải nền tảng thì 403', async () => {
+    expect((await get('/api/v1/platform/events')).statusCode).toBe(403);
+    process.env.ERP_PLATFORM_TENANT = 'anphu';
+    try {
+      const r = await get('/api/v1/platform/events?limit=500');
+      expect(r.statusCode).toBe(200);
+      const codes = new Set((r.json() as { items: { tenant_code: string }[] }).items.map((x) => x.tenant_code));
+      expect(codes.has('anphu') && codes.has('minhlong')).toBe(true);
+      const one = (await get('/api/v1/platform/events?tenant=minhlong&limit=500')).json() as { items: { tenant_code: string }[] };
+      expect(one.items.every((x) => x.tenant_code === 'minhlong')).toBe(true);
+      expect((await get('/api/v1/platform/events/overview')).statusCode).toBe(200);
+    } finally {
+      delete process.env.ERP_PLATFORM_TENANT;
+    }
+  });
+  it('sự kiện từ giao diện: chỉ hành động cho phép, che dữ liệu, gắn người dùng', async () => {
+    const r = await app.inject({ method: 'POST', url: '/api/v1/events/client', headers: H, payload: { events: [{ action: 'ui.error', target: '/crm', message: 'boom', meta: { token: 'abc' } }, { action: 'data.delete_everything' }] } });
+    expect(r.json()).toEqual({ accepted: 1 });
+    await logger.flush();
+    const e = (await db.query("SELECT * FROM event_log WHERE action = 'ui.error'")).rows[0];
+    expect(e).toMatchObject({ category: 'ui', level: 'error' });
+    expect(e.meta).toMatchObject({ message: 'boom', token: '[redacted]' });
+  });
+  it('sửa bản ghi CRM ghi giá trị trước và sau trong event_log', async () => {
+    const c = await app.inject({ method: 'POST', url: '/api/v1/crm/contacts', headers: { ...H, 'idempotency-key': 'ev-test-contact1' }, payload: { name: 'Nguyễn Văn A', email: 'a@example.vn' } });
+    expect(c.statusCode).toBe(201);
+    const rec = c.json() as { id: string; version: number };
+    const p = await app.inject({ method: 'PATCH', url: `/api/v1/crm/contacts/${rec.id}`, headers: H, payload: { version: rec.version, name: 'Nguyễn Văn B' } });
+    expect(p.statusCode).toBe(200);
+    await logger.flush();
+    const e = (await db.query("SELECT meta FROM event_log WHERE action = 'patch.crm.contacts' ORDER BY id DESC LIMIT 1")).rows[0];
+    expect(e.meta.changes[0]).toMatchObject({ action: 'contacts.updated', meta: { before: { name: 'Nguyễn Văn A' }, after: { name: 'Nguyễn Văn B' } } });
+  });
+});

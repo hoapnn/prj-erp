@@ -1,5 +1,6 @@
 // Bản ghi dùng chung cho CRM, Nhân sự, Dự án, Tài liệu (0032): cột có kiểu để lọc, phần còn lại ở data jsonb.
 // Dạng JSON ra vào giống bản ghi frontend ({ id, version, ...trường }), nên app mobile và giao diện dùng cùng một dạng.
+import { redact } from './redact';
 import type { Ctx, Tx } from '../db';
 import { AppError } from '../errors';
 import { audit, checkVersion, needPerm, nextNumber, type Role } from './core';
@@ -208,7 +209,8 @@ export async function patchRec(tx: Tx, ctx: Ctx, c: Coll, id: string, patch: Rec
   for (const [k, v] of Object.entries(extra ?? {})) extraSql += `, ${k} = $${vals.push(v)}`;
   const upd = (await tx.query(`UPDATE ${c.table} SET ${sets.join(', ')}${extraSql} WHERE tenant_id = $1 AND id = $2 RETURNING *`, vals)).rows[0];
   const out = toRec(c, upd);
-  await audit(tx, ctx, c.module, `${c.resource}.${action === 'delete' ? 'archived' : 'updated'}`, id, {});
+  const changed = [...new Set([...Object.keys(out), ...Object.keys(prev)])].filter((k) => !['version', 'updatedAt', 'archivedAt'].includes(k) && !same(out[k], prev[k]));
+  await audit(tx, ctx, c.module, `${c.resource}.${action === 'delete' ? 'archived' : 'updated'}`, id, { before: redact(Object.fromEntries(changed.map((k) => [k, prev[k]]))), after: redact(Object.fromEntries(changed.map((k) => [k, out[k]]))) });
   await c.after?.(tx, ctx, out, prev);
   return out;
 }

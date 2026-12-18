@@ -21,6 +21,7 @@ import Console from './Console';
 import DefaultTopbar, { AccountMenu } from './DefaultTopbar';
 import Home from './Home';
 import Login from './Login';
+import UiEventReporter from '../platform/events/UiEventReporter';
 import NotificationBell from './NotificationBell';
 import { ModuleOff, NoAccess, NotFound, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
 import Sidebar from './Sidebar';
@@ -152,6 +153,7 @@ export default function App() {
   return (
     <>
       <BillingJobs />
+      <UiEventReporter />
       <ModuleProviders key={state.tenant.id}>
         <Shell />
       </ModuleProviders>

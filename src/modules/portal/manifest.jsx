@@ -2,8 +2,9 @@
 // the price book, subscriptions, invoices VVS sends its tenants and their payments, on-premise licences, staff,
 // system health and the operations audit. Only operators of the host organization see it (access.role('portal'));
 // it is not a licensable module, so it is not in the MODULES catalogue.
-import { BarChart3, Building, Building2, FileKey2, LayoutGrid, ReceiptText, Repeat, ScrollText, ServerCog, Tags, UserCog } from 'lucide-react';
+import { Activity, BarChart3, Building, Building2, FileKey2, LayoutGrid, ReceiptText, Repeat, ScrollText, ServerCog, Tags, UserCog } from 'lucide-react';
 import { invStatus } from '../../platform/billing';
+import EventViewer from '../../platform/events/EventViewer';
 import { defineModule } from '../../platform/registry';
 import { useVvs } from '../../platform/store';
 import Topbar from './components/Topbar';
@@ -21,6 +22,8 @@ import System from './pages/System';
 import Tenant from './pages/Tenant';
 import Tenants from './pages/Tenants';
 import { PortalProvider } from './store';
+
+const PlatformEvents = () => <EventViewer scope="platform" />;
 
 export default defineModule({
   id: 'portal',
@@ -44,6 +47,7 @@ export default defineModule({
     'portal-system': { path: 'system', component: System, perm: ['system'] },
     'portal-audit': { path: 'audit', component: Audit, perm: ['audit'] },
     'portal-reports': { path: 'reports', component: Reports, perm: ['reports'] },
+    'portal-events': { path: 'events', component: PlatformEvents, perm: ['audit'] },
   },
   nav: [
     { id: 'portal', label: 'portal.nav.dashboard', icon: LayoutGrid, perm: ['dashboard'] },
@@ -56,6 +60,7 @@ export default defineModule({
     { id: 'portal-system', label: 'portal.nav.system', icon: ServerCog, perm: ['system'] },
     { id: 'portal-reports', label: 'portal.nav.reports', icon: BarChart3, perm: ['reports'] },
     { id: 'portal-audit', label: 'portal.nav.audit', icon: ScrollText, perm: ['audit'] },
+    { id: 'portal-events', label: 'events.navPlatform', icon: Activity, perm: ['audit'], server: true },
   ],
   Provider: PortalProvider,
   Topbar,

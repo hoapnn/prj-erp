@@ -1,6 +1,6 @@
 // Che dữ liệu nhạy cảm trước khi ghi nhật ký (DB và file thô).
 // Bí mật (mật khẩu, token, mã MFA…) bị bỏ hẳn; dữ liệu cá nhân/tài chính (lương, tài khoản ngân hàng…) thay bằng '***'.
-const SECRET = /pass(word)?|secret|token|authorization|cookie|otp|mfa.?code|code_verifier|assertion|api.?key|private.?key|^code$/i;
+const SECRET = /pass(word)?|secret|token|authorization|cookie|otp|mfa.?code|code_verifier|assertion|api.?key|private.?key/i;
 const MASKED = /salary|luong|wage|allowance|bonus|bank.?account|account.?(no|number)|^stk$|iban|swift|card|cvv|tax.?(id|code)|mst|id.?(card|number)|cccd|cmnd|passport|national.?id|dob|birth/i;
 
 export const REDACTED = '[redacted]';

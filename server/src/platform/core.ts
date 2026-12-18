@@ -17,6 +17,7 @@ export async function emit(tx: Tx, ctx: Ctx, type: string, payload: Record<strin
 }
 
 export async function audit(tx: Tx, ctx: Ctx, module: string, action: string, target: string, meta: Record<string, unknown> = {}) {
+  (ctx.changes ??= []).length < 50 && ctx.changes.push({ module, action, target, meta });
   await tx.query('INSERT INTO audit_log (tenant_id, actor, module, action, target, meta) VALUES ($1, $2, $3, $4, $5, $6)', [ctx.tenantId, ctx.userId, module, action, target, JSON.stringify(meta)]);
 }
 
