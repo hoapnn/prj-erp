@@ -191,6 +191,28 @@ export function assetDisposalLines(d, acc) {
 }
 
 /** Bút toán đảo: đổi bên Nợ/Có từng dòng, giữ nguyên chiều phân tích */
+/**
+ * Lệnh sản xuất hoàn thành (0035): vật liệu xuất và chi phí chế biến vào 154, thành phẩm ra 154 vào 155 theo giá thành chuẩn,
+ * chênh lệch thực tế so với chuẩn vào giá vốn (vượt chuẩn: Nợ 632 / Có 154; tiết kiệm: Nợ 154 / Có 632).
+ * @param {{ materialBase: number, conversionBase: number, finishedBase: number, branchId?: string|null, itemId?: string|null }} o  số nguyên đơn vị nhỏ nhất, không âm
+ * @param {{ rawMaterial: string, wip: string, finishedGoods: string, cogs: string, stockOffset: string }} acc
+ */
+export function productionOrderLines(o, acc) {
+  const material = int(o.materialBase, 'materialBase');
+  const conversion = int(o.conversionBase, 'conversionBase');
+  const finished = int(o.finishedBase, 'finishedBase');
+  if (material < 0 || conversion < 0 || finished < 0) throw new RangeError('Giá trị lệnh sản xuất phải không âm');
+  const dims = { partnerId: null, branchId: o.branchId ?? null, itemId: o.itemId ?? null };
+  const variance = material + conversion - finished; // > 0: thực tế vượt chuẩn
+  const out = [];
+  if (material) { out.push(line(acc.wip, material, 0, dims)); out.push(line(acc.rawMaterial, 0, material, dims)); }
+  if (conversion) { out.push(line(acc.wip, conversion, 0, dims)); out.push(line(acc.stockOffset, 0, conversion, dims)); }
+  if (finished) { out.push(line(acc.finishedGoods, finished, 0, dims)); out.push(line(acc.wip, 0, finished, dims)); }
+  if (variance > 0) { out.push(line(acc.cogs, variance, 0, dims)); out.push(line(acc.wip, 0, variance, dims)); }
+  if (variance < 0) { out.push(line(acc.wip, -variance, 0, dims)); out.push(line(acc.cogs, 0, -variance, dims)); }
+  return out;
+}
+
 export const reverseLines = (lines) => lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
 
 /** Tổng Nợ, tổng Có; bút toán cân khi bằng nhau và có ít nhất hai dòng */

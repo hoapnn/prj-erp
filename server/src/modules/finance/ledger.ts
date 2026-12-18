@@ -36,7 +36,7 @@ const ACC = (b: Base, foreign: boolean) => ({
 });
 
 export async function insertEntry(tx: Tx, ctx: Ctx, e: {
-  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening' | 'purchase_return' | 'asset_maintenance'; sourceId: string;
+  date: string; kind: 'auto' | 'reversal' | 'manual'; sourceType: 'manual' | 'invoice' | 'receipt' | 'stock_move' | 'vendor_bill' | 'vendor_payment' | 'asset_run' | 'asset_disposal' | 'asset_acquisition' | 'asset_opening' | 'purchase_return' | 'asset_maintenance' | 'production_order'; sourceId: string;
   legalEntityId?: string | null; branchId?: string | null; reversalOf?: string | null; memo: string; lines: PostLine[];
 }) {
   const t = totals(e.lines);

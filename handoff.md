@@ -4,11 +4,11 @@ Tài liệu bắt đầu từ đây. Đọc theo thứ tự: **handoff.md** (tr�
 
 ## 1. Dự án là gì
 
-ERP SaaS đa tổ chức cho doanh nghiệp Việt Nam, xây từ CRM của Vạn Vật Số. Mỗi phân hệ là một module cắm vào một nền tảng chung (shell, store gốc, phê duyệt, quyền, số chứng từ, sự kiện). Hiện là **prototype frontend** với dữ liệu mẫu, chạy hoàn toàn trong trình duyệt (React 18 + zustand, lưu localStorage). Chưa có backend; thiết kế backend nằm ở `CLAUDE OUTPUTS/ERP-VVS/ERP-VVS-DB_Plan_v2.md` (thư mục dự án, ngoài repo).
+ERP SaaS đa tổ chức cho doanh nghiệp Việt Nam, xây từ CRM của Vạn Vật Số. Mỗi phân hệ là một module cắm vào một nền tảng chung (shell, store gốc, phê duyệt, quyền, số chứng từ, sự kiện). Giao diện (React 18 + zustand, lưu localStorage theo tenant) chạy được một mình với dữ liệu mẫu. Backend `server/` (Fastify + PostgreSQL, RLS) đã có 35 migration và chạy cùng giao diện qua `npm run dev:full`; thiết kế gốc nằm ở `CLAUDE OUTPUTS/ERP-VVS/ERP-VVS-DB_Plan_v2.md` (thư mục dự án, ngoài repo).
 
-## 2. Trạng thái (29/11/2026)
+## 2. Trạng thái (18/12/2026)
 
-Mã nằm trên GitHub `hoapnn/prj-erp`, nhánh **`vanvatso-erp`** (không ghi đè `main`). Mỗi phần việc là một nhánh `claude/...` và một PR vào `vanvatso-erp`.
+Mã nằm trên GitHub `hoapnn/prj-erp`, nhánh **`vanvatso-erp`**; từ 18/12 `main` đã được merge với toàn bộ lịch sử này (commit `3a2fead`, tag sao lưu `backup/main-before-merge-2026-12-18` trỏ vào `main` cũ). Mỗi phần việc là một nhánh `claude/...` và một PR vào `vanvatso-erp`.
 
 | Phần | Trạng thái | Ghi chú |
 |---|---|---|
@@ -26,6 +26,10 @@ Mã nằm trên GitHub `hoapnn/prj-erp`, nhánh **`vanvatso-erp`** (không ghi �
 | Sổ cái kép + TT200/TT133 (logic thuần) | Đang review | PR #13 |
 | Thiết kế adapter hoá đơn điện tử + mock | Đang review | PR #14 |
 | Backend lát đầu: Bán hàng → Hoá đơn → Thu tiền | Đang review | PR #15, `server/README.md` |
+| Backend đầy đủ (kế toán, HĐĐT, đăng nhập thật, mua hàng, tài sản, hợp đồng, phiếu dịch vụ, API mobile) | Xong | PR #16–#64, `server/deploy/RUNBOOK.md` |
+| 8 phân hệ vận hành (Sản xuất, Chất lượng, Bảo trì, Dịch vụ, Logistics, Marketing, Insight, Controlling) | Xong | PR #65; bảng bản ghi trên server (migration 0034), E2E đủ 8 phân hệ |
+| Lệnh sản xuất hoàn thành → sổ cái (Nợ 155 / Có 154, 152, 3388; chênh lệch vào 632) | Xong, chỉ API | migration 0035, `POST /api/v1/ops/production/orders/:id/post-ledger`; chưa có nút trên giao diện |
+| Chạy demo trên tên miền (Cloudflare Tunnel) | Có hướng dẫn | erp.vanvatso.vn, xem artifact "Cloudflare Tunnel cho erp.vanvatso.vn" |
 
 **Kế hoạch củng cố đang làm** (không thêm module mới): test + CI → tài liệu → đồng hồ demo → bản dịch tiếng Việt → sổ cái kép + hệ thống tài khoản TT200/TT133 (logic thuần có test) → thiết kế lớp adapter hoá đơn điện tử → backend cho luồng Bán hàng → Hoá đơn → Thu tiền theo DB Plan v2.
 
@@ -65,8 +69,8 @@ Quy tắc: logic tiền hoặc thuế mới viết trong file `.js` thuần (kh�
 
 ## 6. Điểm cần biết (rủi ro và giới hạn)
 
-- **Backend mới có lát đầu** (`server/`, PostgreSQL + RLS, chưa nối giao diện). Giao diện vẫn dùng dữ liệu mẫu, lưu localStorage theo tenant; xoá dữ liệu trình duyệt là mất. Sự kiện và dịch vụ nền chạy trong trình duyệt (xem `jobs-processing.md` mục 10 khi chuyển lên server).
-- **Kế toán:** đã có sổ cái kép và hệ thống tài khoản TT200/TT133 dạng logic thuần (`src/platform/accounting/`, `docs/ACCOUNTING.md`) nhưng chưa nối vào màn hình. Tài sản và thu phí sinh bút toán TT200 để hiển thị, chưa ghi vào sổ cái. Hoá đơn điện tử mới có thiết kế và adapter giả lập (`docs/EINVOICE.md`); chưa có tờ khai VAT/TNCN, hồ sơ BHXH.
+- **Giao diện nối API mới cho tenant `vvs`** (Bán hàng và Tài chính, `VITE_ERP_API_TENANTS=vvs`). Các tenant khác và các phân hệ còn lại vẫn dùng localStorage theo tenant; xoá dữ liệu trình duyệt là mất. **Hai tenant tên `anphu` khác nhau:** web có "An Phú Foods" (người `ap-thao`, `ap-quang`…), server có "Công ty CP An Phú" (người `u-owner`, `u-acct`… dùng cho app mobile). Muốn web chạy trên API với `anphu` phải chọn một bên làm chuẩn rồi viết seed khớp như `seedVvs`. Sự kiện và dịch vụ nền chạy trong trình duyệt (xem `jobs-processing.md` mục 10 khi chuyển lên server).
+- **Kế toán:** sổ cái kép TT99/TT200/TT133 chạy trên server; hoá đơn, phiếu thu, kho, mua hàng, tài sản và lệnh sản xuất hoàn thành ghi vào sổ cái (`docs/ACCOUNTING.md`). Controlling (bút toán nội bộ theo trung tâm chi phí) và phiếu dịch vụ tính tiền chưa ghi vào sổ cái. Hoá đơn điện tử mới có adapter giả lập (`docs/EINVOICE.md`); CSV cho tờ khai VAT, BHXH, TNCN, chưa có XML nộp thuế.
 - **Ngày demo** là Thứ Hai 23/11/2026, khai báo duy nhất ở `src/platform/clock.js` (`DEMO_DATE`, `TODAY_ISO`, `demoAt`, `demoNow`). Dữ liệu mẫu viết quanh ngày này; mã ngoài seed không được ghi ngày cứng (có unit test chặn).
 - **Quy tắc lương 2026** nằm trong `RULES` (HR, chỉnh được trên giao diện): thuế TNCN 5 bậc theo luật 109/2025/QH15. Danh sách ngày lễ `HOLIDAYS` chưa có Tết âm lịch và ngày nghỉ liền kề Quốc khánh.
 - **Đa ngôn ngữ:** tiếng Việt đủ cho mọi chuỗi qua `t()` (chọn ở Tài khoản → Tuỳ chọn), có test chặn thiếu khoá. Còn lại: chữ viết cứng ở các trang CRM cũ và một số toast; tiếng Trung chưa dịch. Xem `docs/I18N.md`.

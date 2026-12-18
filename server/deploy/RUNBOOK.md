@@ -60,9 +60,9 @@ cd /opt/erp/prj-erp/server
 # pha 1: erp_owner + CSDL "erp" (UTF8)
 sudo -u postgres env ERP_OWNER_PW="$ERP_OWNER_PW" bash deploy/db-setup.sh pre
 
-# migrate 33 file (0001 → 0033), mỗi file một giao dịch
+# migrate 35 file (0001 → 0035), mỗi file một giao dịch
 sudo -u erp env DATABASE_URL="postgres://erp_owner:$ERP_OWNER_PW@127.0.0.1:5432/erp" npm run migrate
-# kỳ vọng: "Đã chạy: 0001_platform.sql, … 0033_records_hr_projects_docs.sql"
+# kỳ vọng: "Đã chạy: 0001_platform.sql, … 0035_production_ledger.sql"
 
 # pha 2: vai trò erp_api + quyền cho seed (phải SAU migrate vì migration tạo erp_app/erp_relay/erp_fx)
 sudo -u postgres env ERP_API_PW="$ERP_API_PW" bash deploy/db-setup.sh post
