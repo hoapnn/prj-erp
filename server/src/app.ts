@@ -1,4 +1,7 @@
 // API REST /api/v1 (Fastify). Hành động nghiệp vụ là endpoint động từ; client không tự đặt trạng thái (DB Plan v2, mục 3.3).
+import * as evlog from './platform/eventlog-api';
+import { registerEventLog } from './platform/eventlog-hook';
+import type { EventLogger } from './platform/eventlog';
 import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
@@ -43,6 +46,8 @@ export interface AppOptions {
   today?: string;
   /** Nguồn giao diện được gọi API từ trình duyệt (CORS, chỉ dev/demo): danh sách, '*' hoặc 'null' cho file:// */
   corsOrigins?: string[];
+  /** Ghi nhật ký sự kiện (event_log). Bỏ trống = không ghi (test cũ, công cụ). */
+  eventLog?: EventLogger;
 }
 
 declare module 'fastify' {
@@ -53,8 +58,9 @@ declare module 'fastify' {
 
 const PUBLIC_AUTH = new Set(['/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso', '/api/v1/auth/refresh']);
 
-export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: AppOptions) {
+export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [], eventLog }: AppOptions) {
   const app = Fastify({ logger: false });
+  if (eventLog) registerEventLog(app, eventLog);
 
   // CORS cho giao diện chạy ở nguồn khác (vite dev, bản dựng mở bằng file://). Production đặt giao diện cùng nguồn.
   if (corsOrigins.length) {
@@ -101,7 +107,8 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
     }
   });
 
-  app.setErrorHandler((err, _req, reply) => {
+  app.setErrorHandler((err, req, reply) => {
+    (req as unknown as { errInfo?: unknown }).errInfo = { name: (err as Error).name, message: (err as Error).message, stack: ((err as Error).stack ?? '').split('\n').slice(0, 6).join('\n') };
     const e = err instanceof AppError ? err : err instanceof ZodError ? new AppError('invalid', 'Dữ liệu không hợp lệ', err.issues.map((i) => ({ field: i.path.join('.'), code: i.code, message: i.message }))) : fromPg(err);
     if (e) return reply.status(e.status).send({ code: e.code, message: e.message, details: e.details ?? null });
     const status = (err as { statusCode?: number }).statusCode;
@@ -425,6 +432,29 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
   crud('/api/v1/docs/documents', docs.documents);
 
   // ───────── Đăng nhập thật (0021) ─────────
+  // ───────── Nhật ký sự kiện (0036-0037): admin tenant xem tenant mình; master xem toàn nền tảng; giao diện gửi sự kiện của nó ─────────
+  type EQ = { Querystring: evlog.EventQuery };
+  app.get<EQ>('/api/v1/events', (req) => evlog.listEvents(db, req.ctx, req.query));
+  app.get<EQ>('/api/v1/events/overview', (req) => evlog.overview(db, req.ctx));
+  app.get<EQ>('/api/v1/events/export.csv', async (req, reply) => reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', 'attachment; filename="events.csv"').send(await evlog.exportEvents(db, req.ctx, req.query)));
+  app.get<EQ>('/api/v1/platform/events', (req) => evlog.platformEvents(db, req.ctx, req.query));
+  app.get('/api/v1/platform/events/overview', (req) => evlog.platformOverview(db, req.ctx));
+  app.get<EQ>('/api/v1/platform/events/export.csv', async (req, reply) => reply.header('content-type', 'text/csv; charset=utf-8').header('content-disposition', 'attachment; filename="platform-events.csv"').send(await evlog.platformExport(db, req.ctx, req.query)));
+  // sự kiện từ giao diện: chỉ lỗi JS, xuất/in; tối đa 50 mỗi lần, tên hành động bị ép vào danh sách cho phép
+  app.post('/api/v1/events/client', async (req, reply) => {
+    const body = (req.body ?? {}) as { events?: { action?: string; target?: string; message?: string; meta?: Record<string, unknown> }[] };
+    const list = Array.isArray(body.events) ? body.events.slice(0, 50) : [];
+    const ALLOWED: Record<string, 'error' | 'view'> = { 'ui.error': 'error', 'ui.unhandled': 'error', 'ui.export': 'view', 'ui.print': 'view' };
+    let n = 0;
+    for (const e of list) {
+      const category = ALLOWED[String(e.action)];
+      if (!category || !eventLog) continue;
+      eventLog.log({ tenantId: req.ctx.tenantId, actor: req.ctx.userId, category: 'ui', level: category === 'error' ? 'error' : 'info', module: 'ui', action: String(e.action), target: String(e.target ?? '').slice(0, 200), ip: req.ip, userAgent: String(req.headers['user-agent'] ?? ''), requestId: String(req.headers['x-request-id'] ?? ''), meta: { message: String(e.message ?? '').slice(0, 500), ...(e.meta && typeof e.meta === 'object' ? e.meta : {}) } });
+      n++;
+    }
+    return reply.status(202).send({ accepted: n });
+  });
+
   const ua = (req: FastifyRequest) => String(req.headers['user-agent'] ?? '');
   app.post('/api/v1/auth/login', (req) => auth.login(db, req.body as never, ua(req)));
   app.post('/api/v1/auth/forgot', (req) => auth.forgotPassword(db, req.body as never));

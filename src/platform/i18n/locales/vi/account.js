@@ -15,6 +15,10 @@ export default {
   },
   prefs: {
     language: 'Ngôn ngữ',
+    appearance: 'Giao diện',
+    themeLight: 'Sáng',
+    themeDark: 'Tối',
+    themeSystem: 'Theo hệ thống',
     languageSoon: '中文 sẽ có khi bản dịch hoàn tất.',
     timeFormat: 'Định dạng giờ',
     weekStart: 'Tuần bắt đầu từ',

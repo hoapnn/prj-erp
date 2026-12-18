@@ -9,6 +9,7 @@ import { deptPath } from '../platform/access';
 import { LOCALES, isSelectable } from '../platform/i18n/config';
 import { useI18n } from '../platform/i18n';
 import { givenName } from '../platform/people';
+import { useColorScheme } from '../platform/scheme';
 import { getModule } from '../platform/registry';
 import { useAccess, useStore, useUi } from '../platform/store';
 import { Avatar, Btn, Card, Field, PageHeader, Pill, Segmented, cx, inputCls } from '../ui/ui';
@@ -30,6 +31,7 @@ const Row = ({ label, children }) => (
 
 export default function Account({ params }) {
   const { t, locale, setLocale } = useI18n();
+  const scheme = useColorScheme();
   const { state, dispatch } = useStore();
   const access = useAccess();
   const { toast } = useUi();
@@ -102,6 +104,11 @@ export default function Account({ params }) {
                   ))}
                 </select>
               </Field>
+              <div className="mt-4">
+                <Field label={t('account.prefs.appearance')}>
+                  <Segmented options={[{ value: 'light', label: t('account.prefs.themeLight') }, { value: 'dark', label: t('account.prefs.themeDark') }, { value: 'system', label: t('account.prefs.themeSystem') }]} value={scheme.mode} onChange={scheme.setMode} />
+                </Field>
+              </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field label={t('account.prefs.timeFormat')}>
                   <Segmented options={[{ value: '12h', label: '1:30 PM' }, { value: '24h', label: '13:30' }]} value={prefs.timeFormat} onChange={(v) => setPref({ timeFormat: v })} />

@@ -10,6 +10,7 @@ import { findPage, getModules } from '../platform/registry';
 import { SHELL_PAGES, hrefFor, parseHash } from '../platform/router';
 import BillingJobs from '../platform/BillingJobs';
 import { useAccess, useStore, useUi } from '../platform/store';
+import { useColorScheme } from '../platform/scheme';
 import { applyTheme } from '../platform/themes';
 import Toasts from '../ui/Toasts';
 import { PageSkeleton } from '../ui/ui';
@@ -20,6 +21,7 @@ import Console from './Console';
 import DefaultTopbar, { AccountMenu } from './DefaultTopbar';
 import Home from './Home';
 import Login from './Login';
+import UiEventReporter from '../platform/events/UiEventReporter';
 import NotificationBell from './NotificationBell';
 import { ModuleOff, NoAccess, NotFound, OperatorBanner, PreviewBanner, SuspendedBanner } from './ShellExtras';
 import Sidebar from './Sidebar';
@@ -94,7 +96,8 @@ function ThemeSync({ module }) {
   const custom = module.useTheme ? module.useTheme() : null; // eslint-disable-line react-hooks/rules-of-hooks
   const theme = custom?.theme || module.theme || 'indigo';
   const radius = custom?.radius ?? 18;
-  useEffect(() => applyTheme(theme, radius), [theme, radius]);
+  const { scheme } = useColorScheme();
+  useEffect(() => applyTheme(theme, radius), [theme, radius, scheme]);
   return null;
 }
 
@@ -150,6 +153,7 @@ export default function App() {
   return (
     <>
       <BillingJobs />
+      <UiEventReporter />
       <ModuleProviders key={state.tenant.id}>
         <Shell />
       </ModuleProviders>

@@ -58,6 +58,8 @@ export interface Ctx {
   scopes?: Record<string, string>;
   /** Phiên đăng nhập (đăng nhập thật); bỏ trống ở chế độ dev */
   sessionId?: string;
+  /** Thay đổi nghiệp vụ trong yêu cầu này (audit + trước/sau); móc nhật ký sự kiện đưa vào event_log */
+  changes?: { module: string; action: string; target: string; meta: Record<string, unknown> }[];
   today: string;
 }
 

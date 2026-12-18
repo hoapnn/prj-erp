@@ -8,6 +8,7 @@ import { PLANS } from '../platform/data/tenants';
 import { useI18n } from '../platform/i18n';
 import { getModule } from '../platform/registry';
 import { useStore } from '../platform/store';
+import { useColorScheme } from '../platform/scheme';
 import { applyTheme } from '../platform/themes';
 import { Avatar, Pill, cx } from '../ui/ui';
 import AuthForms, { resetParams } from './AuthForms';
@@ -19,7 +20,8 @@ export default function Login() {
   const { state, dispatch } = useStore();
   const link = resetParams();
   const [tenantId, setTenantId] = useState(link?.tenant && state.tenants.some((x) => x.id === link.tenant) ? link.tenant : state.session.tenantId);
-  useEffect(() => applyTheme('indigo'), []);
+  const { scheme } = useColorScheme();
+  useEffect(() => applyTheme('indigo'), [scheme]);
   const tenant = state.tenants.find((x) => x.id === tenantId) || state.tenants[0];
   const erp = state.data[tenant.id];
   const suspended = tenant.status === 'suspended';

@@ -188,8 +188,10 @@ Web hiện nói chuyện với API cho Bán hàng/Tài chính của tenant `vvs`
 
 ```bash
 cd /opt/erp/prj-erp && sudo -u erp npm ci
-sudo -u erp env VITE_ERP_API=https://erp.example.vn VITE_ERP_AUTH=session VITE_ERP_API_TENANTS=vvs npm run build
-# rồi bỏ comment khối `location /` trong nginx trỏ root tới /opt/erp/prj-erp/dist
+sudo -u erp env VITE_ERP_API=https://erp.example.vn VITE_ERP_AUTH=session VITE_ERP_API_TENANTS=vvs npm run build:single
+# kết quả: dist-single/ (index.html một file). KHÔNG dùng `npm run build`: đó là bản micro-frontend, cần thêm shared/ và build từng module nên trang trắng.
+sudo rsync -a --delete dist-single/ /var/www/erp-demo/   # nginx đọc ở đây (www-data không vào được thư mục home)
+# rồi bỏ comment khối `location /` trong nginx trỏ root tới /var/www/erp-demo
 ```
 
 ## 8. Backup, cập nhật, reset

@@ -1,8 +1,9 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { Boxes, CalendarDays, ChartPie, ChevronDown, ChevronLeft, CircleHelp, Inbox, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Network, PanelLeftOpen, ScrollText, ShieldCheck, SlidersHorizontal, SquareCheck, SquareKanban, Users } from 'lucide-react';
+import { Boxes, CalendarDays, ChartPie, ChevronDown, ChevronLeft, CircleHelp, Inbox, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Moon, Network, PanelLeftOpen, ScrollText, ShieldCheck, SlidersHorizontal, SquareCheck, SquareKanban, Sun, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import logoUrl from '../assets/brand/logo-128.webp';
 import { useI18n } from '../platform/i18n';
+import { useColorScheme } from '../platform/scheme';
 import { apiEnabled } from '../platform/api';
 import { useAccess, useStore } from '../platform/store';
 import { AppSwitcherPanel } from './AppSwitcher';
@@ -103,6 +104,7 @@ function NavPill({ item, expanded, tone, active, counts = {}, onClick, plain, di
 export default function Sidebar({ module, page, onNavigate, expanded, setExpanded, mobile = false, onClose }) {
   const { state, dispatch } = useStore();
   const { t } = useI18n();
+  const { scheme, toggle: toggleScheme } = useColorScheme();
   const access = useAccess();
   const NAV = navItems(module, access, t, state.session.tenantId);
   const bottomNav = bottomItems(module, t);
@@ -298,9 +300,19 @@ export default function Sidebar({ module, page, onNavigate, expanded, setExpande
           <span className="absolute bottom-[1px] right-[1px] h-[11px] w-[11px] rounded-full border-2 border-[var(--side-4)] bg-[#3ed37f]" />
         </button>
         <div className={cx('absolute left-[78px] top-1/2 -translate-y-1/2 whitespace-nowrap leading-tight transition-opacity duration-300', isOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}>
-          <button type="button" onClick={() => go('account')} className="block max-w-[112px] truncate text-left text-[13px] font-semibold text-white hover:underline">{me.name}</button>
-          <div className="max-w-[112px] truncate text-[10.5px] font-medium text-white/45">{me.title}</div>
+          <button type="button" onClick={() => go('account')} className="block max-w-[84px] truncate text-left text-[13px] font-semibold text-white hover:underline">{me.name}</button>
+          <div className="max-w-[84px] truncate text-[10.5px] font-medium text-white/45">{me.title}</div>
         </div>
+        <button
+          type="button"
+          onClick={toggleScheme}
+          data-testid="scheme-toggle"
+          aria-label={scheme === 'dark' ? t('shell.account.lightOn') : t('shell.account.darkOn')}
+          title={scheme === 'dark' ? t('shell.account.lightOn') : t('shell.account.darkOn')}
+          className={cx('absolute left-[166px] top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white/[.09] text-white/70 transition-opacity duration-300 hover:bg-white/20 hover:text-white', isOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}
+        >
+          {scheme === 'dark' ? <Sun size={13} strokeWidth={2.2} /> : <Moon size={13} strokeWidth={2.2} />}
+        </button>
         <button
           type="button"
           onClick={() => dispatch({ type: 'session/logout' })}

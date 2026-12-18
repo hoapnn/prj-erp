@@ -30,6 +30,7 @@ export function useBookMoney() {
 export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
 
 export function downloadCsv(name, rows) {
+  window.dispatchEvent(new CustomEvent('erp:export', { detail: { name } })); // the event log hears about exports
   const blob = new Blob([`﻿${toCsv(rows)}`], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

@@ -58,7 +58,7 @@ export function apiClient(tenantId, who) {
   });
   c.who = who || c.who;
   if (c.api) return c.api;
-  const call = async (method, path, body, { key } = {}) => {
+  const call = async (method, path, body, { key, raw } = {}) => {
     let res;
     try {
       res = await fetch(`${BASE}/api/v1${path}`, {
@@ -77,6 +77,7 @@ export function apiClient(tenantId, who) {
       });
     }
     const text = await res.text();
+    if (raw && res.ok) return text; // file download (CSV): the body as is
     const data = text ? JSON.parse(text) : null;
     if (!res.ok) {
       if (res.status === 401 && data?.details?.reason === 'session') {
@@ -94,6 +95,8 @@ export function apiClient(tenantId, who) {
   const api = (c.api = {
     tenantId,
     get: (path) => call('GET', path),
+    /** GET a file (CSV export): returns the text */
+    getText: (path) => call('GET', path, undefined, { raw: true }),
     post: (path, body = {}, key) => call('POST', path, body, { key }),
     patch: (path, body) => call('PATCH', path, body),
     del: (path) => call('DELETE', path),

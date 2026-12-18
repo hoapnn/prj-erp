@@ -4,6 +4,7 @@ import { CONSUMERS } from './consumers';
 import { createPool } from './db';
 import { fetchVcbRates } from './platform/fx/job';
 import { dailyMaintenance } from './platform/maintenance';
+import { createEventLogger } from './platform/eventlog';
 import { drainOutbox } from './platform/outbox';
 
 // Chế độ đăng nhập: 'session' = chỉ Bearer token từ /auth/login (production, app mobile); 'dev' = thêm header x-tenant/x-user (chỉ dev/demo nội bộ).
@@ -24,7 +25,8 @@ if (process.env.NODE_ENV === 'production') {
   }
 }
 // ERP_CORS: nguồn giao diện được gọi API (vd. http://localhost:5173,null); bỏ trống = cùng nguồn
-const app = buildApp({ db, auth: authMode, today: process.env.ERP_TODAY, corsOrigins: (process.env.ERP_CORS || '').split(',').map((s) => s.trim()).filter(Boolean) });
+const eventLog = createEventLogger(db); // ERP_LOG_DIR: thêm file JSON thô (events-YYYY-MM-DD.jsonl)
+const app = buildApp({ db, eventLog, auth: authMode, today: process.env.ERP_TODAY, corsOrigins: (process.env.ERP_CORS || '').split(',').map((s) => s.trim()).filter(Boolean) });
 const timer = setInterval(() => drainOutbox(db, CONSUMERS, { today: process.env.ERP_TODAY }).catch((e) => console.error('outbox', e)), 1000);
 // Tỷ giá VCB (Q4): mỗi giờ kiểm, sau 8 giờ sáng (giờ Việt Nam) mà hôm nay chưa lấy được thì lấy. Bật bằng ERP_FX_FETCH=1.
 let fxTimer: NodeJS.Timeout | undefined;
@@ -44,6 +46,6 @@ const maintain = () => dailyMaintenance(db).then((r) => console.log('maintenance
 maintain();
 const maintTimer = setInterval(maintain, 24 * 3600e3);
 const port = Number(process.env.PORT || 3000);
-await app.listen({ port, host: '0.0.0.0' });
+await app.listen({ port, host: process.env.ERP_HOST || '0.0.0.0' }); // ERP_HOST=127.0.0.1 khi chạy sau nginx/tunnel
 console.log(`API http://localhost:${port}/api/v1 (đăng nhập: ${authMode})`);
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { clearInterval(timer); clearInterval(fxTimer); clearInterval(maintTimer); await app.close(); await db.end(); process.exit(0); });

@@ -33,4 +33,4 @@ CI chạy các bước này trên mọi PR. Xem [tests/README.md](tests/README.m
 
 ## Tài liệu
 
-Bắt đầu từ [handoff.md](handoff.md) → [structure.md](structure.md) → [spec.md](spec.md) → [jobs-processing.md](jobs-processing.md) → [memory.md](memory.md) → [PROGRESS.md](PROGRESS.md). Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Đa ngôn ngữ: [docs/I18N.md](docs/I18N.md). Hợp đồng backend kênh liên lạc: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+Bắt đầu từ [handoff.md](handoff.md) → [structure.md](structure.md) → [spec.md](spec.md) → [jobs-processing.md](jobs-processing.md) → [memory.md](memory.md) → [PROGRESS.md](PROGRESS.md). Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Đa ngôn ngữ: [docs/I18N.md](docs/I18N.md). Hợp đồng backend kênh liên lạc: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). Hướng dẫn sử dụng cho người dùng (19 phân hệ, VI/EN, sáng/tối): mở [docs/user-guide/index.html](docs/user-guide/index.html) bằng trình duyệt.

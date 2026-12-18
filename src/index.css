@@ -5,6 +5,9 @@
 :root {
   color-scheme: light;
   --radius: 18px;
+  /* neutral palette as space-separated RGB so Tailwind can apply alpha (see tailwind.config.js) */
+  --ink: 18 22 20; --ink-2: 59 64 62; --ink-3: 111 117 114; --ink-4: 154 160 157;
+  --panel: 252 252 252; --soft: 244 246 245; --surface: 255 255 255;
   /* Emerald defaults (overwritten at runtime by applyTheme) */
   --b-50: 238 247 242; --b-100: 216 238 226; --b-200: 181 224 201; --b-300: 134 203 169; --b-400: 79 180 135;
   --b-500: 47 154 104; --b-600: 31 125 82; --b-700: 27 103 68; --b-800: 24 82 55; --b-900: 18 64 44;
@@ -19,7 +22,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: #050806;
-  color: #121614;
+  color: rgb(var(--ink));
   overflow: hidden;
 }
 * { min-width: 0; }
@@ -85,3 +88,146 @@ main ::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, .2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ------------------------------------------------------------------------------------------------ */
+/* Dark scheme: <html data-theme="dark"> (see platform/scheme.js). Palette first, then the utility classes that  */
+/* carry a literal light colour, then the few hand-written components above.                                      */
+html[data-theme="dark"] {
+  --ink: 232 237 234; --ink-2: 196 204 200; --ink-3: 148 158 153; --ink-4: 112 122 117;
+  --panel: 22 28 25; --soft: 32 40 36; --surface: 27 34 31;
+}
+html[data-theme="dark"] .bg-white { background-color: rgb(var(--surface)); }
+html[data-theme="dark"] .bg-white\/90 { background-color: rgb(var(--surface) / .9); }
+html[data-theme="dark"] .bg-white\/85 { background-color: rgb(var(--surface) / .85); }
+html[data-theme="dark"] .bg-white\/80 { background-color: rgb(var(--surface) / .8); }
+html[data-theme="dark"] .bg-white\/70 { background-color: rgb(var(--surface) / .7); }
+html[data-theme="dark"] .bg-white\/60 { background-color: rgb(var(--surface) / .6); }
+html[data-theme="dark"] .bg-white\/50 { background-color: rgb(var(--surface) / .5); }
+html[data-theme="dark"] .bg-black\/5 { background-color: rgb(255 255 255 / .06); }
+html[data-theme="dark"] .bg-black\/10 { background-color: rgb(255 255 255 / .1); }
+html[data-theme="dark"] [class*="border-black/"] { border-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] [class*="divide-black/"] > :not([hidden]) ~ :not([hidden]) { border-color: rgb(255 255 255 / .1); }
+html[data-theme="dark"] [class*="ring-black/"] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .shadow-chip { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.07); }
+html[data-theme="dark"] .shadow-card { box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px -8px rgba(0,0,0,.6); }
+/* status colours: lighter text, translucent tints */
+html[data-theme="dark"] .text-red-600, html[data-theme="dark"] .text-red-700 { color: #fca5a5; }
+html[data-theme="dark"] .text-amber-500, html[data-theme="dark"] .text-amber-600, html[data-theme="dark"] .text-amber-700 { color: #fcd34d; }
+html[data-theme="dark"] .text-amber-800, html[data-theme="dark"] .text-amber-900 { color: #fde68a; }
+html[data-theme="dark"] .text-green-700, html[data-theme="dark"] .text-green-800, html[data-theme="dark"] .text-emerald-700 { color: #86efac; }
+html[data-theme="dark"] .bg-red-50 { background-color: rgb(239 68 68 / .16); }
+html[data-theme="dark"] .bg-amber-50 { background-color: rgb(245 158 11 / .16); }
+html[data-theme="dark"] .bg-green-50 { background-color: rgb(34 197 94 / .16); }
+html[data-theme="dark"] .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / .35); }
+/* hand-written components */
+html[data-theme="dark"] .skeleton { background: linear-gradient(100deg, #1f2824 20%, #29332e 40%, #1f2824 60%) 0 0 / 220% 100%; }
+html[data-theme="dark"] .task-check { background-color: rgb(var(--surface)); border-color: rgb(255 255 255 / .22); }
+html[data-theme="dark"] .range { background: linear-gradient(90deg, rgb(var(--b-500)) var(--p), #34403a var(--p)); }
+html[data-theme="dark"] main ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); background-clip: content-box; }
+html[data-theme="dark"] main ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .28); }
+html[data-theme="dark"] ::selection { background: rgb(var(--b-500) / .45); }
+
+/* BEGIN generated dark colours (scripts/gen-dark-colors.mjs) */
+html[data-theme="dark"] .bg-\[\#c3cac6\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#d9dddb\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e4e7e5\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e4eef5\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e6e9e7\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e6eae8\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e6f1f1\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e6f4ec\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e8f5ee\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e8f6f8\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#e9ecea\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eaf0fd\] { background-color: color-mix(in srgb, #eaf0fd 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#eaf6ee\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#ebeeec\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eceeed\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eceffd\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#ecf6f8\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eef0ef\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eef1ef\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#eef4fa\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f1f2f2\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f1f3f2\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f2ecfc\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f3ecfd\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f4f6f5\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f6f8fe\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#f7f8f7\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#fafbfa\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#fbf1ea\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#fde9ea\] { background-color: color-mix(in srgb, #fde9ea 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdecea\] { background-color: color-mix(in srgb, #fdecea 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdecec\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#fdeedd\] { background-color: color-mix(in srgb, #fdeedd 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf0e6\] { background-color: color-mix(in srgb, #fdf0e6 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf1d6\] { background-color: color-mix(in srgb, #fdf1d6 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf1de\] { background-color: color-mix(in srgb, #fdf1de 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf1f0\] { background-color: rgb(var(--soft)); }
+html[data-theme="dark"] .bg-\[\#fdf3dc\] { background-color: color-mix(in srgb, #fdf3dc 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf3e1\] { background-color: color-mix(in srgb, #fdf3e1 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf3e4\] { background-color: color-mix(in srgb, #fdf3e4 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf6e6\] { background-color: color-mix(in srgb, #fdf6e6 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .bg-\[\#fdf6e7\] { background-color: color-mix(in srgb, #fdf6e7 22%, rgb(var(--surface))); }
+html[data-theme="dark"] .ring-\[\#f1dfb6\] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .ring-\[\#f2c4c4\] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .ring-\[\#f3d2cf\] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .ring-\[\#f6d3d3\] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .ring-\[\#f6e2bd\] { --tw-ring-color: rgb(255 255 255 / .12); }
+html[data-theme="dark"] .text-\[\#0d5871\] { color: color-mix(in srgb, #0d5871 40%, #fff); }
+html[data-theme="dark"] .text-\[\#0f6b8a\] { color: color-mix(in srgb, #0f6b8a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#1b6744\] { color: color-mix(in srgb, #1b6744 40%, #fff); }
+html[data-theme="dark"] .text-\[\#1d4f6e\] { color: color-mix(in srgb, #1d4f6e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#1d7a4c\] { color: color-mix(in srgb, #1d7a4c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#1f7a8c\] { color: color-mix(in srgb, #1f7a8c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#1f7d52\] { color: color-mix(in srgb, #1f7d52 40%, #fff); }
+html[data-theme="dark"] .text-\[\#254b77\] { color: color-mix(in srgb, #254b77 40%, #fff); }
+html[data-theme="dark"] .text-\[\#2c5a8f\] { color: color-mix(in srgb, #2c5a8f 40%, #fff); }
+html[data-theme="dark"] .text-\[\#2f6f73\] { color: color-mix(in srgb, #2f6f73 40%, #fff); }
+html[data-theme="dark"] .text-\[\#3c56b3\] { color: color-mix(in srgb, #3c56b3 40%, #fff); }
+html[data-theme="dark"] .text-\[\#3d51b8\] { color: color-mix(in srgb, #3d51b8 40%, #fff); }
+html[data-theme="dark"] .text-\[\#3f5fc4\] { color: color-mix(in srgb, #3f5fc4 40%, #fff); }
+html[data-theme="dark"] .text-\[\#4361c9\] { color: color-mix(in srgb, #4361c9 40%, #fff); }
+html[data-theme="dark"] .text-\[\#5468d4\] { color: color-mix(in srgb, #5468d4 40%, #fff); }
+html[data-theme="dark"] .text-\[\#6d3fbf\] { color: color-mix(in srgb, #6d3fbf 40%, #fff); }
+html[data-theme="dark"] .text-\[\#7a4d00\] { color: color-mix(in srgb, #7a4d00 40%, #fff); }
+html[data-theme="dark"] .text-\[\#7a5308\] { color: color-mix(in srgb, #7a5308 40%, #fff); }
+html[data-theme="dark"] .text-\[\#7a5410\] { color: color-mix(in srgb, #7a5410 40%, #fff); }
+html[data-theme="dark"] .text-\[\#7c4dc9\] { color: color-mix(in srgb, #7c4dc9 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a3f1a\] { color: color-mix(in srgb, #8a3f1a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a560c\] { color: color-mix(in srgb, #8a560c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a5a06\] { color: color-mix(in srgb, #8a5a06 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a5a08\] { color: color-mix(in srgb, #8a5a08 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a5a0c\] { color: color-mix(in srgb, #8a5a0c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8a5c08\] { color: color-mix(in srgb, #8a5c08 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8b5cd6\] { color: color-mix(in srgb, #8b5cd6 40%, #fff); }
+html[data-theme="dark"] .text-\[\#8f2f2f\] { color: color-mix(in srgb, #8f2f2f 40%, #fff); }
+html[data-theme="dark"] .text-\[\#94600e\] { color: color-mix(in srgb, #94600e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#9a6608\] { color: color-mix(in srgb, #9a6608 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a06a0a\] { color: color-mix(in srgb, #a06a0a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a2322a\] { color: color-mix(in srgb, #a2322a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a63a3a\] { color: color-mix(in srgb, #a63a3a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a66d06\] { color: color-mix(in srgb, #a66d06 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a8302f\] { color: color-mix(in srgb, #a8302f 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a83232\] { color: color-mix(in srgb, #a83232 40%, #fff); }
+html[data-theme="dark"] .text-\[\#a83434\] { color: color-mix(in srgb, #a83434 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b03535\] { color: color-mix(in srgb, #b03535 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b23a3a\] { color: color-mix(in srgb, #b23a3a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b3261e\] { color: color-mix(in srgb, #b3261e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b3541e\] { color: color-mix(in srgb, #b3541e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b4532a\] { color: color-mix(in srgb, #b4532a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b83a3a\] { color: color-mix(in srgb, #b83a3a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b9741a\] { color: color-mix(in srgb, #b9741a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#b97c0c\] { color: color-mix(in srgb, #b97c0c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c03a3a\] { color: color-mix(in srgb, #c03a3a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c0521f\] { color: color-mix(in srgb, #c0521f 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c0602a\] { color: color-mix(in srgb, #c0602a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c2410c\] { color: color-mix(in srgb, #c2410c 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c43d3d\] { color: color-mix(in srgb, #c43d3d 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c4552a\] { color: color-mix(in srgb, #c4552a 40%, #fff); }
+html[data-theme="dark"] .text-\[\#c83e3e\] { color: color-mix(in srgb, #c83e3e 40%, #fff); }
+html[data-theme="dark"] .text-\[\#d24545\] { color: color-mix(in srgb, #d24545 40%, #fff); }
+html[data-theme="dark"] .text-\[\#d64545\] { color: color-mix(in srgb, #d64545 40%, #fff); }
+html[data-theme="dark"] .text-\[\#dc4b55\] { color: color-mix(in srgb, #dc4b55 40%, #fff); }
+/* END generated dark colours */

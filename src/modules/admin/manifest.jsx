@@ -1,6 +1,7 @@
 // Administration module: the tenant's users, organization, roles, module licences, security and audit log.
-import { Boxes, Briefcase, ClipboardCheck, Database, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { Activity, Boxes, Briefcase, ClipboardCheck, Database, CreditCard, KeyRound, LayoutDashboard, Network, Plug, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
 import UsersServer from '../../platform/auth/UsersServer';
+import EventViewer from '../../platform/events/EventViewer';
 import { defineModule } from '../../platform/registry';
 import './messages.more';
 import './messages.mdm';
@@ -39,6 +40,7 @@ export default defineModule({
     'admin-audit': { path: 'audit', component: Audit, perm: ['audit'] },
     'admin-access': { path: 'access', component: Access, perm: ['access'] },
     'admin-mdm': { path: 'mdm', component: Mdm, perm: ['mdm'] },
+    'admin-events': { path: 'events', component: EventViewer, perm: ['audit'] },
   },
   nav: [
     { id: 'admin', label: 'shell.nav.adminOverview', icon: LayoutDashboard, perm: ['users'] },
@@ -54,5 +56,6 @@ export default defineModule({
     { id: 'admin-audit', label: 'shell.nav.adminAudit', icon: ScrollText, perm: ['audit'] },
     { id: 'admin-access', label: 'adminAccess.nav', icon: ClipboardCheck, perm: ['access'] },
     { id: 'admin-mdm', label: 'mdm.nav', icon: Database, perm: ['mdm'] },
+    { id: 'admin-events', label: 'events.nav', icon: Activity, perm: ['audit'], server: true },
   ],
 });
