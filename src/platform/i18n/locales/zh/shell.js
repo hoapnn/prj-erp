@@ -1,5 +1,5 @@
 export default {
-  appNames: { crm: '客户关系', sales: '销售', admin: '管理', home: '首页', account: '账号', console: '控制台', finance: '财务', hr: '人事', inventory: '库存', procurement: '采购', projects: '项目', docs: '文档', assets: '资产', portal: 'VVS 门户', shell: 'ERP' },
+  appNames: { crm: '客户关系', sales: '销售', admin: '管理', home: '首页', account: '账号', console: '控制台', finance: '财务', hr: '人事', inventory: '库存', procurement: '采购', projects: '项目', docs: '文档', assets: '资产', portal: 'VVS 门户', shell: 'ERP', production: '生产制造', quality: '质量管理', maintenance: '设备维护与物联网', service: '现场服务', logistics: '物流', marketing: '市场营销', insight: '商业智能 (BI)', controlling: '管理会计' },
   apps: {
     title: '应用', current: '当前', separate: '独立应用', disabled: '已禁用', noAccess: '无权限', manage: '管理模块',
     notLicensed: '不在套餐内', soon: '即将推出', home: '首页', console: '控制台', portal: 'VVS 门户', account: '我的账号', more: 'Vạn Vật Số 更多产品',

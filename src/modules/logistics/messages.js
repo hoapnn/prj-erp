@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('logistics', {
   name: ['Logistics', 'Kho & vận tải'],
@@ -23,4 +24,4 @@ export default dict('logistics', {
   'tms.plan': ['Plan trips', 'Lập chuyến'], 'tms.planned': ['{trips} trip(s) planned, {left} shipment(s) did not fit.', 'Đã lập {trips} chuyến, {left} đơn không xếp vừa.'], 'tms.trips': ['Trips', 'Chuyến xe'], 'tms.noTrips': ['No trip yet.', 'Chưa có chuyến.'],
   'tms.vehicle': ['Vehicle', 'Xe'], 'tms.driver': ['Driver', 'Tài xế'], 'tms.stops': ['Stops', 'Điểm giao'], 'tms.dispatch': ['Dispatch', 'Xuất bến'], 'tms.shipments': ['Shipments', 'Đơn giao'],
   'tms.pod': ['Proof of delivery', 'Xác nhận giao'], 'tms.receiver': ['Received by', 'Người nhận'], 'tms.complete': ['Complete and undamaged', 'Đủ hàng, nguyên vẹn'], 'tms.confirm': ['Confirm delivery', 'Xác nhận đã giao'], 'tms.fail': ['Delivery failed', 'Giao thất bại'],
-});
+}, zh);

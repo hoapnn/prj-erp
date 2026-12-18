@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('controlling', {
   name: ['Controlling', 'Kiểm soát chi phí'],
@@ -19,4 +20,4 @@ export default dict('controlling', {
   'cost.title': ['Product costing', 'Giá thành sản phẩm'], 'cost.subtitle': ['Material (with scrap), labour, machine time and overhead on direct cost, against the price.', 'Vật tư (kể cả hao hụt), nhân công, giờ máy và chi phí chung trên chi phí trực tiếp, so với giá bán.'],
   'cost.rates': ['Rates', 'Đơn giá'], 'cost.labourRate': ['Labour per hour', 'Nhân công mỗi giờ'], 'cost.machineRate': ['Machine per hour', 'Máy mỗi giờ'], 'cost.ohPct': ['Overhead %', 'Chi phí chung %'], 'cost.apply': ['Apply', 'Áp dụng'],
   'cost.material': ['Material', 'Vật tư'], 'cost.labour': ['Labour', 'Nhân công'], 'cost.machine': ['Machine', 'Máy'], 'cost.overhead': ['Overhead', 'Chi phí chung'], 'cost.total': ['Unit cost', 'Giá thành'], 'cost.price': ['Price', 'Giá bán'], 'cost.margin': ['Margin', 'Biên'],
-});
+}, zh);

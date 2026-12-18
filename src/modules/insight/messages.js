@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('insight', {
   name: ['Insight (BI)', 'Phân tích (BI)'], days: ['days', 'ngày'], month: ['Month', 'Tháng'], empty: ['No data in the warehouse for this organization.', 'Kho dữ liệu của tổ chức này chưa có dữ liệu.'],
@@ -17,4 +18,4 @@ export default dict('insight', {
   'etl.title': ['Data pipeline', 'Luồng dữ liệu'], 'etl.subtitle': ['Rows are staged, checked, then loaded into the sales cube. Bad rows are rejected with the reason.', 'Dòng dữ liệu được đưa vào vùng đệm, kiểm tra, rồi nạp vào khối dữ liệu bán hàng. Dòng lỗi bị loại kèm lý do.'],
   'etl.stage': ['Extract next batch', 'Lấy lô dữ liệu mới'], 'etl.run': ['Load staging ({n})', 'Nạp vùng đệm ({n})'], 'etl.result': ['{loaded} loaded, {rejected} rejected.', 'Đã nạp {loaded}, loại {rejected}.'], 'etl.cube': ['The cube holds {n} rows.', 'Khối dữ liệu có {n} dòng.'],
   'etl.staging': ['Staging', 'Vùng đệm'], 'etl.noStaged': ['Nothing staged.', 'Chưa có gì trong vùng đệm.'], 'etl.log': ['Run log', 'Nhật ký chạy'], 'etl.key': ['Key', 'Khóa'], 'etl.amount': ['Amount', 'Giá trị'], 'etl.at': ['When', 'Lúc'], 'etl.source': ['Source', 'Nguồn'], 'etl.rows': ['Rows', 'Dòng'], 'etl.loaded': ['Loaded', 'Đã nạp'], 'etl.rejected': ['Rejected', 'Bị loại'], 'etl.reasons': ['Why', 'Lý do'],
-});
+}, zh);

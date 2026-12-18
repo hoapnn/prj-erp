@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('marketing', {
   name: ['Marketing', 'Marketing'],
@@ -18,4 +19,4 @@ export default dict('marketing', {
   'cp.sent': ['Sent', 'Đã gửi'], 'cp.open': ['Open', 'Mở'], 'cp.click': ['Click', 'Nhấp'], 'cp.send': ['Send to {n}', 'Gửi cho {n}'], 'cp.budget': ['Budget', 'Ngân sách'], 'cp.revenue': ['Revenue', 'Doanh thu'], 'cp.everyone': ['Everyone with consent', 'Mọi người đã đồng ý'],
   'rep.title': ['ROI & attribution', 'ROI & ghi nhận doanh thu'], 'rep.subtitle': ['Return by channel, and how sales revenue is shared among the campaigns that touched the customer.', 'Hiệu quả theo kênh, và doanh thu chia cho các chiến dịch đã chạm tới khách.'],
   'rep.campaigns': ['Campaigns', 'Chiến dịch'], 'rep.attr': ['Revenue by campaign', 'Doanh thu theo chiến dịch'], 'rep.model': ['Attribution model', 'Mô hình ghi nhận'], 'rep.first': ['First touch', 'Chạm đầu'], 'rep.last': ['Last touch', 'Chạm cuối'], 'rep.linear': ['Linear', 'Chia đều'],
-});
+}, zh);

@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('production', {
   name: ['Production', 'Sản xuất'],
@@ -44,4 +45,4 @@ export default dict('production', {
   'rep.variance': ['Variance of finished orders', 'Chênh lệch giá thành của lệnh đã xong'], 'rep.noOee': ['No shift time reported yet', 'Chưa có thời gian ca được báo cáo'], 'rep.noVar': ['No finished order yet', 'Chưa có lệnh hoàn thành'],
   'rep.unit': ['Actual cost / unit', 'Giá thành thực tế / đv'], 'rep.price': ['Price', 'Chênh lệch giá'], 'rep.usage': ['Usage', 'Chênh lệch lượng'], 'rep.efficiency': ['Efficiency', 'Chênh lệch hiệu suất'],
   'rep.std': ['Standard cost roll-up', 'Giá thành chuẩn (cộng dồn từ BOM)'], 'rep.material': ['Material', 'Vật liệu'], 'rep.labour': ['Labour', 'Nhân công'], 'rep.total': ['Total', 'Tổng'],
-});
+}, zh);

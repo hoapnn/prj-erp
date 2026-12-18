@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('service', {
   name: ['Field Service', 'Dịch vụ hiện trường'], newTicket: ['New ticket', 'Tạo phiếu dịch vụ'],
@@ -26,4 +27,4 @@ export default dict('service', {
   'field.title': ['Technicians & vans', 'Kỹ thuật viên & xe'], 'field.subtitle': ['Who is free, where they are and what each van carries.', 'Ai đang rảnh, ở đâu và mỗi xe mang theo gì.'], 'field.tech': ['Technician', 'Kỹ thuật viên'], 'field.jobs': ['Open jobs', 'Việc đang mở'],
   'field.restock': ['Restock van', 'Bổ sung xe'], 'field.note': ['Red numbers are below the van minimum.', 'Số đỏ là dưới mức tối thiểu của xe.'],
   'rep.title': ['Service reports', 'Báo cáo dịch vụ'], 'rep.subtitle': ['SLA and first-time-fix per technician, and what warranty and AMC visits cost.', 'SLA và sửa xong lần đầu theo kỹ thuật viên, chi phí các lượt bảo hành và bảo trì.'], 'rep.byCover': ['Visits by cover', 'Lượt đến theo diện'], 'rep.visits': ['Visits', 'Số lượt'], 'rep.billed': ['Invoiced', 'Đã thu'], 'rep.waived': ['Waived (our cost)', 'Miễn (chi phí của ta)'],
-});
+}, zh);

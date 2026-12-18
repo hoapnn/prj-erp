@@ -1,4 +1,5 @@
 import { dict } from '../../ui/dict';
+import zh from './zh';
 
 export default dict('maintenance', {
   name: ['Maintenance & IoT', 'Bảo trì & IoT'], remove: ['Remove', 'Xóa dòng'], newOrder: ['New work order', 'Tạo lệnh bảo trì'],
@@ -15,4 +16,4 @@ export default dict('maintenance', {
   'pm.overdue': ['Overdue {n} d', 'Trễ {n} ngày'], 'pm.soon': ['Due soon', 'Sắp tới hạn'], 'pm.ok': ['On schedule', 'Đúng lịch'], 'pm.none': ['No rule', 'Chưa có quy tắc'],
   'iot.title': ['IoT sensors', 'Cảm biến IoT'], 'iot.subtitle': ['Readings arrive over MQTT, OPC-UA or Modbus. A reading over its limit opens a corrective order by itself.', 'Số liệu về qua MQTT, OPC-UA hoặc Modbus. Số đo vượt ngưỡng tự mở lệnh sửa chữa.'], 'iot.live': ['Live', 'Trực tiếp'], 'iot.rules': ['Threshold rules', 'Quy tắc ngưỡng'], 'iot.alerts': ['Alerts', 'Cảnh báo'], 'iot.newRule': ['New rule', 'Thêm quy tắc'], 'iot.limit': ['Limit', 'Ngưỡng'], 'iot.noRule': ['No rule on this sensor', 'Cảm biến chưa có quy tắc'], 'iot.predict': ['Drifting: about {n} readings to the limit', 'Đang tăng dần: còn khoảng {n} lần đo là chạm ngưỡng'], 'iot.read': ['Simulate reading', 'Giả lập số đo'], 'iot.spike': ['Simulate spike', 'Giả lập vượt ngưỡng'], 'iot.manual': ['Enter reading', 'Nhập số đo'], 'iot.metric': ['Metric', 'Đại lượng'], 'iot.condition': ['Condition', 'Điều kiện'], 'iot.on': ['On', 'Bật'], 'iot.off': ['Off', 'Tắt'], 'iot.value': ['Value', 'Giá trị'], 'iot.operator': ['Operator', 'Toán tử'], 'iot.unit': ['Unit', 'Đơn vị'], 'iot.send': ['Send', 'Gửi'], 'iot.recorded': ['Reading recorded', 'Đã ghi số đo'], 'iot.noAlerts': ['No alert yet', 'Chưa có cảnh báo'],
   'rep.title': ['Reliability & cost', 'Độ tin cậy & chi phí'], 'rep.subtitle': ['MTBF, MTTR and availability over 90 days, maintenance cost against asset value.', 'MTBF, MTTR và tính sẵn sàng 90 ngày, chi phí bảo trì so với nguyên giá.'], 'rep.failures': ['Failures', 'Số lần hỏng'], 'rep.availability': ['Availability', 'Tính sẵn sàng'], 'rep.cost': ['Maintenance cost', 'Chi phí bảo trì'], 'rep.ratio': ['Cost / asset value', 'Chi phí / nguyên giá'], 'rep.causes': ['Failure causes', 'Nguyên nhân hỏng'],
-});
+}, zh);
