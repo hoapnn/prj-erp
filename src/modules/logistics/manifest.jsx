@@ -8,7 +8,7 @@ import Dashboard from './pages/Dashboard';
 import Picking from './pages/Picking';
 import Stock from './pages/Stock';
 import Transport from './pages/Transport';
-import { LogisticsProvider, useLg } from './store';
+import { LogisticsProvider, LogisticsService, useLg } from './store';
 
 export default defineModule({
   id: 'logistics',
@@ -34,6 +34,7 @@ export default defineModule({
     { id: 'logistics-transport', label: 'logistics.nav.transport', icon: Route, perm: ['transport'] },
   ],
   Provider: LogisticsProvider,
+  services: [LogisticsService],
   Topbar: makeTopbar({ create: { page: 'logistics-stock', label: 'logistics.stock.receive' } }),
   useBadges() {
     const o = useLg((s) => s.orders);

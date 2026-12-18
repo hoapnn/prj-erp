@@ -46,5 +46,8 @@ test('MRP creates orders and an order runs to completion', async ({ page }) => {
   // finished goods go to Quality's quarantine with an open final inspection
   await go(page, '#/quality/lots');
   await expect(page.getByRole('row', { name: new RegExp(`${number}-GW-G1`) })).toContainText('Quarantine');
+  // and the good quantity is received into Inventory under the same code
+  await go(page, '#/inventory/moves');
+  await expect(page.getByText(new RegExp(`Production · ${number}`))).toBeVisible();
   expect(realErrors(errors)).toEqual([]);
 });

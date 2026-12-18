@@ -2,7 +2,7 @@
 // TMS (shipments, vehicles, trips with proof of delivery).
 import { useMemo } from 'react';
 import { demoNow } from '../../platform/clock';
-import { publish } from '../../platform/events';
+import { publish, useEvent } from '../../platform/events';
 import { TODAY_ISO } from '../../platform/format';
 import { useStore as usePlatform } from '../../platform/store';
 import { createModStore } from '../../ui/modkit';
@@ -101,4 +101,16 @@ export function useLgActions() {
       },
     };
   }, [store, tenantId]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Background: what Quality decides about a lot number holds the same lot here (quarantine on arrival, blocked when rejected) */
+export function LogisticsService() {
+  const { state } = usePlatform();
+  const tenantId = state.tenant.id;
+  const useS = lg.storeFor(tenantId);
+  const setLot = (lot, status) => { const s = useS.getState(); if (s.stock.some((x) => x.lot === lot)) s.put({ stock: s.stock.map((x) => (x.lot === lot ? { ...x, status } : x)) }); };
+  useEvent('quality.lot.quarantined', (e) => e.payload?.tenantId === tenantId && setLot(e.payload.lot, 'quarantine'));
+  useEvent('quality.inspection.done', (e) => e.payload?.tenantId === tenantId && setLot(e.payload.lot, e.payload.result === 'accepted' ? 'ok' : 'blocked'));
+  useEvent('platform.reset', () => useS.getState().reset());
+  return null;
 }

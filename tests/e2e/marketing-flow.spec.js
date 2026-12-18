@@ -4,7 +4,7 @@ import { freshDemo, go, realErrors, signIn } from './helpers';
 
 test('lead capture, MQL, consent-safe campaign send, ROI', async ({ page }) => {
   const errors = await freshDemo(page);
-  await signIn(page, 'u-trang');
+  await signIn(page, 'u-minh');
   await go(page, '#/marketing/leads');
   await page.getByRole('button', { name: 'Capture lead' }).first().click();
   await page.getByLabel('Name').fill('Nguyen Hung');
@@ -14,6 +14,10 @@ test('lead capture, MQL, consent-safe campaign send, ROI', async ({ page }) => {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('row', { name: /Nguyen Hung/ })).toContainText('MQL');
   await expect(page.getByRole('row', { name: /Dang Phuc/ })).not.toContainText('MQL'); // no consent
+
+  // the MQL lands in the CRM as a lead
+  await go(page, '#/crm/contacts');
+  await expect(page.getByText('Nguyen Hung').locator('visible=true').first()).toBeVisible();
 
   await go(page, '#/marketing/campaigns');
   await expect(page.getByRole('button', { name: /Send to/ })).toBeVisible();

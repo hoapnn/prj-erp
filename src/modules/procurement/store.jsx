@@ -146,6 +146,13 @@ export function ProcurementService() {
     const it = useS.getState().catalog.items.find((i) => i.id === e.payload.item);
     notes.add({ kind: 'reorder', title: `${it?.name || 'An item'} needs reordering`, page: 'procurement-requests', params: { restock: e.payload.item } });
   });
+  // MRP in Production proposes a purchase: tell the buyers, with the catalogue item when the codes match
+  useEvent('production.pr.proposed', (e) => {
+    if (!mine(e)) return;
+    const x = e.payload;
+    const it = useS.getState().catalog.items.find((i) => i.code === x.sku);
+    notes.add({ kind: 'reorder', title: `MRP proposes buying ${x.qty} × ${x.name || x.sku} by ${x.needBy}`, page: 'procurement-requests', params: it ? { restock: it.id } : {} });
+  });
   // Finance pays bills: keep what's been paid in step
   useEvent('finance.bills.snapshot', (e) => {
     if (!mine(e)) return;

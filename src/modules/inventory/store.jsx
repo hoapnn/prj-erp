@@ -135,6 +135,18 @@ export function InventoryService() {
     const r = bookMove(useS, md, 'receipt', { warehouse: wh.id, lines, partner: receipt.vendorName, ref: receipt.poNumber, note: 'Purchase order receipt', by: receipt.by, date: receipt.date });
     if (r.move) publish('inventory.receipt.posted', { tenantId, receiptId: receipt.id, moveId: r.move.id, number: r.move.number, warehouse: wh.id });
   });
+  // Production finished an order: the good quantity goes into stock when an item has the same code as the product's SKU
+  useEvent('production.mo.completed', (e) => {
+    const x = e.payload;
+    const s = useS.getState();
+    if (x.tenantId !== tenantId || !(x.qty > 0) || (s.received || []).includes(`mo-${x.number}`)) return;
+    const item = s.items.find((i) => i.code === x.sku);
+    const wh = s.warehouses.find((w) => w.isDefault && w.active) || s.warehouses[0];
+    if (!item || !wh) return;
+    s.markReceived(`mo-${x.number}`);
+    const r = bookMove(useS, md, 'receipt', { warehouse: wh.id, lines: [{ item: item.id, qty: x.qty }], partner: 'Production', ref: x.number, note: 'Production order receipt', by: 'system' });
+    if (r.move) publish('inventory.receipt.posted', { tenantId, receiptId: `mo-${x.number}`, moveId: r.move.id, number: r.move.number, warehouse: wh.id });
+  });
   // what can be stocked, for modules that buy or sell items (Purchasing): sent on start, on request and on change
   const items = useS((s) => s.items);
   useEffect(() => {

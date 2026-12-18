@@ -90,6 +90,12 @@ export function FinanceService() {
     notes.add({ kind: 'invoice', title: `${order.number} delivered to ${order.company} — ready to invoice`, page: 'finance', params: { queue: order.id } });
     syncQueueSoon();
   });
+  // a Field Service visit that is charged: tell Finance so it can be invoiced
+  useEvent('service.visit.billable', (e) => {
+    const x = e.payload;
+    if (x.tenantId !== tenantId) return;
+    notes.add({ kind: 'invoice', title: `Service visit ${x.ticket} is chargeable: net ${x.net}, VAT ${x.vat}, total ${x.total}`, page: 'finance' });
+  });
   useEvent('finance.payments.request', (e) => e.payload.tenantId === tenantId && snapshot());
   // payables: a vendor bill recorded in Purchasing is owed from now on
   const billsPaid = () => {

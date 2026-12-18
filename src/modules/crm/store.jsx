@@ -405,6 +405,15 @@ export function CrmProvider({ children }) {
     rawDispatch({ type: 'quote/update', id: ap.payload.quoteId, patch: { status: ap.status === 'approved' ? 'approved' : 'draft', approval: { id: ap.id, status: ap.status, note: ap.note, by: ap.decidedBy } } });
   });
 
+  // Marketing announces a qualified lead: it lands in the CRM as a new lead (once per e-mail address)
+  useEvent('marketing.lead.qualified', (e) => {
+    const x = e.payload;
+    if (x.tenantId !== tenantId) return;
+    const st = stateRef.current;
+    if (x.email && st.contacts.some((c) => (c.email || '').toLowerCase() === x.email.toLowerCase())) return;
+    dispatch({ type: 'contact/add', contact: { name: x.name, title: '', company: x.company, email: x.email || '', phone: '', source: 'marketing', owner: st.contacts[0]?.owner || ctxRef.current.access.me.id } });
+  });
+
   const crmNotifs = useMemo(() => notifications.filter((n) => n.module === 'crm'), [notifications]);
   // what CRM screens read as `state`: CRM records + the merged settings, the directory and the CRM notifications
   const full = useMemo(
