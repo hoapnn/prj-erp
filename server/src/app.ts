@@ -1,4 +1,6 @@
 // API REST /api/v1 (Fastify). Hành động nghiệp vụ là endpoint động từ; client không tự đặt trạng thái (DB Plan v2, mục 3.3).
+import { registerEventLog } from './platform/eventlog-hook';
+import type { EventLogger } from './platform/eventlog';
 import { createHash } from 'node:crypto';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
@@ -43,6 +45,8 @@ export interface AppOptions {
   today?: string;
   /** Nguồn giao diện được gọi API từ trình duyệt (CORS, chỉ dev/demo): danh sách, '*' hoặc 'null' cho file:// */
   corsOrigins?: string[];
+  /** Ghi nhật ký sự kiện (event_log). Bỏ trống = không ghi (test cũ, công cụ). */
+  eventLog?: EventLogger;
 }
 
 declare module 'fastify' {
@@ -53,8 +57,9 @@ declare module 'fastify' {
 
 const PUBLIC_AUTH = new Set(['/api/v1/auth/login', '/api/v1/auth/forgot', '/api/v1/auth/reset', '/api/v1/auth/sso', '/api/v1/auth/refresh']);
 
-export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: AppOptions) {
+export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [], eventLog }: AppOptions) {
   const app = Fastify({ logger: false });
+  if (eventLog) registerEventLog(app, eventLog);
 
   // CORS cho giao diện chạy ở nguồn khác (vite dev, bản dựng mở bằng file://). Production đặt giao diện cùng nguồn.
   if (corsOrigins.length) {
@@ -101,7 +106,8 @@ export function buildApp({ db, auth: auth_ = 'dev', today, corsOrigins = [] }: A
     }
   });
 
-  app.setErrorHandler((err, _req, reply) => {
+  app.setErrorHandler((err, req, reply) => {
+    (req as unknown as { errInfo?: unknown }).errInfo = { name: (err as Error).name, message: (err as Error).message, stack: ((err as Error).stack ?? '').split('\n').slice(0, 6).join('\n') };
     const e = err instanceof AppError ? err : err instanceof ZodError ? new AppError('invalid', 'Dữ liệu không hợp lệ', err.issues.map((i) => ({ field: i.path.join('.'), code: i.code, message: i.message }))) : fromPg(err);
     if (e) return reply.status(e.status).send({ code: e.code, message: e.message, details: e.details ?? null });
     const status = (err as { statusCode?: number }).statusCode;
